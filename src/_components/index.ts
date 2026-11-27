@@ -13,5 +13,6 @@ export * from './LinkAnchor';
 export * from './LinkButton';
 export * from './NumberMark';
 export * from './PillButton';
+export * from './SectionLabel';
 export * from './StringArrayInput';
 export * from './SubmitButton';

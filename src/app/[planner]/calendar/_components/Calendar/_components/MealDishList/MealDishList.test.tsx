@@ -10,6 +10,9 @@ vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('../../../DishLink/DishLink', () => ({
 	DishLink: vi.fn(({ dish }) => <span>{dish.name}</span>),
 }));
+vi.mock('../../../DishNote/DishNote', () => ({
+	DishNote: vi.fn(() => null),
+}));
 
 const dish: ResolvedDish = { _id: 'dish-1', name: 'Grilled Salmon' };
 
@@ -46,6 +49,15 @@ describe('MealDishList', () => {
 		);
 	});
 
+	it('marks a saved bookmark with the same icon', () => {
+		const { container } = renderList([
+			{ ...dish, source: { _id: 'b-1', url: 'https://example.com' } },
+		]);
+
+		expect(container.querySelector('svg')).not.toBeNull();
+		expect(screen.queryByText('Saved recipe')).toBeNull();
+	});
+
 	it('draws no icon for a dish without a url', () => {
 		const { container } = renderList([{ ...dish, source: { _id: 'r-1' } }]);
 
@@ -58,17 +70,7 @@ describe('MealDishList', () => {
 		expect(screen.getByText('Cookbook p.12')).toBeDefined();
 	});
 
-	it('shows a dish note in full, keeping its line breaks', () => {
-		const note = `Start at 6:15\nKeep it mild ${'x'.repeat(1200)}`;
-
-		renderList([{ ...dish, note }]);
-
-		expect(screen.getByRole('listitem').textContent).toBe(
-			`Grilled Salmon${note}`,
-		);
-	});
-
-	it('shows only the name for a dish with no source or note', () => {
+	it('shows only the name for a dish with no source', () => {
 		renderList([dish]);
 
 		expect(screen.getByRole('listitem').textContent).toBe('Grilled Salmon');

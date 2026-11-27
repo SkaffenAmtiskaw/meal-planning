@@ -38,7 +38,7 @@ vi.mock('../../_utils/narrowSavedItems', () => ({
 vi.mock('../TagFilter/TagFilter', () => ({
 	TagFilter: vi.fn(() => <div data-testid="tags" />),
 }));
-vi.mock('../SectionLabel/SectionLabel', () => ({
+vi.mock('@/_components', () => ({
 	SectionLabel: vi.fn(() => <div data-testid="label" />),
 }));
 vi.mock('../SavedSearchInput/SavedSearchInput', () => ({

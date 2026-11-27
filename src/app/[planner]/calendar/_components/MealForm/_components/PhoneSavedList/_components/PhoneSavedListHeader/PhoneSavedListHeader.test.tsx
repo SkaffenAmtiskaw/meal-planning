@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { PhoneSavedListHeader } from './PhoneSavedListHeader';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
-vi.mock('../../../SectionLabel/SectionLabel', () => ({
+vi.mock('@/_components', () => ({
 	SectionLabel: vi.fn(({ children }) => <div>{children}</div>),
 }));
 

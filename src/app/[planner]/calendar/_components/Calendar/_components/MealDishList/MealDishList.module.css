@@ -12,9 +12,3 @@
 	text-decoration-thickness: 1px;
 	text-underline-offset: 3px;
 }
-
-/* Mantine's Text component does not provide props for white-space or text-wrap, so those rules live here. */
-.dishNote {
-	white-space: pre-line;
-	text-wrap: pretty;
-}

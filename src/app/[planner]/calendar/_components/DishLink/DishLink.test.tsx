@@ -69,6 +69,22 @@ describe('DishLink', () => {
 		expect(screen.queryByText('Should not appear')).toBeNull();
 	});
 
+	it('links a saved bookmark to its page in a new tab', () => {
+		const dish: ResolvedDish = {
+			_id: 'dish-11',
+			name: 'Bookmark Dish',
+			source: { _id: 'bookmark-1', url: 'https://example.com/bookmark' },
+		};
+
+		render(<DishLink dish={dish} plannerId="planner-1" />);
+
+		const link = screen.getByRole('link', {
+			name: /^Bookmark Dish ?\(opens in a new tab\)$/,
+		});
+		expect(link.getAttribute('href')).toBe('https://example.com/bookmark');
+		expect(link.getAttribute('target')).toBe('_blank');
+	});
+
 	it('renders plain text for ref, string, or missing sources', () => {
 		const refDish: ResolvedDish = {
 			_id: 'dish-4',

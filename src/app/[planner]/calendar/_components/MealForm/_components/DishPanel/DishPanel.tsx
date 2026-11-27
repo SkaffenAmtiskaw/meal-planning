@@ -4,12 +4,13 @@ import type { Ref } from 'react';
 
 import { SimpleGrid, Stack, Textarea } from '@mantine/core';
 
+import { SectionLabel } from '@/_components';
+
 import classes from './DishPanel.module.css';
 
 import { useMealFormContext } from '../../../_hooks/useMealForm';
 import { useDish } from '../../_hooks/useDish';
 import { DishRecipeSection } from '../DishRecipeSection/DishRecipeSection';
-import { SectionLabel } from '../SectionLabel/SectionLabel';
 
 type Props = {
 	// The note field, so the row can focus it when the note chip opens the panel.

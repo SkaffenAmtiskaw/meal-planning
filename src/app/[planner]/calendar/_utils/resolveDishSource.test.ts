@@ -9,7 +9,7 @@ describe('resolveDishSource', () => {
 	const makeMap = (items: SavedItem[]) =>
 		new Map(items.map((item) => [item._id, item]));
 
-	test("resolves a bookmark's id to its url", () => {
+	test("resolves a bookmark's id to its _id with its url beside it", () => {
 		const dish: DishInterface = {
 			_id: 'dish-1',
 			name: 'Pasta',
@@ -27,7 +27,7 @@ describe('resolveDishSource', () => {
 		expect(resolveDishSource(dish, savedMap)).toEqual({
 			_id: 'dish-1',
 			name: 'Pasta',
-			source: { url: 'https://example.com' },
+			source: { _id: 'saved-1', url: 'https://example.com' },
 		});
 	});
 

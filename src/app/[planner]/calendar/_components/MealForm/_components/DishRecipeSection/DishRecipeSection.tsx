@@ -2,12 +2,13 @@
 
 import { Button, Group, Paper, Stack, Text, TextInput } from '@mantine/core';
 
+import { SectionLabel } from '@/_components';
+
 import { usePlannerSavedItems } from '../../../../_hooks/usePlannerSavedItems';
 import { useMealDishes } from '../../../_hooks/useMealForm';
 import { useDish } from '../../_hooks/useDish';
 import { useDishLinkingContext } from '../../_hooks/useDishLinking';
 import { savedItemName } from '../../_utils/savedItemName';
-import { SectionLabel } from '../SectionLabel/SectionLabel';
 import { SourceMark } from '../SourceMark/SourceMark';
 
 /**

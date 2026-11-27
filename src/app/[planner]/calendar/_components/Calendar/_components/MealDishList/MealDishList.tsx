@@ -6,8 +6,11 @@ import { IconExternalLink } from '@tabler/icons-react';
 import styles from './MealDishList.module.css';
 
 import type { ResolvedDish } from '../../../../_utils/types';
-import { isRefSource, isUrlSource } from '../../../_utils/dishSource';
+import { dishSource } from '../../../_utils/dishSource';
+import { isCookbookReference } from '../../../_utils/isCookbookReference';
+import { opensInNewTab } from '../../../_utils/opensInNewTab';
 import { DishLink } from '../../../DishLink/DishLink';
+import { DishNote } from '../../../DishNote/DishNote';
 
 interface MealDishListProps {
 	dishes: ResolvedDish[];
@@ -20,39 +23,32 @@ export function MealDishList({
 }: MealDishListProps): ReactElement {
 	return (
 		<List listStyleType="none" spacing={5} className={styles.dishList}>
-			{dishes.map((dish) => (
-				<ListItem key={dish._id}>
-					<Group align="baseline" gap="xs" wrap="wrap">
-						<span className={styles.dishName}>
-							<DishLink dish={dish} plannerId={plannerId} size="sm" />
-						</span>
-						{isUrlSource(dish.source) && (
-							<IconExternalLink
-								aria-hidden
-								size={9}
-								color="var(--mantine-primary-color-filled)"
-							/>
-						)}
-						{isRefSource(dish.source) && (
-							<Text size="xs" c="var(--text-muted)" fs="italic" span>
-								{dish.source.ref}
-							</Text>
-						)}
-					</Group>
-					{dish.note && (
-						<Text
-							size="xs"
-							c="navy"
-							lh={1.5}
-							maw="60ch"
-							mt={1}
-							className={styles.dishNote}
-						>
-							{dish.note}
-						</Text>
-					)}
-				</ListItem>
-			))}
+			{dishes.map((dish) => {
+				const source = dishSource(dish, plannerId);
+
+				return (
+					<ListItem key={dish._id}>
+						<Group align="baseline" gap="xs" wrap="wrap">
+							<span className={styles.dishName}>
+								<DishLink dish={dish} plannerId={plannerId} size="sm" />
+							</span>
+							{opensInNewTab(source) && (
+								<IconExternalLink
+									aria-hidden
+									size={9}
+									color="var(--mantine-primary-color-filled)"
+								/>
+							)}
+							{isCookbookReference(source) && (
+								<Text size="xs" c="var(--text-muted)" fs="italic" span>
+									{source.text}
+								</Text>
+							)}
+						</Group>
+						<DishNote note={dish.note} maw="60ch" mt={1} />
+					</ListItem>
+				);
+			})}
 		</List>
 	);
 }

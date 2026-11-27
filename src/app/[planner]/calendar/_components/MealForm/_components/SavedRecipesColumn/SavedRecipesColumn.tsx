@@ -5,6 +5,7 @@ import type { Ref } from 'react';
 import { ScrollArea, Stack } from '@mantine/core';
 
 import type { SavedItem } from '@/_actions/library/types';
+import { SectionLabel } from '@/_components';
 import { useListHighlight } from '@/_hooks';
 
 import classes from './SavedRecipesColumn.module.css';
@@ -18,7 +19,6 @@ import { LinkModeBanner } from '../LinkModeBanner/LinkModeBanner';
 import { SavedKeyHint } from '../SavedKeyHint/SavedKeyHint';
 import { SavedResultList } from '../SavedResultList/SavedResultList';
 import { SavedSearchInput } from '../SavedSearchInput/SavedSearchInput';
-import { SectionLabel } from '../SectionLabel/SectionLabel';
 import { TagFilter } from '../TagFilter/TagFilter';
 
 type Props = {

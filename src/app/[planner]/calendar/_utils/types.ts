@@ -1,6 +1,6 @@
 import type { DishInterface } from '@/_models/types';
 
-/** A dish to show, with a saved-item source resolved to the item's url, or to its `_id` when it has none. */
+/** A dish to show, with a saved-item source resolved to its `_id`, and a bookmark's url beside it. */
 export type ResolvedDish = Omit<DishInterface, 'source'> & {
-	source?: DishInterface['source'] | { _id: string };
+	source?: DishInterface['source'] | { _id: string; url?: string };
 };

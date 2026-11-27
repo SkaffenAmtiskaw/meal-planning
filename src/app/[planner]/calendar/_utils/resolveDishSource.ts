@@ -13,7 +13,9 @@ export const resolveDishSource = (
 			return {
 				...dish,
 				source:
-					saved.kind === 'bookmark' ? { url: saved.url } : { _id: saved._id },
+					saved.kind === 'bookmark'
+						? { _id: saved._id, url: saved.url }
+						: { _id: saved._id },
 			};
 		}
 	}
