@@ -866,6 +866,8 @@ const ModalRoot = vi.fn(
 		children,
 		opened,
 		onClose,
+		closeOnEscape,
+		removeScrollProps,
 		size,
 		radius,
 		fullScreen,
@@ -886,6 +888,8 @@ const ModalRoot = vi.fn(
 		children?: React.ReactNode;
 		opened?: boolean;
 		onClose?: () => void;
+		closeOnEscape?: boolean;
+		removeScrollProps?: Record<string, unknown>;
 		size?: string | number;
 		radius?: string | number;
 		fullScreen?: boolean;
@@ -948,7 +952,7 @@ const ModalTitle = vi.fn(
 	}: {
 		children?: React.ReactNode;
 		'data-testid'?: string;
-	}) => <div data-testid={testId ?? 'modal-title'}>{children}</div>,
+	}) => <h2 data-testid={testId ?? 'modal-title'}>{children}</h2>,
 );
 
 const ModalBody = vi.fn(
@@ -1015,6 +1019,20 @@ export const Modal = Object.assign(
 		Body: ModalBody,
 		CloseButton: ModalCloseButton,
 	},
+);
+
+export const CloseButton = vi.fn(
+	({
+		onClick,
+		'aria-label': label,
+	}: {
+		onClick?: () => void;
+		'aria-label'?: string;
+	}) => (
+		<button type="button" aria-label={label} onClick={onClick}>
+			×
+		</button>
+	),
 );
 
 // ─── Drawer ───────────────────────────────────────────────────────────────────

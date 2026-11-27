@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { ReactNode } from 'react';
+
 import {
 	MealFormProvider,
 	newMealValues,
@@ -32,6 +34,18 @@ vi.mock('#calendar/_components/MealForm', () => ({
 }));
 vi.mock('#calendar/_components/MealDateSubtitle/MealDateSubtitle', () => ({
 	MealDateSubtitle: vi.fn(() => null),
+}));
+vi.mock('@/_components', () => ({
+	ModalShellHeader: vi.fn(
+		({ below, onClose }: { below?: ReactNode; onClose: () => void }) => (
+			<div>
+				{below}
+				<button type="button" onClick={onClose}>
+					Close
+				</button>
+			</div>
+		),
+	),
 }));
 
 const formProps = () => vi.mocked(MealForm).mock.lastCall?.[0];
@@ -92,6 +106,14 @@ describe('AddMealModalContent', () => {
 
 		expect(props.close).toHaveBeenCalledTimes(1);
 		expect(show).toHaveBeenCalledWith({ message: 'Added to Fri, Nov 27' });
+	});
+
+	it('closes from Close in the desktop header', () => {
+		render(<AddMealModalContent {...props} />);
+
+		fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+		expect(props.close).toHaveBeenCalledTimes(1);
 	});
 
 	it('closes on Cancel with no confirmation', () => {

@@ -1,8 +1,9 @@
 'use client';
 
-import { Modal } from '@mantine/core';
+import { ModalShell } from '@/_components';
+import { useIsMobile } from '@/_hooks';
 
-import { EscapeLayersProvider, useEscapeLayers, useIsMobile } from '@/_hooks';
+import classes from './AddMealModal.module.css';
 
 import type { CalendarModalFrameProps } from '../CalendarModal/types';
 import { AddMealModalContent } from './_components/AddMealModalContent/AddMealModalContent';
@@ -18,31 +19,26 @@ export function AddMealModal({
 	plannerId,
 }: CalendarModalFrameProps<'add_meal'>) {
 	const isMobile = useIsMobile();
-	const escapeLayers = useEscapeLayers();
 
 	return (
-		<Modal.Root
+		<ModalShell
 			opened={data !== null}
 			onClose={close}
 			size={1180}
 			fullScreen={isMobile}
 			radius={isMobile ? 0 : undefined}
-			// A picker or link mode inside takes Esc first, so one Esc closes only that layer.
-			closeOnEscape={!escapeLayers.anyOpen}
 			transitionProps={
 				isMobile ? { transition: 'fade', duration: 200 } : undefined
 			}
+			classNames={{ content: classes.content }}
 		>
-			<EscapeLayersProvider value={escapeLayers.register}>
-				<Modal.Overlay />
-				{data !== null && (
-					<AddMealModalContent
-						initialDate={data.initialDate}
-						plannerId={plannerId}
-						close={close}
-					/>
-				)}
-			</EscapeLayersProvider>
-		</Modal.Root>
+			{data !== null && (
+				<AddMealModalContent
+					initialDate={data.initialDate}
+					plannerId={plannerId}
+					close={close}
+				/>
+			)}
+		</ModalShell>
 	);
 }

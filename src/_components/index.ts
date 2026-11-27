@@ -11,6 +11,8 @@ export * from './FullWidthListItem';
 export * from './GoogleLogoSVG';
 export * from './LinkAnchor';
 export * from './LinkButton';
+export * from './ModalShell';
+export * from './ModalShellHeader';
 export * from './NumberMark';
 export * from './PillButton';
 export * from './SectionLabel';
