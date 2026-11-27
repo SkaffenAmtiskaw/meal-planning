@@ -1,6 +1,5 @@
+import { hasBeenUsed } from '#calendar/_components/MealForm/_utils/hasBeenUsed';
 import type { SavedItem } from '@/_actions/library/types';
-
-import { hasBeenUsed } from '../../../_utils/hasBeenUsed';
 
 // How many saved recipes the phone list shows before anything narrows it.
 const STARTING_ROWS = 5;

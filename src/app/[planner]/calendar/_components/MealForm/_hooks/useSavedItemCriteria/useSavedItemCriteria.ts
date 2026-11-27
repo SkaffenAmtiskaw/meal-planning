@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 
-import type { DishValues } from '../../../_hooks/useMealForm';
+import type { DishValues } from '#calendar/_components/_hooks/useMealForm';
+
 import type { SavedItemCriteria } from '../../_utils/types';
 
 type Handlers = {

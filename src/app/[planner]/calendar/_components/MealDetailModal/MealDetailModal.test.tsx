@@ -2,15 +2,18 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { MealDetailModal } from './MealDetailModal';
-import { MealDetails } from './MealDetails';
 
 import type { CalendarMeal } from '../Calendar';
 import { useCalendarMeals } from '../../_hooks/useCalendarMeals';
+import { MealModalDishList } from '../MealModal/_components/MealReadView/_components/MealModalDishList/MealModalDishList';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
-vi.mock('./MealDetails', () => ({
-	MealDetails: vi.fn(() => <div data-testid="meal-details" />),
-}));
+vi.mock(
+	'../MealModal/_components/MealReadView/_components/MealModalDishList/MealModalDishList',
+	() => ({
+		MealModalDishList: vi.fn(() => <div data-testid="meal-dish-list" />),
+	}),
+);
 vi.mock(
 	'../../_hooks/useCalendarMeals',
 	async () =>
@@ -49,8 +52,8 @@ describe('MealDetailModal', () => {
 		renderModal('meal-1');
 
 		expect(screen.getByRole('dialog')).toBeDefined();
-		expect(vi.mocked(MealDetails).mock.calls[0][0]).toEqual({
-			meal: baseMeal,
+		expect(vi.mocked(MealModalDishList).mock.calls[0][0]).toEqual({
+			dishes: baseMeal.dishes,
 			plannerId: 'p-1',
 		});
 	});
@@ -59,7 +62,7 @@ describe('MealDetailModal', () => {
 		renderModal('meal-missing');
 
 		expect(screen.queryByRole('dialog')).toBeNull();
-		expect(MealDetails).not.toHaveBeenCalled();
+		expect(MealModalDishList).not.toHaveBeenCalled();
 	});
 
 	test('closes through the close it is given', () => {

@@ -12,7 +12,8 @@ interface DishLinkProps {
 	dish: ResolvedDish;
 	plannerId: string;
 	tabIndex?: number;
-	size?: 'xs' | 'sm';
+	size?: 'xs' | 'sm' | 'md';
+	fw?: number;
 }
 
 export function DishLink({
@@ -20,11 +21,16 @@ export function DishLink({
 	plannerId,
 	tabIndex,
 	size = 'xs',
+	fw,
 }: DishLinkProps): ReactElement {
 	const source = dishSource(dish, plannerId);
 
 	if (source.kind === 'none' || !source.link) {
-		return <Text size={size}>{dish.name}</Text>;
+		return (
+			<Text size={size} fw={fw}>
+				{dish.name}
+			</Text>
+		);
 	}
 
 	if (opensInNewTab(source)) {
@@ -34,6 +40,7 @@ export function DishLink({
 				target="_blank"
 				rel="noreferrer"
 				size={size}
+				fw={fw}
 				tabIndex={tabIndex}
 			>
 				{dish.name}
@@ -43,7 +50,7 @@ export function DishLink({
 	}
 
 	return (
-		<LinkAnchor href={source.link.href} size={size} tabIndex={tabIndex}>
+		<LinkAnchor href={source.link.href} size={size} fw={fw} tabIndex={tabIndex}>
 			{dish.name}
 		</LinkAnchor>
 	);

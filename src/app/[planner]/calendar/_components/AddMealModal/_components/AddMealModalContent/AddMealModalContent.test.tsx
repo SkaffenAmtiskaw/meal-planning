@@ -1,19 +1,18 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import {
+	MealFormProvider,
+	newMealValues,
+	useMealForm,
+} from '#calendar/_components/_hooks/useMealForm';
+import { MealDateSubtitle } from '#calendar/_components/MealDateSubtitle/MealDateSubtitle';
+import { MealForm } from '#calendar/_components/MealForm';
 import { makeMealValues } from '#fixtures/dish';
 import { addMeal } from '@/_actions/calendar';
 import { useIsMobile, useSnackbar } from '@/_hooks';
 
 import { AddMealModalContent } from './AddMealModalContent';
-
-import {
-	MealFormProvider,
-	newMealValues,
-	useMealForm,
-} from '../../../_hooks/useMealForm';
-import { MealDateSubtitle } from '../../../MealDateSubtitle/MealDateSubtitle';
-import { MealForm } from '../../../MealForm';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
@@ -22,16 +21,16 @@ vi.mock(
 	async () => await import('#mocks/@/_actions/calendar'),
 );
 vi.mock(
-	'../../../_hooks/useMealForm',
+	'#calendar/_components/_hooks/useMealForm',
 	async () =>
 		await import(
 			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealForm'
 		),
 );
-vi.mock('../../../MealForm', () => ({
+vi.mock('#calendar/_components/MealForm', () => ({
 	MealForm: vi.fn(() => <div data-testid="meal-form" />),
 }));
-vi.mock('../../../MealDateSubtitle/MealDateSubtitle', () => ({
+vi.mock('#calendar/_components/MealDateSubtitle/MealDateSubtitle', () => ({
 	MealDateSubtitle: vi.fn(() => null),
 }));
 

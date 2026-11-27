@@ -1,16 +1,16 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { DishLink } from '#calendar/_components/DishLink/DishLink';
+import type { ResolvedDish } from '#calendar/_utils/types';
+
 import { MealDishList } from './MealDishList';
 
-import type { ResolvedDish } from '../../../../_utils/types';
-import { DishLink } from '../../../DishLink/DishLink';
-
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
-vi.mock('../../../DishLink/DishLink', () => ({
+vi.mock('#calendar/_components/DishLink/DishLink', () => ({
 	DishLink: vi.fn(({ dish }) => <span>{dish.name}</span>),
 }));
-vi.mock('../../../DishNote/DishNote', () => ({
+vi.mock('#calendar/_components/DishNote/DishNote', () => ({
 	DishNote: vi.fn(() => null),
 }));
 

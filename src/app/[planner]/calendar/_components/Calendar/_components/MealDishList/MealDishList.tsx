@@ -3,14 +3,14 @@ import type { ReactElement } from 'react';
 import { Group, List, ListItem, Text } from '@mantine/core';
 import { IconExternalLink } from '@tabler/icons-react';
 
-import styles from './MealDishList.module.css';
+import { dishSource } from '#calendar/_components/_utils/dishSource';
+import { isCookbookReference } from '#calendar/_components/_utils/isCookbookReference';
+import { opensInNewTab } from '#calendar/_components/_utils/opensInNewTab';
+import { DishLink } from '#calendar/_components/DishLink/DishLink';
+import { DishNote } from '#calendar/_components/DishNote/DishNote';
+import type { ResolvedDish } from '#calendar/_utils/types';
 
-import type { ResolvedDish } from '../../../../_utils/types';
-import { dishSource } from '../../../_utils/dishSource';
-import { isCookbookReference } from '../../../_utils/isCookbookReference';
-import { opensInNewTab } from '../../../_utils/opensInNewTab';
-import { DishLink } from '../../../DishLink/DishLink';
-import { DishNote } from '../../../DishNote/DishNote';
+import styles from './MealDishList.module.css';
 
 interface MealDishListProps {
 	dishes: ResolvedDish[];

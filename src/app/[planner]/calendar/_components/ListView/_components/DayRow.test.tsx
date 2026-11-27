@@ -5,11 +5,11 @@ import type { ReactNode } from 'react';
 
 import { DateTime } from 'luxon';
 
+import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
 import { useCanWrite } from '@/app/[planner]/_components';
 
 import { DayRow } from './DayRow';
 
-import { useDayMeals } from '../../../_hooks/useCalendarMeals';
 import type { CalendarMeal } from '../../Calendar';
 import { useCalendarModal } from '../../CalendarModal';
 
@@ -27,7 +27,7 @@ vi.mock(
 );
 
 vi.mock(
-	'../../../_hooks/useCalendarMeals',
+	'#calendar/_hooks/useCalendarMeals',
 	async () =>
 		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarMeals'),
 );

@@ -3,10 +3,10 @@
 import { Button, Stack } from '@mantine/core';
 import { IconPlus } from '@tabler/icons-react';
 
+import { useMealDishes } from '#calendar/_components/_hooks/useMealForm';
+import { DishesHeading } from '#calendar/_components/DishesHeading/DishesHeading';
 import { useIsMobile } from '@/_hooks';
 
-import { useMealDishes } from '../../../_hooks/useMealForm';
-import { DishesHeading } from '../../../DishesHeading/DishesHeading';
 import { DishProvider } from '../../_hooks/useDish';
 import { DishRow } from '../DishRow/DishRow';
 

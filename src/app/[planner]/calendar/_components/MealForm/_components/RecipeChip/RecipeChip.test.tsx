@@ -3,12 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ButtonHTMLAttributes } from 'react';
 
+import { usePlannerSavedItems } from '#calendar/_hooks/usePlannerSavedItems';
 import { makeDish, makeDishLinking, makeDishValues } from '#fixtures/dish';
 import type { DishSource } from '@/_actions/calendar/types';
 
 import { RecipeChip } from './RecipeChip';
 
-import { usePlannerSavedItems } from '../../../../_hooks/usePlannerSavedItems';
 import { useDish } from '../../_hooks/useDish';
 import { useDishLinkingContext } from '../../_hooks/useDishLinking';
 
@@ -25,7 +25,7 @@ vi.mock('@/_components', () => ({
 	)),
 }));
 vi.mock(
-	'../../../../_hooks/usePlannerSavedItems',
+	'#calendar/_hooks/usePlannerSavedItems',
 	async () =>
 		await import('#mocks/@app/[planner]/calendar/_hooks/usePlannerSavedItems'),
 );

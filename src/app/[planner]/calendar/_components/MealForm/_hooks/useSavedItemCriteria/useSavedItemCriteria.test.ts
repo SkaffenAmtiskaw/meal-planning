@@ -1,11 +1,10 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import type { DishValues } from '#calendar/_components/_hooks/useMealForm';
 import { makeDishValues } from '#fixtures/dish';
 
 import { useSavedItemCriteria } from './useSavedItemCriteria';
-
-import type { DishValues } from '../../../_hooks/useMealForm';
 
 const soup = makeDishValues({ key: 'soup', name: 'chicken' });
 const bread = makeDishValues({ key: 'bread', name: 'Bread' });

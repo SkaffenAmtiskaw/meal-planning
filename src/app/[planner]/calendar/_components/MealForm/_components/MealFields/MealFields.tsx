@@ -2,9 +2,10 @@
 
 import { Stack, Textarea, TextInput } from '@mantine/core';
 
+import { useMealFormContext } from '#calendar/_components/_hooks/useMealForm';
+
 import classes from './MealFields.module.css';
 
-import { useMealFormContext } from '../../../_hooks/useMealForm';
 import { MealDateField } from '../MealDateField/MealDateField';
 
 /**

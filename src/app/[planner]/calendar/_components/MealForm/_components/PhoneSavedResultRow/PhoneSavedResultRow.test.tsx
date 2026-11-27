@@ -9,8 +9,8 @@ vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('../SavedItemSummary/SavedItemSummary', () => ({
 	SavedItemSummary: vi.fn(() => null),
 }));
-vi.mock('../SourceMark/SourceMark', () => ({
-	SourceMark: vi.fn(() => null),
+vi.mock('#calendar/_components/DishSourceMark/DishSourceMark', () => ({
+	DishSourceMark: vi.fn(() => null),
 }));
 
 const pasta: SavedItem = {

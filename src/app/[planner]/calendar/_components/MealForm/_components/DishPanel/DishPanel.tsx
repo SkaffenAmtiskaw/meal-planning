@@ -4,11 +4,11 @@ import type { Ref } from 'react';
 
 import { SimpleGrid, Stack, Textarea } from '@mantine/core';
 
+import { useMealFormContext } from '#calendar/_components/_hooks/useMealForm';
 import { SectionLabel } from '@/_components';
 
 import classes from './DishPanel.module.css';
 
-import { useMealFormContext } from '../../../_hooks/useMealForm';
 import { useDish } from '../../_hooks/useDish';
 import { DishRecipeSection } from '../DishRecipeSection/DishRecipeSection';
 

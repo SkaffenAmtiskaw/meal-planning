@@ -1,12 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { hasBeenUsed } from '#calendar/_components/MealForm/_utils/hasBeenUsed';
 import { makeSavedItem } from '#fixtures/savedItem';
 
 import { phoneListTitle } from './phoneListTitle';
 
-import { hasBeenUsed } from '../../../_utils/hasBeenUsed';
-
-vi.mock('../../../_utils/hasBeenUsed', () => ({
+vi.mock('#calendar/_components/MealForm/_utils/hasBeenUsed', () => ({
 	hasBeenUsed: vi.fn(() => false),
 }));
 

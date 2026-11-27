@@ -2,10 +2,9 @@ import { useMemo } from 'react';
 
 import { Modal, Stack, Text } from '@mantine/core';
 
-import { MealDetails } from './MealDetails';
-
 import { useCalendarMeals } from '../../_hooks/useCalendarMeals';
 import type { CalendarModalFrameProps } from '../CalendarModal/types';
+import { MealModalDishList } from '../MealModal/_components/MealReadView/_components/MealModalDishList/MealModalDishList';
 
 export const MealDetailModal = ({
 	data,
@@ -42,7 +41,7 @@ export const MealDetailModal = ({
 				</Stack>
 			}
 		>
-			{meal && <MealDetails meal={meal} plannerId={plannerId} />}
+			{meal && <MealModalDishList dishes={meal.dishes} plannerId={plannerId} />}
 		</Modal>
 	);
 };

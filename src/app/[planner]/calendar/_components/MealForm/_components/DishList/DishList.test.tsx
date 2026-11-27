@@ -1,20 +1,20 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { useMealDishes } from '#calendar/_components/_hooks/useMealForm';
+import { DishesHeading } from '#calendar/_components/DishesHeading/DishesHeading';
 import { makeDishValues, makeMealDishes } from '#fixtures/dish';
 import { useIsMobile } from '@/_hooks';
 
 import { DishList } from './DishList';
 
-import { useMealDishes } from '../../../_hooks/useMealForm';
-import { DishesHeading } from '../../../DishesHeading/DishesHeading';
 import { DishProvider } from '../../_hooks/useDish';
 import { DishRow } from '../DishRow/DishRow';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 vi.mock(
-	'../../../_hooks/useMealForm',
+	'#calendar/_components/_hooks/useMealForm',
 	async () =>
 		await import(
 			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealForm'
@@ -27,7 +27,7 @@ vi.mock(
 			'#mocks/@app/[planner]/calendar/_components/MealForm/_hooks/useDish'
 		),
 );
-vi.mock('../../../DishesHeading/DishesHeading', () => ({
+vi.mock('#calendar/_components/DishesHeading/DishesHeading', () => ({
 	DishesHeading: vi.fn(() => null),
 }));
 vi.mock('../DishRow/DishRow', () => ({

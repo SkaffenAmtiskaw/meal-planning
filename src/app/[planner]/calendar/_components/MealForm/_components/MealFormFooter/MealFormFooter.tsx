@@ -2,11 +2,10 @@
 
 import { Button, Group, Text } from '@mantine/core';
 
+import { formatDishCount } from '#calendar/_components/_utils/formatDishCount';
 import { SubmitButton } from '@/_components';
 import { useIsMobile } from '@/_hooks';
 import type { Status } from '@/_hooks/useFormFeedback';
-
-import { formatDishCount } from '../../../_utils/formatDishCount';
 
 type Props = {
 	dishCount: number;

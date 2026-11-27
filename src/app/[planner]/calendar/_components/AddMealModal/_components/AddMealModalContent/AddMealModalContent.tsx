@@ -2,20 +2,19 @@
 
 import { Button, Modal, Stack } from '@mantine/core';
 
+import {
+	MealFormProvider,
+	newMealValues,
+	useMealForm,
+} from '#calendar/_components/_hooks/useMealForm';
+import { MealDateSubtitle } from '#calendar/_components/MealDateSubtitle/MealDateSubtitle';
+import { MealForm } from '#calendar/_components/MealForm';
 import { addMeal } from '@/_actions/calendar';
 import type { MealInput } from '@/_actions/calendar/types';
 import { useIsMobile, useSnackbar } from '@/_hooks';
 import { formatDate } from '@/_utils/formatDate';
 
 import classes from './AddMealModalContent.module.css';
-
-import {
-	MealFormProvider,
-	newMealValues,
-	useMealForm,
-} from '../../../_hooks/useMealForm';
-import { MealDateSubtitle } from '../../../MealDateSubtitle/MealDateSubtitle';
-import { MealForm } from '../../../MealForm';
 
 type Props = {
 	initialDate?: string;

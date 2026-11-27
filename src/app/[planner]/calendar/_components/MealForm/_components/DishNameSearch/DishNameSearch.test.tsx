@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { TextInput } from '@mantine/core';
 
+import { useMealDishes } from '#calendar/_components/_hooks/useMealForm';
 import {
 	makeDish,
 	makeDishLinking,
@@ -12,13 +13,12 @@ import {
 
 import { DishNameSearch } from './DishNameSearch';
 
-import { useMealDishes } from '../../../_hooks/useMealForm';
 import { useDish } from '../../_hooks/useDish';
 import { useDishLinkingContext } from '../../_hooks/useDishLinking';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock(
-	'../../../_hooks/useMealForm',
+	'#calendar/_components/_hooks/useMealForm',
 	async () =>
 		await import(
 			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealForm'
