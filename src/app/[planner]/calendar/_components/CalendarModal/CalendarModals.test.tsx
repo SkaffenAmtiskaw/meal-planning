@@ -8,18 +8,18 @@ import { CalendarModalProvider } from './CalendarModalProvider';
 import { CalendarModals } from './CalendarModals';
 
 import { AddMealModal } from '../AddMealModal/AddMealModal';
-import { MealDetailModal } from '../MealDetailModal/MealDetailModal';
+import { MealModal } from '../MealModal/MealModal';
 
 vi.mock('../AddMealModal/AddMealModal', () => ({
 	AddMealModal: vi.fn(() => null),
 }));
 
-vi.mock('../MealDetailModal/MealDetailModal', () => ({
-	MealDetailModal: vi.fn(() => null),
+vi.mock('../MealModal/MealModal', () => ({
+	MealModal: vi.fn(() => null),
 }));
 
 const mockAddMealModal = vi.mocked(AddMealModal);
-const mockMealDetailModal = vi.mocked(MealDetailModal);
+const mockMealModal = vi.mocked(MealModal);
 
 const wrapper = ({ children }: { children: ReactNode }) => (
 	<CalendarModalProvider>
@@ -46,10 +46,10 @@ describe('CalendarModals', () => {
 		const { result } = renderHook(() => useCalendarModal(), { wrapper });
 
 		act(() => {
-			result.current.open('meal_detail', { mealId: 'meal-1' });
+			result.current.open('meal', { mealId: 'meal-1' });
 		});
 
-		expect(mockMealDetailModal).toHaveBeenLastCalledWith(
+		expect(mockMealModal).toHaveBeenLastCalledWith(
 			expect.objectContaining({ data: { mealId: 'meal-1' } }),
 			undefined,
 		);

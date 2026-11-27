@@ -9,7 +9,7 @@ import type {
 } from './types';
 
 import { AddMealModal } from '../AddMealModal/AddMealModal';
-import { MealDetailModal } from '../MealDetailModal/MealDetailModal';
+import { MealModal } from '../MealModal/MealModal';
 import { dataIfOpen } from './_utils/dataIfOpen';
 
 /**
@@ -18,7 +18,7 @@ import { dataIfOpen } from './_utils/dataIfOpen';
  */
 const MODAL_FRAMES: CalendarModalFrames = {
 	add_meal: AddMealModal,
-	meal_detail: MealDetailModal,
+	meal: MealModal,
 };
 
 const MODAL_TYPES = Object.keys(MODAL_FRAMES) as CalendarModalType[];

@@ -9,6 +9,7 @@ import type { DateStyle } from './types';
 export const DATE_STYLES = {
 	// "Friday, March 15"
 	weekdayMonthDay: 'EEEE, MMMM d',
+	weekdayMonthDayYear: 'EEEE, MMMM d, yyyy',
 	// "Sun 10/27"
 	shortWeekdayNumericDate: 'ccc M/d',
 	// "Dec 29"

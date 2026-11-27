@@ -1,0 +1,4 @@
+/* Mantine has no prop for a border on one side. */
+.header {
+	border-bottom: 1px solid var(--mantine-color-chalk-3);
+}

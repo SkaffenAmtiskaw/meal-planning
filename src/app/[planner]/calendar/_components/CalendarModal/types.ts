@@ -1,11 +1,11 @@
 import type { ComponentType } from 'react';
 
 import type { AddMealModalData } from '../AddMealModal/types';
-import type { MealDetailModalData } from '../MealDetailModal/types';
+import type { MealModalData } from '../MealModal/types';
 
 export interface CalendarModalData {
 	add_meal: AddMealModalData;
-	meal_detail: MealDetailModalData;
+	meal: MealModalData;
 }
 
 export type CalendarModalType = keyof CalendarModalData;

@@ -22,17 +22,13 @@ export function MealWeekView({ plannerId }: MealWeekViewProps) {
 	);
 
 	const openMeal = useCallback(
-		(mealId: string) => open('meal_detail', { mealId }),
+		(mealId: string) => open('meal', { mealId }),
 		[open],
 	);
 
 	const handleMealClick = useCallback(
-		(meal: WeekViewMeal) => {
-			if (mealMap.has(meal.id)) {
-				openMeal(meal.id);
-			}
-		},
-		[mealMap, openMeal],
+		(meal: WeekViewMeal) => openMeal(meal.id),
+		[openMeal],
 	);
 
 	const renderMeal = useCallback(
