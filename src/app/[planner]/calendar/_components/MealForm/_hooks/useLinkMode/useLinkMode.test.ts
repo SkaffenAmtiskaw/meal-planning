@@ -1,24 +1,17 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { useWindowEvent } from '@mantine/hooks';
-
 import { useEscapeLayer } from '@/_hooks';
 
 import { useLinkMode } from './useLinkMode';
 
-vi.mock('@mantine/hooks', async () => await import('#mocks/@mantine/hooks'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 
 const dishes = [{ key: 'a' }, { key: 'b' }];
 
-// Runs the hook's keydown listener, as the window would.
-const pressKey = (key: string) =>
-	act(() =>
-		vi
-			.mocked(useWindowEvent<'keydown'>)
-			.mock.lastCall?.[1].call(window, new KeyboardEvent('keydown', { key })),
-	);
+// Presses Esc as the escape layer would, through the `onEscape` the hook gave it.
+const pressEscape = () =>
+	act(() => vi.mocked(useEscapeLayer).mock.lastCall?.[1]?.());
 
 describe('useLinkMode', () => {
 	it('starts with no dish being linked, and tracks the one entered', () => {
@@ -55,28 +48,25 @@ describe('useLinkMode', () => {
 		const { result } = renderHook(() => useLinkMode(dishes));
 		act(() => result.current[1].enterLinking('a'));
 
-		pressKey('Escape');
+		pressEscape();
 
 		expect(result.current[0]).toBeNull();
 	});
 
 	it('takes Esc from the frame only while a dish is being linked', () => {
 		const { result } = renderHook(() => useLinkMode(dishes));
-		expect(useEscapeLayer).toHaveBeenLastCalledWith(false);
+		expect(useEscapeLayer).toHaveBeenLastCalledWith(
+			false,
+			expect.any(Function),
+		);
 
 		act(() => result.current[1].enterLinking('a'));
-		expect(useEscapeLayer).toHaveBeenLastCalledWith(true);
+		expect(useEscapeLayer).toHaveBeenLastCalledWith(true, expect.any(Function));
 
 		act(() => result.current[1].exitLinking());
-		expect(useEscapeLayer).toHaveBeenLastCalledWith(false);
-	});
-
-	it('stays in link mode on other keys', () => {
-		const { result } = renderHook(() => useLinkMode(dishes));
-		act(() => result.current[1].enterLinking('a'));
-
-		pressKey('Enter');
-
-		expect(result.current[0]).toBe('a');
+		expect(useEscapeLayer).toHaveBeenLastCalledWith(
+			false,
+			expect.any(Function),
+		);
 	});
 });

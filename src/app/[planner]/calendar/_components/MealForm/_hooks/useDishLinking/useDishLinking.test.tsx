@@ -54,7 +54,10 @@ describe('useDishLinking', () => {
 			expect(result.current.linkingKey).toBe('soup');
 			expect(result.current.linkingDish).toBe(soup);
 			expect(document.activeElement).toBe(search);
-			expect(useEscapeLayer).toHaveBeenLastCalledWith(true);
+			expect(useEscapeLayer).toHaveBeenLastCalledWith(
+				true,
+				expect.any(Function),
+			);
 			search.remove();
 		});
 

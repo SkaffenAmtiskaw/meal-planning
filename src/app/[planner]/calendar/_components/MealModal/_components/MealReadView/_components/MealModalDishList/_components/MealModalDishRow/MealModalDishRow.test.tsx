@@ -13,9 +13,6 @@ vi.mock('#calendar/_components/_utils/dishSource', () => ({
 vi.mock('#calendar/_components/DishLink/DishLink', () => ({
 	DishLink: vi.fn(() => null),
 }));
-vi.mock('#calendar/_components/DishNote/DishNote', () => ({
-	DishNote: vi.fn(() => null),
-}));
 vi.mock('#calendar/_components/DishSourceMark/DishSourceMark', () => ({
 	DishSourceMark: vi.fn(() => null),
 }));
@@ -33,7 +30,7 @@ describe('MealModalDishRow', () => {
 			text: 'Joy of Cooking p. 412',
 		});
 
-		render(<MealModalDishRow dish={dish} plannerId="planner-1" />);
+		render(<MealModalDishRow dish={dish} plannerId="planner-1" note={null} />);
 
 		expect(screen.getByText('Joy of Cooking p. 412')).toBeDefined();
 	});
@@ -42,9 +39,24 @@ describe('MealModalDishRow', () => {
 		vi.mocked(dishSource).mockReturnValue({ kind: 'none' });
 
 		const { container } = render(
-			<MealModalDishRow dish={dish} plannerId="planner-1" />,
+			<MealModalDishRow dish={dish} plannerId="planner-1" note={null} />,
 		);
 
 		expect(container.textContent).toBe('');
+	});
+
+	it('draws the note and action it is given', () => {
+		vi.mocked(dishSource).mockReturnValue({ kind: 'none' });
+
+		const { container } = render(
+			<MealModalDishRow
+				dish={dish}
+				plannerId="planner-1"
+				note="Low and slow."
+				action={<button type="button">Edit note</button>}
+			/>,
+		);
+
+		expect(container.textContent).toBe('Low and slow.Edit note');
 	});
 });

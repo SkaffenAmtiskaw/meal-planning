@@ -223,10 +223,10 @@ describe('addMeal', () => {
 				expect(pushedDish().note).toBe('Extra cheese');
 			});
 
-			it('leaves out dish note when it is empty', async () => {
+			it('leaves out dish note when the dish has none', async () => {
 				await callAddMeal({
 					...validData,
-					dishes: [{ name: 'Pasta', note: '' }],
+					dishes: [{ name: 'Pasta', note: undefined }],
 				});
 
 				expect(pushedDish()).not.toHaveProperty('note');

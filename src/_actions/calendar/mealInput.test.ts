@@ -49,8 +49,21 @@ describe('zAddMealInput', () => {
 		);
 	});
 
-	test('rejects an empty note, which is left out instead', () => {
-		expect(parses({ name: 'Rice', note: '' })).toBe(false);
+	test.each([
+		['an empty note', ''],
+		['a note of only spaces and blank lines', '  \n \t '],
+	])('accepts %s, which comes out as no note', (_, note) => {
+		const result = zAddMealInput.parse(withDish({ name: 'Rice', note }));
+
+		expect(result.dishes[0].note).toBeUndefined();
+	});
+
+	test("trims a note's outer spaces", () => {
+		const result = zAddMealInput.parse(
+			withDish({ name: 'Beans', note: '  Two cans  ' }),
+		);
+
+		expect(result.dishes[0].note).toBe('Two cans');
 	});
 
 	test('rejects an empty description, which is left out instead', () => {

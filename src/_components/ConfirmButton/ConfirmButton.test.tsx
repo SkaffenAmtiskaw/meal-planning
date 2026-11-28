@@ -61,12 +61,36 @@ describe('ConfirmButton', () => {
 	});
 
 	it('calls onSuccess and closes modal on success', async () => {
+		mockOnConfirm.mockResolvedValueOnce({ ok: true, data: undefined });
 		render(<ConfirmButton {...defaultProps} onSuccess={mockOnSuccess} />);
 
 		const { onConfirm } = vi.mocked(ConfirmModal).mock.calls[0][0];
 		await act(async () => {
 			await onConfirm();
 		});
+
+		expect(mockOnSuccess).toHaveBeenCalledOnce();
+		expect(mockClose).toHaveBeenCalledOnce();
+	});
+
+	it('waits for the refreshed page before closing on success', async () => {
+		const run = vi.fn().mockResolvedValue({ ok: true, data: undefined });
+		vi.mocked(useAsyncStatus).mockReturnValueOnce({
+			status: 'loading',
+			error: null,
+			run,
+			reset: vi.fn(),
+		});
+		render(<ConfirmButton {...defaultProps} onSuccess={mockOnSuccess} />);
+
+		const { onConfirm } = vi.mocked(ConfirmModal).mock.calls[0][0];
+		await act(async () => {
+			await onConfirm();
+		});
+
+		expect(mockClose).not.toHaveBeenCalled();
+
+		act(() => run.mock.lastCall?.[1]?.());
 
 		expect(mockOnSuccess).toHaveBeenCalledOnce();
 		expect(mockClose).toHaveBeenCalledOnce();
