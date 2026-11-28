@@ -31,12 +31,12 @@ export const ConfirmButton = ({
 	const { status, error, run, reset } = useAsyncStatus();
 
 	const handleConfirm = useCallback(async () => {
-		const result = await run(onConfirm);
-
-		if (result?.ok) {
+		const result = await run(onConfirm, () => {
 			onSuccess?.();
 			close();
-		} else if (result && !result.ok) {
+		});
+
+		if (result && !result.ok) {
 			onError?.(result.error);
 		}
 	}, [onConfirm, onSuccess, onError, run, close]);

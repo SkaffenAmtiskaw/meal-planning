@@ -10,9 +10,9 @@ type Handlers = {
 };
 
 /**
- * The dish being linked to a saved recipe on desktop, or null. Follows
- * useEditMode's shape. Link mode ends on exit, on Esc, and once the dish is no
- * longer in `dishes`, whatever removed it.
+ * The dish being linked to a saved recipe on desktop, or null. Link mode ends
+ * on exit, on Esc, and once the dish is no longer in `dishes`, whatever
+ * removed it.
  */
 export const useLinkMode = (
 	dishes: ReadonlyArray<{ key: string }>,

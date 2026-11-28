@@ -66,7 +66,7 @@ export const MealModalDishList = ({ meal, plannerId }: Props) => {
 								canWrite &&
 								!editing && (
 									<DishNoteButton
-										hasNote={dish.note !== undefined}
+										hasNote={Boolean(dish.note)}
 										onClick={() => openNote(dish._id)}
 										autoFocus={dish._id === closedDishId}
 									/>

@@ -788,6 +788,7 @@ export const Textarea = React.forwardRef<
 		maxRows?: number;
 		classNames?: Record<string, string>;
 		error?: React.ReactNode;
+		errorProps?: React.HTMLAttributes<HTMLParagraphElement>;
 		'data-testid'?: string;
 	}
 >(
@@ -801,6 +802,7 @@ export const Textarea = React.forwardRef<
 			maxRows,
 			classNames,
 			error,
+			errorProps,
 			'data-testid': testId,
 			...props
 		},
@@ -814,7 +816,7 @@ export const Textarea = React.forwardRef<
 				onChange={onChange ?? (() => {})}
 				{...props}
 			/>
-			{error && <div role="alert">{error}</div>}
+			{error && <p {...errorProps}>{error}</p>}
 		</>
 	),
 );

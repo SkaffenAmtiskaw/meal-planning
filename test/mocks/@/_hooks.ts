@@ -57,21 +57,22 @@ export const useAsyncStatus = vi.fn(() => {
 		fn: () => Promise<ActionResult<T>>,
 		onSuccess?: (data: T) => void,
 	) => {
+		setStatus('loading');
+		setError(null);
 		try {
-			setStatus('loading');
 			const result = await fn();
 			if (result.ok) {
 				setStatus('success');
 				onSuccess?.(result.data);
 			} else {
 				setStatus('error');
-				setError(result.error);
+				setError(result.error || 'An unexpected error occurred');
 			}
 			return result;
-		} catch {
+		} catch (exception) {
 			setStatus('error');
-			setError('An error occurred');
-			return { ok: false, error: 'An error occurred' };
+			setError((exception as Error).message);
+			return undefined;
 		}
 	};
 
@@ -129,7 +130,8 @@ export const useModalLayers = vi.fn(() => ({
 }));
 
 /**
- * A test checks what a layer reports with: expect(useEscapeLayer).toHaveBeenLastCalledWith(true)
+ * A test checks what a layer reports with: expect(useEscapeLayer).toHaveBeenLastCalledWith(true),
+ * or (true, expect.any(Function)) for a layer that passes `onEscape`,
  * and presses Esc by calling the `onEscape` it was given:
  *   act(() => vi.mocked(useEscapeLayer).mock.lastCall?.[1]?.());
  */

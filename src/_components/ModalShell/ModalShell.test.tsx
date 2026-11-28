@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Modal } from '@mantine/core';
 
-import { useModalLayers } from '@/_hooks';
+import { ModalLayersProvider, useModalLayers } from '@/_hooks';
 
 import { ModalShell } from './ModalShell';
 
@@ -38,6 +38,20 @@ describe('ModalShell', () => {
 
 		expect(rootProps()?.closeOnEscape).toBe(true);
 		expect(rootProps()?.closeOnClickOutside).toBe(true);
+	});
+
+	it('lets the layers inside it register their holds', () => {
+		const register = vi.fn();
+		vi.mocked(useModalLayers).mockReturnValueOnce({
+			rootProps: { closeOnEscape: true, closeOnClickOutside: true },
+			register,
+		});
+
+		renderShell();
+
+		expect(vi.mocked(ModalLayersProvider).mock.lastCall?.[0].value).toBe(
+			register,
+		);
 	});
 
 	it('leaves Esc to a layer open inside it, such as a picker or link mode', () => {

@@ -67,6 +67,8 @@ export const DishNoteEditor = ({
 					minRows={3}
 					autoFocus
 					error={error}
+					// Focus stays on Save note, so the reason a save failed is announced as it appears.
+					errorProps={{ role: 'alert' }}
 				/>
 				<Group justify="flex-end" gap="xs">
 					<Button variant="subtle" onClick={cancel} disabled={saving}>

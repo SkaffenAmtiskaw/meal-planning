@@ -41,7 +41,7 @@ export const addMeal = defineMutation({
 				_id: newId(),
 				name: dish.name,
 				...(source ? { source } : {}),
-				...(dish.note ? { note: dish.note } : {}),
+				...(dish.note !== undefined && { note: dish.note }),
 			};
 		});
 

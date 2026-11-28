@@ -52,10 +52,10 @@ describe('zAddMealInput', () => {
 	test.each([
 		['an empty note', ''],
 		['a note of only spaces and blank lines', '  \n \t '],
-	])('accepts %s, which comes out empty', (_, note) => {
+	])('accepts %s, which comes out as no note', (_, note) => {
 		const result = zAddMealInput.parse(withDish({ name: 'Rice', note }));
 
-		expect(result.dishes[0].note).toBe('');
+		expect(result.dishes[0].note).toBeUndefined();
 	});
 
 	test("trims a note's outer spaces", () => {

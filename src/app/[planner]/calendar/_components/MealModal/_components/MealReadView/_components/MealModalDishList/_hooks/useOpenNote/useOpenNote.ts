@@ -10,13 +10,12 @@ type Handlers = {
 type NoteState = { dishId: string | null; open: boolean };
 
 /**
- * The dish whose note is being edited, or null. Follows useEditMode's shape.
- * Opening one dish's note closes any other, and the note closes once its dish
- * is no longer in `dishes`, whatever removed it.
+ * The dish whose note is being edited, or null. Opening one dish's note closes
+ * any other, and the note closes once its dish is no longer in `dishes`,
+ * whatever removed it.
  *
- * The third value is the dish whose note just closed, until another opens. Its
- * button was gone while the note was open, so it takes focus as it comes back,
- * and a keyboard user keeps their place.
+ * The third value is the dish whose note just closed, until another opens, so
+ * focus can go back to where the note was opened.
  */
 export const useOpenNote = (
 	dishes: ReadonlyArray<{ _id: string }>,

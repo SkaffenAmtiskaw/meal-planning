@@ -32,7 +32,9 @@ export const updateDishNote = defineMutation({
 					},
 				},
 			},
-			note ? { $set: { [NOTE_PATH]: note } } : { $unset: { [NOTE_PATH]: '' } },
+			note === undefined
+				? { $unset: { [NOTE_PATH]: '' } }
+				: { $set: { [NOTE_PATH]: note } },
 			{
 				arrayFilters: [
 					{ 'day.meals._id': mealId },
