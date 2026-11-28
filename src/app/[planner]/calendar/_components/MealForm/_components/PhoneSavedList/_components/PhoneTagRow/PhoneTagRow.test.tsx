@@ -1,14 +1,13 @@
 import { act, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { TagChips } from '#calendar/_components/MealForm/_components/TagChips/TagChips';
 import { makeTagFilterOption as option } from '#fixtures/tagFilterOption';
 
 import { PhoneTagRow } from './PhoneTagRow';
 
-import { TagChips } from '../../../TagChips/TagChips';
-
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
-vi.mock('../../../TagChips/TagChips', () => ({
+vi.mock('#calendar/_components/MealForm/_components/TagChips/TagChips', () => ({
 	TagChips: vi.fn(() => <div data-testid="chips" />),
 }));
 

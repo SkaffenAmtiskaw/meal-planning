@@ -11,11 +11,11 @@ import {
 
 import clsx from 'clsx';
 
+import { usePlannerSavedItems } from '#calendar/_hooks/usePlannerSavedItems';
 import { useFocusOnExpand, useIsMobile } from '@/_hooks';
 
 import classes from './DishRow.module.css';
 
-import { usePlannerSavedItems } from '../../../../_hooks/usePlannerSavedItems';
 import { useDish } from '../../_hooks/useDish';
 import { useDishLinkingContext } from '../../_hooks/useDishLinking';
 import { DeleteDishButton } from '../DeleteDishButton/DeleteDishButton';

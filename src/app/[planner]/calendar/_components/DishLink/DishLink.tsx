@@ -4,14 +4,18 @@ import { Anchor, Text, VisuallyHidden } from '@mantine/core';
 
 import { LinkAnchor } from '@/_components';
 
+import classes from './DishLink.module.css';
+
 import type { ResolvedDish } from '../../_utils/types';
-import { isSavedSource, isUrlSource } from '../_utils/dishSource';
+import { dishSource } from '../_utils/dishSource';
+import { opensInNewTab } from '../_utils/opensInNewTab';
 
 interface DishLinkProps {
 	dish: ResolvedDish;
 	plannerId: string;
 	tabIndex?: number;
-	size?: 'xs' | 'sm';
+	size?: 'xs' | 'sm' | 'md';
+	fw?: number;
 }
 
 export function DishLink({
@@ -19,15 +23,28 @@ export function DishLink({
 	plannerId,
 	tabIndex,
 	size = 'xs',
+	fw,
 }: DishLinkProps): ReactElement {
-	if (isUrlSource(dish.source)) {
+	const source = dishSource(dish, plannerId);
+
+	if (source.kind === 'none' || !source.link) {
+		return (
+			<Text size={size} fw={fw}>
+				{dish.name}
+			</Text>
+		);
+	}
+
+	if (opensInNewTab(source)) {
 		return (
 			<Anchor
-				href={dish.source.url}
+				href={source.link.href}
 				target="_blank"
 				rel="noreferrer"
 				size={size}
+				fw={fw}
 				tabIndex={tabIndex}
+				className={classes.link}
 			>
 				{dish.name}
 				<VisuallyHidden> (opens in a new tab)</VisuallyHidden>
@@ -35,17 +52,15 @@ export function DishLink({
 		);
 	}
 
-	if (isSavedSource(dish.source)) {
-		return (
-			<LinkAnchor
-				href={`/${plannerId}/recipes/${dish.source._id}`}
-				size={size}
-				tabIndex={tabIndex}
-			>
-				{dish.name}
-			</LinkAnchor>
-		);
-	}
-
-	return <Text size={size}>{dish.name}</Text>;
+	return (
+		<LinkAnchor
+			href={source.link.href}
+			size={size}
+			fw={fw}
+			tabIndex={tabIndex}
+			className={classes.link}
+		>
+			{dish.name}
+		</LinkAnchor>
+	);
 }

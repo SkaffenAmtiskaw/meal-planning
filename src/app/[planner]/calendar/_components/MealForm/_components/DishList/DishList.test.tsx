@@ -1,22 +1,20 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { Group } from '@mantine/core';
-
+import { useMealDishes } from '#calendar/_components/_hooks/useMealForm';
+import { DishesHeading } from '#calendar/_components/DishesHeading/DishesHeading';
 import { makeDishValues, makeMealDishes } from '#fixtures/dish';
 import { useIsMobile } from '@/_hooks';
 
 import { DishList } from './DishList';
 
-import { useMealDishes } from '../../../_hooks/useMealForm';
 import { DishProvider } from '../../_hooks/useDish';
-import { formatDishCount } from '../../_utils/formatDishCount';
 import { DishRow } from '../DishRow/DishRow';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 vi.mock(
-	'../../../_hooks/useMealForm',
+	'#calendar/_components/_hooks/useMealForm',
 	async () =>
 		await import(
 			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealForm'
@@ -29,8 +27,8 @@ vi.mock(
 			'#mocks/@app/[planner]/calendar/_components/MealForm/_hooks/useDish'
 		),
 );
-vi.mock('../../_utils/formatDishCount', () => ({
-	formatDishCount: vi.fn(() => '1 dish'),
+vi.mock('#calendar/_components/DishesHeading/DishesHeading', () => ({
+	DishesHeading: vi.fn(() => null),
 }));
 vi.mock('../DishRow/DishRow', () => ({
 	DishRow: vi.fn(() => null),
@@ -93,7 +91,7 @@ describe('DishList', () => {
 		withDishes();
 		render(<DishList onAddDish={onAddDish} />);
 
-		expect(vi.mocked(Group)).toHaveBeenLastCalledWith(
+		expect(vi.mocked(DishesHeading)).toHaveBeenLastCalledWith(
 			expect.objectContaining({ justify }),
 			undefined,
 		);
@@ -103,6 +101,9 @@ describe('DishList', () => {
 		withDishes([soup, bread], 1);
 		render(<DishList onAddDish={onAddDish} />);
 
-		expect(vi.mocked(formatDishCount)).toHaveBeenLastCalledWith(1);
+		expect(vi.mocked(DishesHeading)).toHaveBeenLastCalledWith(
+			expect.objectContaining({ count: 1 }),
+			undefined,
+		);
 	});
 });

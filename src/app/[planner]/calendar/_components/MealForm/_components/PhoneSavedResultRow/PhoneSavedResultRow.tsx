@@ -2,10 +2,10 @@
 
 import { Button, Group, Text } from '@mantine/core';
 
+import { DishSourceMark } from '#calendar/_components/DishSourceMark/DishSourceMark';
 import type { SavedItem } from '@/_actions/library/types';
 
 import { SavedItemSummary } from '../SavedItemSummary/SavedItemSummary';
-import { SourceMark } from '../SourceMark/SourceMark';
 
 type Props = {
 	item: SavedItem;
@@ -20,7 +20,7 @@ type Props = {
  */
 export const PhoneSavedResultRow = ({ item, added, onUse }: Props) => (
 	<Group wrap="nowrap" gap="sm" py="xs" data-testid="phone-saved-result">
-		<SourceMark kind="saved" />
+		<DishSourceMark kind="saved" />
 		<Group justify="space-between" wrap="nowrap" gap="sm" flex={1} miw={0}>
 			<SavedItemSummary item={item} />
 			{added ? (

@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
 import { describe, it } from 'vitest';
 
-import { SourceMark } from './SourceMark';
+import { DishSourceMark } from './DishSourceMark';
 
-describe('SourceMark', () => {
+describe('DishSourceMark', () => {
 	it('renders (coverage only, no logic)', () => {
-		render(<SourceMark kind="saved" />);
+		render(<DishSourceMark kind="saved" />);
 	});
 });

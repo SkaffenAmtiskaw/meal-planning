@@ -3,12 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useDisclosure } from '@mantine/hooks';
 
+import { useMealDishes } from '#calendar/_components/_hooks/useMealForm';
 import { makeDish, makeDishValues, makeMealDishes } from '#fixtures/dish';
 import { ConfirmModal } from '@/_components';
 
 import { DeleteDishButton } from './DeleteDishButton';
 
-import { useMealDishes } from '../../../_hooks/useMealForm';
 import { useDish } from '../../_hooks/useDish';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
@@ -17,7 +17,7 @@ vi.mock('@/_components', () => ({
 	ConfirmModal: vi.fn(() => null),
 }));
 vi.mock(
-	'../../../_hooks/useMealForm',
+	'#calendar/_components/_hooks/useMealForm',
 	async () =>
 		await import(
 			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealForm'

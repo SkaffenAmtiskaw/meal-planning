@@ -4,6 +4,7 @@ import { Text } from '@mantine/core';
 
 import type { DateTime } from 'luxon';
 
+import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
 import { formatDate } from '@/_utils/formatDate';
 
 import { AddMealForDayButton } from './AddMealForDayButton';
@@ -11,7 +12,6 @@ import { PhoneDayFrame } from './PhoneDayFrame';
 import { PhoneDayHeader } from './PhoneDayHeader';
 import { PhoneDayLabel } from './PhoneDayLabel';
 
-import { useDayMeals } from '../../../_hooks/useCalendarMeals';
 import { MealCard } from '../../Calendar/MealCard/MealCard';
 
 interface PhoneDaySectionProps {

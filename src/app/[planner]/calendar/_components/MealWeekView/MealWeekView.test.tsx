@@ -101,7 +101,7 @@ describe('MealWeekView', () => {
 		expect(mealCards[0].getAttribute('data-planner-id')).toBe('planner-1');
 	});
 
-	it('opens the meal detail modal with the meal id when WeekView onMealClick fires', () => {
+	it('opens the meal modal with the meal id when WeekView onMealClick fires', () => {
 		vi.mocked(useCalendarMeals).mockReturnValue(mockCalendarMeals);
 
 		render(<MealWeekView plannerId="planner-1" />);
@@ -109,10 +109,10 @@ describe('MealWeekView', () => {
 		fireEvent.click(screen.getByTestId('week-view-meal-meal-1'));
 
 		expect(open).toHaveBeenCalledTimes(1);
-		expect(open).toHaveBeenCalledWith('meal_detail', { mealId: 'meal-1' });
+		expect(open).toHaveBeenCalledWith('meal', { mealId: 'meal-1' });
 	});
 
-	it('opens the meal detail modal with the meal id when WeekMealCard is clicked', () => {
+	it('opens the meal modal with the meal id when WeekMealCard is clicked', () => {
 		vi.mocked(useCalendarMeals).mockReturnValue(mockCalendarMeals);
 
 		render(<MealWeekView plannerId="planner-1" />);
@@ -120,7 +120,7 @@ describe('MealWeekView', () => {
 		fireEvent.click(screen.getByTestId('week-meal-card'));
 
 		expect(open).toHaveBeenCalledTimes(1);
-		expect(open).toHaveBeenCalledWith('meal_detail', { mealId: 'meal-1' });
+		expect(open).toHaveBeenCalledWith('meal', { mealId: 'meal-1' });
 	});
 
 	it('passes tabIndex and ref to WeekMealCard via renderMeal', () => {
@@ -162,22 +162,5 @@ describe('MealWeekView', () => {
 		);
 
 		expect(result).toBeNull();
-	});
-
-	it('opens no modal when WeekView fires onMealClick with an unknown meal id', () => {
-		vi.mocked(useCalendarMeals).mockReturnValue(mockCalendarMeals);
-
-		render(<MealWeekView plannerId="planner-1" />);
-
-		const weekViewCall = vi.mocked(WeekView).mock.calls[0][0];
-		expect(weekViewCall.onMealClick).toBeDefined();
-
-		weekViewCall.onMealClick?.({
-			id: 'non-existent',
-			date: '2024-01-15',
-			name: 'Missing',
-		});
-
-		expect(open).not.toHaveBeenCalled();
 	});
 });

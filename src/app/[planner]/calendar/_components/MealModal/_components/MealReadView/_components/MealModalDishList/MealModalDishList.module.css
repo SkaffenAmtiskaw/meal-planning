@@ -1,0 +1,4 @@
+/* Mantine has no prop for a line above each list item. */
+.rows > * {
+	border-top: 1px solid var(--mantine-color-chalk-2);
+}

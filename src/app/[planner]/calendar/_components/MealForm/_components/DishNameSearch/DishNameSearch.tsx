@@ -4,7 +4,8 @@ import { useEffect, useRef } from 'react';
 
 import { TextInput } from '@mantine/core';
 
-import { useMealDishes } from '../../../_hooks/useMealForm';
+import { useMealDishes } from '#calendar/_components/_hooks/useMealForm';
+
 import { useDish } from '../../_hooks/useDish';
 import { useDishLinkingContext } from '../../_hooks/useDishLinking';
 

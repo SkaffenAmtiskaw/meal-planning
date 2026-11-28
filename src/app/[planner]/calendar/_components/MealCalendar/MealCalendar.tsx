@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo } from 'react';
+import { useCallback } from 'react';
 
 import { MonthMealCard } from './MonthMealCard';
 
@@ -13,20 +13,14 @@ export function MealCalendar() {
 	const { open } = useCalendarModal();
 	const meals = useCalendarMeals();
 
-	const mealIds = useMemo(() => new Set(meals.map((meal) => meal.id)), [meals]);
-
 	const openMeal = useCallback(
-		(mealId: string) => open('meal_detail', { mealId }),
+		(mealId: string) => open('meal', { mealId }),
 		[open],
 	);
 
 	const handleMealClick = useCallback(
-		(meal: MonthGridMeal) => {
-			if (mealIds.has(meal.id)) {
-				openMeal(meal.id);
-			}
-		},
-		[mealIds, openMeal],
+		(meal: MonthGridMeal) => openMeal(meal.id),
+		[openMeal],
 	);
 
 	const renderMeal = useCallback(
@@ -34,8 +28,6 @@ export function MealCalendar() {
 			meal: MonthGridMeal,
 			props: Parameters<NonNullable<MonthGridProps['renderMeal']>>[1],
 		) => {
-			if (!mealIds.has(meal.id)) return null;
-
 			return (
 				<MonthMealCard
 					meal={meal}
@@ -45,7 +37,7 @@ export function MealCalendar() {
 				/>
 			);
 		},
-		[mealIds, openMeal],
+		[openMeal],
 	);
 
 	return (

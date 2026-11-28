@@ -1,6 +1,8 @@
 import { act, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { DishValues } from '#calendar/_components/_hooks/useMealForm';
+import { usePlannerSavedItems } from '#calendar/_hooks/usePlannerSavedItems';
 import { makeDishValues } from '#fixtures/dish';
 import { makeTagFilterOption } from '#fixtures/tagFilterOption';
 import { listHighlightHandlers } from '#mocks/@/_hooks';
@@ -9,8 +11,6 @@ import { useListHighlight } from '@/_hooks';
 
 import { SavedRecipesColumn } from './SavedRecipesColumn';
 
-import { usePlannerSavedItems } from '../../../../_hooks/usePlannerSavedItems';
-import type { DishValues } from '../../../_hooks/useMealForm';
 import { useSavedItemCriteria } from '../../_hooks/useSavedItemCriteria';
 import { narrowSavedItems } from '../../_utils/narrowSavedItems';
 import { savedItemAction } from '../../_utils/savedItemAction';
@@ -22,7 +22,7 @@ import { TagFilter } from '../TagFilter/TagFilter';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock(
-	'../../../../_hooks/usePlannerSavedItems',
+	'#calendar/_hooks/usePlannerSavedItems',
 	async () =>
 		await import('#mocks/@app/[planner]/calendar/_hooks/usePlannerSavedItems'),
 );
@@ -38,7 +38,7 @@ vi.mock('../../_utils/narrowSavedItems', () => ({
 vi.mock('../TagFilter/TagFilter', () => ({
 	TagFilter: vi.fn(() => <div data-testid="tags" />),
 }));
-vi.mock('../SectionLabel/SectionLabel', () => ({
+vi.mock('@/_components', () => ({
 	SectionLabel: vi.fn(() => <div data-testid="label" />),
 }));
 vi.mock('../SavedSearchInput/SavedSearchInput', () => ({

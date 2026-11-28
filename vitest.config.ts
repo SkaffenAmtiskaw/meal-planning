@@ -8,6 +8,7 @@ export default defineConfig({
     alias: [
       { find: '@/env', replacement: new URL('./test/mocks/env.ts', import.meta.url).pathname },
       { find: '@', replacement: resolve(__dirname, './src') },
+      { find: '#calendar', replacement: resolve(__dirname, './src/app/[planner]/calendar') },
       { find: '#test', replacement: resolve(__dirname, './test/index.ts') },
     ],
   },

@@ -2,13 +2,14 @@
 
 import { Button, Group, Paper, Stack, Text, TextInput } from '@mantine/core';
 
-import { usePlannerSavedItems } from '../../../../_hooks/usePlannerSavedItems';
-import { useMealDishes } from '../../../_hooks/useMealForm';
+import { useMealDishes } from '#calendar/_components/_hooks/useMealForm';
+import { DishSourceMark } from '#calendar/_components/DishSourceMark/DishSourceMark';
+import { usePlannerSavedItems } from '#calendar/_hooks/usePlannerSavedItems';
+import { SectionLabel } from '@/_components';
+
 import { useDish } from '../../_hooks/useDish';
 import { useDishLinkingContext } from '../../_hooks/useDishLinking';
 import { savedItemName } from '../../_utils/savedItemName';
-import { SectionLabel } from '../SectionLabel/SectionLabel';
-import { SourceMark } from '../SourceMark/SourceMark';
 
 /**
  * The RECIPE part of a dish's panel. With a saved recipe linked, its name with
@@ -30,7 +31,7 @@ export const DishRecipeSection = () => {
 				<>
 					<Paper withBorder px="sm" py={8}>
 						<Group gap="xs" wrap="nowrap">
-							<SourceMark kind="saved" />
+							<DishSourceMark kind="saved" />
 							<Text size="sm">{savedItemName(savedItems, source.savedId)}</Text>
 						</Group>
 					</Paper>

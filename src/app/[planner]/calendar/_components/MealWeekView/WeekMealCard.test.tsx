@@ -68,7 +68,11 @@ describe('WeekMealCard', () => {
 					name: 'Soup',
 					source: { url: 'https://example.com/soup' },
 				},
-				{ _id: 'dish-2', name: 'Pasta', source: { _id: 'recipe-1' } },
+				{
+					_id: 'dish-2',
+					name: 'Pasta',
+					source: { saved: { _id: 'recipe-1' } },
+				},
 			],
 		};
 		render(<WeekMealCard meal={meal} plannerId="planner-1" />);

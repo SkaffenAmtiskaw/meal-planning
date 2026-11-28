@@ -4,11 +4,10 @@ import type { ReactNode } from 'react';
 
 import { Box, Paper, ScrollArea, Stack } from '@mantine/core';
 
+import { SectionLabel } from '@/_components';
 import { useIsMobile } from '@/_hooks';
 
 import classes from './MealFormLayout.module.css';
-
-import { SectionLabel } from '../SectionLabel/SectionLabel';
 
 type Props = {
 	alert: ReactNode;

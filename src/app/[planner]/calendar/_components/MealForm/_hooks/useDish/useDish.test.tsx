@@ -3,18 +3,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ReactNode } from 'react';
 
+import {
+	isNamelessDish,
+	useMealFormContext,
+} from '#calendar/_components/_hooks/useMealForm';
 import { makeDishValues } from '#fixtures/dish';
 
 import { DishProvider } from './DishProvider';
 import { useDish } from './useDish';
 
-import {
-	isNamelessDish,
-	useMealFormContext,
-} from '../../../_hooks/useMealForm';
-
 vi.mock(
-	'../../../_hooks/useMealForm',
+	'#calendar/_components/_hooks/useMealForm',
 	async () =>
 		await import(
 			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealForm'

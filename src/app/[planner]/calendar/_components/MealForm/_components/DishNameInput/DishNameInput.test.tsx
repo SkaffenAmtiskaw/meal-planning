@@ -3,16 +3,16 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { TextInput } from '@mantine/core';
 
+import { useMealFormContext } from '#calendar/_components/_hooks/useMealForm';
 import { makeDish } from '#fixtures/dish';
 
 import { DishNameInput } from './DishNameInput';
 
-import { useMealFormContext } from '../../../_hooks/useMealForm';
 import { useDish } from '../../_hooks/useDish';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock(
-	'../../../_hooks/useMealForm',
+	'#calendar/_components/_hooks/useMealForm',
 	async () =>
 		await import(
 			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealForm'

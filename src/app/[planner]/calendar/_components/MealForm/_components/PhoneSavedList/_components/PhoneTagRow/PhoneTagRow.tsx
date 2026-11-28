@@ -4,8 +4,8 @@ import { useState } from 'react';
 
 import { Group, ScrollArea } from '@mantine/core';
 
-import type { TagFilterOption } from '../../../../_utils/types';
-import { TagChips } from '../../../TagChips/TagChips';
+import { TagChips } from '#calendar/_components/MealForm/_components/TagChips/TagChips';
+import type { TagFilterOption } from '#calendar/_components/MealForm/_utils/types';
 
 type Props = {
 	// The chips in order, as rankTagOptions gives them.

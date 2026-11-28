@@ -1,21 +1,21 @@
 'use client';
 
-import { Button, Modal, Stack } from '@mantine/core';
-
-import { addMeal } from '@/_actions/calendar';
-import type { MealInput } from '@/_actions/calendar/types';
-import { useIsMobile, useSnackbar } from '@/_hooks';
-import { formatDate } from '@/_utils/formatDate';
-
-import classes from './AddMealModalContent.module.css';
+import { Button, Modal } from '@mantine/core';
 
 import {
 	MealFormProvider,
 	newMealValues,
 	useMealForm,
-} from '../../../_hooks/useMealForm';
-import { MealDateSubtitle } from '../../../MealDateSubtitle/MealDateSubtitle';
-import { MealForm } from '../../../MealForm';
+} from '#calendar/_components/_hooks/useMealForm';
+import { MealDate } from '#calendar/_components/MealDate/MealDate';
+import { MealForm } from '#calendar/_components/MealForm';
+import { addMeal } from '@/_actions/calendar';
+import type { MealInput } from '@/_actions/calendar/types';
+import { ModalShellHeader } from '@/_components';
+import { useIsMobile, useSnackbar } from '@/_hooks';
+import { formatDate } from '@/_utils/formatDate';
+
+import classes from './AddMealModalContent.module.css';
 
 type Props = {
 	initialDate?: string;
@@ -43,38 +43,27 @@ export function AddMealModalContent({ initialDate, plannerId, close }: Props) {
 
 	return (
 		<MealFormProvider form={form}>
-			<Modal.Content className={classes.content}>
-				{isMobile ? (
-					<Modal.Header className={classes.phoneHeader}>
-						<Button
-							variant="subtle"
-							px={0}
-							justify="flex-start"
-							onClick={close}
-						>
-							Cancel
-						</Button>
-						<Modal.Title fw={700}>Add Meal</Modal.Title>
-					</Modal.Header>
-				) : (
-					<Modal.Header>
-						<Stack gap={0}>
-							<Modal.Title fw={700} fz="xl">
-								Add Meal
-							</Modal.Title>
-							<MealDateSubtitle date={form.values.date} />
-						</Stack>
-						<Modal.CloseButton aria-label="Close" />
-					</Modal.Header>
-				)}
-				<Modal.Body className={classes.body} p={0}>
-					<MealForm
-						save={(input) => addMeal({ plannerId, ...input })}
-						onSuccess={handleSuccess}
-						onCancel={close}
-					/>
-				</Modal.Body>
-			</Modal.Content>
+			{isMobile ? (
+				<Modal.Header className={classes.phoneHeader}>
+					<Button variant="subtle" px={0} justify="flex-start" onClick={close}>
+						Cancel
+					</Button>
+					<Modal.Title fw={700}>Add Meal</Modal.Title>
+				</Modal.Header>
+			) : (
+				<ModalShellHeader
+					title="Add Meal"
+					below={<MealDate date={form.values.date} />}
+					onClose={close}
+				/>
+			)}
+			<Modal.Body className={classes.body} p={0}>
+				<MealForm
+					save={(input) => addMeal({ plannerId, ...input })}
+					onSuccess={handleSuccess}
+					onCancel={close}
+				/>
+			</Modal.Body>
 		</MealFormProvider>
 	);
 }

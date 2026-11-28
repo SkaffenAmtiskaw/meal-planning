@@ -2,7 +2,8 @@
 
 import { TextInput } from '@mantine/core';
 
-import { useMealFormContext } from '../../../_hooks/useMealForm';
+import { useMealFormContext } from '#calendar/_components/_hooks/useMealForm';
+
 import { useDish } from '../../_hooks/useDish';
 
 /**

@@ -11,6 +11,12 @@ describe('formatDate', () => {
 		);
 	});
 
+	it('formats weekdayMonthDayYear as the full weekday, month, day and year', () => {
+		expect(formatDate('2027-01-08', 'weekdayMonthDayYear')).toBe(
+			'Friday, January 8, 2027',
+		);
+	});
+
 	it('formats shortWeekdayNumericDate as the short weekday and numeric month/day', () => {
 		expect(formatDate('2024-10-27', 'shortWeekdayNumericDate')).toBe(
 			'Sun 10/27',

@@ -22,7 +22,7 @@ vi.mock('@/_components', () => ({
 }));
 
 vi.mock(
-	'../../../../_hooks/useCalendarMeals',
+	'#calendar/_hooks/useCalendarMeals',
 	async () =>
 		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarMeals'),
 );

@@ -102,7 +102,7 @@ describe('MealCalendar', () => {
 		);
 	});
 
-	it('opens the meal detail modal with the meal id when a card is clicked', () => {
+	it('opens the meal modal with the meal id when a card is clicked', () => {
 		vi.mocked(useCalendarMeals).mockReturnValue(mockCalendarMeals);
 
 		render(<MealCalendar />);
@@ -110,31 +110,10 @@ describe('MealCalendar', () => {
 		fireEvent.click(screen.getByTestId('month-meal-card'));
 
 		expect(open).toHaveBeenCalledTimes(1);
-		expect(open).toHaveBeenCalledWith('meal_detail', { mealId: 'meal-1' });
+		expect(open).toHaveBeenCalledWith('meal', { mealId: 'meal-1' });
 	});
 
-	it('returns null when renderMeal is called with a missing meal id', () => {
-		vi.mocked(useCalendarMeals).mockReturnValue(mockCalendarMeals);
-		render(<MealCalendar />);
-
-		// Extract renderMeal from the MonthGrid mock call
-		const monthGridCall = vi.mocked(MonthGrid).mock.calls[0][0];
-		expect(monthGridCall.renderMeal).toBeDefined();
-
-		// Call renderMeal with a meal ID that doesn't exist in mealMap
-		const result = monthGridCall.renderMeal?.(
-			{
-				id: 'non-existent',
-				date: '2024-01-15',
-				name: 'Missing',
-			},
-			{ tabIndex: -1, ref: vi.fn() },
-		);
-
-		expect(result).toBeNull();
-	});
-
-	it('opens the meal detail modal with the meal id when MonthGrid onMealClick fires', () => {
+	it('opens the meal modal with the meal id when MonthGrid onMealClick fires', () => {
 		vi.mocked(useCalendarMeals).mockReturnValue(mockCalendarMeals);
 
 		render(<MealCalendar />);
@@ -148,21 +127,6 @@ describe('MealCalendar', () => {
 		monthGridCall.onMealClick?.(monthGridMeal);
 
 		expect(open).toHaveBeenCalledTimes(1);
-		expect(open).toHaveBeenCalledWith('meal_detail', { mealId: 'meal-1' });
-	});
-
-	it('opens no modal when MonthGrid onMealClick fires for a missing meal', () => {
-		vi.mocked(useCalendarMeals).mockReturnValue(mockCalendarMeals);
-
-		render(<MealCalendar />);
-
-		const monthGridCall = vi.mocked(MonthGrid).mock.calls[0][0];
-		monthGridCall.onMealClick?.({
-			id: 'non-existent',
-			date: '2024-01-15',
-			name: 'Missing',
-		});
-
-		expect(open).not.toHaveBeenCalled();
+		expect(open).toHaveBeenCalledWith('meal', { mealId: 'meal-1' });
 	});
 });
