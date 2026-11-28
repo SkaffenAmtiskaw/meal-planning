@@ -31,6 +31,7 @@
 	flex: 1 1 140px;
 }
 
+/* Meal name takes twice Date's share of the line, which needs a flex basis Mantine props can't set. */
 .name {
 	flex: 2 1 180px;
 }

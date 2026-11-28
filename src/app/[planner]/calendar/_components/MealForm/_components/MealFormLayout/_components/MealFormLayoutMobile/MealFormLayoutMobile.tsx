@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { Box, Paper, ScrollArea, Stack } from '@mantine/core';
+import { Paper, ScrollArea, Stack } from '@mantine/core';
 
 import classes from './MealFormLayoutMobile.module.css';
 
@@ -15,10 +15,10 @@ export const MealFormLayoutMobile = ({ alert, meal, dishes }: Props) => (
 	<ScrollArea className={classes.fill} bg="chalk.0">
 		<Stack gap="md" p="md">
 			{alert}
-			<Paper withBorder p="md" data-testid="meal-column">
+			<Paper withBorder p="md">
 				{meal}
 			</Paper>
-			<Box data-testid="dishes-column">{dishes}</Box>
+			{dishes}
 		</Stack>
 	</ScrollArea>
 );

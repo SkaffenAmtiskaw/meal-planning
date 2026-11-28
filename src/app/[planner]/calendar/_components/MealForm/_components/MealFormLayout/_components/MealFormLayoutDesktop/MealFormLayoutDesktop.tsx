@@ -31,27 +31,16 @@ export const MealFormLayoutDesktop = ({
 		>
 			<Box className={classes.regions}>
 				<Box className={classes.alert}>{alert}</Box>
-				<Stack
-					className={classes.meal}
-					bg="chalk.0"
-					gap="sm"
-					p="lg"
-					data-testid="meal-column"
-				>
+				<Stack className={classes.meal} bg="chalk.0" gap="sm" p="lg">
 					<SectionLabel>Meal</SectionLabel>
 					{meal}
 				</Stack>
-				<ScrollArea className={classes.dishes} data-testid="dishes-column">
+				<ScrollArea className={classes.dishes}>
 					<Box p="lg">{dishes}</Box>
 				</ScrollArea>
 			</Box>
 		</ScrollArea>
-		<Stack
-			className={classes.saved}
-			bg="chalk.0"
-			p="lg"
-			data-testid="saved-column"
-		>
+		<Stack className={classes.saved} bg="chalk.0" p="lg">
 			{saved}
 		</Stack>
 	</Box>

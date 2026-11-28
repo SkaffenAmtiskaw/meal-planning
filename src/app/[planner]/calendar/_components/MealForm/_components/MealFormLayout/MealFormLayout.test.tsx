@@ -1,44 +1,41 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { expectInDomOrder } from '#test';
 import { useIsMobile } from '@/_hooks';
 
 import { MealFormLayout } from './MealFormLayout';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
+vi.mock('./_components/MealFormLayoutDesktop/MealFormLayoutDesktop', () => ({
+	MealFormLayoutDesktop: vi.fn(() => <div data-testid="desktop" />),
+}));
+vi.mock('./_components/MealFormLayoutMobile/MealFormLayoutMobile', () => ({
+	MealFormLayoutMobile: vi.fn(() => <div data-testid="mobile" />),
+}));
 
 const parts = {
-	alert: <div data-testid="alert" />,
-	meal: <div data-testid="meal" />,
-	dishes: <div data-testid="dishes" />,
-	saved: <div data-testid="saved" />,
-	footer: <div data-testid="footer-content" />,
-};
-
-// The DOM order is the Tab order, so the footer must come after the layout above it.
-const expectBefore = (firstId: string, secondId: string) => {
-	expect(
-		screen
-			.getByTestId(firstId)
-			.compareDocumentPosition(screen.getByTestId(secondId)) &
-			Node.DOCUMENT_POSITION_FOLLOWING,
-	).toBeTruthy();
+	alert: null,
+	meal: null,
+	dishes: null,
+	saved: null,
+	footer: null,
 };
 
 describe('MealFormLayout', () => {
-	it('shows the desktop layout, with its Saved recipes column, above the footer', () => {
+	it('shows the desktop layout above the footer', () => {
 		render(<MealFormLayout {...parts} />);
 
-		expect(screen.getByTestId('saved-column')).toBeDefined();
-		expectBefore('saved-column', 'footer');
+		expect(screen.queryByTestId('mobile')).toBeNull();
+		expectInDomOrder(['desktop', 'footer']);
 	});
 
-	it('shows the phone layout, with no Saved recipes column, above the footer', () => {
+	it('shows the phone layout above the footer', () => {
 		vi.mocked(useIsMobile).mockReturnValueOnce(true);
 		render(<MealFormLayout {...parts} />);
 
-		expect(screen.queryByTestId('saved-column')).toBeNull();
-		expectBefore('dishes-column', 'footer');
+		expect(screen.queryByTestId('desktop')).toBeNull();
+		expectInDomOrder(['mobile', 'footer']);
 	});
 });

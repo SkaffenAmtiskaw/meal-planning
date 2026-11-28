@@ -174,22 +174,6 @@ describe('DishRow', () => {
 		expect(screen.queryByText('Name this dish, or delete it.')).not.toBeNull();
 	});
 
-	it("shows no phone list for another dish's open list", () => {
-		vi.mocked(useIsMobile).mockReturnValue(true);
-		vi.mocked(usePlannerSavedItems).mockReturnValue([
-			{ _id: 'oats', name: 'Overnight Oats', kind: 'recipe', tags: [] },
-		]);
-		withDish();
-		vi.mocked(useDishLinkingContext).mockReturnValue(
-			makeDishLinking({ openDishList: { key: 'bread', id: 1 } }),
-		);
-		render(<DishRow canDelete />);
-
-		expect(phoneList()).toBeNull();
-		vi.mocked(useIsMobile).mockReturnValue(false);
-		vi.mocked(usePlannerSavedItems).mockReturnValue([]);
-	});
-
 	it('shows no error on a dish that has a name or is blank', () => {
 		render(<DishRow canDelete />);
 
@@ -268,6 +252,19 @@ describe('DishRow', () => {
 
 			expect(phoneList()).not.toBeNull();
 			expect(phoneList()).not.toBe(first);
+		});
+
+		it("shows no phone list for another dish's open list", () => {
+			vi.mocked(usePlannerSavedItems).mockReturnValue([
+				{ _id: 'oats', name: 'Overnight Oats', kind: 'recipe', tags: [] },
+			]);
+			withDish();
+			vi.mocked(useDishLinkingContext).mockReturnValue(
+				makeDishLinking({ openDishList: { key: 'bread', id: 1 } }),
+			);
+			render(<DishRow canDelete />);
+
+			expect(phoneList()).toBeNull();
 		});
 	});
 

@@ -6,6 +6,7 @@ import { usePlannerSavedItems } from '#calendar/_hooks/usePlannerSavedItems';
 import { makeDishValues } from '#fixtures/dish';
 import { makeTagFilterOption } from '#fixtures/tagFilterOption';
 import { listHighlightHandlers } from '#mocks/@/_hooks';
+import { expectInDomOrder } from '#test';
 import type { SavedItem } from '@/_actions/library/types';
 import { useListHighlight } from '@/_hooks';
 
@@ -127,15 +128,7 @@ describe('SavedRecipesColumn', () => {
 	it('orders the column its label, the banner, the search, the tags, the key hint, then the results', () => {
 		renderColumn(soup);
 
-		const nodes = ['label', 'banner', 'search', 'tags', 'hint', 'results'].map(
-			(id) => screen.getByTestId(id),
-		);
-		for (let i = 1; i < nodes.length; i++) {
-			expect(
-				nodes[i - 1].compareDocumentPosition(nodes[i]) &
-					Node.DOCUMENT_POSITION_FOLLOWING,
-			).toBeTruthy();
-		}
+		expectInDomOrder(['label', 'banner', 'search', 'tags', 'hint', 'results']);
 	});
 
 	it("lists the planner's saved recipes narrowed by what it holds, with the chips counted over them", () => {
