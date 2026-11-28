@@ -61,6 +61,7 @@ describe('ConfirmButton', () => {
 	});
 
 	it('calls onSuccess and closes modal on success', async () => {
+		mockOnConfirm.mockResolvedValueOnce({ ok: true, data: undefined });
 		render(<ConfirmButton {...defaultProps} onSuccess={mockOnSuccess} />);
 
 		const { onConfirm } = vi.mocked(ConfirmModal).mock.calls[0][0];

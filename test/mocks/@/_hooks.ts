@@ -24,6 +24,7 @@ import type {
 } from '@/_hooks/useScrollItems';
 import type { UseSwipeOptions } from '@/_hooks/useSwipe';
 import type { ViewerDay } from '@/_hooks/useTimeZone';
+import type { ActionResult } from '@/_utils/actionResult';
 import { type DateStyle, formatDate } from '@/_utils/formatDate';
 
 const idle: Status = 'idle';
@@ -52,16 +53,25 @@ export const useAsyncStatus = vi.fn(() => {
 	const [status, setStatus] = useState<AsyncStatus>('idle');
 	const [error, setError] = useState<string | null>(null);
 
-	const run = async (fn: () => Promise<unknown>) => {
+	const run = async <T>(
+		fn: () => Promise<ActionResult<T>>,
+		onSuccess?: (data: T) => void,
+	) => {
 		try {
 			setStatus('loading');
-			await fn();
-			setStatus('success');
-			return { ok: true };
+			const result = await fn();
+			if (result.ok) {
+				setStatus('success');
+				onSuccess?.(result.data);
+			} else {
+				setStatus('error');
+				setError(result.error);
+			}
+			return result;
 		} catch {
 			setStatus('error');
 			setError('An error occurred');
-			return { ok: false };
+			return { ok: false, error: 'An error occurred' };
 		}
 	};
 
@@ -107,18 +117,30 @@ export const useAsyncButton = vi.fn(() => {
 });
 
 /**
- * No layer open by default. A test of a frame with one open sets:
- *   vi.mocked(useEscapeLayers).mockReturnValue({ anyOpen: true, register: vi.fn() });
+ * No layer holds a close by default. A test of a frame with a held close sets:
+ *   vi.mocked(useModalLayers).mockReturnValue({
+ *     rootProps: { closeOnEscape: false, closeOnClickOutside: true },
+ *     register: vi.fn(),
+ *   });
  */
-export const useEscapeLayers = vi.fn(() => ({
-	anyOpen: false,
+export const useModalLayers = vi.fn(() => ({
+	rootProps: { closeOnEscape: true, closeOnClickOutside: true },
 	register: vi.fn(() => vi.fn()),
 }));
 
-// A test checks what a layer reports with: expect(useEscapeLayer).toHaveBeenLastCalledWith(true)
-export const useEscapeLayer = vi.fn((_open: boolean) => {});
+/**
+ * A test checks what a layer reports with: expect(useEscapeLayer).toHaveBeenLastCalledWith(true)
+ * and presses Esc by calling the `onEscape` it was given:
+ *   act(() => vi.mocked(useEscapeLayer).mock.lastCall?.[1]?.());
+ */
+export const useEscapeLayer = vi.fn(
+	(_open: boolean, _onEscape?: () => void) => {},
+);
 
-export const EscapeLayersProvider = vi.fn(
+// A test checks what a layer reports with: expect(useOutsideClickLayer).toHaveBeenLastCalledWith(true)
+export const useOutsideClickLayer = vi.fn((_open: boolean) => {});
+
+export const ModalLayersProvider = vi.fn(
 	({ children }: { children: ReactNode; value: unknown }) => children,
 );
 

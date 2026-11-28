@@ -133,7 +133,7 @@ That page data reaches the modal through a separate context for the data, such a
 
 **The header is drawn inside the frame, by the part that mounts on each open,** because that part can read state the frame can't see, such as the date a form has picked. That part is the content itself or a wrapper around it, and it draws the header through `ModalShellHeader`. The header's Close button calls its `onClose`, rather than using Mantine's `Modal.CloseButton`, so that part can ask first when there are unsaved changes.
 
-**A layer inside the modal that closes on Esc, such as a date picker, calls `useEscapeLayer(open)`.** `ModalShell` then lets it take Esc first, so one Esc closes only that layer.
+**A layer open inside the modal, such as a date picker, can hold off the modal's own close on Esc or on a click outside the modal.** `ModalShell` turns that close off while the layer is open. A layer that closes on Esc calls `useEscapeLayer(open)`, so one Esc closes only that layer. Mantine closes some layers on Esc itself, such as a popover. If it doesn't close yours, pass the layer's close as the second argument, `onEscape`. A layer holding something a stray click mustn't throw away, such as a note being edited, calls `useOutsideClickLayer(open)`, so a click outside the modal leaves the modal open.
 
 # Planner Access in Server Actions and Reads
 A server action or read that touches a planner's data, such as its meals, saved recipes, tags or members, checks the signed-in user's access before it reads or writes. Pages and layouts that load a planner's data count as reads. Without the check, anyone with a planner's id could read or change it.

@@ -2,8 +2,6 @@
 
 import { useState } from 'react';
 
-import { useWindowEvent } from '@mantine/hooks';
-
 import { useEscapeLayer } from '@/_hooks';
 
 type Handlers = {
@@ -23,17 +21,10 @@ export const useLinkMode = (
 	const linkingKey = dishes.some((dish) => dish.key === enteredKey)
 		? enteredKey
 		: null;
-	// Esc leaves link mode, not the whole form.
-	useEscapeLayer(linkingKey !== null);
-
 	const exitLinking = () => setEnteredKey(null);
 
-	// Mantine's modal listens on the window too, so a frame turns off its own Esc close while linking.
-	useWindowEvent('keydown', (event) => {
-		if (event.key === 'Escape' && linkingKey !== null) {
-			exitLinking();
-		}
-	});
+	// Esc leaves link mode, not the whole form.
+	useEscapeLayer(linkingKey !== null, exitLinking);
 
 	return [linkingKey, { enterLinking: setEnteredKey, exitLinking }];
 };

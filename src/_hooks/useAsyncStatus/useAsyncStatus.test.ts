@@ -1,6 +1,8 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useState } from 'react';
+
 import type { ActionResult } from '@/_utils/actionResult';
 
 import { useAsyncStatus } from './useAsyncStatus';
@@ -137,7 +139,60 @@ describe('useAsyncStatus', () => {
 				await result.current.run(mockFn);
 			});
 
-			expect(result.current.error).toBe('An error occurred');
+			expect(result.current.error).toBe('An unexpected error occurred');
+		});
+
+		it('calls onSuccess with the data on success', async () => {
+			const { result } = renderHook(() => useAsyncStatus());
+			const onSuccess = vi.fn();
+			mockCatchify.mockImplementation(() =>
+				Promise.resolve([{ ok: true, data: 'saved' }, undefined]),
+			);
+
+			await act(async () => {
+				await result.current.run(vi.fn(), onSuccess);
+			});
+
+			expect(onSuccess).toHaveBeenCalledExactlyOnceWith('saved');
+		});
+
+		it.each([
+			['a business error', [{ ok: false, error: 'Dish not found' }, undefined]],
+			['an exception', [undefined, new Error('Network error')]],
+		])('does not call onSuccess on %s', async (_, catchified) => {
+			const { result } = renderHook(() => useAsyncStatus());
+			const onSuccess = vi.fn();
+			mockCatchify.mockImplementation(() => Promise.resolve(catchified));
+
+			await act(async () => {
+				await result.current.run(vi.fn(), onSuccess);
+			});
+
+			expect(onSuccess).not.toHaveBeenCalled();
+		});
+
+		it('stays loading until what onSuccess changes is on screen', async () => {
+			// Each render's status, and whether onSuccess's change has landed.
+			const renders: Array<[AsyncStatus, boolean]> = [];
+			const { result } = renderHook(() => {
+				const asyncStatus = useAsyncStatus();
+				const [saved, setSaved] = useState(false);
+				renders.push([asyncStatus.status, saved]);
+				return { ...asyncStatus, setSaved };
+			});
+			mockCatchify.mockImplementation(() =>
+				Promise.resolve([{ ok: true, data: undefined }, undefined]),
+			);
+
+			await act(async () => {
+				await result.current.run(vi.fn(), () => result.current.setSaved(true));
+			});
+
+			const sinceRun = renders.slice(
+				renders.findIndex(([status]) => status === 'loading'),
+			);
+			expect(sinceRun).not.toContainEqual(['success', false]);
+			expect(sinceRun.at(-1)).toEqual(['success', true]);
 		});
 
 		it('clears previous error when starting new operation', async () => {

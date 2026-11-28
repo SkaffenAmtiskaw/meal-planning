@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useTransition } from 'react';
 
 import type { ActionResult } from '@/_utils/actionResult';
 import { catchify } from '@/_utils/catchify';
@@ -12,47 +12,62 @@ interface UseAsyncStatusResult {
 	error: string | null;
 	run: <T>(
 		fn: () => Promise<ActionResult<T>>,
+		onSuccess?: (data: T) => void,
 	) => Promise<ActionResult<T> | undefined>;
 	reset: () => void;
 }
 
+/**
+ * Runs a save and tracks it. The save runs in a transition, so it stays
+ * loading until the page the save refreshes is on screen, and `onSuccess`
+ * lands in the same render as that page.
+ */
 export const useAsyncStatus = (): UseAsyncStatusResult => {
-	const [status, setStatus] = useState<AsyncStatus>('idle');
+	const [settled, setSettled] =
+		useState<Exclude<AsyncStatus, 'loading'>>('idle');
 	const [error, setError] = useState<string | null>(null);
+	const [pending, startTransition] = useTransition();
 
 	const run = useCallback(
-		async <T>(
+		<T>(
 			fn: () => Promise<ActionResult<T>>,
+			onSuccess?: (data: T) => void,
 		): Promise<ActionResult<T> | undefined> => {
-			setStatus('loading');
+			setSettled('idle');
 			setError(null);
 
-			const [result, exception] = await catchify(fn);
+			return new Promise((resolve) => {
+				startTransition(async () => {
+					const [result, exception] = await catchify(fn);
 
-			// Handle actual exceptions (network errors, etc.)
-			if (exception) {
-				setStatus('error');
-				setError(exception.message);
-				return undefined;
-			}
-
-			// Handle business logic errors (ok: false)
-			if (!result?.ok) {
-				setStatus('error');
-				setError(result?.error || 'An error occurred');
-				return result;
-			}
-
-			setStatus('success');
-			return result;
+					// React drops an update after an await out of the transition unless it's wrapped again.
+					startTransition(() => {
+						if (exception) {
+							setSettled('error');
+							setError(exception.message);
+							resolve(undefined);
+							return;
+						}
+						if (!result?.ok) {
+							setSettled('error');
+							setError(result?.error || 'An unexpected error occurred');
+							resolve(result);
+							return;
+						}
+						setSettled('success');
+						onSuccess?.(result.data);
+						resolve(result);
+					});
+				});
+			});
 		},
 		[],
 	);
 
 	const reset = useCallback(() => {
-		setStatus('idle');
+		setSettled('idle');
 		setError(null);
 	}, []);
 
-	return { status, error, run, reset };
+	return { status: pending ? 'loading' : settled, error, run, reset };
 };
