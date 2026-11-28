@@ -77,6 +77,7 @@ export const DishRow = ({ canDelete }: Props) => {
 				linking && classes.linking,
 				nameless && classes.nameless,
 				showList && classes.listOpen,
+				!canDelete && classes.noDelete,
 			)}
 			data-testid="dish-row"
 		>

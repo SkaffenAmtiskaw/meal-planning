@@ -4,6 +4,7 @@
 	min-height: 0;
 }
 
+/* The Textarea's root takes the height left in the Stack and passes it down to its wrapper. */
 .descriptionRoot {
 	flex: 1;
 	min-height: 0;
@@ -11,6 +12,7 @@
 	flex-direction: column;
 }
 
+/* The wrapper takes the height left under the label and passes it down to the box. */
 .descriptionWrapper {
 	flex: 1;
 	min-height: 0;
@@ -22,4 +24,30 @@
 .descriptionInput {
 	flex: 1;
 	resize: none;
+}
+
+/* Date and Meal name share a line once there's room for both, which needs flex bases Mantine props can't set. */
+.date {
+	flex: 1 1 140px;
+}
+
+/* Meal name takes twice Date's share of the line, which needs a flex basis Mantine props can't set. */
+.name {
+	flex: 2 1 180px;
+}
+
+/* A phone keeps its fields stacked. It switches at Mantine's sm breakpoint. */
+@media (max-width: 48em) {
+	.date,
+	.name {
+		flex-basis: 100%;
+	}
+}
+
+/* In two panes the Description box is shorter, so the dishes start higher in the scrolling pane. It drops the fill, whose flex basis would otherwise size the box to its 3 rows. It starts just above the 48em phone breakpoint, which a 768px window still matches, and ends below Mantine's lg breakpoint, as Mantine's own below-lg queries write it. */
+@media (min-width: 48.01em) and (max-width: 74.99em) {
+	.descriptionInput {
+		flex: none;
+		height: 64px;
+	}
 }
