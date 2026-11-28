@@ -14,3 +14,8 @@ export const addMeal = vi.fn(async () => ({
 	ok: true as const,
 	data: undefined,
 }));
+
+export const updateDishNote = vi.fn(async () => ({
+	ok: true as const,
+	data: undefined,
+}));

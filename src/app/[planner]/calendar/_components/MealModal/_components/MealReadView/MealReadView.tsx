@@ -16,7 +16,7 @@ export const MealReadView = ({ meal, plannerId, onClose }: Props) => (
 	<>
 		<MealModalHeader meal={meal} onClose={onClose} />
 		<Modal.Body px="lg" pt="lg" pb="md">
-			<MealModalDishList dishes={meal.dishes} plannerId={plannerId} />
+			<MealModalDishList meal={meal} plannerId={plannerId} />
 		</Modal.Body>
 	</>
 );

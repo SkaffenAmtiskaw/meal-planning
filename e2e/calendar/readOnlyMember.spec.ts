@@ -1,19 +1,30 @@
 import { DateTime } from 'luxon';
 
+import { newId } from '#factories/id';
+
 import { expect, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { monthCellName, weekCellName } from './_helpers/calendarLabels';
 import { mealOn } from './_helpers/mealOn';
 
 const MEAL_NAME = "Cinderella's Pumpkin Soup";
+const DISH_NAME = 'Roasted Pumpkin';
 
-test('read-only member sees meals and no add controls on desktop', {
+test('read-only member sees meals and no write controls on desktop', {
 	tag: '@desktop-only',
 }, async ({ context, page }) => {
 	const now = DateTime.now();
+	const [day] = mealOn(now, MEAL_NAME);
 	await openPlannerCalendar(page, context, {
 		accessLevel: 'read',
-		calendar: mealOn(now, MEAL_NAME),
+		calendar: [
+			{
+				...day,
+				meals: [
+					{ ...day.meals[0], dishes: [{ _id: newId(), name: DISH_NAME }] },
+				],
+			},
+		],
 	});
 
 	const monthToday = page.getByRole('gridcell', {
@@ -21,6 +32,15 @@ test('read-only member sees meals and no add controls on desktop', {
 	});
 	await expect(monthToday).toContainText(MEAL_NAME);
 	await expect(page.getByRole('button', { name: 'Add Meal' })).toHaveCount(0);
+
+	await monthToday.getByText(MEAL_NAME).click();
+	const modal = page.getByRole('dialog', { name: MEAL_NAME });
+	await expect(modal).toContainText(DISH_NAME);
+	await expect(
+		modal.getByRole('button', { name: /^(Edit|Add) note$/ }),
+	).toHaveCount(0);
+	await page.keyboard.press('Escape');
+	await expect(modal).toBeHidden();
 
 	// The switcher's radio inputs are hidden, so a user clicks, and the spec finds, each option's text.
 	await page.getByText('Week', { exact: true }).click();
@@ -36,7 +56,7 @@ test('read-only member sees meals and no add controls on desktop', {
 	await expect(page.getByText('Add meal', { exact: true })).toHaveCount(0);
 });
 
-test('read-only member sees meals and no add controls on phone', {
+test('read-only member sees meals and no write controls on phone', {
 	tag: '@phone-only',
 }, async ({ context, page }) => {
 	await openPlannerCalendar(page, context, {
