@@ -39,7 +39,7 @@ export function MobileAgenda({ plannerId }: MobileAgendaProps): ReactElement {
 
 	return (
 		<Paper bg="chalk.0" flex={1} mih={0}>
-			<ScrollArea scrollbars="y" type="auto" viewportRef={viewportRef}>
+			<ScrollArea h="100%" scrollbars="y" type="auto" viewportRef={viewportRef}>
 				<Stack gap="sm" className={styles.stack}>
 					<Group justify="space-between">
 						<Text aria-live="polite" fw={700}>
