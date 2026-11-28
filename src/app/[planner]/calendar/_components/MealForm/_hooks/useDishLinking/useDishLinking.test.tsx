@@ -1,18 +1,17 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useMealDishes } from '#calendar/_components/_hooks/useMealForm';
 import { makeDishValues, makeMealDishes } from '#fixtures/dish';
 import type { SavedItem } from '@/_actions/library/types';
 import { useEscapeLayer, useIsMobile } from '@/_hooks';
 
 import { useDishLinking } from './useDishLinking';
 
-import { useMealDishes } from '../../../_hooks/useMealForm';
-
 vi.mock('@mantine/hooks', async () => await import('#mocks/@mantine/hooks'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 vi.mock(
-	'../../../_hooks/useMealForm',
+	'#calendar/_components/_hooks/useMealForm',
 	async () =>
 		await import(
 			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealForm'

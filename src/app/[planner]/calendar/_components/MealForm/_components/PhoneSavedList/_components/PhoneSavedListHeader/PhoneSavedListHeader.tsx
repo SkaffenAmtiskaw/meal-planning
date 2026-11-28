@@ -1,6 +1,6 @@
 import { Button, Group } from '@mantine/core';
 
-import { SectionLabel } from '../../../SectionLabel/SectionLabel';
+import { SectionLabel } from '@/_components';
 
 type Props = {
 	title: string;

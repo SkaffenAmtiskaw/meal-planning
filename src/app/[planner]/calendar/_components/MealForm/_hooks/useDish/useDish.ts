@@ -1,12 +1,12 @@
 import { useContext } from 'react';
 
-import { DishContext } from './DishContext';
-import type { Dish } from './types';
-
 import {
 	isNamelessDish,
 	useMealFormContext,
-} from '../../../_hooks/useMealForm';
+} from '#calendar/_components/_hooks/useMealForm';
+
+import { DishContext } from './DishContext';
+import type { Dish } from './types';
 
 /**
  * The dish a row shows, where it sits in the form's values, and the message a

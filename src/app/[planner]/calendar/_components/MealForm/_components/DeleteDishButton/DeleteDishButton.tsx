@@ -4,9 +4,9 @@ import { ActionIcon } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconTrash } from '@tabler/icons-react';
 
+import { useMealDishes } from '#calendar/_components/_hooks/useMealForm';
 import { ConfirmModal } from '@/_components';
 
-import { useMealDishes } from '../../../_hooks/useMealForm';
 import { useDish } from '../../_hooks/useDish';
 
 /**

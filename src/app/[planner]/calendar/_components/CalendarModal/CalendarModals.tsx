@@ -9,16 +9,12 @@ import type {
 } from './types';
 
 import { AddMealModal } from '../AddMealModal/AddMealModal';
-import { MealDetailModal } from '../MealDetailModal/MealDetailModal';
+import { MealModal } from '../MealModal/MealModal';
 import { dataIfOpen } from './_utils/dataIfOpen';
 
-/**
- * Each type's frame. A new modal adds its data to `CalendarModalData` in
- * `types.ts` and its frame here.
- */
 const MODAL_FRAMES: CalendarModalFrames = {
 	add_meal: AddMealModal,
-	meal_detail: MealDetailModal,
+	meal: MealModal,
 };
 
 const MODAL_TYPES = Object.keys(MODAL_FRAMES) as CalendarModalType[];

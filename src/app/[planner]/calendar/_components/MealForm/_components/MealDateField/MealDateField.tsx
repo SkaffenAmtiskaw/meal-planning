@@ -4,10 +4,9 @@ import type { ReactElement } from 'react';
 
 import { IconCalendar } from '@tabler/icons-react';
 
+import { useMealDates } from '#calendar/_hooks/useCalendarMeals';
 import { DateFieldTrigger, DatePickerPopover } from '@/_components';
 import { formatDate } from '@/_utils/formatDate';
-
-import { useMealDates } from '../../../../_hooks/useCalendarMeals';
 
 type Props = {
 	// An ISO date, or '' while the meal has no date.

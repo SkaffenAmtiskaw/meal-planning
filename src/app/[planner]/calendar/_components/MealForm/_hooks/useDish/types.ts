@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import type { DishValues } from '../../../_hooks/useMealForm';
+import type { DishValues } from '#calendar/_components/_hooks/useMealForm';
 
 // What DishProvider gives a row: its dish and where it sits in the form's values.
 export type DishRowValue = {

@@ -1,15 +1,15 @@
 'use client';
 
+import { DishSourceMark } from '#calendar/_components/DishSourceMark/DishSourceMark';
+import { usePlannerSavedItems } from '#calendar/_hooks/usePlannerSavedItems';
 import { PillButton } from '@/_components';
 import { withoutProtocol } from '@/_utils/withoutProtocol';
 
 import classes from './RecipeChip.module.css';
 
-import { usePlannerSavedItems } from '../../../../_hooks/usePlannerSavedItems';
 import { useDish } from '../../_hooks/useDish';
 import { useDishLinkingContext } from '../../_hooks/useDishLinking';
 import { savedItemName } from '../../_utils/savedItemName';
-import { SourceMark } from '../SourceMark/SourceMark';
 
 type Props = {
 	onTogglePanel: () => void;
@@ -34,7 +34,7 @@ export const RecipeChip = ({ onTogglePanel }: Props) => {
 				className={classes.root}
 				onClick={() => startLinking(dish.key)}
 			>
-				<SourceMark kind="none" />
+				<DishSourceMark kind="none" />
 				<span className={classes.label}>Link recipe</span>
 			</PillButton>
 		);
@@ -51,7 +51,7 @@ export const RecipeChip = ({ onTogglePanel }: Props) => {
 			title={fullLabel}
 			onClick={onTogglePanel}
 		>
-			<SourceMark kind={source.kind} />
+			<DishSourceMark kind={source.kind} />
 			<span className={classes.label}>
 				{source.kind === 'saved' ? fullLabel : withoutProtocol(fullLabel)}
 			</span>

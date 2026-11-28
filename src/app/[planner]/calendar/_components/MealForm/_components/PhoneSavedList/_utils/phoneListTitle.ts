@@ -1,6 +1,5 @@
+import { hasBeenUsed } from '#calendar/_components/MealForm/_utils/hasBeenUsed';
 import type { SavedItem } from '@/_actions/library/types';
-
-import { hasBeenUsed } from '../../../_utils/hasBeenUsed';
 
 /**
  * The phone list's title. It names the selected tags in pick order while any

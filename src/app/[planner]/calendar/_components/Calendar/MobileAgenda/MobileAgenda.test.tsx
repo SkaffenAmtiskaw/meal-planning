@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DateTime } from 'luxon';
 
+import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
 import { makeKnownDay } from '#fixtures/viewerDay';
 import { useToday } from '@/_hooks';
 
@@ -10,7 +11,6 @@ import { MobileAgenda } from './MobileAgenda';
 
 import { useCalendarContext } from '../CalendarContext';
 import type { CalendarMeal } from '../types';
-import { useDayMeals } from '../../../_hooks/useCalendarMeals';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
@@ -18,7 +18,7 @@ vi.mock('../CalendarContext', async () => ({
 	useCalendarContext: vi.fn(),
 }));
 vi.mock(
-	'../../../_hooks/useCalendarMeals',
+	'#calendar/_hooks/useCalendarMeals',
 	async () =>
 		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarMeals'),
 );

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { useMealDishes } from '#calendar/_components/_hooks/useMealForm';
 import {
 	makeDish,
 	makeDishLinking,
@@ -11,18 +12,17 @@ import type { DishSource } from '@/_actions/calendar/types';
 
 import { DishRecipeSection } from './DishRecipeSection';
 
-import { useMealDishes } from '../../../_hooks/useMealForm';
 import { useDish } from '../../_hooks/useDish';
 import { useDishLinkingContext } from '../../_hooks/useDishLinking';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock(
-	'../../../../_hooks/usePlannerSavedItems',
+	'#calendar/_hooks/usePlannerSavedItems',
 	async () =>
 		await import('#mocks/@app/[planner]/calendar/_hooks/usePlannerSavedItems'),
 );
 vi.mock(
-	'../../../_hooks/useMealForm',
+	'#calendar/_components/_hooks/useMealForm',
 	async () =>
 		await import(
 			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealForm'

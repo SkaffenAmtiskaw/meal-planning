@@ -1,12 +1,44 @@
+import { withoutProtocol } from '@/_utils/withoutProtocol';
+
+import type { ShownDishSource } from './types';
+
 import type { ResolvedDish } from '../../_utils/types';
 
-type DishSource = ResolvedDish['source'];
+/**
+ * Sorts a shown dish by where its recipe comes from, so its mark, its name's
+ * link and its source line agree. A saved bookmark links to its page, and a
+ * saved recipe to the planner's recipe page. A saved item that's since been
+ * deleted no longer resolves, so it counts as no source.
+ */
+export function dishSource(
+	dish: ResolvedDish,
+	plannerId: string,
+): ShownDishSource {
+	const { source } = dish;
 
-export const isUrlSource = (source: DishSource): source is { url: string } =>
-	typeof source === 'object' && 'url' in source;
+	if (!source) {
+		return { kind: 'none' };
+	}
 
-export const isRefSource = (source: DishSource): source is { ref: string } =>
-	typeof source === 'object' && 'ref' in source;
+	if ('saved' in source) {
+		const { _id, url } = source.saved;
 
-export const isSavedSource = (source: DishSource): source is { _id: string } =>
-	typeof source === 'object' && '_id' in source;
+		return {
+			kind: 'saved',
+			text: 'Saved recipe',
+			link: url
+				? { href: url, external: true }
+				: { href: `/${plannerId}/recipes/${_id}`, external: false },
+		};
+	}
+
+	if ('url' in source) {
+		return {
+			kind: 'reference',
+			text: withoutProtocol(source.url),
+			link: { href: source.url, external: true },
+		};
+	}
+
+	return { kind: 'reference', text: source.ref };
+}

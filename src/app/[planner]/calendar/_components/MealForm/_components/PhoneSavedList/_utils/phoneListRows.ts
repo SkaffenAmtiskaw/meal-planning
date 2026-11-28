@@ -1,8 +1,7 @@
+import type { SavedItemCriteria } from '#calendar/_components/MealForm/_utils/types';
 import type { SavedItem } from '@/_actions/library/types';
 
 import { pickStartingSuggestions } from './pickStartingSuggestions';
-
-import type { SavedItemCriteria } from '../../../_utils/types';
 
 /**
  * Which of the narrowed results the phone list shows under a dish's name

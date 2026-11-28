@@ -23,6 +23,9 @@
       "@/*": [
         "./src/*"
       ],
+      "#calendar/*": [
+        "./src/app/[planner]/calendar/*"
+      ],
       "#mocks/*": [
         "./test/mocks/*"
       ],

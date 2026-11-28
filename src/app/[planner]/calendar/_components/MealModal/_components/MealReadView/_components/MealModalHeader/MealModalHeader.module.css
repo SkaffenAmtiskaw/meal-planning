@@ -1,0 +1,6 @@
+/* Mantine has no component for a small square of color with rounded corners. */
+.colorSquare {
+	width: 12px;
+	height: 12px;
+	border-radius: 3px;
+}

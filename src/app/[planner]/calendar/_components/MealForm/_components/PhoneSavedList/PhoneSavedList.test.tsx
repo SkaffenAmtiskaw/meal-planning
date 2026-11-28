@@ -1,6 +1,8 @@
 import { act, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useMealDishes } from '#calendar/_components/_hooks/useMealForm';
+import { usePlannerSavedItems } from '#calendar/_hooks/usePlannerSavedItems';
 import {
 	makeDish,
 	makeDishLinking,
@@ -12,8 +14,6 @@ import { makeTagFilterOption as option } from '#fixtures/tagFilterOption';
 
 import { PhoneSavedList } from './PhoneSavedList';
 
-import { usePlannerSavedItems } from '../../../../_hooks/usePlannerSavedItems';
-import { useMealDishes } from '../../../_hooks/useMealForm';
 import { useDish } from '../../_hooks/useDish';
 import { useDishLinkingContext } from '../../_hooks/useDishLinking';
 import { narrowSavedItems } from '../../_utils/narrowSavedItems';
@@ -27,12 +27,12 @@ import { phoneListTitle } from './_utils/phoneListTitle';
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@mantine/hooks', async () => await import('#mocks/@mantine/hooks'));
 vi.mock(
-	'../../../../_hooks/usePlannerSavedItems',
+	'#calendar/_hooks/usePlannerSavedItems',
 	async () =>
 		await import('#mocks/@app/[planner]/calendar/_hooks/usePlannerSavedItems'),
 );
 vi.mock(
-	'../../../_hooks/useMealForm',
+	'#calendar/_components/_hooks/useMealForm',
 	async () =>
 		await import(
 			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealForm'

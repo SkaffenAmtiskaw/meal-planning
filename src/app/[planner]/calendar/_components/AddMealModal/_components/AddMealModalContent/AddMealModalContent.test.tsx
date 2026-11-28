@@ -1,19 +1,20 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { makeMealValues } from '#fixtures/dish';
-import { addMeal } from '@/_actions/calendar';
-import { useIsMobile, useSnackbar } from '@/_hooks';
-
-import { AddMealModalContent } from './AddMealModalContent';
+import type { ReactNode } from 'react';
 
 import {
 	MealFormProvider,
 	newMealValues,
 	useMealForm,
-} from '../../../_hooks/useMealForm';
-import { MealDateSubtitle } from '../../../MealDateSubtitle/MealDateSubtitle';
-import { MealForm } from '../../../MealForm';
+} from '#calendar/_components/_hooks/useMealForm';
+import { MealDate } from '#calendar/_components/MealDate/MealDate';
+import { MealForm } from '#calendar/_components/MealForm';
+import { makeMealValues } from '#fixtures/dish';
+import { addMeal } from '@/_actions/calendar';
+import { useIsMobile, useSnackbar } from '@/_hooks';
+
+import { AddMealModalContent } from './AddMealModalContent';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
@@ -22,17 +23,29 @@ vi.mock(
 	async () => await import('#mocks/@/_actions/calendar'),
 );
 vi.mock(
-	'../../../_hooks/useMealForm',
+	'#calendar/_components/_hooks/useMealForm',
 	async () =>
 		await import(
 			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealForm'
 		),
 );
-vi.mock('../../../MealForm', () => ({
+vi.mock('#calendar/_components/MealForm', () => ({
 	MealForm: vi.fn(() => <div data-testid="meal-form" />),
 }));
-vi.mock('../../../MealDateSubtitle/MealDateSubtitle', () => ({
-	MealDateSubtitle: vi.fn(() => null),
+vi.mock('#calendar/_components/MealDate/MealDate', () => ({
+	MealDate: vi.fn(() => null),
+}));
+vi.mock('@/_components', () => ({
+	ModalShellHeader: vi.fn(
+		({ below, onClose }: { below?: ReactNode; onClose: () => void }) => (
+			<div>
+				{below}
+				<button type="button" onClick={onClose}>
+					Close
+				</button>
+			</div>
+		),
+	),
 }));
 
 const formProps = () => vi.mocked(MealForm).mock.lastCall?.[0];
@@ -70,7 +83,7 @@ describe('AddMealModalContent', () => {
 		});
 		render(<AddMealModalContent {...props} />);
 
-		expect(MealDateSubtitle).toHaveBeenLastCalledWith(
+		expect(MealDate).toHaveBeenLastCalledWith(
 			{ date: '2026-11-27' },
 			undefined,
 		);
@@ -95,6 +108,14 @@ describe('AddMealModalContent', () => {
 		expect(show).toHaveBeenCalledWith({ message: 'Added to Fri, Nov 27' });
 	});
 
+	it('closes from Close in the desktop header', () => {
+		render(<AddMealModalContent {...props} />);
+
+		fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+		expect(props.close).toHaveBeenCalledTimes(1);
+	});
+
 	it('closes on Cancel with no confirmation', () => {
 		const show = vi.fn();
 		vi.mocked(useSnackbar).mockReturnValue({ show });
@@ -110,7 +131,7 @@ describe('AddMealModalContent', () => {
 		vi.mocked(useIsMobile).mockReturnValueOnce(true);
 		render(<AddMealModalContent {...props} />);
 
-		expect(MealDateSubtitle).not.toHaveBeenCalled();
+		expect(MealDate).not.toHaveBeenCalled();
 
 		fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 		expect(props.close).toHaveBeenCalledTimes(1);

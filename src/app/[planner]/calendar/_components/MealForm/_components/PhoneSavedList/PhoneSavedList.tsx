@@ -5,8 +5,9 @@ import { Fragment, useState } from 'react';
 import { Divider, Paper, Stack } from '@mantine/core';
 import { useClickOutside } from '@mantine/hooks';
 
-import { usePlannerSavedItems } from '../../../../_hooks/usePlannerSavedItems';
-import { useMealDishes } from '../../../_hooks/useMealForm';
+import { useMealDishes } from '#calendar/_components/_hooks/useMealForm';
+import { usePlannerSavedItems } from '#calendar/_hooks/usePlannerSavedItems';
+
 import { useDish } from '../../_hooks/useDish';
 import { useDishLinkingContext } from '../../_hooks/useDishLinking';
 import { narrowSavedItems } from '../../_utils/narrowSavedItems';

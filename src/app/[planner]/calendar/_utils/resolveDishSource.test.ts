@@ -9,7 +9,7 @@ describe('resolveDishSource', () => {
 	const makeMap = (items: SavedItem[]) =>
 		new Map(items.map((item) => [item._id, item]));
 
-	test("resolves a bookmark's id to its url", () => {
+	test("resolves a bookmark's id to a saved source with its url", () => {
 		const dish: DishInterface = {
 			_id: 'dish-1',
 			name: 'Pasta',
@@ -27,11 +27,11 @@ describe('resolveDishSource', () => {
 		expect(resolveDishSource(dish, savedMap)).toEqual({
 			_id: 'dish-1',
 			name: 'Pasta',
-			source: { url: 'https://example.com' },
+			source: { saved: { _id: 'saved-1', url: 'https://example.com' } },
 		});
 	});
 
-	test("resolves a recipe's id to an _id object", () => {
+	test("resolves a recipe's id to a saved source", () => {
 		const dish: DishInterface = {
 			_id: 'dish-1',
 			name: 'Pasta',
@@ -43,11 +43,11 @@ describe('resolveDishSource', () => {
 		expect(resolveDishSource(dish, savedMap)).toEqual({
 			_id: 'dish-1',
 			name: 'Pasta',
-			source: { _id: 'saved-1' },
+			source: { saved: { _id: 'saved-1' } },
 		});
 	});
 
-	test('returns dish unchanged when string source not found in map', () => {
+	test('drops the source of a saved item that has since been deleted', () => {
 		const dish: DishInterface = {
 			_id: 'dish-1',
 			name: 'Pasta',
@@ -56,16 +56,19 @@ describe('resolveDishSource', () => {
 		const savedMap = makeMap([
 			{ _id: 'saved-99', name: 'Other', kind: 'recipe', tags: [] },
 		]);
-		expect(resolveDishSource(dish, savedMap)).toBe(dish);
+		expect(resolveDishSource(dish, savedMap)).toEqual({
+			_id: 'dish-1',
+			name: 'Pasta',
+		});
 	});
 
-	test('returns dish unchanged when source is not a string', () => {
+	test('keeps a typed source as it is', () => {
 		const dish: DishInterface = {
 			_id: 'dish-1',
 			name: 'Pasta',
 			source: { url: 'https://example.com' },
 		};
 		const savedMap = makeMap([]);
-		expect(resolveDishSource(dish, savedMap)).toBe(dish);
+		expect(resolveDishSource(dish, savedMap)).toEqual(dish);
 	});
 });

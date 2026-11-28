@@ -3,16 +3,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DateTime } from 'luxon';
 
+import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
+
 import { PhoneDayLabel } from './PhoneDayLabel';
 import { PhoneDaySection } from './PhoneDaySection';
 
-import { useDayMeals } from '../../../_hooks/useCalendarMeals';
 import type { CalendarMeal } from '../../Calendar';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
 vi.mock(
-	'../../../_hooks/useCalendarMeals',
+	'#calendar/_hooks/useCalendarMeals',
 	async () =>
 		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarMeals'),
 );

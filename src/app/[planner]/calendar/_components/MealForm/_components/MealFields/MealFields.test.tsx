@@ -1,13 +1,13 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { MealFields } from './MealFields';
+import { useMealFormContext } from '#calendar/_components/_hooks/useMealForm';
 
-import { useMealFormContext } from '../../../_hooks/useMealForm';
+import { MealFields } from './MealFields';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock(
-	'../../../_hooks/useMealForm',
+	'#calendar/_components/_hooks/useMealForm',
 	async () =>
 		await import(
 			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealForm'

@@ -1,13 +1,13 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { usePlannerSavedItems } from '#calendar/_hooks/usePlannerSavedItems';
 import { makeDish, makeDishLinking, makeDishValues } from '#fixtures/dish';
 import { useFocusOnExpand, useIsMobile } from '@/_hooks';
 
 import { DishRow } from './DishRow';
 import classes from './DishRow.module.css';
 
-import { usePlannerSavedItems } from '../../../../_hooks/usePlannerSavedItems';
 import type { Dish } from '../../_hooks/useDish';
 import { useDish } from '../../_hooks/useDish';
 import { useDishLinkingContext } from '../../_hooks/useDishLinking';
@@ -17,7 +17,7 @@ import { DishNameSearch } from '../DishNameSearch/DishNameSearch';
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 vi.mock(
-	'../../../../_hooks/usePlannerSavedItems',
+	'#calendar/_hooks/usePlannerSavedItems',
 	async () =>
 		await import('#mocks/@app/[planner]/calendar/_hooks/usePlannerSavedItems'),
 );
