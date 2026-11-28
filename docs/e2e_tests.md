@@ -14,6 +14,9 @@ When the app shows the user a failure, how it's tested depends on whether a brow
 - **If the app only shows an error message,** such as a notification that a save failed: it stays in unit tests, because it's one component's behavior.
 - **If the handling goes further,** such as a redirect, a retry, putting back what was on screen or a way for the user to recover: it works like a flow of its own. Whether it gets an E2E test is the project owner's call, made for each change when it's planned. They weigh how much it would hurt users if the handling broke against the cost of one more E2E test.
 
+## Screen-Reader Announcements
+If a flow's design or plan names what a screen reader announces through it, the change adds or updates a spec that checks those announcements, as "Screen-Reader Tests" describes. A design or plan names them where the markup alone may not tell a screen-reader user what happened: a control built without a Mantine component, content that changes without the user moving to it, or focus that the code moves. A message in a live region is the usual case of content that changes.
+
 ## Bug Fixes
 How a bug fix is tested depends on whether a marked test already waits on it and what the bug broke:
 - **If the flow's E2E test is marked `test.fail()` for the bug:** the fix takes the marker out, as "Tests a Known Bug Breaks" describes.
@@ -122,7 +125,7 @@ Never share a signed-in session between tests with Playwright's `storageState`. 
 The email helpers in `e2e/_fixtures/` read the emails the app has sent, as the fake Resend API kept them. `latestEmailTo` returns as soon as any email has reached the address, so if the address already has one, it can return the old one. Wait for the new one first, such as with `expect.poll(async () => (await emailsTo(address)).length).toBe(2)`.
 
 ## Screen-Reader Tests
-A spec checks what a screen reader announces when the flow's design or plan names the announcements. A design or plan names them where the markup alone may not tell a screen-reader user what happened: a control built without a Mantine component, content that changes without the user moving to it, or focus that the code moves. A message in a live region is the usual case of content that changes. These tests are E2E only, because unit tests swap Mantine for a stand-in, so a screen reader there would read the stand-in's markup rather than what users get.
+A flow gets a screen-reader spec when its design or plan names the announcements, as "Screen-Reader Announcements" describes. These tests are E2E only, because unit tests swap Mantine for a stand-in, so a screen reader there would read the stand-in's markup rather than what users get.
 
 `startScreenReader(page)` from `e2e/_fixtures/` starts a virtual screen reader on the page. A full page load ends it, so start it after the spec's last `page.goto`, on the page where the flow runs. It works out what a screen reader would announce from the page's markup, so no screen reader needs to be installed. The spec drives the page with its usual locators and asserts on `spokenPhrases()`, the phrases announced since the reader started or since the last `clearSpokenPhrases()`. Assert with `expect.poll`, because a focus move or a live region's update can land a moment after the action that causes it.
 
