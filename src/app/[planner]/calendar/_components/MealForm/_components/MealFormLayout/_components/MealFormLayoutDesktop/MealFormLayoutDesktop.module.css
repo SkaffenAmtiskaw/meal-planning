@@ -1,0 +1,88 @@
+.panes {
+	/* Mantine props can't make the panes fill the height left above the footer. */
+	flex: 1;
+	min-height: 0;
+	/* Mantine's grids can't give one column a fixed width beside one that fills. */
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 340px;
+	/* Mantine has no prop for a border on one side. */
+	border-top: 1px solid var(--mantine-color-chalk-3);
+}
+
+/* A ScrollArea only scrolls on its own when its grid cell can shrink below its content. */
+.main {
+	min-height: 0;
+}
+
+/* Below Mantine's lg breakpoint, everything scrolls as one column, so a dish row gets the pane's full width. Mantine has no prop for grid areas. */
+.regions {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-areas:
+		"alert"
+		"meal"
+		"dishes";
+}
+
+/* The alert's padding changes with the layout, which Mantine props can't tie to this module's breakpoint. */
+.alert {
+	grid-area: alert;
+	padding: var(--mantine-spacing-lg);
+}
+
+/* With no error the alert draws nothing, so its empty box mustn't add a band of padding. */
+.alert:empty {
+	display: none;
+}
+
+.meal {
+	grid-area: meal;
+	/* Mantine has no prop for a border on one side. */
+	border-bottom: 1px solid var(--mantine-color-chalk-3);
+}
+
+.dishes {
+	grid-area: dishes;
+}
+
+.saved {
+	/* The results inside only scroll on their own when this grid cell can shrink below its content. */
+	min-height: 0;
+	/* Mantine has no prop for a border on one side. */
+	border-left: 1px solid var(--mantine-color-chalk-3);
+}
+
+/* From Mantine's lg breakpoint, three columns: the meal fields stay put and only the dishes scroll. */
+@media (min-width: 75em) {
+	/* The main pane's content is held to its height, so the pane never scrolls and the dishes do. */
+	.mainContent {
+		height: 100%;
+	}
+
+	.regions {
+		height: 100%;
+		grid-template-columns: 280px minmax(0, 1fr);
+		grid-template-rows: auto minmax(0, 1fr);
+		grid-template-areas:
+			"meal alert"
+			"meal dishes";
+	}
+
+	/* The dishes below already have their own top padding. */
+	.alert {
+		padding-bottom: 0;
+	}
+
+	.meal {
+		border-bottom: none;
+		/* Mantine has no prop for a border on one side. */
+		border-right: 1px solid var(--mantine-color-chalk-3);
+		/* The Meal column doesn't scroll, so content taller than the modal is clipped. */
+		overflow: hidden;
+	}
+
+	/* A ScrollArea only scrolls on its own when its grid cell can shrink below its content. */
+	.dishes {
+		min-height: 0;
+	}
+}

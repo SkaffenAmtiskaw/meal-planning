@@ -102,12 +102,14 @@ describe('DishRow', () => {
 		render(<DishRow canDelete />);
 
 		expect(screen.getByRole('button', { name: 'Delete dish' })).toBeDefined();
+		expect(rowHasClass(classes.noDelete)).toBe(false);
 	});
 
-	it("hides the delete button when it's the meal's last dish", () => {
+	it("hides the delete button, and lets the name take its place, when it's the meal's last dish", () => {
 		render(<DishRow canDelete={false} />);
 
 		expect(screen.queryByRole('button', { name: 'Delete dish' })).toBeNull();
+		expect(rowHasClass(classes.noDelete)).toBe(true);
 	});
 
 	it('opens and closes the panel from the arrow', () => {

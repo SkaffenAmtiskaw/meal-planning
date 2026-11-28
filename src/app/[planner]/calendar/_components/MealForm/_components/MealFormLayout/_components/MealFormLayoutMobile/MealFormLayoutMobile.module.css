@@ -1,0 +1,6 @@
+.fill {
+	/* A ScrollArea only scrolls on its own when it fills what's left of its flex parent and can shrink. */
+	flex: 1;
+	min-height: 0;
+	min-width: 0;
+}

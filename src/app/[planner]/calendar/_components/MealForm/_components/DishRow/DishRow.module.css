@@ -70,6 +70,15 @@
 	}
 }
 
+/* A meal's only dish has no delete button, so in a narrow row its name runs on into the space the button would take. */
+@container dish-row (max-width: 28em) {
+	.noDelete .line {
+		grid-template-areas:
+			"name name"
+			"chips arrow";
+	}
+}
+
 /* A phone wraps a closed row's note. It switches at Mantine's sm breakpoint, the same width as useIsMobile. */
 @media (max-width: 48em) {
 	.note {
@@ -81,4 +90,9 @@
 .listOpen .line {
 	grid-template-columns: minmax(0, 1fr) auto;
 	grid-template-areas: "name delete";
+}
+
+/* Coming after the rule above, a meal's only dish lets its name take the delete button's space there too. */
+.listOpen.noDelete .line {
+	grid-template-areas: "name name";
 }
