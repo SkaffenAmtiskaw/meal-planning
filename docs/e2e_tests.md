@@ -121,6 +121,40 @@ Never share a signed-in session between tests with Playwright's `storageState`. 
 ## Waiting for a Second Email
 The email helpers in `e2e/_fixtures/` read the emails the app has sent, as the fake Resend API kept them. `latestEmailTo` returns as soon as any email has reached the address, so if the address already has one, it can return the old one. Wait for the new one first, such as with `expect.poll(async () => (await emailsTo(address)).length).toBe(2)`.
 
+## Screen-Reader Tests
+A spec checks what a screen reader announces when the flow's design or plan names the announcements. A design or plan names them where the markup alone may not tell a screen-reader user what happened: a control built without a Mantine component, content that changes without the user moving to it, or focus that the code moves. A message in a live region is the usual case of content that changes. These tests are E2E only, because unit tests swap Mantine for a stand-in, so a screen reader there would read the stand-in's markup rather than what users get.
+
+`startScreenReader(page)` from `e2e/_fixtures/` starts a virtual screen reader on the page. A full page load ends it, so start it after the spec's last `page.goto`, on the page where the flow runs. It works out what a screen reader would announce from the page's markup, so no screen reader needs to be installed. The spec drives the page with its usual locators and asserts on `spokenPhrases()`, the phrases announced since the reader started or since the last `clearSpokenPhrases()`. Assert with `expect.poll`, because a focus move or a live region's update can land a moment after the action that causes it.
+
+Assert the reader's phrases in order, because those are what a screen-reader user hears. Some phrases read out a whole region. A Mantine modal's dialog phrase, for one, includes the modal's whole body, because that body is the dialog's description. If a phrase reads out a whole region, match it with `expect.stringMatching` and let only the region's content vary, so the test doesn't break each time that content changes. Otherwise, match the phrase exactly.
+
+```typescript
+const screenReader = await startScreenReader(page);
+
+await page.getByRole('button', { name: 'Add pet' }).click();
+await expect
+	.poll(() => screenReader.spokenPhrases())
+	.toEqual([
+		'button, Add pet',
+		expect.stringMatching(/^dialog, New pet, .*, modal$/),
+		'textbox, Name',
+	]);
+
+await screenReader.clearSpokenPhrases();
+await page.getByRole('button', { name: 'Save' }).click();
+await expect
+	.poll(() => screenReader.spokenPhrases())
+	.toEqual(['button, Save', 'polite: Pet saved', 'button, Add pet']);
+```
+
+When the phrases differ from the announcements the design or plan names, what to do depends on the difference:
+- **If it's only in how the reader words an announcement,** such as "button, Save" for a planned "Save button": it isn't a bug, so the spec uses the reader's wording.
+- **If the design or plan itself looks wrong:** take it to the project owner.
+- **Otherwise,** such as a focus move that doesn't happen or a control announced without its name: the test has found a bug, so fix the code rather than the expected phrases.
+
+> [!NOTE]
+> The reader is Guidepup's `@guidepup/virtual-screen-reader`. It's pinned to one version, because specs assert its wording, so an upgrade can change the expected phrases across specs.
+
 ## Tests a Known Bug Breaks
 A known bug is one with its own note in the notes repo (see `docs/project_structure.md`, "Notes"). Sometimes a known bug breaks a flow a spec covers. How that flow's test is written depends on whether the bug's right behavior is settled, because the test asserts that behavior:
 - **If it's settled:** write the test for the right behavior anyway, and make Playwright's `test.fail()` marker the first line of its body, so it's in effect before any step can fail. A comment beside it names the bug's note.
