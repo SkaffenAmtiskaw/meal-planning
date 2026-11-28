@@ -61,7 +61,7 @@ export const openCalendarWithLinkedMeal = async (
 	return recipePath(planner._id, recipeId);
 };
 
-// The meal modal and the phone agenda card show the meal the same way, so their specs share this check.
+// Every place that shows this meal shows it the same way, so their specs share this check.
 export const expectLinkedMeal = async (where: Locator, recipeHref: string) => {
 	await expect(where.getByText(LINKED_MEAL.description)).toBeVisible();
 	await expect(

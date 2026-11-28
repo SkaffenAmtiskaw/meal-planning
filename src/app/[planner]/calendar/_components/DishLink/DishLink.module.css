@@ -1,0 +1,6 @@
+/* The theme's Anchor default underlines dish links, but Mantine props cannot set the underline's color, thickness and offset, so those live here. */
+.link {
+	text-decoration-color: var(--mantine-primary-color-4);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+}

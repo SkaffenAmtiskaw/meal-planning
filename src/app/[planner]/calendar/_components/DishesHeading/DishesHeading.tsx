@@ -9,7 +9,6 @@ type Props = {
 	justify?: GroupProps['justify'];
 };
 
-// "DISHES" with how many there are, such as "4 dishes".
 export const DishesHeading = ({ count, justify }: Props) => (
 	<Group gap="xs" justify={justify}>
 		<SectionLabel>Dishes</SectionLabel>

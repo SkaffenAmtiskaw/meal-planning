@@ -12,7 +12,6 @@ type Props = {
 	plannerId: string;
 };
 
-// DISHES with its count and a row for each dish. A meal with no dishes draws nothing.
 export const MealModalDishList = ({ dishes, plannerId }: Props) => {
 	if (dishes.length === 0) {
 		return null;

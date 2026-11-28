@@ -8,11 +8,7 @@ import classes from './AddMealModal.module.css';
 import type { CalendarModalFrameProps } from '../CalendarModal/types';
 import { AddMealModalContent } from './_components/AddMealModalContent/AddMealModalContent';
 
-/**
- * The Add Meal frame: a wide modal on desktop, and a full-screen sheet on a
- * phone. It stays on the page so it can animate open. What it shows while
- * open is AddMealModalContent, which starts afresh on each open.
- */
+// It stays on the page so it can animate open, while what it shows mounts on each open, so every open starts afresh.
 export function AddMealModal({
 	data,
 	close,

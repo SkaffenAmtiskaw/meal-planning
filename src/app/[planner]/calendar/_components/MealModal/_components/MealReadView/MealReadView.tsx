@@ -11,7 +11,7 @@ type Props = {
 	onClose: () => void;
 };
 
-// The header is part of this view, not the frame, because edit mode swaps the whole view for one with its own header.
+// The header belongs to the view, not the frame, so a view swapped into the same modal brings its own header.
 export const MealReadView = ({ meal, plannerId, onClose }: Props) => (
 	<>
 		<MealModalHeader meal={meal} onClose={onClose} />

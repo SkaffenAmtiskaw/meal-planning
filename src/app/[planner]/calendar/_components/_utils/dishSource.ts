@@ -16,17 +16,19 @@ export function dishSource(
 ): ShownDishSource {
 	const { source } = dish;
 
-	if (typeof source !== 'object') {
+	if (!source) {
 		return { kind: 'none' };
 	}
 
-	if ('_id' in source) {
+	if ('saved' in source) {
+		const { _id, url } = source.saved;
+
 		return {
 			kind: 'saved',
 			text: 'Saved recipe',
-			link: source.url
-				? { href: source.url, external: true }
-				: { href: `/${plannerId}/recipes/${source._id}`, external: false },
+			link: url
+				? { href: url, external: true }
+				: { href: `/${plannerId}/recipes/${_id}`, external: false },
 		};
 	}
 

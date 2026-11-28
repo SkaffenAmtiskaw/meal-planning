@@ -12,7 +12,9 @@ const dish = (source: ResolvedDish['source']): ResolvedDish => ({
 
 describe('dishSource', () => {
 	it("links a saved recipe to the planner's recipe page", () => {
-		expect(dishSource(dish({ _id: 'recipe-1' }), 'planner-1')).toEqual({
+		expect(
+			dishSource(dish({ saved: { _id: 'recipe-1' } }), 'planner-1'),
+		).toEqual({
 			kind: 'saved',
 			text: 'Saved recipe',
 			link: { href: '/planner-1/recipes/recipe-1', external: false },
@@ -22,7 +24,9 @@ describe('dishSource', () => {
 	it('links a saved bookmark to its page, in a new tab', () => {
 		expect(
 			dishSource(
-				dish({ _id: 'bookmark-1', url: 'https://example.com/pasta' }),
+				dish({
+					saved: { _id: 'bookmark-1', url: 'https://example.com/pasta' },
+				}),
 				'planner-1',
 			),
 		).toEqual({
@@ -52,10 +56,6 @@ describe('dishSource', () => {
 		expect(
 			dishSource(dish({ ref: 'Joy of Cooking p. 412' }), 'planner-1'),
 		).toEqual({ kind: 'reference', text: 'Joy of Cooking p. 412' });
-	});
-
-	it('counts a saved item that has since been deleted as no source', () => {
-		expect(dishSource(dish('saved-1'), 'planner-1')).toEqual({ kind: 'none' });
 	});
 
 	it('counts a dish with no source as no source', () => {

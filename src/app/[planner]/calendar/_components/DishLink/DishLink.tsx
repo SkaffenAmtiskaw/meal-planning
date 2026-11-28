@@ -4,6 +4,8 @@ import { Anchor, Text, VisuallyHidden } from '@mantine/core';
 
 import { LinkAnchor } from '@/_components';
 
+import classes from './DishLink.module.css';
+
 import type { ResolvedDish } from '../../_utils/types';
 import { dishSource } from '../_utils/dishSource';
 import { opensInNewTab } from '../_utils/opensInNewTab';
@@ -42,6 +44,7 @@ export function DishLink({
 				size={size}
 				fw={fw}
 				tabIndex={tabIndex}
+				className={classes.link}
 			>
 				{dish.name}
 				<VisuallyHidden> (opens in a new tab)</VisuallyHidden>
@@ -50,7 +53,13 @@ export function DishLink({
 	}
 
 	return (
-		<LinkAnchor href={source.link.href} size={size} fw={fw} tabIndex={tabIndex}>
+		<LinkAnchor
+			href={source.link.href}
+			size={size}
+			fw={fw}
+			tabIndex={tabIndex}
+			className={classes.link}
+		>
 			{dish.name}
 		</LinkAnchor>
 	);

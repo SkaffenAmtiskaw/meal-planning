@@ -33,6 +33,7 @@ export function MealModal({
 			onClose={close}
 			centered
 			size={680}
+			// Keeps the page's scroll bar, so the calendar behind doesn't shift sideways when the modal opens.
 			removeScrollProps={{ removeScrollBar: false }}
 			classNames={{ header: classes.header }}
 		>

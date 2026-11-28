@@ -54,11 +54,11 @@ describe('DishLink', () => {
 		expect(screen.queryByText('Should not appear')).toBeNull();
 	});
 
-	it('renders an internal recipe link for _id sources', () => {
+	it('renders an internal recipe link for a saved recipe', () => {
 		const dish: ResolvedDish = {
 			_id: 'dish-3',
 			name: 'Saved Dish',
-			source: { _id: 'recipe-123' },
+			source: { saved: { _id: 'recipe-123' } },
 			note: 'Should not appear',
 		};
 
@@ -73,7 +73,9 @@ describe('DishLink', () => {
 		const dish: ResolvedDish = {
 			_id: 'dish-11',
 			name: 'Bookmark Dish',
-			source: { _id: 'bookmark-1', url: 'https://example.com/bookmark' },
+			source: {
+				saved: { _id: 'bookmark-1', url: 'https://example.com/bookmark' },
+			},
 		};
 
 		render(<DishLink dish={dish} plannerId="planner-1" />);
@@ -85,17 +87,11 @@ describe('DishLink', () => {
 		expect(link.getAttribute('target')).toBe('_blank');
 	});
 
-	it('renders plain text for ref, string, or missing sources', () => {
+	it('renders plain text for ref or missing sources', () => {
 		const refDish: ResolvedDish = {
 			_id: 'dish-4',
 			name: 'Ref Dish',
 			source: { ref: 'some-ref' },
-			note: 'Should not appear',
-		};
-		const stringDish: ResolvedDish = {
-			_id: 'dish-5',
-			name: 'String Dish',
-			source: 'some-source',
 			note: 'Should not appear',
 		};
 		const missingDish: ResolvedDish = {
@@ -110,12 +106,6 @@ describe('DishLink', () => {
 		expect(screen.getByText('Ref Dish')).toBeDefined();
 		expect(screen.queryByRole('link')).toBeNull();
 		expect(screen.queryByText('some-ref')).toBeNull();
-		expect(screen.queryByText('Should not appear')).toBeNull();
-
-		rerender(<DishLink dish={stringDish} plannerId="planner-1" />);
-		expect(screen.getByText('String Dish')).toBeDefined();
-		expect(screen.queryByRole('link')).toBeNull();
-		expect(screen.queryByText('some-source')).toBeNull();
 		expect(screen.queryByText('Should not appear')).toBeNull();
 
 		rerender(<DishLink dish={missingDish} plannerId="planner-1" />);
@@ -152,11 +142,11 @@ describe('DishLink', () => {
 		});
 	});
 
-	it('passes size="sm" to the anchor for _id sources', () => {
+	it('passes size="sm" to the anchor for a saved recipe', () => {
 		const dish: ResolvedDish = {
 			_id: 'dish-9',
 			name: 'Sm Saved Dish',
-			source: { _id: 'recipe-123' },
+			source: { saved: { _id: 'recipe-123' } },
 		};
 
 		render(<DishLink dish={dish} plannerId="planner-1" size="sm" />);

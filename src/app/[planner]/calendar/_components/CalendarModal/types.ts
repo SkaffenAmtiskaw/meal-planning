@@ -19,10 +19,7 @@ export type CalendarModalState =
 			};
 	  }[CalendarModalType];
 
-/**
- * Props `CalendarModals` gives each type's frame. The frame stays mounted, so its
- * modal can animate open, and is open while `data` isn't null.
- */
+// A frame stays mounted, so its modal can animate open, and is open while `data` isn't null.
 export interface CalendarModalFrameProps<K extends CalendarModalType> {
 	data: CalendarModalData[K] | null;
 	close: () => void;

@@ -11,7 +11,6 @@ type Props = {
 	plannerId: string;
 };
 
-// One dish in the meal modal: its mark, its name, where it comes from, then its note.
 export const MealModalDishRow = ({ dish, plannerId }: Props) => {
 	const source = dishSource(dish, plannerId);
 

@@ -51,7 +51,10 @@ describe('MealDishList', () => {
 
 	it('marks a saved bookmark with the same icon', () => {
 		const { container } = renderList([
-			{ ...dish, source: { _id: 'b-1', url: 'https://example.com' } },
+			{
+				...dish,
+				source: { saved: { _id: 'b-1', url: 'https://example.com' } },
+			},
 		]);
 
 		expect(container.querySelector('svg')).not.toBeNull();
@@ -59,7 +62,9 @@ describe('MealDishList', () => {
 	});
 
 	it('draws no icon for a dish without a url', () => {
-		const { container } = renderList([{ ...dish, source: { _id: 'r-1' } }]);
+		const { container } = renderList([
+			{ ...dish, source: { saved: { _id: 'r-1' } } },
+		]);
 
 		expect(container.querySelector('svg')).toBeNull();
 	});

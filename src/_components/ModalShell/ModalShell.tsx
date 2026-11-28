@@ -7,7 +7,6 @@ import { Modal, type ModalRootProps } from '@mantine/core';
 import { EscapeLayersProvider, useEscapeLayers } from '@/_hooks';
 
 type Props = Omit<ModalRootProps, 'closeOnEscape' | 'children'> & {
-	// The header, such as a ModalShellHeader, then a Modal.Body.
 	children: ReactNode;
 };
 

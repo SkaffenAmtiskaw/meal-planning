@@ -7,7 +7,7 @@ import {
 	newMealValues,
 	useMealForm,
 } from '#calendar/_components/_hooks/useMealForm';
-import { MealDateSubtitle } from '#calendar/_components/MealDateSubtitle/MealDateSubtitle';
+import { MealDate } from '#calendar/_components/MealDate/MealDate';
 import { MealForm } from '#calendar/_components/MealForm';
 import { addMeal } from '@/_actions/calendar';
 import type { MealInput } from '@/_actions/calendar/types';
@@ -53,7 +53,7 @@ export function AddMealModalContent({ initialDate, plannerId, close }: Props) {
 			) : (
 				<ModalShellHeader
 					title="Add Meal"
-					below={<MealDateSubtitle date={form.values.date} />}
+					below={<MealDate date={form.values.date} />}
 					onClose={close}
 				/>
 			)}

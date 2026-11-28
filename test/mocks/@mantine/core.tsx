@@ -965,25 +965,6 @@ const ModalBody = vi.fn(
 	}) => <div data-testid={testId ?? 'modal-body'}>{children}</div>,
 );
 
-const ModalCloseButton = vi.fn(
-	({
-		onClick,
-		'data-testid': testId,
-	}: {
-		onClick?: () => void;
-		'data-testid'?: string;
-	}) => (
-		<button
-			type="button"
-			data-testid={testId ?? 'modal-close-button'}
-			aria-label="close"
-			onClick={onClick}
-		>
-			×
-		</button>
-	),
-);
-
 export const Modal = Object.assign(
 	vi.fn(
 		({
@@ -1017,7 +998,6 @@ export const Modal = Object.assign(
 		Header: ModalHeader,
 		Title: ModalTitle,
 		Body: ModalBody,
-		CloseButton: ModalCloseButton,
 	},
 );
 

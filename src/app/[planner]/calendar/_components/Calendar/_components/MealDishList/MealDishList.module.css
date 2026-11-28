@@ -5,10 +5,7 @@
 	border-left: 1px solid var(--mantine-color-chalk-2);
 }
 
-/* The theme's Anchor default underlines dish links, but Mantine props cannot set the underline's color, thickness and offset, so those live here. */
+/* A card's linked dish names are heavier than its plain ones, but Mantine's fw prop would thicken both, so the links' weight lives here. */
 .dishName a {
 	font-weight: var(--mantine-font-weight-medium);
-	text-decoration-color: var(--mantine-primary-color-4);
-	text-decoration-thickness: 1px;
-	text-underline-offset: 3px;
 }
