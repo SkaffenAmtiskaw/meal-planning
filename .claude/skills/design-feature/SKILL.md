@@ -32,6 +32,8 @@ Cover every screen and state the design needs, each at desktop and phone sizes, 
 - **A hub:** one design for all of it, since a hub's work is sorted by what would be designed together. It covers what its Requirements call for and what the stories in any Inbox item for `/design-feature` cover. If there's such an item, start from where it says their designs disagree.
 - **A feature note:** what its Requirements and questions call for.
 
+A flow is complicated if it has a control built without a Mantine component, content that changes without the user moving to it, or focus the code moves. For each complicated flow, draft what a screen reader announces at each of its actions, except on basic inputs (Sarah's call). In such a flow the markup alone may not tell a screen-reader user what happened. The story's E2E tests check the app against these announcements. Show them with the canvas, so the user approves both together.
+
 Before you ask the user to approve the canvas, triage the out-of-scope list. An item they pull in joins the canvas, or the note's Requirements if a canvas can't show it.
 
 ## 3. Save the Design
@@ -41,7 +43,7 @@ These are the steps of saving the approved design, in order:
 2. **The handoff text.** Add it to the note's Inbox, where `/place-design` takes design material from. Write it without asking the user to approve its wording, because they approved the canvas it points to. Its format:
    - Its first line names the `assets/` folder and links the canvas.
    - It has a heading for each artboard, naming what the artboard shows, so stories can build and cite it by heading.
-   - Under each heading, give the artboard's path. Then add what the user settled that the artboard can't show, such as what triggers a state, unless the Requirements already say it.
+   - Under each heading, give the artboard's path. Then add what the user settled that the artboard can't show, such as what triggers a state or what a screen reader announces, unless the Requirements already say it.
 
    Add nothing else about what an artboard shows, because a second copy can drift from it and later steps read the artboard itself.
 3. **The note's status.** Put `/place-design` first in the `^status` line, in place of `/design-feature`, keeping any step or blocker after it. Set `confirmed` to today, since the user approving the canvas confirms the note.

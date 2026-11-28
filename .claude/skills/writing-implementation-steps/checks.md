@@ -1,7 +1,7 @@
 # Writing Checks
 A step's checks prove what it built. Each check is the user's or the implementer's, depending on what it shows:
 - **If it's about how a screen looks or feels to use,** such as a card's layout, a label's wording or whether a scroll feels smooth: it's the user's, and its line has no prefix.
-- **Otherwise, if the implementer can't see its result,** such as what a screen reader says or something on a page only the user can sign in to: it's the user's too.
+- **Otherwise, if the implementer can't see its result,** such as something on a page only the user can sign in to: it's the user's too.
 - **Otherwise:** it's the implementer's, and its line starts with `Implementer:`, such as "Implementer: Signed in as `read`, open the list view: no day has a +. Proves: a `read` member can't add a meal."
 
 The user wants to judge how the app looks and feels themselves, and not to spend time on checks the implementer can see for itself (Sarah's call). An `Implementer:` check is still an acceptance check: it proves something the step builds, and the user sees its result, such as a screenshot, in the implementer's report. The tests and regression click-throughs the implementer runs for its own confidence go in the Approach instead.
@@ -18,7 +18,7 @@ Some steps also need a particular check, or tests the Approach names, on top of 
 - **If its Source names a Symptom:** follow the Symptom's repro steps, which should no longer show the bug.
 - **If it builds a failure, empty or read-only behavior:** check that behavior.
 - **If it adds or changes a control on a screen, other than in a step meant to leave the app as before:** an implementer check that the keyboard reaches each control the step adds or changes, in a sensible order, with focus visible. That way a problem is fixed in the story that caused it rather than found in the release's accessibility audit (Sarah's call).
-- **If there's reason to expect a screen reader to announce what the step builds in an unusual way,** such as a control built without a Mantine component, content that changes without the user moving to it, or focus the code moves: a user check with a screen reader, naming what they should hear. Otherwise, screen readers are left to the release's accessibility audit (Sarah's call).
+- **If there's reason to expect a screen reader to announce what the step builds in an unusual way,** such as a control built without a Mantine component, content that changes without the user moving to it, or focus the code moves: an implementer check that runs the screen-reader spec the step adds or updates. The check lists the announcements the design names, or, if it names none, the ones the step expects. Next to them, the implementer shows the phrases the spec asserts, so the user can compare. Otherwise, screen readers are left to the release's accessibility audit (Sarah's call).
 - **If it adds or changes a server action or read that touches a planner's data:** the Approach names the access tests that "Testing a Planner Access Check" in `docs/unit_tests.md` describes. Without them, a missing or wrong level would be found only by the release's security audit.
 - **If it builds an Enforcement item:** break what it enforces. "Implementer: temporarily adds `<code>` to `<file>`, runs `<command>` and shows you it failing with `<the error or rule it reports>`, then reverts. Proves: <what the item catches>."
 - **If it writes a Convention into a doc:** open the doc at its section and read it there.

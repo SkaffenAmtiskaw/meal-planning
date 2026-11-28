@@ -8,5 +8,6 @@ export {
 export { emailsTo } from './emailsTo';
 export { latestEmailTo } from './latestEmailTo';
 export { linkInEmail } from './linkInEmail';
+export { startScreenReader } from './screenReader';
 export { signIn } from './signIn';
 export { test } from './test';
