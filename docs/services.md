@@ -56,7 +56,7 @@ Because `local` has no role on `staging`, nothing run locally can read or change
 # The Services
 
 ## Vercel
-Vercel hosts production and the previews, on the Hobby plan. Its GitHub integration deploys each push: a push to `main` goes to Production, and a push to any other branch makes a preview. Production's branch is set in the project's Settings → Environments → Production → Branch Tracking, and stays `main` whatever GitHub's default branch is. The integration also creates the `Preview` and `Production` environments on GitHub, where each deployment shows up.
+Vercel hosts production and the previews, on the Hobby plan. Its GitHub integration deploys each push: a push to `main` goes to Production, and a push to any other branch makes a preview. Production's branch is set in the project's Settings → Environments → Production → Branch Tracking, and stays `main` whatever GitHub's default branch is. The integration also creates the `Preview` and `Production` environments on GitHub, where each deployment shows up. Vercel picks the build's pnpm from the range in `package.json`'s `engines.pnpm` (see `docs/ci.md`, "The Repo Declares Its Tools").
 
 Production's domain is `www.meal-planning.net`. The bare `meal-planning.net` redirects to it with a 307, so the bare domain needs no entry anywhere else, such as Google's OAuth client.
 

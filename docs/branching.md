@@ -26,7 +26,7 @@ A worktree session loads its skills and hooks from the main checkout. So a chang
 At the start of every local session, the SessionStart hook runs four scripts, in order. Their messages appear in the session, and the agent passes on anything that needs you:
 1. **`sync-develop.sh`** fetches from GitHub. In a worktree whose branch has no commits of its own and no uncommitted changes, it fast-forwards the branch to the latest `develop`, or `main` on a `hotfix/` branch. That way a new session starts from the latest merge, even if the app cut its branch from an older fetch of `develop`. Then, if the main checkout is on `develop` with no uncommitted changes, it fast-forwards the main checkout and runs the release tasks on the `test` database (see `docs/release_tasks.md`, "The Dev Database"). It updates the main checkout even from a worktree session, because worktree sessions load their skills and hooks from it (see "Checkouts").
 2. **`held-notes-check.sh`** names each merged PR that still has held notes work (see "Work Outside a Story").
-3. **`worktree-setup.sh`**, in a worktree, copies the main checkout's `.env.local` if the worktree has none, trusts its `mise.toml` and installs its dependencies, which also installs the pre-commit hook.
+3. **`worktree-setup.sh`**, in a worktree, copies the main checkout's `.env.local` if the worktree has none, trusts its `mise.toml`, updates mise and the tools `mise.toml` declares, and installs its dependencies, which also installs the pre-commit hook.
 4. **`worktree-slot.sh`**, in a worktree, gives it a slot if it has none, and prints the new slot's URLs and database.
 
 # A Story
