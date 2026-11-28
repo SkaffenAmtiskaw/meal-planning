@@ -13,3 +13,10 @@ export type AuthInstance = {
 		password: Pick<AuthContext['password'], 'hash'>;
 	}>;
 };
+
+export type NewAccount = {
+	userId: string;
+	providerId: string;
+	accountId: string;
+	password?: string;
+};

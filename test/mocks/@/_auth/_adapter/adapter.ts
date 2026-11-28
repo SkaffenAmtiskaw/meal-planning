@@ -2,11 +2,14 @@
  * Shared mock for @/_auth/_adapter/adapter.
  *
  * Usage in a test file:
- *   vi.mock('@/_auth/_adapter/adapter', async () => await import('#mocks/@/_auth/_adapter/adapter'))
  *
- * `authAdapter` resolves to `adapter`, whose operations find no user and otherwise resolve to
- * nothing, and the defaults survive `vi.resetAllMocks()`. Use
- * `vi.mocked(adapter.findUserByEmail).mockResolvedValueOnce(...)` etc. to override for a single test.
+ *   import { adapter } from '#mocks/@/_auth/_adapter/adapter';
+ *   vi.mock('@/_auth/_adapter/adapter', async () => await import('#mocks/@/_auth/_adapter/adapter'));
+ *
+ * `authAdapter` resolves to `adapter`, the spies on the layer's operations. By default the lookup
+ * finds no user, `hashPassword` resolves to `'hashed-password'` and the rest resolve to nothing, and
+ * the defaults survive `vi.resetAllMocks()`. Use `adapter.findUserByEmail.mockResolvedValueOnce(...)`
+ * etc. to override for a single test.
  */
 
 import { vi } from 'vitest';

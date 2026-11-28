@@ -1,15 +1,8 @@
-import type { AuthInstance } from './types';
+import type { AuthInstance, NewAccount } from './types';
 
 type AuthUser = {
 	user: { id: string };
 	accounts: { providerId: string }[];
-};
-
-type NewAccount = {
-	userId: string;
-	providerId: string;
-	accountId: string;
-	password?: string;
 };
 
 /**
