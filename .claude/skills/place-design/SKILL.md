@@ -16,7 +16,7 @@ Place the design from **$ARGUMENTS** into the stories it belongs to.
 Invoke the `editing-notes` skill first, since this run changes notes.
 
 ## Why this skill works the way it does
-A design often reaches beyond one story. A handoff can touch several stories, some of which already have a design, and parts of it may belong to no story yet. So each design is kept in one copy, in its story's note or in a hub when several stories build it, and those stories embed the parts they build. When a new design disagrees with an older one, the user picks the answer and the losing text is rewritten, so every story that embeds it reads one answer.
+A design often reaches beyond one story. A handoff can touch several stories, some of which already have a design, and parts of it may belong to no story yet. So each design is kept in one copy, in its story's note or in a hub when several stories build it, and those stories embed the parts they build. When a new design disagrees with an older one, the losing text is rewritten, so every story that embeds it reads one answer. Which design wins is the user's call.
 
 A handoff's files go in one fixed place. When they were placed by hand, they landed somewhere different each time, and agents inferred patterns from where they sat that didn't hold.
 
@@ -43,7 +43,9 @@ The design's home follows from the answers:
 - **Otherwise:** a new hub. Propose a name for it, taken from the design, such as "Calendar Popover Restyle".
 
 ## 3. Settle conflicts with older designs
-For each story from step 2, read the designs it already has: its own Design Handoff and the hub sections it embeds. List each point where the new design and an older one disagree, meaning the same element with a different look or behavior. Go through them with the user, and ask which holds or what the answer is. Show both versions, each with its images or, for an artboard, its link on the `design-files` preview server. Stop the server when you're done, as the `running-the-app` skill describes.
+For each story from step 2, read the designs it already has: its own Design Handoff and the hub sections it embeds. List each point where the new design and an older one disagree, meaning the same element with a different look or behavior. The cases, and who settles each:
+- **If the Purpose, Requirements or a Decided line of a story from step 2, or of the hub the new design was made on, asks for the change the new design makes:** the user settled it when they asked for that change, so the new design holds, and step 6 names the change.
+- **Otherwise:** ask the user which holds or what the answer is. Show both versions, each with its images or, for an artboard, its link on the `design-files` preview server. Stop the server when you're done, as the `running-the-app` skill describes.
 
 Write each answer into each design it changes. If that includes the new design, write it in when step 4 places it:
 - **Text:** rewrite it in place to the answer, with no record of the old version.
@@ -81,4 +83,4 @@ If a story's `^status` line names `/place-design` but it took no design, remove 
 If `/design-feature` made the design on a hub, set the hub's `^status` line to `Next: its child stories`, and remove its Roadmap line. Then take the hub out of any child story's `blocked-by` and `^status` line, because the design it waited on now exists.
 
 ## 6. Stop
-Triage the out-of-scope list, offering only route or drop, since this skill places a design rather than working one story. Then list each story the design reached with its next step, and each new hub and story. Don't start `/assess` in this session: each story gets its own, with a fresh context.
+Triage the out-of-scope list, offering only route or drop, since this skill places a design rather than working one story. Then list each story the design reached with its next step, and each new hub and story. Also list each disagreement step 3 settled without asking, with the line that asked for the change, so the user can catch a line you misread. Don't start `/assess` in this session: each story gets its own, with a fresh context.
