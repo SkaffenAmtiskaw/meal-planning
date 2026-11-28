@@ -1,7 +1,9 @@
 #!/bin/sh
 # Makes a worktree buildable. In a worktree, it copies the main checkout's
-# .env.local if the worktree has none, trusts its mise.toml, then runs
-# pnpm install --frozen-lockfile, which also reinstalls lefthook's hook.
+# .env.local if the worktree has none, trusts its mise.toml, updates mise and
+# the tools mise.toml declares, then runs pnpm install --frozen-lockfile, which
+# also reinstalls lefthook's hook. mise never upgrades an installed tool on its
+# own, so without the update a tool stays on the version first installed.
 # In the main checkout it does nothing. Quiet on success. On failure it prints
 # what went wrong to stdout, where the SessionStart hook passes it to the
 # session, and still exits 0, so the session starts anyway.
@@ -25,6 +27,16 @@ fi
 if ! out=$(mise trust --quiet "$top/mise.toml" 2>&1); then
   echo "worktree-setup.sh: mise trust failed in $top:"
   echo "$out"
+fi
+
+if ! out=$(mise self-update --yes 2>&1); then
+  echo "worktree-setup.sh: mise self-update failed, so mise stays on $(mise --version):"
+  echo "$out" | tail -n 5
+fi
+
+if ! out=$(cd "$top" && mise upgrade 2>&1); then
+  echo "worktree-setup.sh: mise upgrade failed in $top, so its tools may be behind latest:"
+  echo "$out" | tail -n 10
 fi
 
 if ! out=$(cd "$top" && pnpm install --frozen-lockfile 2>&1); then
