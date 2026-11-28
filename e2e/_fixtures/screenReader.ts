@@ -1,18 +1,13 @@
 import { fileURLToPath } from 'node:url';
 
+import type { Virtual } from '@guidepup/virtual-screen-reader';
 import type { Page } from '@playwright/test';
 
 import { readFile } from 'node:fs/promises';
 
-type VirtualScreenReader = {
-	start: (options: { container: Element }) => Promise<void>;
-	spokenPhraseLog: () => Promise<string[]>;
-	clearSpokenPhraseLog: () => Promise<void>;
-};
-
 declare global {
 	interface Window {
-		screenReader?: VirtualScreenReader;
+		screenReader?: Virtual;
 	}
 }
 
