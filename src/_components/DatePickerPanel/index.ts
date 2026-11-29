@@ -1,2 +1,2 @@
 export { DatePickerPanel } from './DatePickerPanel';
-export type { DatePickerPanelProps } from './types';
+export type { DatePickerPanelProps, DateShortcut } from './types';

@@ -5,6 +5,7 @@ import { newId } from '#factories/id';
 import { expect, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { monthCellName, weekCellName } from './_helpers/calendarLabels';
+import { mealModal } from './_helpers/mealModal';
 import { mealOn } from './_helpers/mealOn';
 
 const MEAL_NAME = "Cinderella's Pumpkin Soup";
@@ -34,11 +35,12 @@ test('read-only member sees meals and no write controls on desktop', {
 	await expect(page.getByRole('button', { name: 'Add Meal' })).toHaveCount(0);
 
 	await monthToday.getByText(MEAL_NAME).click();
-	const modal = page.getByRole('dialog', { name: MEAL_NAME });
+	const modal = mealModal(page, MEAL_NAME);
 	await expect(modal).toContainText(DISH_NAME);
 	await expect(
 		modal.getByRole('button', { name: /^(Edit|Add) note$/ }),
 	).toHaveCount(0);
+	await expect(modal.getByRole('button', { name: 'Move to…' })).toHaveCount(0);
 	await page.keyboard.press('Escape');
 	await expect(modal).toBeHidden();
 

@@ -15,6 +15,7 @@ import { DatePickerPanel } from '../DatePickerPanel';
  */
 export function DatePickerPopover({
 	sheetTitle,
+	position,
 	renderTrigger,
 	onChange,
 	...panelProps
@@ -26,6 +27,7 @@ export function DatePickerPopover({
 			opened={opened}
 			onClose={close}
 			sheetTitle={sheetTitle}
+			position={position}
 			target={renderTrigger({ opened, onClick: toggle })}
 		>
 			<DatePickerPanel

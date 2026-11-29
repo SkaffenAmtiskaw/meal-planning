@@ -7,7 +7,7 @@ import {
 	type ReactNode,
 } from 'react';
 
-import { Popover } from '@mantine/core';
+import { Popover, type PopoverProps } from '@mantine/core';
 
 import { useEscapeLayer, useIsMobile } from '@/_hooks';
 
@@ -19,6 +19,8 @@ type AdaptivePopoverProps = {
 	onClose: () => void;
 	// The sheet's title on phones. The desktop popover has no title.
 	sheetTitle: string;
+	// Where the desktop popover opens against its target, such as "top-start". Mantine's default is below.
+	position?: PopoverProps['position'];
 	/**
 	 * The element that opens it. It has to take a ref, since the desktop
 	 * popover anchors to it, and pass ARIA props on to its element, since
@@ -36,6 +38,7 @@ export function AdaptivePopover({
 	opened,
 	onClose,
 	sheetTitle,
+	position,
 	target,
 	children,
 }: AdaptivePopoverProps): ReactElement {
@@ -62,6 +65,7 @@ export function AdaptivePopover({
 		<Popover
 			opened={opened}
 			onDismiss={onClose}
+			position={position}
 			trapFocus
 			returnFocus
 			closeOnEscape={false}

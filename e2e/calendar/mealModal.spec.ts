@@ -1,6 +1,6 @@
 import { DateTime } from 'luxon';
 
-import { expect, type Page, test } from '../_fixtures';
+import { expect, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import {
 	dayFullName,
@@ -12,13 +12,10 @@ import {
 	LINKED_MEAL,
 	openCalendarWithLinkedMeal,
 } from './_helpers/linkedMeal';
+import { mealModal } from './_helpers/mealModal';
 import { mealOn } from './_helpers/mealOn';
 
 const PLAIN_MEAL = 'Hecate Crossroads Supper';
-
-// Finding the dialog by the meal's name also checks that a screen reader announces it.
-const mealModal = (page: Page, name: string) =>
-	page.getByRole('dialog', { name });
 
 test('the meal modal opens from month view with the meal, its date and its dish links', {
 	tag: '@desktop-only',
