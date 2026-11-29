@@ -21,7 +21,7 @@ describe('MealCardWithDragHandle', () => {
 					id: 'meal-1',
 					date: '2024-06-15',
 					name: 'Grilled Salmon',
-					borderColor: '#F5B47A',
+					color: 'honey',
 					dishes: [],
 				}}
 				plannerId="planner-1"

@@ -61,7 +61,7 @@ const meal: CalendarMeal = {
 	id: 'meal-1',
 	date: '2026-11-28',
 	name: 'Dinner - Meatless',
-	borderColor: '#000',
+	color: 'honey',
 	dishes: [
 		{ _id: 'beans', name: 'Refried Beans', note: 'Two cans of pintos.' },
 		{ _id: 'pico', name: 'Pico de Gallo' },

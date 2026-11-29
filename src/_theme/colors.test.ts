@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { getMealColor, TAG_COLOR_NAMES, TAG_COLORS } from './colors';
+import { TAG_COLOR_NAMES, TAG_COLORS } from './colors';
 
 describe('TAG_COLORS', () => {
 	it('has 10 tag colors', () => {
@@ -20,10 +20,6 @@ describe('TAG_COLORS', () => {
 });
 
 describe('TAG_COLOR_NAMES', () => {
-	it('is exported and is an array', () => {
-		expect(Array.isArray(TAG_COLOR_NAMES)).toBe(true);
-	});
-
 	it('contains exactly 10 entries', () => {
 		expect(TAG_COLOR_NAMES).toHaveLength(10);
 	});
@@ -38,35 +34,5 @@ describe('TAG_COLOR_NAMES', () => {
 	it('the first entry is tangerine and the last is slate', () => {
 		expect(TAG_COLOR_NAMES[0]).toBe('tangerine');
 		expect(TAG_COLOR_NAMES[9]).toBe('slate');
-	});
-});
-
-describe('getMealColor', () => {
-	it('returns a valid tag color name', () => {
-		const result = getMealColor('Spaghetti');
-		const validColors = Object.keys(TAG_COLORS);
-		expect(validColors).toContain(result);
-	});
-
-	it('returns consistent color for same meal name', () => {
-		const color1 = getMealColor('Spaghetti');
-		const color2 = getMealColor('Spaghetti');
-		expect(color1).toBe(color2);
-	});
-
-	it('distributes colors across different meal names', () => {
-		const colors = new Set([
-			getMealColor('Pasta'),
-			getMealColor('Salad'),
-			getMealColor('Soup'),
-			getMealColor('Steak'),
-			getMealColor('Tacos'),
-			getMealColor('Curry'),
-			getMealColor('Pizza'),
-			getMealColor('Sushi'),
-			getMealColor('Burger'),
-			getMealColor('Ramen'),
-		]);
-		expect(colors.size).toBeGreaterThanOrEqual(5);
 	});
 });

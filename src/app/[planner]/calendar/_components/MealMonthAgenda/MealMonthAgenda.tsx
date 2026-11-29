@@ -6,6 +6,7 @@ import type { ReactElement } from 'react';
 import { Stack } from '@mantine/core';
 
 import { useToday } from '@/_hooks';
+import { TAG_COLORS } from '@/_theme/colors';
 
 import { MobileAddMealButton } from '../AddMealButton';
 import { useCalendarMeals } from '../../_hooks/useCalendarMeals';
@@ -29,7 +30,7 @@ export function MealMonthAgenda({
 			meals.map((meal) => ({
 				id: meal.id,
 				date: meal.date,
-				color: meal.borderColor,
+				color: TAG_COLORS[meal.color].border,
 			})),
 		[meals],
 	);

@@ -23,9 +23,7 @@ vi.mock(
 	'@/_models/database/newId',
 	async () => await import('#mocks/@/_models/database/newId'),
 );
-vi.mock('@/_theme/colors', async () => ({
-	TAG_COLOR_NAMES: ['red', 'green', 'blue'],
-}));
+vi.mock('@/_theme/colors', async () => await import('#mocks/@/_theme/colors'));
 
 const plannerId = '507f1f77bcf86cd799439011';
 
@@ -67,22 +65,22 @@ describe('addTag', () => {
 		const result = await addTag({ plannerId, name: 'Spicy' });
 
 		expect(result.ok).toBe(true);
-		if (result.ok) expect(result.data.color).toBe('red');
+		if (result.ok) expect(result.data.color).toBe('tangerine');
 	});
 
 	it('cycles through available colors based on existing tag count', async () => {
-		// 4 existing tags → index 4 % 3 = 1 = 'green'
-		vi.mocked(planners.findOne).mockResolvedValue(makePlanner(4));
+		// 11 existing tags → index 11 % 10 = 1 = 'rosewood'
+		vi.mocked(planners.findOne).mockResolvedValue(makePlanner(11));
 
 		const result = await addTag({ plannerId, name: 'New' });
 
 		expect(result.ok).toBe(true);
-		if (result.ok) expect(result.data.color).toBe('green');
+		if (result.ok) expect(result.data.color).toBe('rosewood');
 	});
 
 	it('pushes the new tag onto the planner and returns it', async () => {
 		vi.mocked(planners.findOne).mockResolvedValue(makePlanner(0));
-		const tag = { _id: 'new-id', name: 'Quick', color: 'red' };
+		const tag = { _id: 'new-id', name: 'Quick', color: 'tangerine' };
 
 		const result = await addTag({ plannerId, name: 'Quick' });
 

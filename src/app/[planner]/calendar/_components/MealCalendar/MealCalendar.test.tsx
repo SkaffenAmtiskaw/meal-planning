@@ -70,7 +70,7 @@ describe('MealCalendar', () => {
 			id: 'meal-1',
 			date: '2024-01-15',
 			name: 'Breakfast',
-			borderColor: '#000',
+			color: 'honey',
 			dishes: [],
 		},
 	];
@@ -84,22 +84,28 @@ describe('MealCalendar', () => {
 		expect(monthGridCall.meals).toBe(mockCalendarMeals);
 	});
 
-	it('renders MonthMealCard via renderMeal prop', () => {
+	it('hands MonthMealCard the calendar meal for the grid meal it renders', () => {
 		vi.mocked(useCalendarMeals).mockReturnValue(mockCalendarMeals);
 
 		render(<MealCalendar />);
 
-		const mealCards = screen.getAllByTestId('month-meal-card');
-		expect(mealCards).toHaveLength(1);
-		expect(mealCards[0].getAttribute('data-meal-id')).toBe('meal-1');
-		expect(vi.mocked(MonthMealCard).mock.calls[0][0]).toEqual(
-			expect.objectContaining({
-				meal: expect.objectContaining({
-					id: 'meal-1',
-					name: 'Breakfast',
-				}),
-			}),
+		expect(screen.getAllByTestId('month-meal-card')).toHaveLength(1);
+		expect(vi.mocked(MonthMealCard).mock.calls[0][0].meal).toBe(
+			mockCalendarMeals[0],
 		);
+	});
+
+	it('returns null when renderMeal is called with a missing meal id', () => {
+		vi.mocked(useCalendarMeals).mockReturnValue(mockCalendarMeals);
+		render(<MealCalendar />);
+
+		const monthGridCall = vi.mocked(MonthGrid).mock.calls[0][0];
+		const result = monthGridCall.renderMeal?.(
+			{ id: 'non-existent', date: '2024-01-15', name: 'Missing' },
+			{ tabIndex: 0, ref: vi.fn() },
+		);
+
+		expect(result).toBeNull();
 	});
 
 	it('opens the meal modal with the meal id when a card is clicked', () => {

@@ -76,7 +76,7 @@ describe('MealWeekView', () => {
 			id: 'meal-1',
 			date: '2024-01-15',
 			name: 'Breakfast',
-			borderColor: '#000',
+			color: 'honey',
 			dishes: [],
 		},
 	];

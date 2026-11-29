@@ -19,7 +19,7 @@ describe('MealReadView', () => {
 					id: 'meal-1',
 					date: '2026-11-29',
 					name: 'Dinner',
-					borderColor: '#000',
+					color: 'honey',
 					dishes: [],
 				}}
 				plannerId="planner-1"

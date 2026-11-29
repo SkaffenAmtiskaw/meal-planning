@@ -40,7 +40,7 @@ const meals: CalendarMeal[] = [
 		id: 'meal-1',
 		date: '2024-01-01',
 		name: 'Dinner',
-		borderColor: '#000',
+		color: 'honey',
 		dishes: [],
 	},
 ];

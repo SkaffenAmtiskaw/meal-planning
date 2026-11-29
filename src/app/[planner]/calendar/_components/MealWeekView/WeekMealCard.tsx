@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 
 import { Box, Paper, Text } from '@mantine/core';
 
-import { getMealColor, TAG_COLORS } from '@/_theme/colors';
+import { TAG_COLORS } from '@/_theme/colors';
 import focusClasses from '@/_theme/focus.module.css';
 
 import type { CalendarMeal } from '../Calendar';
@@ -23,8 +23,7 @@ export function WeekMealCard({
 	tabIndex,
 	ref,
 }: WeekMealCardProps): ReactElement {
-	const tagColor = getMealColor(meal.name);
-	const { bg, text, border } = TAG_COLORS[tagColor];
+	const { bg, text, border } = TAG_COLORS[meal.color];
 
 	return (
 		<Paper
@@ -35,28 +34,26 @@ export function WeekMealCard({
 			ta="left"
 			data-testid="week-meal-card"
 			className={focusClasses.focusRing}
-			// The card's colors come from the meal's tag, which no theme value or Paper prop can set.
-			style={{
-				backgroundColor: bg,
-				color: text,
-				border: `1px solid ${border}`,
-				cursor: 'pointer',
-			}}
+			bg={bg}
+			c={text}
+			bd={`1px solid ${border}`}
+			// The card opens its meal, so it shows the pointer, but Mantine has no prop for the cursor.
+			style={{ cursor: 'pointer' }}
 			onClick={onClick}
 			tabIndex={tabIndex}
 			ref={ref}
 		>
-			{/* The theme gives Text its own navy, so each line takes the tag's text color again. */}
-			<Text fw={700} size="sm" style={{ color: text }}>
+			{/* The theme gives Text its own navy, so each line takes the meal's text color again. */}
+			<Text fw={700} size="sm" c={text}>
 				{meal.name}
 			</Text>
 			{meal.description && (
-				<Text size="xs" style={{ color: text }}>
+				<Text size="xs" c={text}>
 					{meal.description}
 				</Text>
 			)}
 			{meal.dishes.map((dish) => (
-				<Box key={dish._id} style={{ color: text }}>
+				<Box key={dish._id} c={text}>
 					<DishLink dish={dish} plannerId={plannerId} tabIndex={-1} />
 				</Box>
 			))}

@@ -2,6 +2,8 @@ import type { ReactElement } from 'react';
 
 import { Paper, Text } from '@mantine/core';
 
+import { TAG_COLORS } from '@/_theme/colors';
+
 import type { MealCardProps } from './types';
 
 import { MealDishList } from '../_components/MealDishList/MealDishList';
@@ -20,7 +22,7 @@ export function MealCard({
 			px="sm"
 			data-testid="meal-card"
 			// The rail's color comes from the meal, which no theme value or Paper prop can set.
-			style={{ borderLeft: `4px solid ${meal.borderColor}` }}
+			style={{ borderLeft: `4px solid ${TAG_COLORS[meal.color].border}` }}
 		>
 			<Text size="sm" fw={600} c="navy">
 				{meal.name}

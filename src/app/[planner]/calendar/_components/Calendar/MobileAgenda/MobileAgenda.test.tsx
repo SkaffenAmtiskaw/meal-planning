@@ -88,7 +88,7 @@ describe('MobileAgenda', () => {
 				id: '1',
 				date: '2024-03-15',
 				name: 'Meal 1',
-				borderColor: '#000000',
+				color: 'honey',
 				dishes: [],
 			},
 		];
@@ -104,14 +104,14 @@ describe('MobileAgenda', () => {
 				id: '1',
 				date: '2024-03-15',
 				name: 'Meal 1',
-				borderColor: '#000000',
+				color: 'honey',
 				dishes: [],
 			},
 			{
 				id: '2',
 				date: '2024-03-15',
 				name: 'Meal 2',
-				borderColor: '#000000',
+				color: 'honey',
 				dishes: [],
 			},
 		];
@@ -127,14 +127,14 @@ describe('MobileAgenda', () => {
 				id: '1',
 				date: '2024-03-15',
 				name: 'Meal 1',
-				borderColor: '#000000',
+				color: 'honey',
 				dishes: [],
 			},
 			{
 				id: '2',
 				date: '2024-03-15',
 				name: 'Meal 2',
-				borderColor: '#000000',
+				color: 'honey',
 				dishes: [],
 			},
 		];

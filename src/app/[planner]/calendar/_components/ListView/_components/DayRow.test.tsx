@@ -77,7 +77,7 @@ function createMeal(id: string): CalendarMeal {
 		id,
 		date: '2024-06-15',
 		name: `Meal ${id}`,
-		borderColor: 'red',
+		color: 'honey',
 		dishes: [],
 	};
 }

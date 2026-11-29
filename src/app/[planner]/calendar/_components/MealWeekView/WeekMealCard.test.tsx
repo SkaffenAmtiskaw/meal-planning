@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Paper } from '@mantine/core';
 
-import { getMealColor } from '@/_theme/colors';
+import { TAG_COLORS } from '@/_theme/colors';
 
 import { WeekMealCard } from './WeekMealCard';
 
@@ -11,12 +11,7 @@ import type { CalendarMeal } from '../Calendar';
 import { DishLink } from '../DishLink/DishLink';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
-vi.mock('@/_theme/colors', () => ({
-	getMealColor: vi.fn(() => 'tangerine'),
-	TAG_COLORS: {
-		tangerine: { bg: '#FDEBD6', text: '#7A3410', border: '#F5B47A' },
-	},
-}));
+vi.mock('@/_theme/colors', async () => await import('#mocks/@/_theme/colors'));
 vi.mock('../DishLink/DishLink', () => ({
 	DishLink: vi.fn(({ dish, tabIndex }) => (
 		<span data-testid="dish-link" data-tab-index={tabIndex}>
@@ -34,13 +29,20 @@ describe('WeekMealCard', () => {
 		id: 'meal-1',
 		date: '2024-01-01',
 		name: 'Dinner',
-		borderColor: '#F5B47A',
+		color: 'honey',
 		dishes: [],
 	};
 
-	it('calls getMealColor with the meal name', () => {
+	it("fills, borders and colors the card's text in the meal's color", () => {
 		render(<WeekMealCard meal={baseMeal} plannerId="planner-1" />);
-		expect(getMealColor).toHaveBeenCalledWith('Dinner');
+		expect(Paper).toHaveBeenCalledWith(
+			expect.objectContaining({
+				bg: TAG_COLORS.honey.bg,
+				c: TAG_COLORS.honey.text,
+				bd: `1px solid ${TAG_COLORS.honey.border}`,
+			}),
+			undefined,
+		);
 	});
 
 	it('renders the meal title', () => {

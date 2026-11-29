@@ -5,6 +5,7 @@ import { DateTime } from 'luxon';
 
 import { makeUnknownDay } from '#fixtures/viewerDay';
 import { useToday } from '@/_hooks';
+import { TAG_COLORS } from '@/_theme/colors';
 
 import { MealMonthAgenda } from './MealMonthAgenda';
 
@@ -17,6 +18,7 @@ import type { MobileMonthGridMeal } from '../Calendar/MobileMonthGrid/types';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
+vi.mock('@/_theme/colors', async () => await import('#mocks/@/_theme/colors'));
 
 vi.mock('../Calendar', async () => ({
 	useCalendarContext: vi.fn(),
@@ -69,14 +71,14 @@ const calendarMeals: CalendarMeal[] = [
 		id: 'meal-1',
 		date: '2024-06-15',
 		name: 'Breakfast Bowl',
-		borderColor: '#111',
+		color: 'honey',
 		dishes: [],
 	},
 	{
 		id: 'meal-2',
 		date: '2024-06-16',
 		name: 'Grilled Salmon',
-		borderColor: '#222',
+		color: 'sageMist',
 		dishes: [],
 	},
 ];
@@ -110,8 +112,8 @@ describe('MealMonthAgenda', () => {
 
 		const calls = mockMobileMonthGrid.mock.calls;
 		expect(calls[calls.length - 1][0].meals).toEqual([
-			{ id: 'meal-1', date: '2024-06-15', color: '#111' },
-			{ id: 'meal-2', date: '2024-06-16', color: '#222' },
+			{ id: 'meal-1', date: '2024-06-15', color: TAG_COLORS.honey.border },
+			{ id: 'meal-2', date: '2024-06-16', color: TAG_COLORS.sageMist.border },
 		]);
 	});
 
