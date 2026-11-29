@@ -40,8 +40,8 @@ export function AdaptivePopover({
 	children,
 }: AdaptivePopoverProps): ReactElement {
 	const isMobile = useIsMobile();
-	// Inside a modal, Esc closes the desktop popover first. The phone sheet registers itself.
-	useEscapeLayer(opened && !isMobile);
+	// Esc closes it through the layer stack, so inside a modal one Esc reaches only the newest layer. The phone sheet registers itself.
+	useEscapeLayer(opened && !isMobile, onClose);
 
 	if (isMobile) {
 		return (
@@ -59,7 +59,13 @@ export function AdaptivePopover({
 	}
 
 	return (
-		<Popover opened={opened} onDismiss={onClose} trapFocus>
+		<Popover
+			opened={opened}
+			onDismiss={onClose}
+			trapFocus
+			returnFocus
+			closeOnEscape={false}
+		>
 			<Popover.Target>{target}</Popover.Target>
 			<Popover.Dropdown>{children}</Popover.Dropdown>
 		</Popover>

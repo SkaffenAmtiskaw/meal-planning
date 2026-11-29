@@ -16,11 +16,11 @@ vi.mock('../BottomSheet', () => ({
 	),
 }));
 
-function renderAdaptivePopover({ opened = true } = {}) {
+function renderAdaptivePopover({ opened = true, onClose = vi.fn() } = {}) {
 	return render(
 		<AdaptivePopover
 			opened={opened}
-			onClose={vi.fn()}
+			onClose={onClose}
 			sheetTitle="Jump to date"
 			target={<button type="button">Open</button>}
 		>
@@ -53,10 +53,11 @@ describe('AdaptivePopover', () => {
 	it.each([
 		true,
 		false,
-	])('takes Esc from a modal it sits in only while open on desktop (open: %s)', (opened) => {
-		renderAdaptivePopover({ opened });
+	])('closes on Esc through the layer stack only while open on desktop (open: %s)', (opened) => {
+		const onClose = vi.fn();
+		renderAdaptivePopover({ opened, onClose });
 
-		expect(useEscapeLayer).toHaveBeenLastCalledWith(opened);
+		expect(useEscapeLayer).toHaveBeenLastCalledWith(opened, onClose);
 	});
 
 	it('leaves Esc to the sheet on phones, which takes it itself', () => {
@@ -64,7 +65,10 @@ describe('AdaptivePopover', () => {
 
 		renderAdaptivePopover({ opened: true });
 
-		expect(useEscapeLayer).toHaveBeenLastCalledWith(false);
+		expect(useEscapeLayer).toHaveBeenLastCalledWith(
+			false,
+			expect.any(Function),
+		);
 	});
 
 	it.each([

@@ -1,4 +1,7 @@
 export type LayerHold = 'escape' | 'outsideClick';
 
-// Registers an open layer's hold and returns the function that releases it.
-export type RegisterLayer = (hold: LayerHold) => () => void;
+// An open layer: the frame's close it holds off, and for Esc, what Esc does to it.
+export type Layer = { hold: LayerHold; onEscape?: () => void };
+
+// Registers an open layer and returns the function that removes it.
+export type RegisterLayer = (layer: Layer) => () => void;

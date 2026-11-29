@@ -13,7 +13,7 @@ import { DateTime } from 'luxon';
 import { useIsMobile, useSwipe, useToday } from '@/_hooks';
 import { formatDate } from '@/_utils/formatDate';
 
-import { useDatePickerKeys } from './useDayKeys';
+import { useDatePickerKeys } from './useDatePickerKeys';
 import classes from './DatePickerGrid.module.css';
 
 import { NumberMark } from '../NumberMark';
@@ -25,6 +25,10 @@ type DatePickerGridProps = {
 	onChange: (date: string) => void;
 	// ISO dates that get a dot under their number, such as the days with meals.
 	markedDates?: string[];
+	// Said after a marked day's date, such as "has meals", so a screen reader hears what the dot means.
+	markedDateLabel?: string;
+	// Whether the selected day takes focus when the picker opens.
+	autoFocusSelected?: boolean;
 };
 
 /**
@@ -35,6 +39,8 @@ export function DatePickerGrid({
 	value,
 	onChange,
 	markedDates = [],
+	markedDateLabel,
+	autoFocusSelected = false,
 }: DatePickerGridProps): ReactElement {
 	// Today is null until the viewer's day is known. The ring appears once it is.
 	const { today, possibleDays, isKnown } = useToday();
@@ -118,7 +124,16 @@ export function DatePickerGrid({
 					disabled: !monthKnown,
 					'aria-current': isToday(date) ? 'date' : undefined,
 					...(marked.has(date) && { 'data-marked': true }),
+					// Mantine's focus trap focuses this element when the popover or sheet opens.
+					...(autoFocusSelected &&
+						date === value && { 'data-autofocus': true }),
 				})}
+				getDayAriaLabel={(date) => {
+					const label = formatDate(date, 'dayMonthYear');
+					return markedDateLabel && marked.has(date)
+						? `${label}, ${markedDateLabel}`
+						: label;
+				}}
 				renderDay={(date) => {
 					const day = DateTime.fromISO(date);
 					return (

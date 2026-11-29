@@ -107,6 +107,14 @@ describe('SavedSearchInput', () => {
 		expect(useEscapeLayer).toHaveBeenLastCalledWith(false);
 	});
 
+	it('leaves Esc to link mode while linking, even with text and focus', () => {
+		renderSearch('taco', true);
+
+		fireEvent.focus(screen.getByRole('textbox'));
+
+		expect(useEscapeLayer).toHaveBeenLastCalledWith(false);
+	});
+
 	it('leaves Esc to the modal while the focused search is empty', () => {
 		renderSearch('');
 

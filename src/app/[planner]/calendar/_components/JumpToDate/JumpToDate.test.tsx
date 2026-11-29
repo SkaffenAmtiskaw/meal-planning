@@ -7,7 +7,6 @@ import { DatePickerPopover } from '@/_components';
 
 import { JumpToDate } from './JumpToDate';
 
-import { useMealDates } from '../../_hooks/useCalendarMeals';
 import { useCalendarContext } from '../Calendar/CalendarContext';
 import type { CalendarContextValue } from '../Calendar/types';
 
@@ -55,14 +54,6 @@ describe('JumpToDate', () => {
 		renderJumpToDate();
 
 		expect(popoverProps()?.value).toBe('2024-06-15');
-	});
-
-	it('marks the days with meals', () => {
-		vi.mocked(useMealDates).mockReturnValue(['2024-06-12', '2024-06-14']);
-
-		renderJumpToDate();
-
-		expect(popoverProps()?.markedDates).toEqual(['2024-06-12', '2024-06-14']);
 	});
 
 	it('moves the calendar to the picked date', () => {

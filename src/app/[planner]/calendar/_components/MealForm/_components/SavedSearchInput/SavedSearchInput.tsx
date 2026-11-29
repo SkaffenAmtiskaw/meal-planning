@@ -38,8 +38,11 @@ export const SavedSearchInput = ({
 }: Props) => {
 	const hasText = value !== '';
 	const [focused, setFocused] = useState(false);
-	// While it has text and focus, Esc clears the search rather than closing the modal.
-	useEscapeLayer(hasText && focused);
+	/**
+	 * While it has text and focus, Esc clears the search rather than closing the modal. While linking, Esc ends
+	 * link mode instead, so the search holds nothing that would keep Esc from reaching it.
+	 */
+	useEscapeLayer(hasText && focused && !linking);
 
 	const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
 		const intent = searchKeyIntent(

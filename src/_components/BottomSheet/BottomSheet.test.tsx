@@ -46,13 +46,14 @@ describe('BottomSheet', () => {
 	it.each([
 		true,
 		false,
-	])('takes Esc from a modal it sits in only while open (open: %s)', (opened) => {
+	])('closes on Esc through the layer stack only while open (open: %s)', (opened) => {
+		const onClose = vi.fn();
 		render(
-			<BottomSheet opened={opened} onClose={vi.fn()} title="Jump to date">
+			<BottomSheet opened={opened} onClose={onClose} title="Jump to date">
 				Content
 			</BottomSheet>,
 		);
 
-		expect(useEscapeLayer).toHaveBeenLastCalledWith(opened);
+		expect(useEscapeLayer).toHaveBeenLastCalledWith(opened, onClose);
 	});
 });

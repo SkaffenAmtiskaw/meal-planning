@@ -16,6 +16,7 @@ export function DatePickerPanel({
 	value,
 	onChange,
 	markedDates,
+	markedDateLabel,
 	withTodayFooter = false,
 }: DatePickerPanelProps): ReactElement {
 	return (
@@ -24,6 +25,8 @@ export function DatePickerPanel({
 				value={value}
 				onChange={onChange}
 				markedDates={markedDates}
+				markedDateLabel={markedDateLabel}
+				autoFocusSelected
 			/>
 			{withTodayFooter && <TodayFooter onPick={onChange} />}
 		</Stack>
