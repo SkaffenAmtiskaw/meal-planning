@@ -1,0 +1,4 @@
+/* The focus ring takes the primary color, which disappears on the dark fill an on-dark button sits on. */
+.root[data-variant="on-dark"]:focus-visible {
+	outline-color: var(--mantine-color-white);
+}

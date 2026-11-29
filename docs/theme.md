@@ -4,21 +4,21 @@ This doc is for anyone building or changing the app's UI. It describes the app's
 The theme lives in `src/_theme/`. `colors.ts` holds the color values, including the tag palette. `theme.ts` builds the Mantine theme from them and sets most component defaults. Where the rest live is in `docs/project_structure.md`.
 
 # The Main Colors
-The app has five main colors, each kept for the uses below. Navy is the primary color, so a component that names no color is navy. White isn't one of the main colors: a design uses it for surfaces, and for text on a dark fill (see "Content on Fills"). The tag palette is separate (see "Tag Colors"), and so are the colors for deleting and for messages (see "Status Colors").
+The app has five main colors, each kept for the uses below. Navy is the primary color, so a component that names no color is navy. White isn't one of the main colors: a design uses it for surfaces, and on a dark fill for text, focus rings and controls (see "Content on Fills"). The tag palette is separate (see "Tag Colors"), and so are the colors for deleting and for messages (see "Status Colors").
 
 | Color | What it's for |
 |---|---|
-| Navy | Every control, such as links, tabs, selected controls and focus rings, but three: a main action, a control that deletes or removes something (see "Status Colors"), and a quiet button beside a message on a dark fill (see "Content on Fills"). Also the header's background, and text, such as body text and headings |
+| Navy | Every control, such as links, tabs, selected controls and focus rings, but three: a main action, a control that deletes or removes something (see "Status Colors"), and a control on a dark fill (see "Content on Fills"). Also the header's background, and text, such as body text and headings |
 | Ember | Main actions only |
 | Forest green | The navbar, and small marks that describe a piece of content but aren't controls |
-| Sage | The navbar's background, a soft fill behind a selected or current piece of content, and the label of a quiet button beside a message on a dark fill |
+| Sage | The navbar's background, a soft fill behind a selected or current piece of content, and the label of a quiet button beside a message on a navy fill |
 | Chalk | Light surfaces that need a tint, such as the sign-in card, and icons on a dark fill |
 
 # Links Are Always Underlined
 Every link is navy and underlined, which the theme's `Anchor` default sets. A link has to be told apart from the text around it by more than color, or people who can't see the difference, such as those with color blindness or low vision, can't find it. Navy is also the text color, so here the underline is the only thing that marks a link for anyone.
 
 # Focus Rings
-The focus ring is navy on every control, ember buttons included. If a component sits so close to its neighbors that they'd hide part of an outer outline, it draws the focus ring inside its edge, with `src/_theme/focus.module.css`. The calendar's day cells and meal cards do, because the cells sit 1px apart. Otherwise, a component uses Mantine's outer outline.
+The focus ring is navy on every control, ember buttons included, unless the control sits on a dark fill. There a navy ring would disappear, so it's white, as "Content on Fills" describes. If a component sits so close to its neighbors that they'd hide part of an outer outline, it draws the focus ring inside its edge, with `src/_theme/focus.module.css`. The calendar's day cells and meal cards do, because the cells sit 1px apart. Otherwise, a component uses Mantine's outer outline.
 
 # Ember Is for Main Actions
 Ember marks only a button that creates or commits something, such as adding a meal or saving a new password. The theme's `cta` button variant applies it. Nothing else uses ember, including links, tabs, badges, focus rings and the calendar's day marks. It's the brightest of the main colors, so keeping it for main actions gives each screen one obvious next step.
@@ -34,17 +34,20 @@ Forest green and sage mark the navbar and content, and controls take navy. In th
 > [!NOTE]
 > The today ring is already drawn for you, so every today ring matches. The theme's `ring` badge variant draws it around a label, such as the week view's today pill, and the `NumberMark` component draws it around a day number. Both take their width from the theme's `--ring-width` CSS variable.
 
-Controls stay navy even where green would look natural, such as a selected tab, switch, checkbox or segmented option, or navigation within a page. Forest green next to the ember buttons reads as red and green, so a screen where green does more than mark the navbar and content starts to look like a holiday card. The one control that takes sage is a quiet button beside a message on a dark fill, for the reason "Content on Fills" gives.
+Controls stay navy even where green would look natural, such as a selected tab, switch, checkbox or segmented option, or navigation within a page. Forest green next to the ember buttons reads as red and green, so a screen where green does more than mark the navbar and content starts to look like a holiday card. The one control that takes sage is a quiet button beside a message on a navy fill, for the reason "Content on Fills" gives.
 
 # Content on Fills
 Content takes a tone that contrasts with its fill, so it can be read. On a dark fill, such as the navy header or the active navbar item, text is white and icons are chalk, because the primary color would disappear there.
 
-A badge or button on a dark fill takes one of two looks. Which one depends on whether it has to catch the eye or is a quiet button beside a message:
+A badge or button on a dark fill takes one of three looks. Which one depends on whether it has to catch the eye, is a quiet button beside a message or closes a message:
 - **One that has to catch the eye,** such as a count of unread items, takes Mantine's `white` variant: a white background with its number or label in the component's color, which is navy unless it sets one.
-- **A quiet button beside a message,** such as Undo on a confirmation bar, takes the theme's `on-dark` button variant: a sage label with no fill. Sage contrasts enough with the dark fill to read easily, but without a fill the button doesn't look like something people have to click.
+- **A quiet button beside a message,** such as Undo on a confirmation bar, takes the theme's `on-dark` button variant, with the fill as its `color`. It has no fill of its own, so it doesn't look like something people have to click. On navy its label is sage, which contrasts enough to read easily. On any other fill, such as the red failure bar, its label is white, because sage is too faint there.
+- **An × that closes a message** takes the theme's `on-dark` `CloseButton` variant, which makes the × white.
 
 > [!NOTE]
 > Mantine's `Indicator`, the count badge that sits on an icon, has no `white` variant, so the theme adds one in `src/_theme/components/Indicator/`.
+
+A control on a dark fill has a white focus ring, because a navy one would disappear there. The `on-dark` variants of the theme's `Button` and `CloseButton` draw it, and any other control on a dark fill, such as a `white` button, sets its own.
 
 Content on sage is dark. Sage is a mid-tone, so light text on it is hard to read. Text on the navbar that isn't an item, such as the planner name, is navy like the rest of the app's text.
 

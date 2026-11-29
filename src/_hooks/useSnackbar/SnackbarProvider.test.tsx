@@ -1,10 +1,19 @@
-import { act, fireEvent, renderHook, screen } from '@testing-library/react';
+import {
+	act,
+	fireEvent,
+	render,
+	renderHook,
+	screen,
+	within,
+} from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { SnackbarProvider } from './SnackbarProvider';
+import { SnackbarSlot } from './SnackbarSlot';
 import { useSnackbar } from './useSnackbar';
+import type { SnackbarContextValue } from './types';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
@@ -14,6 +23,46 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 
 const renderSnackbar = () =>
 	renderHook(() => useSnackbar(), { wrapper }).result;
+
+// The page's bar is drawn last, after anything a test renders inside the provider.
+const pageBar = () =>
+	screen.getAllByTestId('snackbar-root').at(-1) as HTMLElement;
+
+let snackbar: SnackbarContextValue;
+let setModalOpen: (open: boolean) => void;
+
+// Stands in for a modal drawn through ModalShell: a box with a slot while it's open.
+function ModalWithSlot() {
+	snackbar = useSnackbar();
+	const [open, setOpen] = useState(false);
+	setModalOpen = setOpen;
+	return open ? (
+		<div data-testid="modal">
+			<SnackbarSlot />
+		</div>
+	) : null;
+}
+
+const renderWithModal = () =>
+	render(
+		<SnackbarProvider>
+			<ModalWithSlot />
+		</SnackbarProvider>,
+	);
+
+const modal = () => screen.getByTestId('modal');
+
+// Resolves an action's run by hand, so a test sees the button while it's working.
+const pendingRun = () => {
+	let finish = () => {};
+	const run = vi.fn(
+		() =>
+			new Promise<void>((resolve) => {
+				finish = resolve;
+			}),
+	);
+	return { run, finish: () => finish() };
+};
 
 describe('SnackbarProvider', () => {
 	beforeEach(() => {
@@ -28,16 +77,16 @@ describe('SnackbarProvider', () => {
 		renderSnackbar();
 
 		expect(screen.getByRole('status').textContent).toBe('');
+		expect(screen.getByRole('alert').textContent).toBe('');
 	});
 
-	it('shows a message with no Undo for 4 seconds', () => {
+	it('reads out a success politely and shows it for 4 seconds', () => {
 		const result = renderSnackbar();
 
 		act(() => result.current.show({ message: 'Added to Fri, Nov 27' }));
 
 		expect(screen.getByRole('status').textContent).toBe('Added to Fri, Nov 27');
-		expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
-
+		expect(screen.getByRole('alert').textContent).toBe('');
 		act(() => vi.advanceTimersByTime(3999));
 		expect(screen.queryByText('Added to Fri, Nov 27')).not.toBeNull();
 
@@ -45,29 +94,66 @@ describe('SnackbarProvider', () => {
 		expect(screen.queryByText('Added to Fri, Nov 27')).toBeNull();
 	});
 
-	it('shows a message with Undo for 6 seconds', () => {
+	it('shows a success for the duration it sets', () => {
 		const result = renderSnackbar();
 
 		act(() =>
-			result.current.show({ message: 'Deleted Taco Night', onUndo: vi.fn() }),
+			result.current.show({ message: 'Moved to Fri, Sep 25', duration: 6000 }),
 		);
 
 		act(() => vi.advanceTimersByTime(5999));
-		expect(screen.queryByText('Deleted Taco Night')).not.toBeNull();
-
+		expect(screen.queryByText('Moved to Fri, Sep 25')).not.toBeNull();
 		act(() => vi.advanceTimersByTime(1));
-		expect(screen.queryByText('Deleted Taco Night')).toBeNull();
+		expect(screen.queryByText('Moved to Fri, Sep 25')).toBeNull();
 	});
 
-	it('runs Undo and hides the bar when Undo is clicked', () => {
-		const onUndo = vi.fn();
+	it('reads out a failure at once and keeps it until × closes it', () => {
+		const returnFocus = vi.fn();
 		const result = renderSnackbar();
-		act(() => result.current.show({ message: 'Deleted Taco Night', onUndo }));
 
-		fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+		act(() =>
+			result.current.show({
+				message: "Couldn't move this meal. Try again.",
+				tone: 'failure',
+				returnFocus,
+			}),
+		);
+		act(() => vi.advanceTimersByTime(60_000));
 
-		expect(onUndo).toHaveBeenCalledTimes(1);
-		expect(screen.queryByText('Deleted Taco Night')).toBeNull();
+		expect(screen.getByRole('alert').textContent).toContain(
+			"Couldn't move this meal. Try again.",
+		);
+		expect(screen.getByRole('status').textContent).toBe('');
+
+		fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+		expect(
+			screen.queryByText("Couldn't move this meal. Try again."),
+		).toBeNull();
+		expect(returnFocus).toHaveBeenCalledTimes(1);
+	});
+
+	it('shows no × on a success', () => {
+		const result = renderSnackbar();
+
+		act(() => result.current.show({ message: 'Added to Fri, Nov 27' }));
+
+		expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+	});
+
+	it('replaces a failure with the next message', () => {
+		const result = renderSnackbar();
+		act(() =>
+			result.current.show({
+				message: "Couldn't move this meal.",
+				tone: 'failure',
+			}),
+		);
+
+		act(() => result.current.show({ message: 'Added to Fri, Nov 27' }));
+
+		expect(screen.queryByText("Couldn't move this meal.")).toBeNull();
+		expect(screen.getByRole('status').textContent).toBe('Added to Fri, Nov 27');
 	});
 
 	it('replaces the message showing, and gives the new one its full time', () => {
@@ -80,5 +166,201 @@ describe('SnackbarProvider', () => {
 		expect(screen.getByRole('status').textContent).toBe('Added to Fri, Nov 27');
 		act(() => vi.advanceTimersByTime(3999));
 		expect(screen.queryByText('Added to Fri, Nov 27')).not.toBeNull();
+	});
+
+	it('keeps the bar up while the pointer is on it', () => {
+		const result = renderSnackbar();
+		act(() => result.current.show({ message: 'Added to Fri, Nov 27' }));
+
+		fireEvent.pointerEnter(screen.getByText('Added to Fri, Nov 27'));
+		act(() => vi.advanceTimersByTime(10_000));
+
+		expect(screen.queryByText('Added to Fri, Nov 27')).not.toBeNull();
+	});
+
+	describe('slots', () => {
+		it('draws the bar in the innermost open slot and reads it out there', () => {
+			renderWithModal();
+			act(() => setModalOpen(true));
+
+			act(() => snackbar.show({ message: 'Moved to Fri, Sep 25' }));
+
+			expect(within(modal()).getByRole('status').textContent).toBe(
+				'Moved to Fri, Sep 25',
+			);
+			expect(within(pageBar()).queryByText('Moved to Fri, Sep 25')).toBeNull();
+		});
+
+		it('moves the bar to the page when the slot closes, outside the live regions', () => {
+			renderWithModal();
+			act(() => setModalOpen(true));
+			act(() => snackbar.show({ message: 'Moved to Fri, Sep 25' }));
+
+			act(() => setModalOpen(false));
+
+			expect(
+				within(pageBar()).queryByText('Moved to Fri, Sep 25'),
+			).not.toBeNull();
+			expect(within(pageBar()).getByRole('status').textContent).toBe('');
+		});
+
+		it('reads out from the page a message shown as its slot closes', () => {
+			renderWithModal();
+			act(() => setModalOpen(true));
+
+			act(() => {
+				snackbar.show({ message: 'Added to Fri, Nov 27' });
+				setModalOpen(false);
+			});
+
+			expect(within(pageBar()).getByRole('status').textContent).toBe(
+				'Added to Fri, Nov 27',
+			);
+		});
+
+		it('moves the bar into a slot that opens, outside its live regions', () => {
+			renderWithModal();
+			act(() => snackbar.show({ message: 'Added to Fri, Nov 27' }));
+
+			act(() => setModalOpen(true));
+
+			expect(
+				within(modal()).queryByText('Added to Fri, Nov 27'),
+			).not.toBeNull();
+			expect(within(modal()).getByRole('status').textContent).toBe('');
+			expect(within(pageBar()).queryByText('Added to Fri, Nov 27')).toBeNull();
+		});
+	});
+
+	describe('the bar’s button', () => {
+		it('shows it’s working while its action runs, then stops', async () => {
+			const { run, finish } = pendingRun();
+			const result = renderSnackbar();
+			act(() =>
+				result.current.show({
+					message: 'Moved to Fri, Sep 25',
+					action: { label: 'Undo', run },
+				}),
+			);
+
+			fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+
+			expect(run).toHaveBeenCalledTimes(1);
+			expect(
+				screen
+					.getByRole('button', { name: 'Undo' })
+					.getAttribute('aria-disabled'),
+			).toBe('true');
+
+			await act(async () => finish());
+
+			expect(
+				screen
+					.getByRole('button', { name: 'Undo' })
+					.getAttribute('aria-disabled'),
+			).toBeNull();
+		});
+
+		it('passes focus to the next message’s button when its action shows one', async () => {
+			const result = renderSnackbar();
+			const tryAgain = vi.fn(async () => {});
+			const undo = vi.fn(async () => {
+				result.current.show({
+					message: "Couldn't undo the move.",
+					tone: 'failure',
+					action: { label: 'Try again', run: tryAgain },
+				});
+			});
+			act(() =>
+				result.current.show({
+					message: 'Moved to Fri, Sep 25',
+					action: { label: 'Undo', run: undo },
+				}),
+			);
+
+			await act(async () => {
+				fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+			});
+
+			expect(document.activeElement).toBe(
+				screen.getByRole('button', { name: 'Try again' }),
+			);
+		});
+
+		it('gives a message shown by anything else no focus', () => {
+			const result = renderSnackbar();
+
+			act(() =>
+				result.current.show({
+					message: 'Moved to Fri, Sep 25',
+					action: { label: 'Undo', run: vi.fn(async () => {}) },
+				}),
+			);
+
+			expect(document.activeElement).toBe(document.body);
+		});
+
+		it('sends focus back when its action shows a message with no button', async () => {
+			const result = renderSnackbar();
+			const returnFocus = vi.fn();
+			const undo = vi.fn(async () => {
+				result.current.show({ message: 'Moved back to Thu, Sep 24' });
+			});
+			act(() =>
+				result.current.show({
+					message: 'Moved to Fri, Sep 25',
+					action: { label: 'Undo', run: undo },
+					returnFocus,
+				}),
+			);
+
+			await act(async () => {
+				fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+			});
+
+			expect(returnFocus).toHaveBeenCalledTimes(1);
+			expect(screen.getByRole('status').textContent).toBe(
+				'Moved back to Thu, Sep 24',
+			);
+		});
+
+		it('leaves focus alone for a message shown with no button press before it', () => {
+			const result = renderSnackbar();
+			const returnFocus = vi.fn();
+			act(() =>
+				result.current.show({ message: 'Moved to Fri, Sep 25', returnFocus }),
+			);
+
+			act(() => result.current.show({ message: 'Added to Fri, Nov 27' }));
+
+			expect(returnFocus).not.toHaveBeenCalled();
+		});
+
+		it('takes focus only in the slot that read it out, not again when it moves to the page', async () => {
+			renderWithModal();
+			act(() => setModalOpen(true));
+			const undo = vi.fn(async () => {
+				snackbar.show({
+					message: "Couldn't undo the move.",
+					tone: 'failure',
+					action: { label: 'Try again', run: vi.fn(async () => {}) },
+				});
+			});
+			act(() =>
+				snackbar.show({
+					message: 'Moved to Fri, Sep 25',
+					action: { label: 'Undo', run: undo },
+				}),
+			);
+			await act(async () => {
+				fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+			});
+			act(() => (document.activeElement as HTMLElement).blur());
+
+			act(() => setModalOpen(false));
+
+			expect(within(pageBar()).queryByText('Try again')).not.toBeNull();
+			expect(document.activeElement).toBe(document.body);
+		});
 	});
 });

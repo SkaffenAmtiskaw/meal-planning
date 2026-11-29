@@ -180,6 +180,8 @@ export const SnackbarProvider = vi.fn(
 	({ children }: { children: ReactNode }) => children,
 );
 
+export const SnackbarSlot = vi.fn(() => null);
+
 export const useFocusOnExpand = vi.fn(() => ({
 	ref: { current: null },
 	requestFocus: vi.fn(),

@@ -1,43 +1,90 @@
-import { Button, Group, Paper, Portal, Text } from '@mantine/core';
+'use client';
 
-import type { SnackbarMessage } from './types';
+import { type ReactElement, useState } from 'react';
+
+import { CloseButton, Group, Paper, Text } from '@mantine/core';
+
+import { BusyButton } from '@/_components/BusyButton';
+
+import type { SnackbarProps } from './types';
 import classes from './Snackbar.module.css';
 
-interface SnackbarProps {
-	snackbar: SnackbarMessage | null;
-	onUndo: () => void;
+/**
+ * The bar at the bottom of the screen. Its live regions stay in the page while
+ * no message shows, so a screen reader reads out each new one: politely for a
+ * success, at once for a failure.
+ */
+export function Snackbar({
+	shown,
+	announce,
+	pause,
+	onPress,
+	onDismiss,
+}: SnackbarProps): ReactElement {
+	// The key makes Try again's repeat of the same text a new message, so it's read out again.
+	const bar = shown && (
+		<Bar
+			key={shown.id}
+			shown={shown}
+			announce={announce}
+			pause={pause}
+			onPress={onPress}
+			onDismiss={onDismiss}
+		/>
+	);
+	const failure = shown?.tone === 'failure';
+
+	return (
+		<div className={classes.root} data-testid="snackbar-root">
+			<output>{announce && !failure && bar}</output>
+			<div role="alert">{announce && failure && bar}</div>
+			{!announce && bar}
+		</div>
+	);
 }
 
-/**
- * The dark confirmation bar at the bottom of the screen. The status region
- * stays in the page while no message shows, so a screen reader announces each
- * new one.
- */
-export function Snackbar({ snackbar, onUndo }: SnackbarProps) {
+type BarProps = Omit<SnackbarProps, 'shown'> & {
+	shown: NonNullable<SnackbarProps['shown']>;
+};
+
+function Bar({ shown, announce, pause, onPress, onDismiss }: BarProps) {
+	const [busy, setBusy] = useState(false);
+	const failure = shown.tone === 'failure';
+	const fill = failure ? 'red.8' : 'navy';
+
 	return (
-		<Portal>
-			<output className={classes.root}>
-				{snackbar && (
-					<Paper bg="navy" radius={10} shadow="lg">
-						<Group
-							justify="space-between"
-							wrap="nowrap"
-							mih={52}
-							pl={18}
-							pr={8}
+		<Paper bg={fill} radius={10} shadow="lg" {...pause}>
+			<Group justify="space-between" wrap="nowrap" mih={52} pl={18} pr={8}>
+				<Text c="white" fz={15}>
+					{shown.message}
+				</Text>
+				<Group gap={4} wrap="nowrap">
+					{shown.action && (
+						<BusyButton
+							variant="on-dark"
+							color={fill}
+							fw={700}
+							busy={busy}
+							// Only where it was first shown, so a bar that moves to the page when a modal closes leaves focus where the close put it.
+							autoFocus={shown.takeFocus && announce}
+							onClick={async () => {
+								setBusy(true);
+								await onPress();
+								setBusy(false);
+							}}
 						>
-							<Text c="white" fz={15}>
-								{snackbar.message}
-							</Text>
-							{snackbar.onUndo && (
-								<Button variant="on-dark" fw={700} onClick={onUndo}>
-									Undo
-								</Button>
-							)}
-						</Group>
-					</Paper>
-				)}
-			</output>
-		</Portal>
+							{shown.action.label}
+						</BusyButton>
+					)}
+					{failure && (
+						<CloseButton
+							aria-label="Close"
+							variant="on-dark"
+							onClick={onDismiss}
+						/>
+					)}
+				</Group>
+			</Group>
+		</Paper>
 	);
 }

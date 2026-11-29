@@ -146,6 +146,19 @@ describe('variantColorResolver', () => {
 		);
 	});
 
+	it('resolves the on-dark variant on another fill to white text, hovering to the next shade of that fill', () => {
+		expect(
+			variantColorResolver({ color: 'red.8', theme, variant: 'on-dark' }),
+		).toEqual(
+			expect.objectContaining({
+				background: 'transparent',
+				hover: theme.colors.red[9],
+				color: theme.white,
+				border: 'none',
+			}),
+		);
+	});
+
 	it("gives other variants Mantine's default colors", () => {
 		const input = { color: 'blue', theme, variant: 'filled' };
 
