@@ -2,18 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { SavedItem } from '@/_actions/library/types';
 import type { DayInterface } from '@/_models/types';
-import { getMealColor, TAG_COLORS } from '@/_theme/colors';
 
+import { getMealColor } from './getMealColor';
 import { resolveDishSource } from './resolveDishSource';
 import { toCalendarMeals } from './toCalendarMeals';
 
-vi.mock('@/_theme/colors', async (importOriginal) => {
-	const actual = await importOriginal<typeof import('@/_theme/colors')>();
-	return {
-		...actual,
-		getMealColor: vi.fn(() => 'fern'),
-	};
-});
+vi.mock('./getMealColor', () => ({
+	getMealColor: vi.fn(() => 'fern'),
+}));
 
 vi.mock('./resolveDishSource', () => ({
 	resolveDishSource: vi.fn((dish) => dish),
@@ -36,7 +32,7 @@ describe('toCalendarMeals', () => {
 		expect(toCalendarMeals(calendar)).toEqual([]);
 	});
 
-	it('maps each meal to a CalendarMeal on its day, coloured by its name', () => {
+	it('maps each meal to a CalendarMeal on its day, coloured by its name and description', () => {
 		mockGetMealColor.mockImplementation((name) =>
 			name === 'Breakfast' ? 'fern' : 'seafoam',
 		);
@@ -64,7 +60,7 @@ describe('toCalendarMeals', () => {
 				date: '2024-01-15',
 				name: 'Breakfast',
 				description: 'Morning meal',
-				borderColor: TAG_COLORS.fern.border,
+				color: 'fern',
 				dishes: [{ _id: 'dish-1', name: 'Eggs' }],
 			},
 			{
@@ -72,10 +68,12 @@ describe('toCalendarMeals', () => {
 				date: '2024-01-16',
 				name: 'Dinner',
 				description: undefined,
-				borderColor: TAG_COLORS.seafoam.border,
+				color: 'seafoam',
 				dishes: [],
 			},
 		]);
+		expect(mockGetMealColor).toHaveBeenCalledWith('Breakfast', 'Morning meal');
+		expect(mockGetMealColor).toHaveBeenCalledWith('Dinner', undefined);
 	});
 
 	it('maps several meals on one day to separate CalendarMeals', () => {

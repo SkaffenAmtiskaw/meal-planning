@@ -49,7 +49,7 @@ A badge or button on a dark fill takes one of two looks. Which one depends on wh
 Content on sage is dark. Sage is a mid-tone, so light text on it is hard to read. Text on the navbar that isn't an item, such as the planner name, is navy like the rest of the app's text.
 
 # Tag Colors
-Tags, and meals on the calendar, use the tag palette of ten tinted colors, `TAG_COLORS` in `colors.ts`. Each color has a light background, dark text from the same family, and a border. Meals on the calendar use the border, because they sit on a white cell and need an edge.
+Tags, and meals on the calendar, use the tag palette of ten tinted colors, `TAG_COLORS` in `colors.ts`. Each color has a light background, dark text from the same family, and a border. A tag or a meal on the calendar carries its color's name rather than a color value. Whatever draws it looks up the parts it needs, because a filled card and a small mark use different parts. A card filled with the color, such as a meal on the month or week grid, uses all three: the background as its fill and the text on it, with the border as its edge so the card stands out from its white cell. Some small marks show a tag's or meal's own color rather than forest green, such as a stripe down the side of a list card, a day's dot or a swatch beside a title. These use the border alone, because the background is too pale to see on white at that size.
 
 # Light Mode Only
 The app has only a light mode. Its colors are chosen for light surfaces, so dark mode would need its own version of each one.

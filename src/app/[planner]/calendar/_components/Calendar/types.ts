@@ -1,5 +1,7 @@
 import type { DateTime } from 'luxon';
 
+import type { TagColor } from '@/_theme/types';
+
 import type { ResolvedDish } from '../../_utils/types';
 
 export type CalendarViewType = 'month' | 'week' | 'list';
@@ -41,6 +43,6 @@ export interface CalendarMeal {
 	date: string;
 	name: string;
 	description?: string;
-	borderColor: string;
+	color: TagColor;
 	dishes: ResolvedDish[];
 }

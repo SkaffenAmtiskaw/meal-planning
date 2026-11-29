@@ -8,25 +8,7 @@ import { TAG_COLORS } from '@/_theme/colors';
 
 import { TagCombobox } from './TagCombobox';
 
-vi.mock('@/_theme/colors', () => ({
-	TAG_COLORS: {
-		fern: {
-			bg: 'rgb(228, 242, 228)',
-			text: 'rgb(30, 77, 30)',
-			border: 'rgb(135, 194, 135)',
-		},
-		red: {
-			bg: 'rgb(240, 100, 100)',
-			text: 'rgb(120, 20, 20)',
-			border: 'rgb(200, 80, 80)',
-		},
-		blue: {
-			bg: 'rgb(200, 220, 250)',
-			text: 'rgb(20, 40, 120)',
-			border: 'rgb(100, 140, 200)',
-		},
-	},
-}));
+vi.mock('@/_theme/colors', async () => await import('#mocks/@/_theme/colors'));
 
 vi.mock(
 	'@/_actions/library',
@@ -46,8 +28,8 @@ vi.mock('@/_utils/catchify', () => ({
 const defaultProps = {
 	plannerId: 'planner-123',
 	tags: [
-		{ _id: 'tag-1', name: 'Spicy', color: 'red' },
-		{ _id: 'tag-2', name: 'Sweet', color: 'blue' },
+		{ _id: 'tag-1', name: 'Spicy', color: 'rosewood' },
+		{ _id: 'tag-2', name: 'Sweet', color: 'steel' },
 	],
 	value: [] as string[],
 	onChange: vi.fn(),
@@ -170,7 +152,7 @@ describe('TagCombobox', () => {
 				{...defaultProps}
 				tags={[
 					...defaultProps.tags,
-					{ _id: 'tag-3', name: 'Zesty', color: 'red' },
+					{ _id: 'tag-3', name: 'Zesty', color: 'rosewood' },
 				]}
 			/>,
 		);
@@ -190,7 +172,7 @@ describe('TagCombobox', () => {
 				value={['tag-3']}
 				tags={[
 					...defaultProps.tags,
-					{ _id: 'tag-3', name: 'Zesty', color: 'red' },
+					{ _id: 'tag-3', name: 'Zesty', color: 'rosewood' },
 				]}
 			/>,
 		);

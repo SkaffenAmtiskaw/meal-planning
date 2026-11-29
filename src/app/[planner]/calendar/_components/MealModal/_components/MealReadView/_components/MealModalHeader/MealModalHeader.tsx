@@ -3,6 +3,7 @@ import { Box, Group, Text } from '@mantine/core';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { MealDate } from '#calendar/_components/MealDate/MealDate';
 import { ModalShellHeader } from '@/_components';
+import { TAG_COLORS } from '@/_theme/colors';
 
 import classes from './MealModalHeader.module.css';
 
@@ -18,7 +19,7 @@ export function MealModalHeader({ meal, onClose }: Props) {
 				<Group gap={8} mb={4}>
 					<Box
 						className={classes.colorSquare}
-						bg={meal.borderColor}
+						bg={TAG_COLORS[meal.color].border}
 						aria-hidden
 					/>
 					<MealDate date={meal.date} />

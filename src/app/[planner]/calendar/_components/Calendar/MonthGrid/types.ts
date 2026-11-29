@@ -14,7 +14,6 @@ export interface MonthGridMeal {
 	id: string;
 	date: string; // ISO date YYYY-MM-DD
 	name: string;
-	description?: string;
 }
 
 export type MonthGridMealRenderProps = MealKeyboardProps;

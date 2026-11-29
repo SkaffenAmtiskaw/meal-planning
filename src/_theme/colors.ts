@@ -105,12 +105,3 @@ export const CHALK_RAMPS: MantineColorsTuple = [
 ];
 
 export const TAG_COLOR_NAMES = Object.keys(TAG_COLORS) as TagColor[];
-
-export function getMealColor(title: string): TagColor {
-	let hash = 0;
-	for (let i = 0; i < title.length; i++) {
-		hash = title.charCodeAt(i) + ((hash << 5) - hash);
-	}
-	const index = Math.abs(hash) % TAG_COLOR_NAMES.length;
-	return TAG_COLOR_NAMES[index];
-}

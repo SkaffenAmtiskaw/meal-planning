@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DateTime } from 'luxon';
 
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
+import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { makeKnownDay } from '#fixtures/viewerDay';
 import { useToday } from '@/_hooks';
 
@@ -83,14 +84,8 @@ describe('MobileAgenda', () => {
 	});
 
 	it('renders the singular meal count', () => {
-		const meals: CalendarMeal[] = [
-			{
-				id: '1',
-				date: '2024-03-15',
-				name: 'Meal 1',
-				borderColor: '#000000',
-				dishes: [],
-			},
+		const meals = [
+			makeCalendarMeal({ id: '1', date: '2024-03-15', name: 'Meal 1' }),
 		];
 
 		renderAgenda({ selectedDate: DateTime.local(2024, 3, 15), meals });
@@ -99,21 +94,9 @@ describe('MobileAgenda', () => {
 	});
 
 	it('renders the plural meal count', () => {
-		const meals: CalendarMeal[] = [
-			{
-				id: '1',
-				date: '2024-03-15',
-				name: 'Meal 1',
-				borderColor: '#000000',
-				dishes: [],
-			},
-			{
-				id: '2',
-				date: '2024-03-15',
-				name: 'Meal 2',
-				borderColor: '#000000',
-				dishes: [],
-			},
+		const meals = [
+			makeCalendarMeal({ id: '1', date: '2024-03-15', name: 'Meal 1' }),
+			makeCalendarMeal({ id: '2', date: '2024-03-15', name: 'Meal 2' }),
 		];
 
 		renderAgenda({ selectedDate: DateTime.local(2024, 3, 15), meals });
@@ -122,21 +105,9 @@ describe('MobileAgenda', () => {
 	});
 
 	it('renders a MealCard for each meal on the selected date', () => {
-		const meals: CalendarMeal[] = [
-			{
-				id: '1',
-				date: '2024-03-15',
-				name: 'Meal 1',
-				borderColor: '#000000',
-				dishes: [],
-			},
-			{
-				id: '2',
-				date: '2024-03-15',
-				name: 'Meal 2',
-				borderColor: '#000000',
-				dishes: [],
-			},
+		const meals = [
+			makeCalendarMeal({ id: '1', date: '2024-03-15', name: 'Meal 1' }),
+			makeCalendarMeal({ id: '2', date: '2024-03-15', name: 'Meal 2' }),
 		];
 
 		renderAgenda({ selectedDate: DateTime.local(2024, 3, 15), meals });

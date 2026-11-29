@@ -1,12 +1,12 @@
 import { Paper, Text } from '@mantine/core';
 
-import { getMealColor, TAG_COLORS } from '@/_theme/colors';
+import { TAG_COLORS } from '@/_theme/colors';
 import focusClasses from '@/_theme/focus.module.css';
 
-import type { MonthGridMeal } from '../Calendar';
+import type { CalendarMeal } from '../Calendar';
 
 interface MonthMealCardProps {
-	meal: MonthGridMeal;
+	meal: CalendarMeal;
 	onClick?: () => void;
 	tabIndex?: number;
 	ref?: React.Ref<HTMLButtonElement>;
@@ -18,8 +18,7 @@ export function MonthMealCard({
 	tabIndex,
 	ref,
 }: MonthMealCardProps) {
-	const tagColor = getMealColor(meal.name);
-	const { bg, text, border } = TAG_COLORS[tagColor];
+	const { bg, text, border } = TAG_COLORS[meal.color];
 
 	return (
 		<Paper
@@ -32,18 +31,17 @@ export function MonthMealCard({
 			tabIndex={tabIndex}
 			ref={ref}
 			className={focusClasses.focusRing}
-			style={{
-				backgroundColor: bg,
-				border: `1px solid ${border}`,
-				cursor: 'pointer',
-			}}
+			bg={bg}
+			bd={`1px solid ${border}`}
+			// The card opens its meal, so it shows the pointer, but Mantine has no prop for the cursor.
+			style={{ cursor: 'pointer' }}
 			onClick={onClick}
 		>
 			<Text fw={700} size="sm" truncate="end" c={text}>
 				{meal.name}
 			</Text>
 			{meal.description && (
-				<Text size="xs" truncate="end" c={text} style={{ opacity: 0.8 }}>
+				<Text size="xs" truncate="end" c={text} opacity={0.8}>
 					{meal.description}
 				</Text>
 			)}
