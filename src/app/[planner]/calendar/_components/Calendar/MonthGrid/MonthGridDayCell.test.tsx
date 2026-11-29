@@ -120,8 +120,8 @@ describe('MonthGridDayCell', () => {
 
 	it('renders each meal through renderMeal with its keyboard props', () => {
 		const firstMealProps = mealProps();
-		const getMealProps = vi.fn((mealIndex: number) =>
-			mealIndex === 0 ? firstMealProps : mealProps(),
+		const getMealProps = vi.fn((mealId: string) =>
+			mealId === '1' ? firstMealProps : mealProps(),
 		);
 		const renderMeal = vi.fn((meal: MonthGridMeal) => (
 			<span>{meal.name} custom</span>
@@ -130,7 +130,7 @@ describe('MonthGridDayCell', () => {
 
 		renderCell({ meals: cellMeals, getMealProps, renderMeal });
 
-		expect(getMealProps).toHaveBeenCalledWith(0);
+		expect(getMealProps).toHaveBeenCalledWith('1');
 		expect(renderMeal).toHaveBeenCalledWith(cellMeals[0], firstMealProps);
 		expect(screen.getByTestId('day-cell').textContent).toContain(
 			'Meal A custom',

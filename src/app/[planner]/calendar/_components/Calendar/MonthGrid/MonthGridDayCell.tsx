@@ -23,7 +23,7 @@ interface MonthGridDayCellProps {
 	isCurrentMonth: boolean;
 	meals: MonthGridMeal[];
 	dayProps: DayKeyboardProps;
-	getMealProps: (mealIndex: number) => MealKeyboardProps;
+	getMealProps: (mealId: string) => MealKeyboardProps;
 	renderMeal?: MonthGridProps['renderMeal'];
 }
 
@@ -63,8 +63,8 @@ export function MonthGridDayCell({
 			</Center>
 			{meals.length > 0 && (
 				<Stack gap="xs" mt="xs">
-					{visibleMeals.map((meal, mealIndex) => {
-						const mealProps = getMealProps(mealIndex);
+					{visibleMeals.map((meal) => {
+						const mealProps = getMealProps(meal.id);
 						return (
 							// biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: Wrapper just prevents event propagation
 							<div key={meal.id} onClick={(e) => e.stopPropagation()}>

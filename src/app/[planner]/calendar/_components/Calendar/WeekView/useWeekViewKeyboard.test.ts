@@ -26,11 +26,27 @@ function createKeyboardEvent(key: string): React.KeyboardEvent<HTMLElement> {
 	} as unknown as React.KeyboardEvent<HTMLElement>;
 }
 
+// Draws a day's meal cards in the page, top to bottom, as a day column does.
+function drawCards(
+	getMealProps: ReturnType<typeof useWeekViewKeyboard>['getMealProps'],
+	dayIndex: number,
+	mealIds: string[],
+): HTMLElement[] {
+	return mealIds.map((mealId) => {
+		const card = document.createElement('div');
+		document.body.append(card);
+		getMealProps(dayIndex, mealId).ref(card);
+		return card;
+	});
+}
+
 const selectedDate = DateTime.local(2025, 9, 1);
 
 describe('useWeekViewKeyboard', () => {
 	afterEach(() => {
 		vi.resetAllMocks();
+		vi.restoreAllMocks();
+		document.body.replaceChildren();
 	});
 
 	describe('initial focus', () => {
@@ -257,7 +273,7 @@ describe('useWeekViewKeyboard', () => {
 
 			const mealEl = { focus: vi.fn() } as unknown as HTMLElement;
 			act(() => {
-				result.current.getMealProps(3, 0, isoDate).ref(mealEl);
+				result.current.getMealProps(3, '1').ref(mealEl);
 			});
 
 			act(() => {
@@ -267,7 +283,7 @@ describe('useWeekViewKeyboard', () => {
 			});
 
 			expect(result.current.getDayProps(3).tabIndex).toBe(-1);
-			expect(result.current.getMealProps(3, 0, isoDate).tabIndex).toBe(0);
+			expect(result.current.getMealProps(3, '1').tabIndex).toBe(0);
 			expect(mealEl.focus).toHaveBeenCalled();
 		});
 
@@ -290,7 +306,7 @@ describe('useWeekViewKeyboard', () => {
 
 			const mealEl = { focus: vi.fn() } as unknown as HTMLElement;
 			act(() => {
-				result.current.getMealProps(3, 0, isoDate).ref(mealEl);
+				result.current.getMealProps(3, '1').ref(mealEl);
 			});
 
 			act(() => {
@@ -298,7 +314,7 @@ describe('useWeekViewKeyboard', () => {
 			});
 
 			expect(result.current.getDayProps(3).tabIndex).toBe(-1);
-			expect(result.current.getMealProps(3, 0, isoDate).tabIndex).toBe(0);
+			expect(result.current.getMealProps(3, '1').tabIndex).toBe(0);
 			expect(mealEl.focus).toHaveBeenCalled();
 		});
 
@@ -352,7 +368,7 @@ describe('useWeekViewKeyboard', () => {
 			});
 
 			expect(result.current.getDayProps(3).tabIndex).toBe(0);
-			expect(result.current.getMealProps(3, 0, isoDate).tabIndex).toBe(-1);
+			expect(result.current.getMealProps(3, '1').tabIndex).toBe(-1);
 			expect(day3.focus).not.toHaveBeenCalled();
 			expect(onMealClick).not.toHaveBeenCalled();
 		});
@@ -382,19 +398,15 @@ describe('useWeekViewKeyboard', () => {
 				}),
 			);
 
-			const meal0 = { focus: vi.fn() } as unknown as HTMLElement;
-			const meal1 = { focus: vi.fn() } as unknown as HTMLElement;
-			act(() => {
-				result.current.getMealProps(3, 0, isoDate).ref(meal0);
-				result.current.getMealProps(3, 1, isoDate).ref(meal1);
-			});
+			const [, meal1] = drawCards(result.current.getMealProps, 3, ['1', '2']);
+			vi.spyOn(meal1, 'focus');
 
 			act(() => {
 				result.current
 					.getDayProps(3)
 					.onKeyDown(createKeyboardEvent('ArrowDown'));
 			});
-			expect(result.current.getMealProps(3, 0, isoDate).tabIndex).toBe(0);
+			expect(result.current.getMealProps(3, '1').tabIndex).toBe(0);
 
 			act(() => {
 				result.current
@@ -402,8 +414,8 @@ describe('useWeekViewKeyboard', () => {
 					.onKeyDown(createKeyboardEvent('ArrowDown'));
 			});
 
-			expect(result.current.getMealProps(3, 0, isoDate).tabIndex).toBe(-1);
-			expect(result.current.getMealProps(3, 1, isoDate).tabIndex).toBe(0);
+			expect(result.current.getMealProps(3, '1').tabIndex).toBe(-1);
+			expect(result.current.getMealProps(3, '2').tabIndex).toBe(0);
 			expect(meal1.focus).toHaveBeenCalled();
 		});
 
@@ -431,10 +443,12 @@ describe('useWeekViewKeyboard', () => {
 				}),
 			);
 
-			const meal1 = { focus: vi.fn() } as unknown as HTMLElement;
-			act(() => {
-				result.current.getMealProps(3, 1, isoDate).ref(meal1);
-			});
+			const [, meal1] = drawCards(result.current.getMealProps, 3, [
+				'1',
+				'2',
+				'3',
+			]);
+			vi.spyOn(meal1, 'focus');
 
 			act(() => {
 				result.current
@@ -451,14 +465,14 @@ describe('useWeekViewKeyboard', () => {
 					.getDayProps(3)
 					.onKeyDown(createKeyboardEvent('ArrowDown'));
 			});
-			expect(result.current.getMealProps(3, 2, isoDate).tabIndex).toBe(0);
+			expect(result.current.getMealProps(3, '3').tabIndex).toBe(0);
 
 			act(() => {
 				result.current.getDayProps(3).onKeyDown(createKeyboardEvent('ArrowUp'));
 			});
 
-			expect(result.current.getMealProps(3, 2, isoDate).tabIndex).toBe(-1);
-			expect(result.current.getMealProps(3, 1, isoDate).tabIndex).toBe(0);
+			expect(result.current.getMealProps(3, '3').tabIndex).toBe(-1);
+			expect(result.current.getMealProps(3, '2').tabIndex).toBe(0);
 			expect(meal1.focus).toHaveBeenCalled();
 		});
 
@@ -494,8 +508,8 @@ describe('useWeekViewKeyboard', () => {
 				result.current.getDayProps(3).onKeyDown(createKeyboardEvent('ArrowUp'));
 			});
 
-			expect(result.current.getMealProps(3, 0, isoDate).tabIndex).toBe(0);
-			expect(result.current.getMealProps(3, 1, isoDate).tabIndex).toBe(-1);
+			expect(result.current.getMealProps(3, '1').tabIndex).toBe(0);
+			expect(result.current.getMealProps(3, '2').tabIndex).toBe(-1);
 		});
 
 		it('stops at the last meal with ArrowDown', () => {
@@ -520,6 +534,7 @@ describe('useWeekViewKeyboard', () => {
 					selectedDate,
 				}),
 			);
+			drawCards(result.current.getMealProps, 3, ['1', '2']);
 
 			act(() => {
 				result.current
@@ -531,7 +546,7 @@ describe('useWeekViewKeyboard', () => {
 					.getDayProps(3)
 					.onKeyDown(createKeyboardEvent('ArrowDown'));
 			});
-			expect(result.current.getMealProps(3, 1, isoDate).tabIndex).toBe(0);
+			expect(result.current.getMealProps(3, '2').tabIndex).toBe(0);
 
 			act(() => {
 				result.current
@@ -539,8 +554,8 @@ describe('useWeekViewKeyboard', () => {
 					.onKeyDown(createKeyboardEvent('ArrowDown'));
 			});
 
-			expect(result.current.getMealProps(3, 1, isoDate).tabIndex).toBe(0);
-			expect(result.current.getMealProps(3, 0, isoDate).tabIndex).toBe(-1);
+			expect(result.current.getMealProps(3, '2').tabIndex).toBe(0);
+			expect(result.current.getMealProps(3, '1').tabIndex).toBe(-1);
 		});
 
 		it('calls onMealClick on Enter in meal mode', () => {
@@ -566,6 +581,7 @@ describe('useWeekViewKeyboard', () => {
 					onMealClick,
 				}),
 			);
+			drawCards(result.current.getMealProps, 3, ['1', '2']);
 
 			act(() => {
 				result.current
@@ -613,6 +629,7 @@ describe('useWeekViewKeyboard', () => {
 					initialProps: { mealsByDate: meals1 },
 				},
 			);
+			drawCards(result.current.getMealProps, 3, ['1', '2']);
 
 			act(() => {
 				result.current
@@ -667,11 +684,9 @@ describe('useWeekViewKeyboard', () => {
 			});
 
 			expect(result.current.getDayProps(3).tabIndex).toBe(-1);
-			expect(result.current.getMealProps(3, 0, activeIsoDate).tabIndex).toBe(0);
-			expect(result.current.getMealProps(3, 1, activeIsoDate).tabIndex).toBe(
-				-1,
-			);
-			expect(result.current.getMealProps(5, 0, otherIsoDate).tabIndex).toBe(-1);
+			expect(result.current.getMealProps(3, '1').tabIndex).toBe(0);
+			expect(result.current.getMealProps(3, '2').tabIndex).toBe(-1);
+			expect(result.current.getMealProps(5, '3').tabIndex).toBe(-1);
 			expect(result.current.getDayProps(5).tabIndex).toBe(-1);
 		});
 
@@ -702,7 +717,7 @@ describe('useWeekViewKeyboard', () => {
 
 			const meal0 = { focus: vi.fn() } as unknown as HTMLElement;
 			act(() => {
-				result.current.getMealProps(3, 0, isoDate).ref(meal0);
+				result.current.getMealProps(3, '1').ref(meal0);
 			});
 
 			act(() => {
@@ -711,7 +726,7 @@ describe('useWeekViewKeyboard', () => {
 					.onKeyDown(createKeyboardEvent('ArrowDown'));
 			});
 			expect(result.current.getDayProps(3).tabIndex).toBe(-1);
-			expect(result.current.getMealProps(3, 0, isoDate).tabIndex).toBe(0);
+			expect(result.current.getMealProps(3, '1').tabIndex).toBe(0);
 			expect(meal0.focus).toHaveBeenCalledOnce();
 
 			act(() => {
@@ -719,7 +734,7 @@ describe('useWeekViewKeyboard', () => {
 			});
 
 			expect(result.current.getDayProps(3).tabIndex).toBe(-1);
-			expect(result.current.getMealProps(3, 0, isoDate).tabIndex).toBe(0);
+			expect(result.current.getMealProps(3, '1').tabIndex).toBe(0);
 			expect(meal0.focus).toHaveBeenCalledOnce();
 			expect(onMealClick).not.toHaveBeenCalled();
 		});
@@ -753,14 +768,14 @@ describe('useWeekViewKeyboard', () => {
 					.getDayProps(3)
 					.onKeyDown(createKeyboardEvent('ArrowDown'));
 			});
-			expect(result.current.getMealProps(3, 0, isoDate).tabIndex).toBe(0);
+			expect(result.current.getMealProps(3, '1').tabIndex).toBe(0);
 
 			act(() => {
 				result.current.getDayProps(3).onKeyDown(createKeyboardEvent('Escape'));
 			});
 
 			expect(result.current.getDayProps(3).tabIndex).toBe(0);
-			expect(result.current.getMealProps(3, 0, isoDate).tabIndex).toBe(-1);
+			expect(result.current.getMealProps(3, '1').tabIndex).toBe(-1);
 			expect(day3.focus).toHaveBeenCalled();
 		});
 
@@ -791,7 +806,7 @@ describe('useWeekViewKeyboard', () => {
 					.getDayProps(3)
 					.onKeyDown(createKeyboardEvent('ArrowDown'));
 			});
-			expect(result.current.getMealProps(3, 0, isoDate).tabIndex).toBe(0);
+			expect(result.current.getMealProps(3, '1').tabIndex).toBe(0);
 
 			act(() => {
 				result.current.getDayProps(5).onClick();
@@ -799,7 +814,7 @@ describe('useWeekViewKeyboard', () => {
 
 			expect(result.current.getDayProps(5).tabIndex).toBe(0);
 			expect(result.current.getDayProps(3).tabIndex).toBe(-1);
-			expect(result.current.getMealProps(3, 0, isoDate).tabIndex).toBe(-1);
+			expect(result.current.getMealProps(3, '1').tabIndex).toBe(-1);
 			expect(day5.focus).toHaveBeenCalled();
 		});
 	});
@@ -841,50 +856,6 @@ describe('useWeekViewKeyboard', () => {
 			expect(result.current.getDayProps(2).tabIndex).toBe(-1);
 		});
 
-		it('clears meal refs when days change', () => {
-			setToday(new Date(2025, 8, 3)); // Sep 3, 2025
-
-			const days = createWeek(DateTime.local(2025, 8, 31)); // Aug 31 - Sep 6
-			const isoDate = days[3].toISODate() as string;
-			const meals = new Map<string, WeekViewMeal[]>([
-				[isoDate, [{ id: '1', date: isoDate, name: 'Meal1' }]],
-			]);
-
-			const { result, rerender } = renderHook(
-				({ days: d }) =>
-					useWeekViewKeyboard({
-						days: d,
-						mealsByDate: meals,
-						selectedDate,
-					}),
-				{
-					initialProps: { days },
-				},
-			);
-
-			const oldMeal = { focus: vi.fn() } as unknown as HTMLElement;
-			act(() => {
-				result.current.getMealProps(3, 0, isoDate).ref(oldMeal);
-			});
-
-			act(() => {
-				result.current
-					.getDayProps(3)
-					.onKeyDown(createKeyboardEvent('ArrowDown'));
-			});
-			expect(oldMeal.focus).toHaveBeenCalledOnce();
-
-			const newDays = createWeek(DateTime.local(2025, 8, 31)); // same dates, new array
-			rerender({ days: newDays });
-
-			act(() => {
-				result.current
-					.getDayProps(3)
-					.onKeyDown(createKeyboardEvent('ArrowDown'));
-			});
-			expect(oldMeal.focus).toHaveBeenCalledOnce();
-		});
-
 		it('exits meal mode when days change', () => {
 			setToday(new Date(2025, 8, 3)); // Sep 3, 2025
 
@@ -912,14 +883,14 @@ describe('useWeekViewKeyboard', () => {
 					.onKeyDown(createKeyboardEvent('ArrowDown'));
 			});
 			expect(result.current.getDayProps(3).tabIndex).toBe(-1);
-			expect(result.current.getMealProps(3, 0, isoDate).tabIndex).toBe(0);
+			expect(result.current.getMealProps(3, '1').tabIndex).toBe(0);
 
 			const newDays = createWeek(DateTime.local(2025, 9, 7)); // Sep 7 - Sep 13
 			rerender({ days: newDays, selectedDate: DateTime.local(2025, 9, 8) });
 
 			expect(result.current.getDayProps(1).tabIndex).toBe(0); // Sep 8 (selectedDate)
 			expect(result.current.getDayProps(3).tabIndex).toBe(-1);
-			expect(result.current.getMealProps(3, 0, isoDate).tabIndex).toBe(-1);
+			expect(result.current.getMealProps(3, '1').tabIndex).toBe(-1);
 		});
 	});
 });

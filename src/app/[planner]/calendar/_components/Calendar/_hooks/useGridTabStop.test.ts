@@ -1,0 +1,151 @@
+import { act, renderHook } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { DateTime } from 'luxon';
+
+import { useGridTabStop } from './useGridTabStop';
+
+const days = [
+	DateTime.local(2025, 9, 1),
+	DateTime.local(2025, 9, 2),
+	DateTime.local(2025, 9, 3),
+];
+
+// An element in the page, so it can take focus and has a place in document order.
+function attached(): HTMLElement {
+	const element = document.createElement('div');
+	element.tabIndex = -1;
+	document.body.append(element);
+	return element;
+}
+
+describe('useGridTabStop', () => {
+	afterEach(() => {
+		document.body.replaceChildren();
+	});
+
+	it('has no tab stop while initialFocusIndex is null', () => {
+		const { result } = renderHook(() =>
+			useGridTabStop({ days, initialFocusIndex: null }),
+		);
+
+		expect(result.current.stop).toBeNull();
+		expect(result.current.dayTabIndex(0)).toBe(-1);
+	});
+
+	it('starts the tab stop on the initial day', () => {
+		const { result } = renderHook(() =>
+			useGridTabStop({ days, initialFocusIndex: 1 }),
+		);
+
+		expect(result.current.dayTabIndex(1)).toBe(0);
+		expect(result.current.dayTabIndex(0)).toBe(-1);
+	});
+
+	it('makes the meal card the tab stop instead of its day', () => {
+		const { result } = renderHook(() =>
+			useGridTabStop({ days, initialFocusIndex: 1 }),
+		);
+
+		act(() => {
+			result.current.moveTo({ dayIndex: 1, mealId: 'b' }, { focus: false });
+		});
+
+		expect(result.current.dayTabIndex(1)).toBe(-1);
+		expect(result.current.mealTabIndex('b')).toBe(0);
+		expect(result.current.mealTabIndex('a')).toBe(-1);
+	});
+
+	it('moves focus to the new stop after the render when asked', () => {
+		const { result } = renderHook(() =>
+			useGridTabStop({ days, initialFocusIndex: 0 }),
+		);
+		const day = attached();
+		const card = attached();
+		result.current.dayRef(2)(day);
+		result.current.mealRef(1, 'a')(card);
+
+		act(() => {
+			result.current.moveTo({ dayIndex: 2 }, { focus: true });
+		});
+		expect(document.activeElement).toBe(day);
+
+		act(() => {
+			result.current.moveTo({ dayIndex: 1, mealId: 'a' }, { focus: true });
+		});
+		expect(document.activeElement).toBe(card);
+	});
+
+	it('moves the stop without moving focus when not asked', () => {
+		const { result } = renderHook(() =>
+			useGridTabStop({ days, initialFocusIndex: 0 }),
+		);
+		const day = attached();
+		result.current.dayRef(2)(day);
+
+		act(() => {
+			result.current.moveTo({ dayIndex: 2 }, { focus: false });
+		});
+
+		expect(result.current.dayTabIndex(2)).toBe(0);
+		expect(document.activeElement).not.toBe(day);
+	});
+
+	it("lists a day's drawn meal cards in document order", () => {
+		const { result } = renderHook(() =>
+			useGridTabStop({ days, initialFocusIndex: 0 }),
+		);
+		const first = attached();
+		const second = attached();
+		const third = attached();
+		const otherDay = attached();
+		// Partly out of order, as a card put back among others mounts after them.
+		result.current.mealRef(1, 'second')(second);
+		result.current.mealRef(1, 'third')(third);
+		result.current.mealRef(2, 'other')(otherDay);
+		result.current.mealRef(1, 'first')(first);
+
+		expect(result.current.drawnMealIds(1)).toEqual([
+			'first',
+			'second',
+			'third',
+		]);
+	});
+
+	it('forgets a meal card once it is no longer drawn', () => {
+		const { result } = renderHook(() =>
+			useGridTabStop({ days, initialFocusIndex: 0 }),
+		);
+		result.current.mealRef(1, 'a')(attached());
+		result.current.mealRef(1, 'b')(attached());
+
+		result.current.mealRef(1, 'a')(null);
+
+		expect(result.current.drawnMealIds(1)).toEqual(['b']);
+	});
+
+	it('starts over on the initial day when the days change', () => {
+		const { result, rerender } = renderHook(
+			({ days }) => useGridTabStop({ days, initialFocusIndex: 0 }),
+			{ initialProps: { days } },
+		);
+		act(() => {
+			result.current.moveTo({ dayIndex: 2, mealId: 'a' }, { focus: false });
+		});
+
+		rerender({ days: [...days] });
+
+		expect(result.current.stop).toEqual({ dayIndex: 0 });
+	});
+
+	it('starts over when the initial day changes', () => {
+		const { result, rerender } = renderHook(
+			({ initialFocusIndex }) => useGridTabStop({ days, initialFocusIndex }),
+			{ initialProps: { initialFocusIndex: 0 } },
+		);
+
+		rerender({ initialFocusIndex: 2 });
+
+		expect(result.current.stop).toEqual({ dayIndex: 2 });
+	});
+});
