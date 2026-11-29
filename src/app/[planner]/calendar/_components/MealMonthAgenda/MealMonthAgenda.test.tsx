@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DateTime } from 'luxon';
 
+import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { makeUnknownDay } from '#fixtures/viewerDay';
 import { useToday } from '@/_hooks';
 import { TAG_COLORS } from '@/_theme/colors';
@@ -10,7 +11,6 @@ import { TAG_COLORS } from '@/_theme/colors';
 import { MealMonthAgenda } from './MealMonthAgenda';
 
 import { useCalendarContext } from '../Calendar';
-import type { CalendarMeal } from '../Calendar';
 import { useCalendarMeals } from '../../_hooks/useCalendarMeals';
 import { MobileAgenda } from '../Calendar/MobileAgenda/MobileAgenda';
 import { MobileMonthGrid } from '../Calendar/MobileMonthGrid/MobileMonthGrid';
@@ -66,21 +66,19 @@ const defaultProps = {
 	plannerId: 'planner-1',
 };
 
-const calendarMeals: CalendarMeal[] = [
-	{
+const calendarMeals = [
+	makeCalendarMeal({
 		id: 'meal-1',
 		date: '2024-06-15',
 		name: 'Breakfast Bowl',
 		color: 'honey',
-		dishes: [],
-	},
-	{
+	}),
+	makeCalendarMeal({
 		id: 'meal-2',
 		date: '2024-06-16',
 		name: 'Grilled Salmon',
 		color: 'sageMist',
-		dishes: [],
-	},
+	}),
 ];
 
 function renderAgenda(

@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ReactNode } from 'react';
 
-import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { DishesHeading } from '#calendar/_components/DishesHeading/DishesHeading';
+import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { updateDishNote } from '@/_actions/calendar';
 import { useCanWrite } from '@/app/[planner]/_components';
 
@@ -57,16 +57,15 @@ vi.mock('./_components/MealModalDishRow/MealModalDishRow', () => ({
 	),
 }));
 
-const meal: CalendarMeal = {
+const meal = makeCalendarMeal({
 	id: 'meal-1',
 	date: '2026-11-28',
 	name: 'Dinner - Meatless',
-	color: 'honey',
 	dishes: [
 		{ _id: 'beans', name: 'Refried Beans', note: 'Two cans of pintos.' },
 		{ _id: 'pico', name: 'Pico de Gallo' },
 	],
-};
+});
 
 const renderList = (dishes = meal.dishes) =>
 	render(

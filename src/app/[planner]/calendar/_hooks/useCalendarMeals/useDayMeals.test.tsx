@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 
 import { DateTime } from 'luxon';
 
+import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import type { SavedItem } from '@/_actions/library/types';
 import type { DayInterface } from '@/_models/types';
 
@@ -12,7 +13,6 @@ import { CalendarDaysProvider } from './CalendarDaysProvider';
 import { useDayMeals } from './useDayMeals';
 
 import { usePlannerSavedItems } from '../usePlannerSavedItems';
-import type { CalendarMeal } from '../../_components/Calendar';
 import { toCalendarMeals } from '../../_utils/toCalendarMeals';
 
 vi.mock(
@@ -39,15 +39,7 @@ const savedItems: SavedItem[] = [
 	{ _id: 'item-1', name: 'Pancakes', kind: 'recipe', tags: [] },
 ];
 
-const meals: CalendarMeal[] = [
-	{
-		id: 'meal-1',
-		date: '2024-06-15',
-		name: 'Dinner',
-		color: 'honey',
-		dishes: [],
-	},
-];
+const meals = [makeCalendarMeal()];
 
 function renderDayMeals(date: DateTime) {
 	return renderHook(() => useDayMeals(date), {

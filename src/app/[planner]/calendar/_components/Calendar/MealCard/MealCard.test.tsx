@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { TAG_COLORS } from '@/_theme/colors';
 
 import { MealCard } from './MealCard';
@@ -14,13 +15,11 @@ vi.mock('../_components/MealDishList/MealDishList', () => ({
 	MealDishList: vi.fn(() => <ul data-testid="meal-dish-list" />),
 }));
 
-const baseMeal: CalendarMeal = {
-	id: 'meal-1',
-	date: '2024-06-15',
+const baseMeal = makeCalendarMeal({
 	name: 'Grilled Salmon',
 	color: 'honey',
 	dishes: [],
-};
+});
 
 function renderCard(meal: CalendarMeal = baseMeal) {
 	return render(<MealCard meal={meal} plannerId="planner-1" />);

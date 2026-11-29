@@ -35,7 +35,6 @@ export function WeekMealCard({
 			data-testid="week-meal-card"
 			className={focusClasses.focusRing}
 			bg={bg}
-			c={text}
 			bd={`1px solid ${border}`}
 			// The card opens its meal, so it shows the pointer, but Mantine has no prop for the cursor.
 			style={{ cursor: 'pointer' }}
@@ -53,7 +52,7 @@ export function WeekMealCard({
 				</Text>
 			)}
 			{meal.dishes.map((dish) => (
-				<Box key={dish._id} c={text}>
+				<Box key={dish._id}>
 					<DishLink dish={dish} plannerId={plannerId} tabIndex={-1} />
 				</Box>
 			))}

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DateTime } from 'luxon';
 
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
+import { makeCalendarMeal } from '#fixtures/calendarMeal';
 
 import { PhoneDayLabel } from './PhoneDayLabel';
 import { PhoneDaySection } from './PhoneDaySection';
@@ -35,13 +36,7 @@ vi.mock('./AddMealForDayButton', () => ({
 const date = DateTime.local(2026, 11, 21);
 
 function createMeal(id: string): CalendarMeal {
-	return {
-		id,
-		date: '2026-11-21',
-		name: `Meal ${id}`,
-		color: 'honey',
-		dishes: [],
-	};
+	return makeCalendarMeal({ id, date: '2026-11-21', name: `Meal ${id}` });
 }
 
 describe('PhoneDaySection', () => {

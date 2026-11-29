@@ -6,7 +6,7 @@ import { MonthMealCard } from './MonthMealCard';
 
 import { MonthGrid } from '../Calendar';
 import { useCalendarModal } from '../CalendarModal';
-import type { MonthGridMeal, MonthGridProps } from '../Calendar';
+import type { MonthGridMeal, MonthGridMealRenderProps } from '../Calendar';
 import { useCalendarMeals } from '../../_hooks/useCalendarMeals';
 
 export function MealCalendar() {
@@ -29,10 +29,7 @@ export function MealCalendar() {
 	);
 
 	const renderMeal = useCallback(
-		(
-			meal: MonthGridMeal,
-			props: Parameters<NonNullable<MonthGridProps['renderMeal']>>[1],
-		) => {
+		(meal: MonthGridMeal, props: MonthGridMealRenderProps) => {
 			const calendarMeal = mealMap.get(meal.id);
 			if (!calendarMeal) return null;
 

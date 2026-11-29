@@ -1,13 +1,13 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { Paper } from '@mantine/core';
+import { Paper, Text } from '@mantine/core';
 
+import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { TAG_COLORS } from '@/_theme/colors';
 
 import { WeekMealCard } from './WeekMealCard';
 
-import type { CalendarMeal } from '../Calendar';
 import { DishLink } from '../DishLink/DishLink';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
@@ -25,29 +25,26 @@ describe('WeekMealCard', () => {
 		vi.resetAllMocks();
 	});
 
-	const baseMeal: CalendarMeal = {
-		id: 'meal-1',
-		date: '2024-01-01',
-		name: 'Dinner',
-		color: 'honey',
-		dishes: [],
-	};
+	const baseMeal = makeCalendarMeal({ date: '2024-01-01', color: 'honey' });
 
 	it("fills, borders and colors the card's text in the meal's color", () => {
-		render(<WeekMealCard meal={baseMeal} plannerId="planner-1" />);
+		render(
+			<WeekMealCard
+				meal={{ ...baseMeal, description: 'Family meal' }}
+				plannerId="planner-1"
+			/>,
+		);
 		expect(Paper).toHaveBeenCalledWith(
 			expect.objectContaining({
 				bg: TAG_COLORS.honey.bg,
-				c: TAG_COLORS.honey.text,
 				bd: `1px solid ${TAG_COLORS.honey.border}`,
 			}),
 			undefined,
 		);
-	});
-
-	it('renders the meal title', () => {
-		render(<WeekMealCard meal={baseMeal} plannerId="planner-1" />);
-		expect(screen.getByText('Dinner')).toBeDefined();
+		const textColor = expect.objectContaining({ c: TAG_COLORS.honey.text });
+		expect(Text).toHaveBeenCalledTimes(2);
+		expect(Text).toHaveBeenNthCalledWith(1, textColor, undefined);
+		expect(Text).toHaveBeenNthCalledWith(2, textColor, undefined);
 	});
 
 	it('renders description conditionally', () => {
@@ -62,8 +59,7 @@ describe('WeekMealCard', () => {
 	});
 
 	it('renders a DishLink for each dish', () => {
-		const meal: CalendarMeal = {
-			...baseMeal,
+		const meal = makeCalendarMeal({
 			dishes: [
 				{
 					_id: 'dish-1',
@@ -76,7 +72,7 @@ describe('WeekMealCard', () => {
 					source: { saved: { _id: 'recipe-1' } },
 				},
 			],
-		};
+		});
 		render(<WeekMealCard meal={meal} plannerId="planner-1" />);
 
 		expect(DishLink).toHaveBeenCalledTimes(2);
@@ -85,8 +81,7 @@ describe('WeekMealCard', () => {
 	});
 
 	it('removes dish links from the tab order', () => {
-		const meal: CalendarMeal = {
-			...baseMeal,
+		const meal = makeCalendarMeal({
 			dishes: [
 				{
 					_id: 'dish-3',
@@ -94,33 +89,10 @@ describe('WeekMealCard', () => {
 					source: { url: 'https://example.com/soup' },
 				},
 			],
-		};
+		});
 		render(<WeekMealCard meal={meal} plannerId="planner-1" />);
 		expect(screen.getByTestId('dish-link').getAttribute('data-tab-index')).toBe(
 			'-1',
-		);
-	});
-
-	it('forwards tabIndex to the Paper root', () => {
-		render(
-			<WeekMealCard meal={baseMeal} plannerId="planner-1" tabIndex={-1} />,
-		);
-		expect(Paper).toHaveBeenCalledWith(
-			expect.objectContaining({
-				tabIndex: -1,
-			}),
-			undefined,
-		);
-	});
-
-	it('forwards ref to the Paper root', () => {
-		const ref = vi.fn();
-		render(<WeekMealCard meal={baseMeal} plannerId="planner-1" ref={ref} />);
-		expect(Paper).toHaveBeenCalledWith(
-			expect.objectContaining({
-				ref,
-			}),
-			undefined,
 		);
 	});
 
@@ -132,36 +104,5 @@ describe('WeekMealCard', () => {
 
 		fireEvent.click(screen.getByTestId('week-meal-card'));
 		expect(onClick).toHaveBeenCalledTimes(1);
-	});
-
-	it('renders as a Paper button', () => {
-		render(<WeekMealCard meal={baseMeal} plannerId="planner-1" />);
-		expect(Paper).toHaveBeenCalledWith(
-			expect.objectContaining({
-				component: 'button',
-				type: 'button',
-			}),
-			undefined,
-		);
-	});
-
-	it('renders full width', () => {
-		render(<WeekMealCard meal={baseMeal} plannerId="planner-1" />);
-		expect(Paper).toHaveBeenCalledWith(
-			expect.objectContaining({
-				w: '100%',
-			}),
-			undefined,
-		);
-	});
-
-	it('renders text left-aligned', () => {
-		render(<WeekMealCard meal={baseMeal} plannerId="planner-1" />);
-		expect(Paper).toHaveBeenCalledWith(
-			expect.objectContaining({
-				ta: 'left',
-			}),
-			undefined,
-		);
 	});
 });

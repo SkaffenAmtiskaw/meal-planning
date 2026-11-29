@@ -1,6 +1,8 @@
 import { render } from '@testing-library/react';
 import { beforeEach, describe, it, vi } from 'vitest';
 
+import { makeCalendarMeal } from '#fixtures/calendarMeal';
+
 import { MealCardWithDragHandle } from './MealCardWithDragHandle';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
@@ -17,13 +19,7 @@ describe('MealCardWithDragHandle', () => {
 	it('renders (coverage only, no logic)', () => {
 		render(
 			<MealCardWithDragHandle
-				meal={{
-					id: 'meal-1',
-					date: '2024-06-15',
-					name: 'Grilled Salmon',
-					color: 'honey',
-					dishes: [],
-				}}
+				meal={makeCalendarMeal({ name: 'Grilled Salmon' })}
 				plannerId="planner-1"
 			/>,
 		);

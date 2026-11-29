@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 
 import { Box } from '@mantine/core';
 
-import type { CalendarMeal } from '#calendar/_components/Calendar';
+import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { TAG_COLORS } from '@/_theme/colors';
 
 import { MealModalHeader } from './MealModalHeader';
@@ -26,13 +26,7 @@ vi.mock('@/_components', () => ({
 	),
 }));
 
-const meal: CalendarMeal = {
-	id: 'meal-1',
-	date: '2026-11-29',
-	name: 'Dinner',
-	color: 'honey',
-	dishes: [],
-};
+const meal = makeCalendarMeal({ date: '2026-11-29', color: 'honey' });
 
 describe('MealModalHeader', () => {
 	it("fills the color square with the border of the meal's color", () => {

@@ -1,12 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { makeCalendarMeal } from '#fixtures/calendarMeal';
+
 import { MealCalendar } from './MealCalendar';
 import { MonthMealCard } from './MonthMealCard';
 
 import { MonthGrid } from '../Calendar';
 import { useCalendarModal } from '../CalendarModal';
-import type { CalendarMeal, MonthGridMeal } from '../Calendar';
+import type { MonthGridMeal } from '../Calendar';
 import { useCalendarMeals } from '../../_hooks/useCalendarMeals';
 
 vi.mock(
@@ -65,14 +67,8 @@ describe('MealCalendar', () => {
 		});
 	});
 
-	const mockCalendarMeals: CalendarMeal[] = [
-		{
-			id: 'meal-1',
-			date: '2024-01-15',
-			name: 'Breakfast',
-			color: 'honey',
-			dishes: [],
-		},
+	const mockCalendarMeals = [
+		makeCalendarMeal({ id: 'meal-1', date: '2024-01-15', name: 'Breakfast' }),
 	];
 
 	it("passes the calendar's meals to MonthGrid", () => {

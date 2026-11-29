@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { DateTime } from 'luxon';
 
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
+import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { useCanWrite } from '@/app/[planner]/_components';
 
 import { DayRow } from './DayRow';
@@ -73,13 +74,7 @@ const date = DateTime.local(2024, 6, 15);
 const otherDay = DateTime.local(2024, 6, 10);
 
 function createMeal(id: string): CalendarMeal {
-	return {
-		id,
-		date: '2024-06-15',
-		name: `Meal ${id}`,
-		color: 'honey',
-		dishes: [],
-	};
+	return makeCalendarMeal({ id, name: `Meal ${id}` });
 }
 
 function renderRow(today: DateTime = otherDay, rowDate: DateTime = date) {

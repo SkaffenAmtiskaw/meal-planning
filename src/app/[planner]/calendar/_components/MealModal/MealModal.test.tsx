@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ReactNode } from 'react';
 
-import type { CalendarMeal } from '#calendar/_components/Calendar';
+import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { ModalShell } from '@/_components';
 
 import { MealModal } from './MealModal';
@@ -23,13 +23,7 @@ vi.mock(
 		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarMeals'),
 );
 
-const meal: CalendarMeal = {
-	id: 'meal-1',
-	date: '2026-11-29',
-	name: 'Dinner',
-	color: 'honey',
-	dishes: [],
-};
+const meal = makeCalendarMeal({ id: 'meal-1', date: '2026-11-29' });
 
 const shellProps = () => vi.mocked(ModalShell).mock.lastCall?.[0];
 
