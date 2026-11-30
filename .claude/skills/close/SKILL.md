@@ -2,6 +2,7 @@
 name: close
 description: Closes a done or dropped story, archiving or deleting its note, and updates the notes around it. Use when a story is done or being dropped.
 argument-hint: "[note name]"
+model: sonnet
 disable-model-invocation: true
 hooks:
   PreToolUse:
