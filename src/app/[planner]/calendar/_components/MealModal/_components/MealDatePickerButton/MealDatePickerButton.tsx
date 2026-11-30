@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactElement } from 'react';
+import type { ReactElement, Ref } from 'react';
 
 import { useMealDayMarks } from '#calendar/_hooks/useCalendarMeals';
 import { BusyButton, DatePickerPopover } from '@/_components';
@@ -17,6 +17,7 @@ type Props = {
 	mealDate: string;
 	busy: boolean;
 	onPick: (date: string) => void;
+	ref?: Ref<HTMLButtonElement>;
 };
 
 /**
@@ -30,6 +31,7 @@ export function MealDatePickerButton({
 	mealDate,
 	busy,
 	onPick,
+	ref,
 }: Props): ReactElement {
 	// The modal can open before the viewer's day is known, so the cards wait for it.
 	const { today } = useToday();
@@ -47,6 +49,7 @@ export function MealDatePickerButton({
 			position="top-start"
 			renderTrigger={({ opened, onClick }) => (
 				<BusyButton
+					ref={ref}
 					variant={opened ? 'light' : 'subtle'}
 					busy={busy}
 					onClick={onClick}

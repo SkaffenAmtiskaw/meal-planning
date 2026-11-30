@@ -28,7 +28,7 @@ export const MealReadView = ({ meal, plannerId, onClose }: Props) => {
 			</Modal.Body>
 			<ActionBar
 				bg="chalk.0"
-				left={canWrite && <MoveMealButton meal={meal} />}
+				left={canWrite && <MoveMealButton meal={meal} plannerId={plannerId} />}
 			/>
 		</>
 	);

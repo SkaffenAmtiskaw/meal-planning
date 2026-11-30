@@ -15,6 +15,11 @@ export const addMeal = vi.fn(async () => ({
 	data: undefined,
 }));
 
+export const moveMeal = vi.fn(async () => ({
+	ok: true as const,
+	data: { fromDate: '2026-09-24', fromIndex: 0 },
+}));
+
 export const updateDishNote = vi.fn(async () => ({
 	ok: true as const,
 	data: undefined,

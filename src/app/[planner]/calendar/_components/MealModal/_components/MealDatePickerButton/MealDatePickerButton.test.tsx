@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ReactElement } from 'react';
+import { createRef, type ReactElement } from 'react';
 
 import { DateTime } from 'luxon';
 
@@ -73,6 +73,23 @@ describe('MealDatePickerButton', () => {
 		renderButton();
 
 		expect(popoverProps().shortcuts).toEqual([]);
+	});
+
+	it('puts its ref on the button, so focus can come back to it', () => {
+		const ref = createRef<HTMLButtonElement>();
+		render(
+			<MealDatePickerButton
+				ref={ref}
+				label="Move to"
+				mealDate="2026-11-29"
+				busy={false}
+				onPick={vi.fn()}
+			>
+				Move to…
+			</MealDatePickerButton>,
+		);
+
+		expect(renderTrigger(false)?.ref).toBe(ref);
 	});
 
 	it('stays highlighted while the picker is open', () => {

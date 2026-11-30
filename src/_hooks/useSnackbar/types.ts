@@ -18,6 +18,19 @@ export interface SnackbarMessage {
 	returnFocus?: () => void;
 }
 
+/** A confirmation with Undo, for useUndoBar. */
+export interface UndoBar {
+	message: string;
+	// Puts the change back, calling `onUndone` once it has, and resolves to whether it worked.
+	undo: (onUndone: () => void) => Promise<boolean>;
+	// Shown once the Undo has worked, such as "Moved back to Thu, Sep 24".
+	undoneMessage: string;
+	// Shown in red with Try again when the Undo fails.
+	undoFailedMessage: string;
+	// Where focus goes when the bar's button goes away, told whether the change was undone.
+	returnFocus: (undone: boolean) => void;
+}
+
 export interface SnackbarContextValue {
 	// A new message replaces the one showing.
 	show: (message: SnackbarMessage) => void;

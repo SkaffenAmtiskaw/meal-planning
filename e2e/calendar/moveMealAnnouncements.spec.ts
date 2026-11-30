@@ -61,6 +61,47 @@ test('a screen reader hears Move to… open its picker on the first card, and Es
 	await expect(mealModal(page, MEAL)).toBeVisible();
 });
 
+test('a screen reader hears the move confirmed from inside the modal, and Undo confirmed with focus back on Move to…', {
+	tag: '@desktop-only',
+}, async ({ context, page }) => {
+	const tomorrow = DateTime.now().plus({ days: 1 });
+	const nextDay = tomorrow.plus({ days: 1 });
+	await openPlannerCalendar(page, context, {
+		calendar: mealOn(tomorrow, MEAL),
+	});
+	const moveTo = await openMoveTo(page, tomorrow);
+	const modal = mealModal(page, MEAL);
+	await moveTo.focus();
+	await page.keyboard.press('Enter');
+	await expect(moveTo).toHaveAttribute('aria-expanded', 'true');
+	const screenReader = await startScreenReader(page);
+
+	await page.keyboard.press('Enter');
+	// Focus comes back to Move to… while the move saves, so it may be read as busy.
+	await expect
+		.poll(() => screenReader.spokenPhrases())
+		.toEqual([
+			MODAL,
+			expect.stringMatching(
+				/^button, Move to…, (disabled, )?not expanded, has popup dialog$/,
+			),
+			// The reader runs the bar's message and its button together.
+			`polite: Moved to ${shortDate(nextDay)}Undo`,
+		]);
+	await expect(
+		modal.getByRole('status').getByText(`Moved to ${shortDate(nextDay)}`),
+	).toBeVisible();
+
+	await page.keyboard.press('Tab');
+	await expect(modal.getByRole('button', { name: 'Undo' })).toBeFocused();
+	await screenReader.clearSpokenPhrases();
+	await page.keyboard.press('Enter');
+	await expect
+		.poll(() => screenReader.spokenPhrases())
+		.toEqual([TRIGGER, `polite: Moved back to ${shortDate(tomorrow)}`]);
+	await expect(moveTo).toBeFocused();
+});
+
 test('a screen reader hears a past meal’s picker open on its day with meals, and picking that day only close it', {
 	tag: '@desktop-only',
 }, async ({ context, page }) => {

@@ -13,6 +13,7 @@ import { catchify } from '@/_utils/catchify';
 import { linkedSavedIds } from './linkedSavedIds';
 import { zAddMealInput } from './mealInput';
 
+import { ensureDay } from './_utils/ensureDay';
 import { markSavedItemsUsed } from './_utils/markSavedItemsUsed';
 
 export const addMeal = defineMutation({
@@ -52,20 +53,12 @@ export const addMeal = defineMutation({
 			dishes: mealDishes,
 		};
 
-		const onExistingDay = await planners.updateOne(
+		if (!(await ensureDay(plannerId, date)))
+			return { ok: false, error: 'Planner not found' };
+		await planners.updateOne(
 			{ _id: plannerId, 'calendar.date': date },
 			{ $push: { 'calendar.$.meals': meal } },
 		);
-
-		if (onExistingDay.matchedCount === 0) {
-			// A day's date is unique within a planner, so the new day goes in only if no day has that date.
-			const onNewDay = await planners.updateOne(
-				{ _id: plannerId, 'calendar.date': { $ne: date } },
-				{ $push: { calendar: { date, meals: [meal] } } },
-			);
-			if (onNewDay.matchedCount === 0)
-				return { ok: false, error: 'Planner not found' };
-		}
 
 		// The meal is stored, so a failed stamp only leaves its recipes where they were in the list.
 		const [, markError] = await catchify(() =>

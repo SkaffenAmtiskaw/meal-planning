@@ -22,6 +22,7 @@ import type {
 	ScrollItems,
 	UseScrollItemsOptions,
 } from '@/_hooks/useScrollItems';
+import type { UndoBar } from '@/_hooks/useSnackbar';
 import type { UseSwipeOptions } from '@/_hooks/useSwipe';
 import type { ViewerDay } from '@/_hooks/useTimeZone';
 import type { ActionResult } from '@/_utils/actionResult';
@@ -175,6 +176,13 @@ export const useListHighlight = vi.fn(
  * or gives the hook its own: vi.mocked(useSnackbar).mockReturnValue({ show })
  */
 export const useSnackbar = vi.fn(() => ({ show: vi.fn() }));
+
+/**
+ * Every render gets the same function back, so a test reads the bar it was given, and runs its Undo, from it:
+ *   const bar = vi.mocked(vi.mocked(useUndoBar)()).mock.lastCall?.[0];
+ */
+const showUndoBar = vi.fn((_bar: UndoBar) => {});
+export const useUndoBar = vi.fn(() => showUndoBar);
 
 export const SnackbarProvider = vi.fn(
 	({ children }: { children: ReactNode }) => children,

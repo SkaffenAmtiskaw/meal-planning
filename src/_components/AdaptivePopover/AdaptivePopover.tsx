@@ -66,6 +66,8 @@ export function AdaptivePopover({
 			opened={opened}
 			onDismiss={onClose}
 			position={position}
+			// With no room on either side, such as above a modal's footer in a short window, it slides along its side to stay in view, over its target if need be.
+			middlewares={{ shift: { crossAxis: true } }}
 			trapFocus
 			returnFocus
 			closeOnEscape={false}

@@ -36,8 +36,11 @@ export function Snackbar({
 
 	return (
 		<div className={classes.root} data-testid="snackbar-root">
-			<output>{announce && !failure && bar}</output>
-			<div role="alert">{announce && failure && bar}</div>
+			{/* Read out only what's added, so the spinner in a pressed button doesn't read the whole bar again. */}
+			<output aria-atomic={false}>{announce && !failure && bar}</output>
+			<div role="alert" aria-atomic={false}>
+				{announce && failure && bar}
+			</div>
 			{!announce && bar}
 		</div>
 	);
