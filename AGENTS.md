@@ -41,7 +41,8 @@ The user wants instructions followed for what they're for, not to the letter. If
   - **What it proves:** for a check, say after its actions what they should see and what that proves.
 
   Whether you hand them a step now or draft one into a note for a later session, never send them to a file in a worktree, because working in a worktree is a pain for them. If a worktree needs a value they supply, such as a key in `.env.local`, have them add it to the main checkout's copy. Then copy it over yourself.
-- **New-session cards.** Whether you put up a new-session card with `start_session` or give the user a command to type depends on what the card would bring:
+- **New-session cards.** Whether you start a session or put up a card with `start_session`, or give the user a command to type, depends on this session's model and on what a card would bring:
+  - **If this session runs on a cheaper model than Opus:** give the user what to type in a new session: the command, and anything you'd have sent with it, such as what's already settled with them. Do this even where a skill or this file says to start a session or put up a card. A session you start runs on this session's model or a cheaper one. A session the user starts opens on Opus, because their machine sets it as every new session's starting model.
   - **If your skill says to put up a card:** do as it says.
   - **If the new session needs something the typed command can't give it,** such as the user's complaint in their own words: put up the card.
   - **Otherwise,** such as `/place-design <note>` after `/design-feature`: give the user the command to type in a new session, because a card would bring nothing the command doesn't. A card can also fail. On 2026-11-10, a session started from a card couldn't run a skill that sets `disable-model-invocation: true`, as most planning skills do. Its prompt arrived as plain text, so the command didn't expand, and the Skill tool refused the flagged skill.
