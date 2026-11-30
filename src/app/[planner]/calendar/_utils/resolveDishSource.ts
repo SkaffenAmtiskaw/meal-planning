@@ -1,4 +1,5 @@
 import type { SavedItem } from '@/_actions/library/types';
+import { isSavedItemId } from '@/_models/calendar';
 import type { DishInterface } from '@/_models/types';
 
 import type { ResolvedDish } from './types';
@@ -7,7 +8,7 @@ export const resolveDishSource = (
 	dish: DishInterface,
 	savedMap: Map<string, SavedItem>,
 ): ResolvedDish => {
-	if (typeof dish.source !== 'string') {
+	if (!isSavedItemId(dish.source)) {
 		return { ...dish, source: dish.source };
 	}
 

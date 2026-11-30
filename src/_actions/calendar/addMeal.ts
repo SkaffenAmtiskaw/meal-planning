@@ -4,16 +4,18 @@ import { z } from 'zod';
 
 import { plannerCache } from '@/_actions/_utils/caches';
 import { defineMutation } from '@/_actions/_utils/defineMutation';
-import type { DishInterface, MealInterface } from '@/_models/calendar';
+import {
+	type DishInterface,
+	isSavedItemId,
+	type MealInterface,
+} from '@/_models/calendar';
 import { newId } from '@/_models/database/newId';
-import { planners } from '@/_models/database/planners';
 import { reportError } from '@/_reporting/reportError';
 import { catchify } from '@/_utils/catchify';
 
-import { linkedSavedIds } from './linkedSavedIds';
 import { zAddMealInput } from './mealInput';
 
-import { ensureDay } from './_utils/ensureDay';
+import { appendMeal } from './_utils/appendMeal';
 import { markSavedItemsUsed } from './_utils/markSavedItemsUsed';
 
 export const addMeal = defineMutation({
@@ -53,16 +55,15 @@ export const addMeal = defineMutation({
 			dishes: mealDishes,
 		};
 
-		if (!(await ensureDay(plannerId, date)))
+		if (!(await appendMeal(plannerId, date, meal)))
 			return { ok: false, error: 'Planner not found' };
-		await planners.updateOne(
-			{ _id: plannerId, 'calendar.date': date },
-			{ $push: { 'calendar.$.meals': meal } },
-		);
 
+		const savedIds = mealDishes.flatMap(({ source }) =>
+			isSavedItemId(source) ? [source] : [],
+		);
 		// The meal is stored, so a failed stamp only leaves its recipes where they were in the list.
 		const [, markError] = await catchify(() =>
-			markSavedItemsUsed(plannerId, linkedSavedIds(dishes), new Date()),
+			markSavedItemsUsed(plannerId, savedIds, new Date()),
 		);
 		if (markError) await reportError(markError);
 

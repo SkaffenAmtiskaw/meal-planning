@@ -7,9 +7,11 @@ import { defineMutation } from '@/_actions/_utils/defineMutation';
 import { planners } from '@/_models/database/planners';
 import type { ActionResult } from '@/_utils/actionResult';
 
-import type { MovedMeal } from './types';
-
 import { ensureDay } from './_utils/ensureDay';
+import { findMeal } from './_utils/findMeal';
+
+// Where a moved meal came from, so an Undo can put it back in the same place.
+type MovedMeal = { fromDate: string; fromIndex: number };
 
 const zMoveMealInput = z.object({
 	plannerId: z.string(),
@@ -29,15 +31,9 @@ export const moveMeal = defineMutation({
 		toDate,
 		index,
 	}): Promise<ActionResult<MovedMeal>> => {
-		const planner = await planners.findOne({
-			_id: plannerId,
-			'calendar.meals._id': mealId,
-		});
-		const from = planner?.calendar.find((day) =>
-			day.meals.some((meal) => meal._id === mealId),
-		);
-		if (!from) return { ok: false, error: 'Meal not found' };
-		const fromIndex = from.meals.findIndex((meal) => meal._id === mealId);
+		const found = await findMeal(plannerId, mealId);
+		if (!found) return { ok: false, error: 'Meal not found' };
+		const { day: from, index: fromIndex, meal } = found;
 		const moved = { fromDate: from.date, fromIndex };
 
 		if (from.date === toDate) return { ok: true, data: moved };
@@ -50,14 +46,14 @@ export const moveMeal = defineMutation({
 			{
 				_id: plannerId,
 				calendar: {
-					$elemMatch: { date: from.date, meals: from.meals[fromIndex] },
+					$elemMatch: { date: from.date, meals: meal },
 				},
 			},
 			{
 				$pull: { 'calendar.$[from].meals': { _id: mealId } },
 				$push: {
 					'calendar.$[to].meals': {
-						$each: [from.meals[fromIndex]],
+						$each: [meal],
 						...(index !== undefined && { $position: index }),
 					},
 				},
