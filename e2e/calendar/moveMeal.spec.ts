@@ -4,14 +4,15 @@ import { getWeekStart } from '@/_utils/weekStart';
 
 import { expect, type Page, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
-import { dayFullName, weekCellName } from './_helpers/calendarLabels';
-import { mealModal } from './_helpers/mealModal';
+import {
+	dayFullName,
+	shortDateLabel,
+	weekCellName,
+} from './_helpers/calendarLabels';
+import { mealModal, moveToPicker } from './_helpers/mealModal';
 import { mealsOnDay } from './_helpers/mealsOnDay';
 
 const MEALS = ['Breakfast', 'Dinner', 'Dessert'];
-
-const shortDate = (date: DateTime) =>
-	date.toFormat('ccc, MMM d', { locale: 'en-US' });
 
 // The meals a week view column shows, in order.
 const mealsIn = (page: Page, date: DateTime, count: number) =>
@@ -36,13 +37,12 @@ test('Move to… moves a meal after the meals on its new day, and Undo puts it b
 	await mealsIn(page, monday, 3).getByText('Dinner').click();
 	const modal = mealModal(page, 'Dinner');
 	await modal.getByRole('button', { name: 'Move to…' }).click();
-	await page
-		.getByRole('dialog', { name: 'Move to…' })
-		.getByRole('button', { name: `Next day, ${shortDate(tuesday)}` })
+	await moveToPicker(page)
+		.getByRole('button', { name: `Next day, ${shortDateLabel(tuesday)}` })
 		.click();
 
 	await expect(
-		page.getByText(`Moved to ${shortDate(tuesday)}`, { exact: true }),
+		page.getByText(`Moved to ${shortDateLabel(tuesday)}`, { exact: true }),
 	).toBeVisible();
 	await expect(modal.getByRole('button', { name: 'Undo' })).toBeVisible();
 	await expect(
@@ -54,7 +54,7 @@ test('Move to… moves a meal after the meals on its new day, and Undo puts it b
 	await modal.getByRole('button', { name: 'Undo' }).click();
 
 	await expect(
-		page.getByText(`Moved back to ${shortDate(monday)}`, { exact: true }),
+		page.getByText(`Moved back to ${shortDateLabel(monday)}`, { exact: true }),
 	).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Undo' })).toBeHidden();
 	await expect(
@@ -64,9 +64,8 @@ test('Move to… moves a meal after the meals on its new day, and Undo puts it b
 	await expect(mealsIn(page, tuesday, 1)).toHaveText(['Lunch']);
 
 	await modal.getByRole('button', { name: 'Move to…' }).click();
-	await page
-		.getByRole('dialog', { name: 'Move to…' })
-		.getByRole('button', { name: `Next day, ${shortDate(tuesday)}` })
+	await moveToPicker(page)
+		.getByRole('button', { name: `Next day, ${shortDateLabel(tuesday)}` })
 		.click();
 	await expect(mealsIn(page, tuesday, 2)).toHaveText(['Lunch', 'Dinner']);
 	await page.keyboard.press('Escape');

@@ -1,5 +1,5 @@
 /**
- * The theme holds the cta variant's resolver, a function, and the root layout passes the theme to
+ * The theme holds the custom variants' color resolver, a function, and the root layout passes the theme to
  * MantineProvider. A server component can't pass a function to a client one, so the theme is client code.
  */
 'use client';

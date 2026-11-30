@@ -14,7 +14,10 @@ export interface SnackbarMessage {
 	// How long a success stays, in milliseconds. 4 seconds unless set.
 	duration?: number;
 	action?: SnackbarAction;
-	// Where focus goes when the bar's button the user pressed goes away with nothing in its place, or when × closes the bar.
+	/**
+	 * Where focus goes when × closes the bar, or when this message replaces the bar whose button the user pressed and
+	 * has no button to take focus. Left out there, focus goes where the pressed message said.
+	 */
 	returnFocus?: () => void;
 }
 

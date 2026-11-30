@@ -1,9 +1,6 @@
 import type { ReactNode } from 'react';
 
-export interface MealKeyboardProps {
-	tabIndex: 0 | -1;
-	ref: React.RefCallback<HTMLElement>;
-}
+import type { MealKeyboardProps } from '../_hooks/types';
 
 export interface WeekViewMeal {
 	id: string;

@@ -1,13 +1,10 @@
+import type { MealKeyboardProps } from '../_hooks/types';
+
 export interface DayKeyboardProps {
 	tabIndex: 0 | -1;
 	onClick: () => void;
 	onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => void;
 	ref: (el: HTMLElement | null) => void;
-}
-
-export interface MealKeyboardProps {
-	tabIndex: 0 | -1;
-	ref: React.RefCallback<HTMLElement>;
 }
 
 export interface MonthGridMeal {

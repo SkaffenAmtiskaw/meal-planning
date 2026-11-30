@@ -107,6 +107,26 @@ describe('useMoveMeal', () => {
 		expect(undone).toBe(true);
 	});
 
+	it('Undo goes back to the day the server moved the meal from, when the screen showed another', async () => {
+		vi.mocked(moveMeal).mockResolvedValueOnce({
+			ok: true,
+			data: { fromDate: '2026-09-23', fromIndex: 0 },
+		});
+		const { result } = renderMove();
+		await act(() => result.current.moveTo('2026-09-24', '2026-09-25'));
+
+		expect(undoBar().undoneMessage).toBe('Moved back to Wed, Sep 23');
+		await act(async () => {
+			await undoBar().undo(vi.fn());
+		});
+		expect(moveMeal).toHaveBeenLastCalledWith({
+			plannerId,
+			mealId,
+			toDate: '2026-09-23',
+			index: 0,
+		});
+	});
+
 	it.each([
 		[
 			'fails',

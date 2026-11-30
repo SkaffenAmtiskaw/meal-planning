@@ -47,4 +47,19 @@ describe('BusyButton', () => {
 		expect(button.hasAttribute('disabled')).toBe(false);
 		expect(button.getAttribute('aria-disabled')).toBe('true');
 	});
+
+	it("doesn't submit its form while busy", () => {
+		const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault());
+		render(
+			<form onSubmit={onSubmit}>
+				<BusyButton busy type="submit">
+					Save
+				</BusyButton>
+			</form>,
+		);
+
+		fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+		expect(onSubmit).not.toHaveBeenCalled();
+	});
 });

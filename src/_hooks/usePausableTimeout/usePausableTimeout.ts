@@ -1,13 +1,8 @@
 'use client';
 
-import { type FocusEvent, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-export interface PauseHandlers {
-	onPointerEnter: () => void;
-	onPointerLeave: () => void;
-	onFocus: () => void;
-	onBlur: (event: FocusEvent<HTMLElement>) => void;
-}
+import type { PauseHandlers } from './types';
 
 const outside = () => ({ pointer: false, focus: false });
 

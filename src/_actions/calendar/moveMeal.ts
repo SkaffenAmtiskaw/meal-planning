@@ -46,10 +46,12 @@ export const moveMeal = defineMutation({
 
 		// One write takes the meal off its day and puts it on the new one, so a move can't half-finish.
 		const result = await planners.updateOne(
-			// Names the meal on the day it was read from, so a meal moved or removed since matches nothing.
+			// Names the meal as it was read, on that day, so a meal moved, removed or changed since matches nothing.
 			{
 				_id: plannerId,
-				calendar: { $elemMatch: { date: from.date, 'meals._id': mealId } },
+				calendar: {
+					$elemMatch: { date: from.date, meals: from.meals[fromIndex] },
+				},
 			},
 			{
 				$pull: { 'calendar.$[from].meals': { _id: mealId } },

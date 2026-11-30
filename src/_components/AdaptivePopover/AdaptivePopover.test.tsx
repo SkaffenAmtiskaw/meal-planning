@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useEscapeLayer, useIsMobile } from '@/_hooks';
+import { useEscapeLayer, useIsMobile, useOutsideClickLayer } from '@/_hooks';
 
 import { AdaptivePopover } from './AdaptivePopover';
 
@@ -58,6 +58,23 @@ describe('AdaptivePopover', () => {
 		renderAdaptivePopover({ opened, onClose });
 
 		expect(useEscapeLayer).toHaveBeenLastCalledWith(opened, onClose);
+	});
+
+	it.each([
+		true,
+		false,
+	])('holds off a modal’s close on a click outside only while open on desktop (open: %s)', (opened) => {
+		renderAdaptivePopover({ opened });
+
+		expect(useOutsideClickLayer).toHaveBeenLastCalledWith(opened);
+	});
+
+	it('leaves a click outside to the sheet on phones, whose own backdrop takes it', () => {
+		vi.mocked(useIsMobile).mockReturnValueOnce(true);
+
+		renderAdaptivePopover({ opened: true });
+
+		expect(useOutsideClickLayer).toHaveBeenLastCalledWith(false);
 	});
 
 	it('leaves Esc to the sheet on phones, which takes it itself', () => {

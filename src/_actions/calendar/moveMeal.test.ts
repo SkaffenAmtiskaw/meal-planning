@@ -47,7 +47,8 @@ const moveDinner = (toDate: string, index?: number) =>
 
 const fromThursday = {
 	_id: plannerId,
-	calendar: { $elemMatch: { date: '2026-09-24', 'meals._id': 'dinner' } },
+	// The meal as it was read, so a meal changed since, such as by a note saved meanwhile, matches nothing.
+	calendar: { $elemMatch: { date: '2026-09-24', meals: dinner } },
 };
 const filters = (toDate: string) => ({
 	arrayFilters: [{ 'from.date': '2026-09-24' }, { 'to.date': toDate }],
@@ -135,7 +136,7 @@ describe('moveMeal', () => {
 		expect(result).toEqual({ ok: false, error: 'Meal not found' });
 	});
 
-	it('returns Meal not found when the meal was moved or removed after it was read', async () => {
+	it('returns Meal not found when the meal was moved, removed or changed after it was read', async () => {
 		vi.mocked(planners.updateOne).mockResolvedValueOnce({
 			matchedCount: 0,
 		} as never);

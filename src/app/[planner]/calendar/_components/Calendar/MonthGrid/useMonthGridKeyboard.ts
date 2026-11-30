@@ -2,12 +2,9 @@ import type { DateTime } from 'luxon';
 
 import { useToday } from '@/_hooks';
 
-import type {
-	DayKeyboardProps,
-	MealKeyboardProps,
-	MonthGridMeal,
-} from './types';
+import type { DayKeyboardProps, MonthGridMeal } from './types';
 
+import type { MealKeyboardProps } from '../_hooks/types';
 import { useRovingGridFocus } from '../_hooks/useRovingGridFocus';
 import { handleMealCardKey } from '../_utils/handleMealCardKey';
 
@@ -90,16 +87,8 @@ export function useMonthGridKeyboard(
 		onKeyDown: handleDayKeyDown(dayIndex),
 	});
 
-	const getMealProps = (
-		dayIndex: number,
-		mealId: string,
-	): MealKeyboardProps => ({
-		tabIndex: tabStop.mealTabIndex(mealId),
-		ref: tabStop.mealRef(dayIndex, mealId),
-	});
-
 	return {
 		getDayProps,
-		getMealProps,
+		getMealProps: tabStop.mealProps,
 	};
 }

@@ -28,7 +28,8 @@ export function BusyButton({
 			leftSection={
 				busy ? <Loader size="xs" color="currentColor" /> : leftSection
 			}
-			onClick={busy ? undefined : onClick}
+			// Also keeps a busy submit button from submitting its form again.
+			onClick={busy ? (event) => event.preventDefault() : onClick}
 		/>
 	);
 }

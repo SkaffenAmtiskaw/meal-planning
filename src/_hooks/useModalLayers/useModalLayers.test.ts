@@ -8,13 +8,18 @@ import type { Layer } from './types';
 
 vi.mock('@mantine/hooks', async () => await import('#mocks/@mantine/hooks'));
 
-// Runs the frame's keydown listener, as the window would.
+// Runs the frame's latest listener for an event type, as the window would.
+const dispatch = (event: Event) =>
+	act(() => {
+		const listener = vi
+			.mocked(useWindowEvent)
+			.mock.calls.filter(([type]) => type === event.type)
+			.at(-1)?.[1] as ((event: Event) => void) | undefined;
+		listener?.call(window, event);
+	});
+
 const pressKey = (key: string) =>
-	act(() =>
-		vi
-			.mocked(useWindowEvent<'keydown'>)
-			.mock.lastCall?.[1].call(window, new KeyboardEvent('keydown', { key })),
-	);
+	dispatch(new KeyboardEvent('keydown', { key }));
 
 describe('useModalLayers', () => {
 	beforeEach(() => {
@@ -65,6 +70,41 @@ describe('useModalLayers', () => {
 			closeOnEscape: true,
 			closeOnClickOutside: false,
 		});
+	});
+
+	// Mantine's popover closes when the button goes down, before the click reaches the modal's backdrop.
+	it('keeps the frame’s outside-click close off until the click that closed a layer lands', () => {
+		const { result } = renderHook(() => useModalLayers());
+		const closePicker = open(result, { hold: 'outsideClick' });
+
+		dispatch(new Event('pointerdown'));
+		closePicker();
+		expect(result.current.rootProps.closeOnClickOutside).toBe(false);
+
+		dispatch(new Event('pointerup'));
+		dispatch(new Event('click'));
+		expect(result.current.rootProps.closeOnClickOutside).toBe(true);
+	});
+
+	it('lets the frame’s outside-click close back on at the next press, when the press that closed a layer never became a click', () => {
+		const { result } = renderHook(() => useModalLayers());
+		const closePicker = open(result, { hold: 'outsideClick' });
+		dispatch(new Event('pointerdown'));
+		closePicker();
+		dispatch(new Event('pointerup'));
+
+		dispatch(new Event('pointerdown'));
+
+		expect(result.current.rootProps.closeOnClickOutside).toBe(true);
+	});
+
+	it('lets the frame’s outside-click close back on at once when a layer closes with no press, such as on Esc', () => {
+		const { result } = renderHook(() => useModalLayers());
+		const closePicker = open(result, { hold: 'outsideClick' });
+
+		closePicker();
+
+		expect(result.current.rootProps.closeOnClickOutside).toBe(true);
 	});
 
 	it('runs only the newest Esc layer’s handler on Esc', () => {

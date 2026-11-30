@@ -2,7 +2,11 @@ import { DateTime } from 'luxon';
 
 import { expect, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
-import { dayFullName } from './_helpers/calendarLabels';
+import {
+	dayFullName,
+	pickerDayName,
+	shortDateLabel,
+} from './_helpers/calendarLabels';
 import { mealOn } from './_helpers/mealOn';
 import { pickerDay } from './_helpers/pickerDay';
 
@@ -37,8 +41,8 @@ test('a screen reader hears the Date field’s picker open, name a day with meal
 	const form = page.getByRole('dialog', { name: 'Add Meal' });
 	const dateField = form.getByRole('button', { name: 'Date' });
 	const emptyField = 'button, Date, not expanded, has popup dialog';
-	const filledField = `button, Date ${today.toFormat('ccc, MMM d', { locale: 'en-US' })}, not expanded, has popup dialog`;
-	const dayWithMeals = `button, ${today.toFormat('d MMMM yyyy', { locale: 'en-US' })}, has meals, current date`;
+	const filledField = `button, Date ${shortDateLabel(today)}, not expanded, has popup dialog`;
+	const dayWithMeals = `button, ${pickerDayName(today)}, has meals, current date`;
 	const screenReader = await startScreenReader(page);
 
 	await page.getByRole('button', { name: 'Add Meal' }).click();

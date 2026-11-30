@@ -67,8 +67,8 @@ describe('useGridTabStop', () => {
 		});
 
 		expect(result.current.dayTabIndex(1)).toBe(-1);
-		expect(result.current.mealTabIndex('b')).toBe(0);
-		expect(result.current.mealTabIndex('a')).toBe(-1);
+		expect(result.current.mealProps(1, 'b').tabIndex).toBe(0);
+		expect(result.current.mealProps(1, 'a').tabIndex).toBe(-1);
 	});
 
 	it('moves focus to the new stop after the render when asked', () => {
@@ -78,7 +78,7 @@ describe('useGridTabStop', () => {
 		const day = attached();
 		const card = attached();
 		result.current.dayRef(2)(day);
-		result.current.mealRef(1, 'a')(card);
+		result.current.mealProps(1, 'a').ref(card);
 
 		act(() => {
 			result.current.moveTo({ dayIndex: 2 }, { focus: true });
@@ -115,10 +115,10 @@ describe('useGridTabStop', () => {
 		const third = attached();
 		const otherDay = attached();
 		// Partly out of order, as a card put back among others mounts after them.
-		result.current.mealRef(1, 'second')(second);
-		result.current.mealRef(1, 'third')(third);
-		result.current.mealRef(2, 'other')(otherDay);
-		result.current.mealRef(1, 'first')(first);
+		result.current.mealProps(1, 'second').ref(second);
+		result.current.mealProps(1, 'third').ref(third);
+		result.current.mealProps(2, 'other').ref(otherDay);
+		result.current.mealProps(1, 'first').ref(first);
 
 		expect(result.current.drawnMealIds(1)).toEqual([
 			'first',
@@ -131,10 +131,10 @@ describe('useGridTabStop', () => {
 		const { result } = renderHook(() =>
 			useGridTabStop({ days, initialFocusIndex: 0 }),
 		);
-		result.current.mealRef(1, 'a')(attached());
-		result.current.mealRef(1, 'b')(attached());
+		result.current.mealProps(1, 'a').ref(attached());
+		result.current.mealProps(1, 'b').ref(attached());
 
-		result.current.mealRef(1, 'a')(null);
+		result.current.mealProps(1, 'a').ref(null);
 
 		expect(result.current.drawnMealIds(1)).toEqual(['b']);
 	});
@@ -158,7 +158,7 @@ describe('useGridTabStop', () => {
 			useGridTabStop({ days, initialFocusIndex: 0 }),
 		);
 		const card = attached();
-		result.current.mealRef(1, 'a')(card);
+		result.current.mealProps(1, 'a').ref(card);
 
 		let found = false;
 		act(() => {

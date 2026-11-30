@@ -324,6 +324,32 @@ describe('SnackbarProvider', () => {
 			);
 		});
 
+		it('sends focus where the new message says when it says, such as the day an Undo put a meal back on', async () => {
+			const result = renderSnackbar();
+			const toMovedDay = vi.fn();
+			const toOldDay = vi.fn();
+			const undo = vi.fn(async () => {
+				result.current.show({
+					message: 'Moved back to Thu, Sep 24',
+					returnFocus: toOldDay,
+				});
+			});
+			act(() =>
+				result.current.show({
+					message: 'Moved to Fri, Sep 25',
+					action: { label: 'Undo', run: undo },
+					returnFocus: toMovedDay,
+				}),
+			);
+
+			await act(async () => {
+				fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+			});
+
+			expect(toOldDay).toHaveBeenCalledTimes(1);
+			expect(toMovedDay).not.toHaveBeenCalled();
+		});
+
 		it('leaves focus alone for a message shown with no button press before it', () => {
 			const result = renderSnackbar();
 			const returnFocus = vi.fn();

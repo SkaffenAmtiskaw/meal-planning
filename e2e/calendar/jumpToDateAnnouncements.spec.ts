@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 
 import { expect, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
+import { pickerDayName } from './_helpers/calendarLabels';
 import { mealOn } from './_helpers/mealOn';
 import { pickerDay } from './_helpers/pickerDay';
 
@@ -19,7 +20,7 @@ test('a screen reader hears Jump to date open on the day in view, with its meals
 	const opened = [
 		trigger,
 		'dialog, Date',
-		`button, ${today.toFormat('d MMMM yyyy', { locale: 'en-US' })}, has meals, current date`,
+		`button, ${pickerDayName(today)}, has meals, current date`,
 	];
 	const screenReader = await startScreenReader(page);
 

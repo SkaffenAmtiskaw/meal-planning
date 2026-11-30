@@ -1,5 +1,6 @@
 import {
 	defaultVariantColorsResolver,
+	getPrimaryShade,
 	parseThemeColor,
 	type VariantColorsResolver,
 } from '@mantine/core';
@@ -93,8 +94,13 @@ export const variantColorResolver: VariantColorsResolver = (input) => {
 			background: 'transparent',
 			hover: onNavy
 				? input.theme.colors.navy[6]
-				: // A theme color always parses with a shade, and the fill is always a theme color.
-					input.theme.colors[fill.color][Math.min(Number(fill.shade) + 1, 9)],
+				: // A fill given with no shade, such as "red", is drawn in the primary shade.
+					input.theme.colors[fill.color][
+						Math.min(
+							(fill.shade ?? getPrimaryShade(input.theme, 'light')) + 1,
+							9,
+						)
+					],
 			color: onNavy ? input.theme.colors.sage[5] : input.theme.white,
 			border: 'none',
 		};

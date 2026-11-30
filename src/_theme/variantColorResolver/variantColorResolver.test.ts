@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	DEFAULT_THEME,
 	defaultVariantColorsResolver,
+	getPrimaryShade,
 	mergeMantineTheme,
 } from '@mantine/core';
 
@@ -155,6 +156,16 @@ describe('variantColorResolver', () => {
 				hover: theme.colors.red[9],
 				color: theme.white,
 				border: 'none',
+			}),
+		);
+	});
+
+	it('resolves the on-dark variant on a fill given with no shade to the shade after the primary one', () => {
+		expect(
+			variantColorResolver({ color: 'red', theme, variant: 'on-dark' }),
+		).toEqual(
+			expect.objectContaining({
+				hover: theme.colors.red[getPrimaryShade(theme, 'light') + 1],
 			}),
 		);
 	});

@@ -51,7 +51,8 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 			takeFocus: pressed !== null && message.action !== undefined,
 		});
 		if (pressed && !message.action) {
-			pressed.returnFocus?.();
+			// The new message knows where things are now, such as the day an Undo put the meal back on.
+			(message.returnFocus ?? pressed.returnFocus)?.();
 		}
 	}, []);
 

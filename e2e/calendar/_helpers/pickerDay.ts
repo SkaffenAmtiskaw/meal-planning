@@ -1,5 +1,7 @@
 import type { DateTime } from 'luxon';
 
+import { pickerDayName } from './calendarLabels';
+
 import type { Locator } from '../../_fixtures';
 
 /**
@@ -8,7 +10,5 @@ import type { Locator } from '../../_fixtures';
  */
 export const pickerDay = (picker: Locator, date: DateTime) =>
 	picker.getByRole('button', {
-		name: new RegExp(
-			`^${date.toFormat('d MMMM yyyy', { locale: 'en-US' })}(, has meals)?$`,
-		),
+		name: new RegExp(`^${pickerDayName(date)}(, has meals)?$`),
 	});

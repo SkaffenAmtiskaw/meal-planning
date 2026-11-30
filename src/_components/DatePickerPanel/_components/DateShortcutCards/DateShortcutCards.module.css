@@ -1,18 +1,4 @@
-/* UnstyledButton has no bordered look, and the design's shortcut cards are bordered, rounded and padded like Mantine's outlined surfaces, so the card takes Mantine's own border, radius and spacing tokens here. */
-.card {
-	display: block;
-	padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
-	border: 1px solid var(--mantine-color-default-border);
-	border-radius: var(--mantine-radius-md);
-	text-align: left;
-}
-
-/* UnstyledButton has no hover state, so the card tints on hover like Mantine's default buttons. */
+/* The design tints a card on hover like Mantine's default buttons, but UnstyledButton has no hover state and Mantine has no hover prop. */
 .card:hover {
 	background-color: var(--mantine-color-default-hover);
-}
-
-/* The design asks for larger shortcut cards on phones, to match the grid's touch-size days, and UnstyledButton has no size prop. */
-.touch {
-	padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
 }

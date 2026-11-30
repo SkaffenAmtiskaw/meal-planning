@@ -4,8 +4,6 @@ import type { ReactElement } from 'react';
 
 import { SimpleGrid, Text, UnstyledButton } from '@mantine/core';
 
-import clsx from 'clsx';
-
 import { useIsMobile } from '@/_hooks';
 import { formatDate } from '@/_utils/formatDate';
 
@@ -34,7 +32,14 @@ export function DateShortcutCards({ shortcuts, onPick }: Props): ReactElement {
 				return (
 					<UnstyledButton
 						key={shortcut.date}
-						className={clsx(classes.card, isMobile && classes.touch)}
+						className={classes.card}
+						display="block"
+						ta="left"
+						bd="1px solid var(--mantine-color-default-border)"
+						bdrs="md"
+						// The design's phone cards are larger, to match the grid's touch-size days.
+						px={isMobile ? 'md' : 'sm'}
+						py={isMobile ? 'sm' : 'xs'}
 						// The name joins the two lines with a comma, which their text alone wouldn't give.
 						aria-label={`${shortcut.label}, ${date}`}
 						// Mantine's focus trap focuses the first card when the picker opens.

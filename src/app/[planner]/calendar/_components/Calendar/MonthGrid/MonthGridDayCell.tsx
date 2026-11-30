@@ -8,12 +8,9 @@ import { NumberMark } from '@/_components';
 import focusClasses from '@/_theme/focus.module.css';
 import { formatDate } from '@/_utils/formatDate';
 
-import type {
-	DayKeyboardProps,
-	MealKeyboardProps,
-	MonthGridMeal,
-	MonthGridProps,
-} from './types';
+import type { DayKeyboardProps, MonthGridMeal, MonthGridProps } from './types';
+
+import type { MealKeyboardProps } from '../_hooks/types';
 
 const MAX_VISIBLE_MEALS = 2;
 

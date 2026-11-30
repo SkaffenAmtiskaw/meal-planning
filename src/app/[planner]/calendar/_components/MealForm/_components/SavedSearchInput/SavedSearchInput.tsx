@@ -7,6 +7,7 @@ import { IconSearch } from '@tabler/icons-react';
 
 import { useEscapeLayer } from '@/_hooks';
 
+import { escClearsSearch } from '../../_utils/escClearsSearch';
 import { searchKeyIntent } from '../../_utils/searchKeyIntent';
 
 type Props = {
@@ -39,10 +40,10 @@ export const SavedSearchInput = ({
 	const hasText = value !== '';
 	const [focused, setFocused] = useState(false);
 	/**
-	 * While it has text and focus, Esc clears the search rather than closing the modal. While linking, Esc ends
-	 * link mode instead, so the search holds nothing that would keep Esc from reaching it.
+	 * While it has focus and Esc would clear it, Esc clears the search rather than closing the modal. Otherwise it
+	 * holds nothing, so Esc reaches link mode or the modal.
 	 */
-	useEscapeLayer(hasText && focused && !linking);
+	useEscapeLayer(focused && escClearsSearch({ hasText, linking }));
 
 	const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
 		const intent = searchKeyIntent(

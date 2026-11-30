@@ -4,6 +4,8 @@ import type { DateTime } from 'luxon';
 
 import { useRegisterGridFocus } from '#calendar/_hooks/useCalendarGridFocus';
 
+import type { MealKeyboardProps } from './types';
+
 // The grid's one tab stop: a day cell, or one of the meal cards a day draws.
 type TabStop = { dayIndex: number; mealId?: string };
 
@@ -96,18 +98,18 @@ export function useGridTabStop({ days, initialFocusIndex }: Options) {
 		drawnMealIds,
 		dayTabIndex: (dayIndex: number): 0 | -1 =>
 			stop?.dayIndex === dayIndex && !stop.mealId ? 0 : -1,
-		mealTabIndex: (mealId: string): 0 | -1 =>
-			stop?.mealId === mealId ? 0 : -1,
 		dayRef: (dayIndex: number) => (element: HTMLElement | null) => {
 			dayRefs.current[dayIndex] = element;
 		},
-		mealRef:
-			(dayIndex: number, mealId: string) => (element: HTMLElement | null) => {
+		mealProps: (dayIndex: number, mealId: string): MealKeyboardProps => ({
+			tabIndex: stop?.mealId === mealId ? 0 : -1,
+			ref: (element) => {
 				if (element) {
 					mealRefs.current.set(mealId, { dayIndex, element });
 				} else {
 					mealRefs.current.delete(mealId);
 				}
 			},
+		}),
 	};
 }

@@ -2,8 +2,9 @@ import type { DateTime } from 'luxon';
 
 import { useToday } from '@/_hooks';
 
-import type { MealKeyboardProps, WeekViewMeal } from './types';
+import type { WeekViewMeal } from './types';
 
+import type { MealKeyboardProps } from '../_hooks/types';
 import { useGridTabStop } from '../_hooks/useGridTabStop';
 import { handleMealCardKey } from '../_utils/handleMealCardKey';
 import type { DayKeyboardProps } from '../MonthGrid/types';
@@ -93,16 +94,8 @@ export function useWeekViewKeyboard(
 		ref: tabStop.dayRef(dayIndex),
 	});
 
-	const getMealProps = (
-		dayIndex: number,
-		mealId: string,
-	): MealKeyboardProps => ({
-		tabIndex: tabStop.mealTabIndex(mealId),
-		ref: tabStop.mealRef(dayIndex, mealId),
-	});
-
 	return {
 		getDayProps,
-		getMealProps,
+		getMealProps: tabStop.mealProps,
 	};
 }

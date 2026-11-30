@@ -4,11 +4,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { DateTime } from 'luxon';
 
 import { MonthGridDayCell } from './MonthGridDayCell';
-import type {
-	DayKeyboardProps,
-	MealKeyboardProps,
-	MonthGridMeal,
-} from './types';
+import type { DayKeyboardProps, MonthGridMeal } from './types';
+
+import type { MealKeyboardProps } from '../_hooks/types';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock(
