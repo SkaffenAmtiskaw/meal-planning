@@ -56,14 +56,13 @@ describe('DuplicateMealButton', () => {
 		expect(duplicateTo).toHaveBeenCalledWith('2026-09-24');
 	});
 
-	it("sends focus to the meal's day once the bar goes away and the modal has closed", () => {
+	it("gives the copy the meal's focus return", () => {
 		renderButton();
 
-		vi.mocked(useDuplicateMeal).mock.lastCall?.[0].returnFocus();
-
-		expect(returnFocus).toHaveBeenCalledWith({
-			date: '2026-09-24',
-			fallbackDate: '2026-09-24',
+		expect(useDuplicateMeal).toHaveBeenCalledWith({
+			plannerId: 'planner-1',
+			meal,
+			returnFocus,
 		});
 	});
 });

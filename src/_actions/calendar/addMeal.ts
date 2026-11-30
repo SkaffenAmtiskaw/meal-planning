@@ -4,14 +4,8 @@ import { z } from 'zod';
 
 import { plannerCache } from '@/_actions/_utils/caches';
 import { defineMutation } from '@/_actions/_utils/defineMutation';
-import {
-	type DishInterface,
-	isSavedItemId,
-	type MealInterface,
-} from '@/_models/calendar';
+import type { DishInterface, MealInterface } from '@/_models/calendar';
 import { newId } from '@/_models/database/newId';
-import { reportError } from '@/_reporting/reportError';
-import { catchify } from '@/_utils/catchify';
 
 import { zAddMealInput } from './mealInput';
 
@@ -57,15 +51,7 @@ export const addMeal = defineMutation({
 
 		if (!(await appendMeal(plannerId, date, meal)))
 			return { ok: false, error: 'Planner not found' };
-
-		const savedIds = mealDishes.flatMap(({ source }) =>
-			isSavedItemId(source) ? [source] : [],
-		);
-		// The meal is stored, so a failed stamp only leaves its recipes where they were in the list.
-		const [, markError] = await catchify(() =>
-			markSavedItemsUsed(plannerId, savedIds, new Date()),
-		);
-		if (markError) await reportError(markError);
+		await markSavedItemsUsed(plannerId, mealDishes);
 
 		return { ok: true, data: undefined };
 	},

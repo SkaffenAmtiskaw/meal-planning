@@ -1,11 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { plannerCache } from '@/_actions/_utils/caches';
 import { invalidate } from '@/_actions/_utils/invalidate';
 import { checkAuth } from '@/_actions/auth/checkAuth';
-import { isSavedItemId } from '@/_models/calendar';
 import { newId } from '@/_models/database/newId';
-import { reportError } from '@/_reporting/reportError';
 
 import { addMeal } from './addMeal';
 import { zAddMealInput } from './mealInput';
@@ -25,16 +23,9 @@ vi.mock(
 	'@/_actions/calendar/mealInput',
 	async () => await import('#mocks/@/_actions/calendar/mealInput'),
 );
-vi.mock('@/_models/calendar', () => ({
-	isSavedItemId: vi.fn(() => false),
-}));
 vi.mock(
 	'@/_models/database/newId',
 	async () => await import('#mocks/@/_models/database/newId'),
-);
-vi.mock(
-	'@/_reporting/reportError',
-	async () => await import('#mocks/@/_reporting/reportError'),
 );
 vi.mock('./_utils/appendMeal', () => ({
 	appendMeal: vi.fn(async () => true),
@@ -205,24 +196,9 @@ describe('addMeal', () => {
 		});
 
 		describe('marking linked saved items used', () => {
-			const savedAt = new Date('2026-11-26T10:00:00Z');
-
-			beforeEach(() => {
-				vi.useFakeTimers({ now: savedAt });
-			});
-
-			afterEach(() => {
-				vi.useRealTimers();
-			});
-
-			it("stamps the saved items the meal's stored dishes link with the time of the save, not the meal's date", async () => {
-				vi.mocked(isSavedItemId).mockImplementation(
-					(source) => source === savedItemId,
-				);
-
+			it("marks the meal's stored dishes used", async () => {
 				await callAddMeal({
 					...validData,
-					date: '2026-12-20',
 					dishes: [
 						{ name: 'Pasta', source: { kind: 'saved', savedId: savedItemId } },
 						{ name: 'Salad', source: { kind: 'reference', text: 'p. 12' } },
@@ -231,8 +207,7 @@ describe('addMeal', () => {
 
 				expect(markSavedItemsUsed).toHaveBeenCalledWith(
 					plannerId,
-					[savedItemId],
-					savedAt,
+					pushedMeal().dishes,
 				);
 			});
 
@@ -242,22 +217,6 @@ describe('addMeal', () => {
 				await addMeal(validData);
 
 				expect(markSavedItemsUsed).not.toHaveBeenCalled();
-			});
-
-			it('reports a failed stamp and still saves the meal', async () => {
-				const error = new Error('write failed');
-				vi.mocked(markSavedItemsUsed).mockRejectedValueOnce(error);
-
-				const result = await addMeal(validData);
-
-				expect(reportError).toHaveBeenCalledWith(error);
-				expect(result).toEqual({ ok: true, data: undefined });
-			});
-
-			it('reports nothing when the stamp succeeds', async () => {
-				await addMeal(validData);
-
-				expect(reportError).not.toHaveBeenCalled();
 			});
 		});
 

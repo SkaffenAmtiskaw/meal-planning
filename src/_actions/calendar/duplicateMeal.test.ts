@@ -1,11 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { plannerCache } from '@/_actions/_utils/caches';
 import { invalidate } from '@/_actions/_utils/invalidate';
 import { checkAuth } from '@/_actions/auth/checkAuth';
-import { isSavedItemId, type MealInterface } from '@/_models/calendar';
+import type { MealInterface } from '@/_models/calendar';
 import { withNewId } from '@/_models/database/withNewId';
-import { reportError } from '@/_reporting/reportError';
 
 import { duplicateMeal } from './duplicateMeal';
 
@@ -21,16 +20,9 @@ vi.mock(
 	'@/_actions/auth/checkAuth',
 	async () => await import('#mocks/@/_actions/auth/checkAuth'),
 );
-vi.mock('@/_models/calendar', () => ({
-	isSavedItemId: vi.fn(() => false),
-}));
 vi.mock('@/_models/database/withNewId', () => ({
 	withNewId: vi.fn((item) => item),
 }));
-vi.mock(
-	'@/_reporting/reportError',
-	async () => await import('#mocks/@/_reporting/reportError'),
-);
 vi.mock('./_utils/appendMeal', () => ({
 	appendMeal: vi.fn(async () => true),
 }));
@@ -147,46 +139,13 @@ describe('duplicateMeal', () => {
 		expect(markSavedItemsUsed).not.toHaveBeenCalled();
 	});
 
-	describe('marking linked saved items used', () => {
-		const savedAt = new Date('2026-11-30T10:00:00Z');
+	it("marks the copy's dishes used", async () => {
+		await copyTo('2026-09-25');
 
-		beforeEach(() => {
-			vi.useFakeTimers({ now: savedAt });
-		});
-
-		afterEach(() => {
-			vi.useRealTimers();
-		});
-
-		it("stamps the saved items the copy's dishes link with the time of the copy", async () => {
-			vi.mocked(isSavedItemId).mockImplementation(
-				(source) => source === recipeId,
-			);
-
-			await copyTo('2026-09-25');
-
-			expect(markSavedItemsUsed).toHaveBeenCalledWith(
-				plannerId,
-				[recipeId],
-				savedAt,
-			);
-		});
-
-		it('reports a failed stamp and still saves the copy', async () => {
-			const error = new Error('write failed');
-			vi.mocked(markSavedItemsUsed).mockRejectedValueOnce(error);
-
-			const result = await copyTo('2026-09-25');
-
-			expect(reportError).toHaveBeenCalledWith(error);
-			expect(result).toEqual({ ok: true, data: undefined });
-		});
-
-		it('reports nothing when the stamp succeeds', async () => {
-			await copyTo('2026-09-25');
-
-			expect(reportError).not.toHaveBeenCalled();
-		});
+		expect(markSavedItemsUsed).toHaveBeenCalledWith(
+			plannerId,
+			appendedMeal().dishes,
+		);
 	});
 
 	it("invalidates the planner's calendar and saved items", async () => {

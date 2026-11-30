@@ -1,6 +1,5 @@
 import type { SavedItem } from '@/_actions/library/types';
-import { isSavedItemId } from '@/_models/calendar';
-import type { DishInterface } from '@/_models/types';
+import { type DishInterface, isSavedItemId } from '@/_models/calendar';
 
 import type { ResolvedDish } from './types';
 

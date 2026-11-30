@@ -1,6 +1,7 @@
 'use client';
 
 import type { CalendarMeal } from '#calendar/_components/Calendar';
+import type { MealFocusTarget } from '#calendar/_hooks/useCalendarGridFocus';
 import { duplicateMeal } from '@/_actions/calendar';
 import { useAsyncStatus, useSnackbar } from '@/_hooks';
 import { formatDate } from '@/_utils/formatDate';
@@ -9,8 +10,8 @@ type Options = {
 	plannerId: string;
 	// The meal as the screen shows it.
 	meal: CalendarMeal;
-	// Where focus goes when the bar goes away.
-	returnFocus: () => void;
+	// Sends focus to the meal, on the day given, when the bar goes away.
+	returnFocus: (target: Omit<MealFocusTarget, 'mealId'>) => void;
 };
 
 /**
@@ -21,6 +22,9 @@ type Options = {
 export const useDuplicateMeal = ({ plannerId, meal, returnFocus }: Options) => {
 	const copy = useAsyncStatus();
 	const { show } = useSnackbar();
+	// The original stays where it was, so focus goes back to it.
+	const backToOriginal = () =>
+		returnFocus({ date: meal.date, fallbackDate: meal.date });
 
 	const duplicateTo = async (toDate: string) => {
 		const result = await copy.run(
@@ -28,14 +32,14 @@ export const useDuplicateMeal = ({ plannerId, meal, returnFocus }: Options) => {
 			() =>
 				show({
 					message: `Copied to ${formatDate(toDate, 'shortWeekdayMonthDay')}`,
-					returnFocus,
+					returnFocus: backToOriginal,
 				}),
 		);
 		if (!result?.ok) {
 			show({
 				message: "Couldn't copy this meal. Try again.",
 				tone: 'failure',
-				returnFocus,
+				returnFocus: backToOriginal,
 			});
 		}
 	};

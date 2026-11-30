@@ -22,9 +22,7 @@ export function DuplicateMealButton({ meal, plannerId }: Props): ReactElement {
 	const { duplicateTo, duplicating } = useDuplicateMeal({
 		plannerId,
 		meal,
-		// The original stays where it was, so focus goes back to it.
-		returnFocus: () =>
-			returnFocus({ date: meal.date, fallbackDate: meal.date }),
+		returnFocus,
 	});
 
 	return (

@@ -49,7 +49,19 @@ describe('useDuplicateMeal', () => {
 		expect(show).toHaveBeenCalledOnce();
 		expect(show).toHaveBeenCalledWith({
 			message: 'Copied to Fri, Sep 25',
-			returnFocus,
+			returnFocus: expect.any(Function),
+		});
+	});
+
+	// The original stays where it was, so focus goes back to it, not to the copy's day.
+	it("sends focus back to the original meal's day once the copy's bar goes away", async () => {
+		await copyToFriday();
+
+		show.mock.lastCall?.[0].returnFocus();
+
+		expect(returnFocus).toHaveBeenCalledWith({
+			date: '2026-09-24',
+			fallbackDate: '2026-09-24',
 		});
 	});
 
@@ -98,7 +110,22 @@ describe('useDuplicateMeal', () => {
 		expect(show).toHaveBeenCalledWith({
 			message: "Couldn't copy this meal. Try again.",
 			tone: 'failure',
-			returnFocus,
+			returnFocus: expect.any(Function),
+		});
+	});
+
+	it("sends focus back to the original meal's day once the red bar goes away", async () => {
+		vi.mocked(duplicateMeal).mockResolvedValueOnce({
+			ok: false,
+			error: 'Meal not found',
+		});
+		await copyToFriday();
+
+		show.mock.lastCall?.[0].returnFocus();
+
+		expect(returnFocus).toHaveBeenCalledWith({
+			date: '2026-09-24',
+			fallbackDate: '2026-09-24',
 		});
 	});
 });
