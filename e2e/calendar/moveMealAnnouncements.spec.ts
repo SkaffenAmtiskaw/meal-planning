@@ -1,6 +1,6 @@
 import { DateTime } from 'luxon';
 
-import { expect, type Page, startScreenReader, test } from '../_fixtures';
+import { expect, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import {
 	monthCellName,
@@ -8,7 +8,7 @@ import {
 	pickerDayName,
 	shortDateLabel,
 } from './_helpers/calendarLabels';
-import { mealModal, moveToPicker } from './_helpers/mealModal';
+import { mealModal, openMealAction, pickerFor } from './_helpers/mealModal';
 import { mealOn } from './_helpers/mealOn';
 import { pickerDay } from './_helpers/pickerDay';
 
@@ -19,15 +19,6 @@ const MODAL = `dialog, ${MEAL}, modal`;
 const TRIGGER = 'button, Move to…, not expanded, has popup dialog';
 const PICKER = 'dialog, Move to…';
 
-// Opens the meal's modal from its month cell and returns its Move to… button.
-const openMoveTo = async (page: Page, date: DateTime) => {
-	await page
-		.getByRole('gridcell', { name: monthCellName(date, 1) })
-		.getByText(MEAL)
-		.click();
-	return mealModal(page, MEAL).getByRole('button', { name: 'Move to…' });
-};
-
 test('a screen reader hears Move to… open its picker on the first card, and Esc close only the picker', {
 	tag: '@desktop-only',
 }, async ({ context, page }) => {
@@ -35,7 +26,7 @@ test('a screen reader hears Move to… open its picker on the first card, and Es
 	await openPlannerCalendar(page, context, {
 		calendar: mealOn(tomorrow, MEAL),
 	});
-	const moveTo = await openMoveTo(page, tomorrow);
+	const moveTo = await openMealAction(page, tomorrow, MEAL, 'Move to…');
 	const screenReader = await startScreenReader(page);
 
 	await moveTo.focus();
@@ -69,7 +60,7 @@ test('a screen reader hears the move confirmed from inside the modal, and Undo c
 	await openPlannerCalendar(page, context, {
 		calendar: mealOn(tomorrow, MEAL),
 	});
-	const moveTo = await openMoveTo(page, tomorrow);
+	const moveTo = await openMealAction(page, tomorrow, MEAL, 'Move to…');
 	const modal = mealModal(page, MEAL);
 	await moveTo.focus();
 	await page.keyboard.press('Enter');
@@ -92,6 +83,8 @@ test('a screen reader hears the move confirmed from inside the modal, and Undo c
 		modal.getByRole('status').getByText(`Moved to ${shortDateLabel(nextDay)}`),
 	).toBeVisible();
 
+	// Past Duplicate…, the footer's next button, to the bar.
+	await page.keyboard.press('Tab');
 	await page.keyboard.press('Tab');
 	await expect(modal.getByRole('button', { name: 'Undo' })).toBeFocused();
 	await screenReader.clearSpokenPhrases();
@@ -111,9 +104,9 @@ test('a screen reader hears focus land on the moved meal’s card once the modal
 	await openPlannerCalendar(page, context, {
 		calendar: mealOn(lastDay, MEAL),
 	});
-	const moveTo = await openMoveTo(page, lastDay);
+	const moveTo = await openMealAction(page, lastDay, MEAL, 'Move to…');
 	await moveTo.click();
-	await moveToPicker(page)
+	await pickerFor(page, 'Move to…')
 		.getByRole('button', { name: new RegExp(`, ${shortDateLabel(nextDay)}$`) })
 		.click();
 	await expect(
@@ -141,9 +134,9 @@ test('a screen reader hears focus land on the meal’s old day once the modal cl
 	await openPlannerCalendar(page, context, {
 		calendar: mealOn(lastDay, MEAL),
 	});
-	const moveTo = await openMoveTo(page, lastDay);
+	const moveTo = await openMealAction(page, lastDay, MEAL, 'Move to…');
 	await moveTo.click();
-	const picker = moveToPicker(page);
+	const picker = pickerFor(page, 'Move to…');
 	await picker.getByRole('button', { name: 'Next month' }).click();
 	await pickerDay(picker, offScreen).click();
 	await expect(
@@ -175,7 +168,7 @@ test('a screen reader hears a past meal’s picker open on its day with meals, a
 	if (!tenDaysAgo.hasSame(DateTime.now(), 'month')) {
 		await page.getByRole('button', { name: 'Previous' }).click();
 	}
-	const moveTo = await openMoveTo(page, tenDaysAgo);
+	const moveTo = await openMealAction(page, tenDaysAgo, MEAL, 'Move to…');
 	const screenReader = await startScreenReader(page);
 
 	await moveTo.click();
@@ -189,7 +182,7 @@ test('a screen reader hears a past meal’s picker open on its day with meals, a
 		]);
 
 	await screenReader.clearSpokenPhrases();
-	await pickerDay(moveToPicker(page), tenDaysAgo).click();
+	await pickerDay(pickerFor(page, 'Move to…'), tenDaysAgo).click();
 	await expect
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([MODAL, TRIGGER]);

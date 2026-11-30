@@ -1,20 +1,29 @@
 import 'server-only';
 
+import { type DishInterface, isSavedItemId } from '@/_models/calendar';
 import { planners } from '@/_models/database/planners';
+import { reportError } from '@/_reporting/reportError';
+import { catchify } from '@/_utils/catchify';
 
 /**
- * Stamps a planner's saved recipes and bookmarks as used at `usedAt`, in one write. An id with no saved item
- * matches nothing. Throws if the write fails, so the caller decides whether to report it.
+ * A failed stamp is reported, not thrown: the meal is stored by then, so the failure only leaves its recipes
+ * where they were in Recently used.
  */
 export const markSavedItemsUsed = async (
 	plannerId: string,
-	savedIds: string[],
-	usedAt: Date,
+	dishes: DishInterface[],
 ): Promise<void> => {
-	if (savedIds.length === 0) return;
-	await planners.updateOne(
-		{ _id: plannerId },
-		{ $set: { 'saved.$[item].lastUsedAt': usedAt } },
-		{ arrayFilters: [{ 'item._id': { $in: savedIds } }] },
+	const savedIds = dishes.flatMap(({ source }) =>
+		isSavedItemId(source) ? [source] : [],
 	);
+	if (savedIds.length === 0) return;
+
+	const [, error] = await catchify(() =>
+		planners.updateOne(
+			{ _id: plannerId },
+			{ $set: { 'saved.$[item].lastUsedAt': new Date() } },
+			{ arrayFilters: [{ 'item._id': { $in: savedIds } }] },
+		),
+	);
+	if (error) await reportError(error);
 };

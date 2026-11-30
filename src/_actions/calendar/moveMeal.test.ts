@@ -8,6 +8,7 @@ import { planners } from '@/_models/database/planners';
 import { moveMeal } from './moveMeal';
 
 import { ensureDay } from './_utils/ensureDay';
+import { findMeal } from './_utils/findMeal';
 
 vi.mock(
 	'@/_actions/_utils/invalidate',
@@ -24,22 +25,23 @@ vi.mock(
 vi.mock('./_utils/ensureDay', () => ({
 	ensureDay: vi.fn(async () => true),
 }));
+vi.mock('./_utils/findMeal', () => ({
+	findMeal: vi.fn(),
+}));
 
 const plannerId = '507f1f77bcf86cd799439011';
 
 const meal = (id: string) => ({ _id: id, name: id, dishes: [] });
 const dinner = meal('dinner');
 
-// Thursday holds Breakfast, Dinner and Dessert; Friday holds Lunch.
-const planner = {
-	_id: plannerId,
-	calendar: [
-		{
-			date: '2026-09-24',
-			meals: [meal('breakfast'), dinner, meal('dessert')],
-		},
-		{ date: '2026-09-25', meals: [meal('lunch')] },
-	],
+const thursday = {
+	date: '2026-09-24',
+	meals: [meal('breakfast'), dinner, meal('dessert')],
+};
+const found = {
+	day: thursday,
+	index: thursday.meals.indexOf(dinner),
+	meal: dinner,
 };
 
 const moveDinner = (toDate: string, index?: number) =>
@@ -57,7 +59,7 @@ const filters = (toDate: string) => ({
 describe('moveMeal', () => {
 	beforeEach(() => {
 		vi.resetAllMocks();
-		vi.mocked(planners.findOne).mockResolvedValue(planner as never);
+		vi.mocked(findMeal).mockResolvedValue(found);
 	});
 
 	it("checks write access to the meal's planner", async () => {
@@ -66,13 +68,10 @@ describe('moveMeal', () => {
 		expect(checkAuth).toHaveBeenCalledWith(plannerId, 'write');
 	});
 
-	it('reads the planner that holds the meal', async () => {
+	it("finds the meal in the meal's planner", async () => {
 		await moveDinner('2026-09-25');
 
-		expect(planners.findOne).toHaveBeenCalledWith({
-			_id: plannerId,
-			'calendar.meals._id': 'dinner',
-		});
+		expect(findMeal).toHaveBeenCalledWith(plannerId, 'dinner');
 	});
 
 	it('takes the meal off its day and puts it at the end of the new one in one write', async () => {
@@ -128,7 +127,7 @@ describe('moveMeal', () => {
 	});
 
 	it('returns Meal not found when no planner holds the meal', async () => {
-		vi.mocked(planners.findOne).mockResolvedValueOnce(null as never);
+		vi.mocked(findMeal).mockResolvedValueOnce(undefined);
 
 		const result = await moveDinner('2026-09-25');
 

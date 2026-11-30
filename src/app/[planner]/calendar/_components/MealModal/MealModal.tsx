@@ -3,6 +3,7 @@
 import { useMemo, useRef } from 'react';
 
 import { ModalShell } from '@/_components';
+import { byId } from '@/_utils/byId';
 
 import classes from './MealModal.module.css';
 
@@ -29,10 +30,7 @@ export function MealModal({
 	const mealId = data?.mealId ?? null;
 
 	const meal = useMemo(
-		() =>
-			mealId === null
-				? null
-				: (meals.find((calendarMeal) => calendarMeal.id === mealId) ?? null),
+		() => (mealId === null ? null : (meals.find(byId(mealId)) ?? null)),
 		[meals, mealId],
 	);
 

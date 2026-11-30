@@ -9,6 +9,7 @@ import {
 	inviteUser,
 } from '@/_actions/sharing';
 import type { AccessLevel } from '@/_models/types';
+import { byId } from '@/_utils/byId';
 
 import type { InviteStatus, UseInvitesResult } from './types';
 
@@ -92,7 +93,7 @@ export const useInvites = (plannerId: string): UseInvitesResult => {
 			setCancelError(null);
 
 			// Store the invite to restore on failure
-			const inviteToCancel = invites.find((i) => i.id === inviteId);
+			const inviteToCancel = invites.find(byId(inviteId));
 
 			// Optimistic update: remove immediately
 			setInvites((prev) => prev.filter((invite) => invite.id !== inviteId));

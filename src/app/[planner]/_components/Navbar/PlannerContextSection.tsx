@@ -7,6 +7,8 @@ import { IconChevronDown } from '@tabler/icons-react';
 
 import clsx from 'clsx';
 
+import { byId } from '@/_utils/byId';
+
 import type { PlannerItem } from './types';
 import styles from './PlannerContextSection.module.css';
 
@@ -19,7 +21,7 @@ export const PlannerContextSection = ({
 	currentId,
 	planners,
 }: Props): React.JSX.Element => {
-	const currentPlanner = planners.find((p) => p.id === currentId);
+	const currentPlanner = planners.find(byId(currentId));
 	const currentPlannerName = currentPlanner?.name ?? 'Unknown Planner';
 
 	if (planners.length === 1) {

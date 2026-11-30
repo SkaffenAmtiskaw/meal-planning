@@ -1,3 +1,5 @@
+import { byId } from '@/_utils/byId';
+
 import type { useGridTabStop } from '../_hooks/useGridTabStop';
 
 interface Options<Meal extends { id: string }> {
@@ -29,7 +31,7 @@ export function handleMealCardKey<Meal extends { id: string }>(
 		}
 	} else if (e.key === 'Enter') {
 		e.preventDefault();
-		const meal = meals.find(({ id }) => id === mealId);
+		const meal = meals.find(byId(mealId));
 		if (meal) {
 			onMealClick?.(meal);
 		}

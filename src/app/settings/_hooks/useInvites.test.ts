@@ -7,6 +7,7 @@ import {
 	getPendingInvites,
 	inviteUser,
 } from '@/_actions/sharing';
+import { byId } from '@/_utils/byId';
 
 import { useInvites } from './useInvites';
 
@@ -406,9 +407,7 @@ describe('useInvites', () => {
 		});
 		expect(result.current.cancelError).toBe('Invite not found');
 		expect(result.current.invites).toHaveLength(2);
-		expect(
-			result.current.invites.find((i: PendingInvite) => i.id === '1'),
-		).toEqual(inviteToCancel);
+		expect(result.current.invites.find(byId('1'))).toEqual(inviteToCancel);
 	});
 
 	it('restores invite when server returns failure without error message', async () => {

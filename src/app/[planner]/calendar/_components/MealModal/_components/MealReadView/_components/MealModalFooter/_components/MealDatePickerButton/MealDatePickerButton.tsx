@@ -6,7 +6,7 @@ import { useMealDayMarks } from '#calendar/_hooks/useCalendarMeals';
 import { BusyButton, DatePickerPopover } from '@/_components';
 import { useToday } from '@/_hooks';
 
-import { mealDateShortcuts } from '../../_utils/mealDateShortcuts';
+import { mealDateShortcuts } from './_utils/mealDateShortcuts';
 
 type Props = {
 	// The button's text, such as "Move to…". The picker is named after it for screen readers.

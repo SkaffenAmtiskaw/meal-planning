@@ -1,14 +1,17 @@
 'use client';
 
+import type { CalendarMeal } from '#calendar/_components/Calendar';
+import type { MealFocusTarget } from '#calendar/_hooks/useCalendarGridFocus';
 import { moveMeal } from '@/_actions/calendar';
 import { useAsyncStatus, useSnackbar, useUndoBar } from '@/_hooks';
 import { formatDate } from '@/_utils/formatDate';
 
 type Options = {
 	plannerId: string;
-	mealId: string;
+	// The meal as the screen shows it.
+	meal: CalendarMeal;
 	// Where focus goes when the bar's button goes away: the meal's day, and the day it just left.
-	returnFocus: (target: { date: string; fallbackDate: string }) => void;
+	returnFocus: (target: Omit<MealFocusTarget, 'mealId'>) => void;
 };
 
 /**
@@ -16,14 +19,16 @@ type Options = {
  * with Undo, which puts the meal back where it was, or a red bar if the move
  * fails.
  */
-export const useMoveMeal = ({ plannerId, mealId, returnFocus }: Options) => {
+export const useMoveMeal = ({ plannerId, meal, returnFocus }: Options) => {
 	const move = useAsyncStatus();
 	const undoMove = useAsyncStatus();
 	const showUndoBar = useUndoBar();
 	const { show } = useSnackbar();
+	const mealId = meal.id;
+	// For focus if the move fails. Undo goes back to the day the server moved the meal from, which the screen may not have shown yet.
+	const shownDate = meal.date;
 
-	// The meal's date as the screen shows it, for focus if the move fails. Undo goes back to the day the server moved it from.
-	const moveTo = async (shownDate: string, toDate: string) => {
+	const moveTo = async (toDate: string) => {
 		const result = await move.run(
 			() => moveMeal({ plannerId, mealId, toDate }),
 			({ fromDate, fromIndex }) =>

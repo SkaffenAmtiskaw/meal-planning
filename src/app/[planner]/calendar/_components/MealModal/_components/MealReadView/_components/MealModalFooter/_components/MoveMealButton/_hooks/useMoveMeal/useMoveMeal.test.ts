@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { moveMeal } from '@/_actions/calendar';
 import { type UndoBar, useSnackbar, useUndoBar } from '@/_hooks';
 
@@ -14,11 +15,13 @@ vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 
 const plannerId = 'planner-1';
 const mealId = 'dinner';
+// The meal as the screen shows it, on Thursday.
+const meal = makeCalendarMeal({ id: mealId, date: '2026-09-24' });
 const returnFocus = vi.fn();
 const show = vi.fn();
 
 const renderMove = () =>
-	renderHook(() => useMoveMeal({ plannerId, mealId, returnFocus }));
+	renderHook(() => useMoveMeal({ plannerId, meal, returnFocus }));
 
 // Moves the meal from Thursday to Friday. It was the second of Thursday's meals.
 const moveToFriday = async () => {
@@ -27,7 +30,7 @@ const moveToFriday = async () => {
 		data: { fromDate: '2026-09-24', fromIndex: 1 },
 	});
 	const { result } = renderMove();
-	await act(() => result.current.moveTo('2026-09-24', '2026-09-25'));
+	await act(() => result.current.moveTo('2026-09-25'));
 	return result;
 };
 
@@ -76,7 +79,7 @@ describe('useMoveMeal', () => {
 
 		let moved: Promise<void> = Promise.resolve();
 		act(() => {
-			moved = result.current.moveTo('2026-09-24', '2026-09-25');
+			moved = result.current.moveTo('2026-09-25');
 		});
 		expect(result.current.moving).toBe(true);
 
@@ -113,7 +116,7 @@ describe('useMoveMeal', () => {
 			data: { fromDate: '2026-09-23', fromIndex: 0 },
 		});
 		const { result } = renderMove();
-		await act(() => result.current.moveTo('2026-09-24', '2026-09-25'));
+		await act(() => result.current.moveTo('2026-09-25'));
 
 		expect(undoBar().undoneMessage).toBe('Moved back to Wed, Sep 23');
 		await act(async () => {
@@ -185,7 +188,7 @@ describe('useMoveMeal', () => {
 		fail();
 		const { result } = renderMove();
 
-		await act(() => result.current.moveTo('2026-09-24', '2026-09-25'));
+		await act(() => result.current.moveTo('2026-09-25'));
 
 		expect(vi.mocked(useUndoBar)()).not.toHaveBeenCalled();
 		expect(show).toHaveBeenCalledWith({
