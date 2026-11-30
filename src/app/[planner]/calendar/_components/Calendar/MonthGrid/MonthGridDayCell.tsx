@@ -8,12 +8,9 @@ import { NumberMark } from '@/_components';
 import focusClasses from '@/_theme/focus.module.css';
 import { formatDate } from '@/_utils/formatDate';
 
-import type {
-	DayKeyboardProps,
-	MealKeyboardProps,
-	MonthGridMeal,
-	MonthGridProps,
-} from './types';
+import type { DayKeyboardProps, MonthGridMeal, MonthGridProps } from './types';
+
+import type { MealKeyboardProps } from '../_hooks/types';
 
 const MAX_VISIBLE_MEALS = 2;
 
@@ -23,7 +20,7 @@ interface MonthGridDayCellProps {
 	isCurrentMonth: boolean;
 	meals: MonthGridMeal[];
 	dayProps: DayKeyboardProps;
-	getMealProps: (mealIndex: number) => MealKeyboardProps;
+	getMealProps: (mealId: string) => MealKeyboardProps;
 	renderMeal?: MonthGridProps['renderMeal'];
 }
 
@@ -63,8 +60,8 @@ export function MonthGridDayCell({
 			</Center>
 			{meals.length > 0 && (
 				<Stack gap="xs" mt="xs">
-					{visibleMeals.map((meal, mealIndex) => {
-						const mealProps = getMealProps(mealIndex);
+					{visibleMeals.map((meal) => {
+						const mealProps = getMealProps(meal.id);
 						return (
 							// biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: Wrapper just prevents event propagation
 							<div key={meal.id} onClick={(e) => e.stopPropagation()}>

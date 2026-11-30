@@ -1,0 +1,4 @@
+/* The design separates the bar from what's above it with a line along its top, and Mantine has no prop for a border on one side. */
+.root {
+	border-top: 1px solid var(--mantine-color-chalk-3);
+}

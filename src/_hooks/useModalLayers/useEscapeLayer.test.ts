@@ -7,7 +7,7 @@ import { useEscapeLayer } from './useEscapeLayer';
 import { useLayerHold } from './useLayerHold';
 
 vi.mock('@mantine/hooks', async () => await import('#mocks/@mantine/hooks'));
-vi.mock('./useLayerHold', () => ({ useLayerHold: vi.fn() }));
+vi.mock('./useLayerHold', () => ({ useLayerHold: vi.fn(() => false) }));
 
 // Runs the hook's keydown listener, as the window would.
 const pressKey = (key: string) =>
@@ -22,36 +22,58 @@ describe('useEscapeLayer', () => {
 		vi.clearAllMocks();
 	});
 
-	it('holds off the frame’s Esc close while open', () => {
-		renderHook(() => useEscapeLayer(true));
-
-		expect(useLayerHold).toHaveBeenLastCalledWith(true, 'escape');
-	});
-
-	it('closes the layer on Esc while open', () => {
+	it('joins the frame’s layers as an Esc layer with its handler', () => {
 		const onEscape = vi.fn();
 		renderHook(() => useEscapeLayer(true, onEscape));
 
-		pressKey('Escape');
-
-		expect(onEscape).toHaveBeenCalledOnce();
+		expect(useLayerHold).toHaveBeenLastCalledWith(true, 'escape', onEscape);
 	});
 
-	it('leaves Esc alone while closed', () => {
-		const onEscape = vi.fn();
-		renderHook(() => useEscapeLayer(false, onEscape));
+	describe('inside a frame', () => {
+		beforeEach(() => {
+			vi.mocked(useLayerHold).mockReturnValue(true);
+		});
 
-		pressKey('Escape');
+		it('leaves Esc to the frame', () => {
+			const onEscape = vi.fn();
+			renderHook(() => useEscapeLayer(true, onEscape));
 
-		expect(onEscape).not.toHaveBeenCalled();
+			pressKey('Escape');
+
+			expect(onEscape).not.toHaveBeenCalled();
+		});
 	});
 
-	it('ignores other keys', () => {
-		const onEscape = vi.fn();
-		renderHook(() => useEscapeLayer(true, onEscape));
+	describe('outside a frame', () => {
+		beforeEach(() => {
+			vi.mocked(useLayerHold).mockReturnValue(false);
+		});
 
-		pressKey('Enter');
+		it('closes the layer on Esc while open', () => {
+			const onEscape = vi.fn();
+			renderHook(() => useEscapeLayer(true, onEscape));
 
-		expect(onEscape).not.toHaveBeenCalled();
+			pressKey('Escape');
+
+			expect(onEscape).toHaveBeenCalledOnce();
+		});
+
+		it('leaves Esc alone while closed', () => {
+			const onEscape = vi.fn();
+			renderHook(() => useEscapeLayer(false, onEscape));
+
+			pressKey('Escape');
+
+			expect(onEscape).not.toHaveBeenCalled();
+		});
+
+		it('ignores other keys', () => {
+			const onEscape = vi.fn();
+			renderHook(() => useEscapeLayer(true, onEscape));
+
+			pressKey('Enter');
+
+			expect(onEscape).not.toHaveBeenCalled();
+		});
 	});
 });

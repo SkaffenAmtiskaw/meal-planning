@@ -1,5 +1,5 @@
 /**
- * The theme holds the cta variant's resolver, a function, and the root layout passes the theme to
+ * The theme holds the custom variants' color resolver, a function, and the root layout passes the theme to
  * MantineProvider. A server component can't pass a function to a client one, so the theme is client code.
  */
 'use client';
@@ -15,7 +15,9 @@ import {
 	SAGE_RAMPS,
 } from './colors';
 
+import { buttonDefaults } from './components/Button/Button';
 import { chipDefaults } from './components/Chip/Chip';
+import { closeButtonDefaults } from './components/CloseButton/CloseButton';
 import { indicatorDefaults } from './components/Indicator/Indicator';
 import { inputDefaults, inputWrapperDefaults } from './components/Input/Input';
 import { navLinkDefaults } from './components/NavLink/NavLink';
@@ -48,6 +50,8 @@ export const theme = createTheme({
 				},
 			}),
 		},
+		Button: buttonDefaults,
+		CloseButton: closeButtonDefaults,
 		Input: inputDefaults,
 		InputWrapper: inputWrapperDefaults,
 		Chip: chipDefaults,

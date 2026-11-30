@@ -1,0 +1,31 @@
+/*
+ * An × on a dark fill, such as the red failure bar. Mantine's grey icon and light grey hover
+ * would disappear there, and so would its focus ring in the primary color.
+ */
+.root[data-variant="on-dark"] {
+	color: var(--mantine-color-white);
+}
+
+.root[data-variant="on-dark"]:focus-visible {
+	outline-color: var(--mantine-color-white);
+}
+
+@media (hover: hover) {
+	.root[data-variant="on-dark"]:hover {
+		background-color: color-mix(
+			in srgb,
+			var(--mantine-color-black) 15%,
+			transparent
+		);
+	}
+}
+
+@media (hover: none) {
+	.root[data-variant="on-dark"]:active {
+		background-color: color-mix(
+			in srgb,
+			var(--mantine-color-black) 15%,
+			transparent
+		);
+	}
+}

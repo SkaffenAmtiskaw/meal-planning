@@ -1,3 +1,5 @@
+import { escClearsSearch } from './escClearsSearch';
+
 /**
  * What a key press in the Saved recipes search does: move the highlight, run
  * the highlighted result, clear the search, pass Esc on to the modal or link
@@ -32,7 +34,7 @@ export const searchKeyIntent = (
 		case 'Enter':
 			return 'run';
 		case 'Escape':
-			return hasText && !linking ? 'clear' : 'pass';
+			return escClearsSearch({ hasText, linking }) ? 'clear' : 'pass';
 		default:
 			return 'ignore';
 	}

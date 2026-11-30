@@ -4,7 +4,7 @@ import type { ReactElement } from 'react';
 
 import { IconCalendar } from '@tabler/icons-react';
 
-import { useMealDates } from '#calendar/_hooks/useCalendarMeals';
+import { useMealDayMarks } from '#calendar/_hooks/useCalendarMeals';
 import { DateFieldTrigger, DatePickerPopover } from '@/_components';
 import { formatDate } from '@/_utils/formatDate';
 
@@ -19,13 +19,13 @@ type Props = {
  * date picker with meal dots and a Today button.
  */
 export function MealDateField({ value, onChange }: Props): ReactElement {
-	const mealDates = useMealDates();
+	const mealDayMarks = useMealDayMarks();
 
 	return (
 		<DatePickerPopover
 			value={value === '' ? null : value}
 			onChange={onChange}
-			markedDates={mealDates}
+			{...mealDayMarks}
 			withTodayFooter
 			sheetTitle="Choose day"
 			renderTrigger={({ onClick }) => (

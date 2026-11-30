@@ -1,0 +1,202 @@
+import { act, renderHook } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { moveMeal } from '@/_actions/calendar';
+import { type UndoBar, useSnackbar, useUndoBar } from '@/_hooks';
+
+import { useMoveMeal } from './useMoveMeal';
+
+vi.mock(
+	'@/_actions/calendar',
+	async () => await import('#mocks/@/_actions/calendar'),
+);
+vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
+
+const plannerId = 'planner-1';
+const mealId = 'dinner';
+const returnFocus = vi.fn();
+const show = vi.fn();
+
+const renderMove = () =>
+	renderHook(() => useMoveMeal({ plannerId, mealId, returnFocus }));
+
+// Moves the meal from Thursday to Friday. It was the second of Thursday's meals.
+const moveToFriday = async () => {
+	vi.mocked(moveMeal).mockResolvedValueOnce({
+		ok: true,
+		data: { fromDate: '2026-09-24', fromIndex: 1 },
+	});
+	const { result } = renderMove();
+	await act(() => result.current.moveTo('2026-09-24', '2026-09-25'));
+	return result;
+};
+
+const undoBar = (): UndoBar => {
+	const bar = vi.mocked(vi.mocked(useUndoBar)()).mock.lastCall?.[0];
+	if (!bar) throw new Error('No Undo bar was shown');
+	return bar;
+};
+
+describe('useMoveMeal', () => {
+	beforeEach(() => {
+		vi.resetAllMocks();
+		vi.mocked(useSnackbar).mockReturnValue({ show });
+	});
+
+	it('moves the meal to the day', async () => {
+		await moveToFriday();
+
+		expect(moveMeal).toHaveBeenCalledWith({
+			plannerId,
+			mealId,
+			toDate: '2026-09-25',
+		});
+	});
+
+	it('shows the move with Undo once it has saved', async () => {
+		await moveToFriday();
+
+		expect(undoBar()).toMatchObject({
+			message: 'Moved to Fri, Sep 25',
+			undoneMessage: 'Moved back to Thu, Sep 24',
+			undoFailedMessage: "Couldn't undo the move.",
+		});
+		expect(show).not.toHaveBeenCalled();
+	});
+
+	it('is moving until the save settles', async () => {
+		let settle = (_: Awaited<ReturnType<typeof moveMeal>>) => {};
+		vi.mocked(moveMeal).mockReturnValueOnce(
+			new Promise((resolve) => {
+				settle = resolve;
+			}),
+		);
+		const { result } = renderMove();
+		expect(result.current.moving).toBe(false);
+
+		let moved: Promise<void> = Promise.resolve();
+		act(() => {
+			moved = result.current.moveTo('2026-09-24', '2026-09-25');
+		});
+		expect(result.current.moving).toBe(true);
+
+		await act(async () => {
+			settle({ ok: true, data: { fromDate: '2026-09-24', fromIndex: 1 } });
+			await moved;
+		});
+		expect(result.current.moving).toBe(false);
+	});
+
+	// The server puts a meal at the end of a day that got shorter since, so this also covers that.
+	it('Undo moves the meal back to its old day, at the place it had there', async () => {
+		await moveToFriday();
+		const onUndone = vi.fn();
+
+		let undone: boolean | undefined;
+		await act(async () => {
+			undone = await undoBar().undo(onUndone);
+		});
+
+		expect(moveMeal).toHaveBeenLastCalledWith({
+			plannerId,
+			mealId,
+			toDate: '2026-09-24',
+			index: 1,
+		});
+		expect(onUndone).toHaveBeenCalledOnce();
+		expect(undone).toBe(true);
+	});
+
+	it('Undo goes back to the day the server moved the meal from, when the screen showed another', async () => {
+		vi.mocked(moveMeal).mockResolvedValueOnce({
+			ok: true,
+			data: { fromDate: '2026-09-23', fromIndex: 0 },
+		});
+		const { result } = renderMove();
+		await act(() => result.current.moveTo('2026-09-24', '2026-09-25'));
+
+		expect(undoBar().undoneMessage).toBe('Moved back to Wed, Sep 23');
+		await act(async () => {
+			await undoBar().undo(vi.fn());
+		});
+		expect(moveMeal).toHaveBeenLastCalledWith({
+			plannerId,
+			mealId,
+			toDate: '2026-09-23',
+			index: 0,
+		});
+	});
+
+	it.each([
+		[
+			'fails',
+			() =>
+				vi
+					.mocked(moveMeal)
+					.mockResolvedValueOnce({ ok: false, error: 'Meal not found' }),
+		],
+		[
+			'throws',
+			() => vi.mocked(moveMeal).mockRejectedValueOnce(new Error('offline')),
+		],
+	])('Undo reports that it failed when the save %s', async (_case, fail) => {
+		await moveToFriday();
+		fail();
+		const onUndone = vi.fn();
+
+		let undone: boolean | undefined;
+		await act(async () => {
+			undone = await undoBar().undo(onUndone);
+		});
+
+		expect(onUndone).not.toHaveBeenCalled();
+		expect(undone).toBe(false);
+	});
+
+	it('sends focus to the day the meal is on, falling back to the day it just left', async () => {
+		await moveToFriday();
+
+		undoBar().returnFocus(false);
+		expect(returnFocus).toHaveBeenLastCalledWith({
+			date: '2026-09-25',
+			fallbackDate: '2026-09-24',
+		});
+
+		undoBar().returnFocus(true);
+		expect(returnFocus).toHaveBeenLastCalledWith({
+			date: '2026-09-24',
+			fallbackDate: '2026-09-25',
+		});
+	});
+
+	it.each([
+		[
+			'fails',
+			() =>
+				vi
+					.mocked(moveMeal)
+					.mockResolvedValueOnce({ ok: false, error: 'Meal not found' }),
+		],
+		[
+			'throws',
+			() => vi.mocked(moveMeal).mockRejectedValueOnce(new Error('offline')),
+		],
+	])('shows a red bar and no Undo when the move %s', async (_case, fail) => {
+		fail();
+		const { result } = renderMove();
+
+		await act(() => result.current.moveTo('2026-09-24', '2026-09-25'));
+
+		expect(vi.mocked(useUndoBar)()).not.toHaveBeenCalled();
+		expect(show).toHaveBeenCalledWith({
+			message: "Couldn't move this meal. Try again.",
+			tone: 'failure',
+			returnFocus: expect.any(Function),
+		});
+		show.mock.lastCall?.[0].returnFocus();
+		expect(returnFocus).toHaveBeenCalledWith({
+			date: '2026-09-24',
+			fallbackDate: '2026-09-24',
+		});
+	});
+});

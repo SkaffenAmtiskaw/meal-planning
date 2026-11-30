@@ -26,9 +26,23 @@ function createKeyboardEvent(key: string): React.KeyboardEvent<HTMLElement> {
 	} as unknown as React.KeyboardEvent<HTMLElement>;
 }
 
+// Draws a day's meal cards in the page, top to bottom, as a day cell does.
+function drawCards(
+	getMealProps: ReturnType<typeof useMonthGridKeyboard>['getMealProps'],
+	dayIndex: number,
+	mealIds: string[],
+) {
+	for (const mealId of mealIds) {
+		const card = document.createElement('div');
+		document.body.append(card);
+		getMealProps(dayIndex, mealId).ref(card);
+	}
+}
+
 describe('useMonthGridKeyboard', () => {
 	afterEach(() => {
 		vi.resetAllMocks();
+		document.body.replaceChildren();
 	});
 
 	const selectedDate = DateTime.local(2025, 9, 1);
@@ -199,7 +213,7 @@ describe('useMonthGridKeyboard', () => {
 			result.current.getDayProps(14).onKeyDown(createKeyboardEvent('Enter'));
 		});
 		expect(result.current.getDayProps(14).tabIndex).toBe(-1);
-		expect(result.current.getMealProps(14, 0, '2025-09-15').tabIndex).toBe(0);
+		expect(result.current.getMealProps(14, '1').tabIndex).toBe(0);
 
 		// Change days to October grid
 		const days2 = createDays(DateTime.local(2025, 10, 1));
@@ -207,10 +221,10 @@ describe('useMonthGridKeyboard', () => {
 
 		// Meal mode should be exited; Oct 15 is index 14 and should be focused
 		expect(result.current.getDayProps(14).tabIndex).toBe(0);
-		expect(result.current.getMealProps(14, 0, '2025-10-16').tabIndex).toBe(-1);
+		expect(result.current.getMealProps(14, '1').tabIndex).toBe(-1);
 	});
 
-	it('clears meal refs when days change', () => {
+	it("enters a new range's day cards after the days change", () => {
 		setToday(new Date(2025, 9, 15)); // Oct 15, 2025
 
 		const days1 = createDays(DateTime.local(2025, 9, 1));
@@ -246,8 +260,8 @@ describe('useMonthGridKeyboard', () => {
 		});
 
 		// Call ref callbacks to register elements
-		const ref1 = result.current.getMealProps(14, 0, '2025-09-15').ref;
-		const ref2 = result.current.getMealProps(14, 1, '2025-09-15').ref;
+		const ref1 = result.current.getMealProps(14, '1').ref;
+		const ref2 = result.current.getMealProps(14, '2').ref;
 		const el1 = document.createElement('div');
 		const el2 = document.createElement('div');
 		ref1(el1);
@@ -276,7 +290,7 @@ describe('useMonthGridKeyboard', () => {
 		});
 
 		expect(result.current.getDayProps(15).tabIndex).toBe(-1);
-		expect(result.current.getMealProps(15, 0, '2025-10-16').tabIndex).toBe(0);
+		expect(result.current.getMealProps(15, '3').tabIndex).toBe(0);
 	});
 
 	it('returns tabIndex=0 for focused day and -1 for others', () => {
@@ -628,8 +642,8 @@ describe('useMonthGridKeyboard', () => {
 		});
 
 		expect(result.current.getDayProps(14).tabIndex).toBe(-1);
-		expect(result.current.getMealProps(14, 0, '2025-09-15').tabIndex).toBe(0);
-		expect(result.current.getMealProps(14, 1, '2025-09-15').tabIndex).toBe(-1);
+		expect(result.current.getMealProps(14, '1').tabIndex).toBe(0);
+		expect(result.current.getMealProps(14, '2').tabIndex).toBe(-1);
 	});
 
 	it('does nothing on unhandled key in meal mode', () => {
@@ -656,7 +670,7 @@ describe('useMonthGridKeyboard', () => {
 		act(() => {
 			result.current.getDayProps(14).onKeyDown(createKeyboardEvent('Enter'));
 		});
-		expect(result.current.getMealProps(14, 0, '2025-09-15').tabIndex).toBe(0);
+		expect(result.current.getMealProps(14, '1').tabIndex).toBe(0);
 
 		// Press an unhandled key (e.g., ArrowRight)
 		act(() => {
@@ -666,7 +680,7 @@ describe('useMonthGridKeyboard', () => {
 		});
 
 		// Should stay in meal mode on first meal
-		expect(result.current.getMealProps(14, 0, '2025-09-15').tabIndex).toBe(0);
+		expect(result.current.getMealProps(14, '1').tabIndex).toBe(0);
 		expect(result.current.getDayProps(14).tabIndex).toBe(-1);
 	});
 
@@ -718,9 +732,9 @@ describe('useMonthGridKeyboard', () => {
 		// Day should have tabIndex -1
 		expect(result.current.getDayProps(14).tabIndex).toBe(-1);
 		// First meal should have tabIndex 0
-		expect(result.current.getMealProps(14, 0, '2025-09-15').tabIndex).toBe(0);
+		expect(result.current.getMealProps(14, '1').tabIndex).toBe(0);
 		// Other meals should have tabIndex -1
-		expect(result.current.getMealProps(14, 1, '2025-09-15').tabIndex).toBe(-1);
+		expect(result.current.getMealProps(14, '2').tabIndex).toBe(-1);
 		// Other days should still have tabIndex -1
 		expect(result.current.getDayProps(13).tabIndex).toBe(-1);
 		expect(result.current.getDayProps(15).tabIndex).toBe(-1);
@@ -747,11 +761,13 @@ describe('useMonthGridKeyboard', () => {
 			}),
 		);
 
+		drawCards(result.current.getMealProps, 14, ['1', '2']);
+
 		// Enter meal mode
 		act(() => {
 			result.current.getDayProps(14).onKeyDown(createKeyboardEvent('Enter'));
 		});
-		expect(result.current.getMealProps(14, 0, '2025-09-15').tabIndex).toBe(0);
+		expect(result.current.getMealProps(14, '1').tabIndex).toBe(0);
 
 		// ArrowDown to next meal
 		act(() => {
@@ -759,8 +775,8 @@ describe('useMonthGridKeyboard', () => {
 				.getDayProps(14)
 				.onKeyDown(createKeyboardEvent('ArrowDown'));
 		});
-		expect(result.current.getMealProps(14, 0, '2025-09-15').tabIndex).toBe(-1);
-		expect(result.current.getMealProps(14, 1, '2025-09-15').tabIndex).toBe(0);
+		expect(result.current.getMealProps(14, '1').tabIndex).toBe(-1);
+		expect(result.current.getMealProps(14, '2').tabIndex).toBe(0);
 	});
 
 	it('navigates meals with ArrowUp in meal mode', () => {
@@ -784,6 +800,8 @@ describe('useMonthGridKeyboard', () => {
 			}),
 		);
 
+		drawCards(result.current.getMealProps, 14, ['1', '2', '3']);
+
 		// Enter meal mode
 		act(() => {
 			result.current.getDayProps(14).onKeyDown(createKeyboardEvent('Enter'));
@@ -800,14 +818,14 @@ describe('useMonthGridKeyboard', () => {
 				.getDayProps(14)
 				.onKeyDown(createKeyboardEvent('ArrowDown'));
 		});
-		expect(result.current.getMealProps(14, 2, '2025-09-15').tabIndex).toBe(0);
+		expect(result.current.getMealProps(14, '3').tabIndex).toBe(0);
 
 		// ArrowUp to previous meal
 		act(() => {
 			result.current.getDayProps(14).onKeyDown(createKeyboardEvent('ArrowUp'));
 		});
-		expect(result.current.getMealProps(14, 2, '2025-09-15').tabIndex).toBe(-1);
-		expect(result.current.getMealProps(14, 1, '2025-09-15').tabIndex).toBe(0);
+		expect(result.current.getMealProps(14, '3').tabIndex).toBe(-1);
+		expect(result.current.getMealProps(14, '2').tabIndex).toBe(0);
 	});
 
 	it('stops at first meal boundary with ArrowUp in meal mode', () => {
@@ -830,17 +848,19 @@ describe('useMonthGridKeyboard', () => {
 			}),
 		);
 
+		drawCards(result.current.getMealProps, 14, ['1', '2']);
+
 		// Enter meal mode
 		act(() => {
 			result.current.getDayProps(14).onKeyDown(createKeyboardEvent('Enter'));
 		});
-		expect(result.current.getMealProps(14, 0, '2025-09-15').tabIndex).toBe(0);
+		expect(result.current.getMealProps(14, '1').tabIndex).toBe(0);
 
 		// Try to move up from first meal
 		act(() => {
 			result.current.getDayProps(14).onKeyDown(createKeyboardEvent('ArrowUp'));
 		});
-		expect(result.current.getMealProps(14, 0, '2025-09-15').tabIndex).toBe(0);
+		expect(result.current.getMealProps(14, '1').tabIndex).toBe(0);
 	});
 
 	it('stops at last meal boundary with ArrowDown in meal mode', () => {
@@ -863,6 +883,8 @@ describe('useMonthGridKeyboard', () => {
 			}),
 		);
 
+		drawCards(result.current.getMealProps, 14, ['1', '2']);
+
 		// Enter meal mode
 		act(() => {
 			result.current.getDayProps(14).onKeyDown(createKeyboardEvent('Enter'));
@@ -874,7 +896,7 @@ describe('useMonthGridKeyboard', () => {
 				.getDayProps(14)
 				.onKeyDown(createKeyboardEvent('ArrowDown'));
 		});
-		expect(result.current.getMealProps(14, 1, '2025-09-15').tabIndex).toBe(0);
+		expect(result.current.getMealProps(14, '2').tabIndex).toBe(0);
 
 		// Try to move down from last meal
 		act(() => {
@@ -882,7 +904,48 @@ describe('useMonthGridKeyboard', () => {
 				.getDayProps(14)
 				.onKeyDown(createKeyboardEvent('ArrowDown'));
 		});
-		expect(result.current.getMealProps(14, 1, '2025-09-15').tabIndex).toBe(0);
+		expect(result.current.getMealProps(14, '2').tabIndex).toBe(0);
+	});
+
+	it('stops ArrowDown at the last card the day draws', () => {
+		const meals = new Map<string, MonthGridMeal[]>([
+			[
+				'2025-09-15',
+				[
+					{ id: '1', date: '2025-09-15', name: 'Meal1' },
+					{ id: '2', date: '2025-09-15', name: 'Meal2' },
+					{ id: '3', date: '2025-09-15', name: 'Meal3' },
+				],
+			],
+		]);
+
+		const days = createDays(DateTime.local(2025, 9, 1));
+		const { result } = renderHook(() =>
+			useMonthGridKeyboard({
+				days,
+				mealsByDate: meals,
+				selectedDate,
+			}),
+		);
+		// A day cell draws only its first two cards.
+		drawCards(result.current.getMealProps, 14, ['1', '2']);
+
+		act(() => {
+			result.current.getDayProps(14).onKeyDown(createKeyboardEvent('Enter'));
+		});
+		act(() => {
+			result.current
+				.getDayProps(14)
+				.onKeyDown(createKeyboardEvent('ArrowDown'));
+		});
+		act(() => {
+			result.current
+				.getDayProps(14)
+				.onKeyDown(createKeyboardEvent('ArrowDown'));
+		});
+
+		expect(result.current.getMealProps(14, '2').tabIndex).toBe(0);
+		expect(result.current.getMealProps(14, '3').tabIndex).toBe(-1);
 	});
 
 	it('calls onMealClick on Enter in meal mode', () => {
@@ -905,6 +968,8 @@ describe('useMonthGridKeyboard', () => {
 				selectedDate,
 			}),
 		);
+
+		drawCards(result.current.getMealProps, 14, ['1', '2']);
 
 		// Enter meal mode
 		act(() => {
@@ -950,6 +1015,8 @@ describe('useMonthGridKeyboard', () => {
 				}),
 			{ initialProps: { mealsByDate: meals1 } },
 		);
+
+		drawCards(result.current.getMealProps, 14, ['1', '2']);
 
 		// Enter meal mode and move to second meal
 		act(() => {
@@ -1000,7 +1067,7 @@ describe('useMonthGridKeyboard', () => {
 			result.current.getDayProps(14).onKeyDown(createKeyboardEvent('Enter'));
 		});
 		expect(result.current.getDayProps(14).tabIndex).toBe(-1);
-		expect(result.current.getMealProps(14, 0, '2025-09-15').tabIndex).toBe(0);
+		expect(result.current.getMealProps(14, '1').tabIndex).toBe(0);
 
 		// Press Escape
 		act(() => {
@@ -1008,7 +1075,7 @@ describe('useMonthGridKeyboard', () => {
 		});
 
 		expect(result.current.getDayProps(14).tabIndex).toBe(0);
-		expect(result.current.getMealProps(14, 0, '2025-09-15').tabIndex).toBe(-1);
+		expect(result.current.getMealProps(14, '1').tabIndex).toBe(-1);
 	});
 
 	it('sets focused day on click', () => {
@@ -1065,7 +1132,7 @@ describe('useMonthGridKeyboard', () => {
 		});
 
 		expect(result.current.getDayProps(20).tabIndex).toBe(0);
-		expect(result.current.getMealProps(14, 0, '2025-09-15').tabIndex).toBe(-1);
+		expect(result.current.getMealProps(14, '1').tabIndex).toBe(-1);
 	});
 
 	it('meal mode persists through accessing meal props', () => {
@@ -1092,10 +1159,10 @@ describe('useMonthGridKeyboard', () => {
 		act(() => {
 			result.current.getDayProps(14).onKeyDown(createKeyboardEvent('Enter'));
 		});
-		expect(result.current.getMealProps(14, 0, '2025-09-15').tabIndex).toBe(0);
+		expect(result.current.getMealProps(14, '1').tabIndex).toBe(0);
 
 		// Accessing meal props should not clear meal mode
-		expect(result.current.getMealProps(14, 1, '2025-09-15').tabIndex).toBe(-1);
+		expect(result.current.getMealProps(14, '2').tabIndex).toBe(-1);
 		expect(result.current.getDayProps(14).tabIndex).toBe(-1);
 	});
 
@@ -1123,7 +1190,7 @@ describe('useMonthGridKeyboard', () => {
 		act(() => {
 			result.current.getDayProps(14).onKeyDown(createKeyboardEvent('Enter'));
 		});
-		expect(result.current.getMealProps(14, 0, '2025-09-15').tabIndex).toBe(0);
+		expect(result.current.getMealProps(14, '1').tabIndex).toBe(0);
 
 		// Pressing an unhandled key should not clear meal mode
 		act(() => {
@@ -1132,7 +1199,7 @@ describe('useMonthGridKeyboard', () => {
 				.onKeyDown(createKeyboardEvent('ArrowRight'));
 		});
 
-		expect(result.current.getMealProps(14, 0, '2025-09-15').tabIndex).toBe(0);
+		expect(result.current.getMealProps(14, '1').tabIndex).toBe(0);
 		expect(result.current.getDayProps(14).tabIndex).toBe(-1);
 	});
 
@@ -1158,6 +1225,8 @@ describe('useMonthGridKeyboard', () => {
 			}),
 		);
 
+		drawCards(result.current.getMealProps, 14, ['1', '2']);
+
 		// Enter meal mode and navigate to second meal
 		act(() => {
 			result.current.getDayProps(14).onKeyDown(createKeyboardEvent('Enter'));
@@ -1168,7 +1237,7 @@ describe('useMonthGridKeyboard', () => {
 				.onKeyDown(createKeyboardEvent('ArrowDown'));
 		});
 
-		expect(result.current.getMealProps(14, 1, '2025-09-15').tabIndex).toBe(0);
+		expect(result.current.getMealProps(14, '2').tabIndex).toBe(0);
 
 		// Press Escape
 		act(() => {
@@ -1176,7 +1245,7 @@ describe('useMonthGridKeyboard', () => {
 		});
 
 		expect(result.current.getDayProps(14).tabIndex).toBe(0);
-		expect(result.current.getMealProps(14, 0, '2025-09-15').tabIndex).toBe(-1);
-		expect(result.current.getMealProps(14, 1, '2025-09-15').tabIndex).toBe(-1);
+		expect(result.current.getMealProps(14, '1').tabIndex).toBe(-1);
+		expect(result.current.getMealProps(14, '2').tabIndex).toBe(-1);
 	});
 });

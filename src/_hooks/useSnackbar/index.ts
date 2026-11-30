@@ -1,3 +1,10 @@
 export * from './SnackbarProvider';
-export * from './types';
+export * from './SnackbarSlot';
 export * from './useSnackbar';
+export * from './useUndoBar';
+export type {
+	SnackbarAction,
+	SnackbarContextValue,
+	SnackbarMessage,
+	UndoBar,
+} from './types';

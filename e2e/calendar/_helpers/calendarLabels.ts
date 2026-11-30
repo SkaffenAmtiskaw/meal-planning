@@ -12,6 +12,14 @@ export const weekCellName = (date: DateTime, meals: number) =>
 export const dayFullName = (date: DateTime) =>
 	date.toFormat('EEEE, MMMM d', { locale: 'en-US' });
 
+// A short date, like "Fri, Sep 25", which the bar's messages, the shortcut cards and the Date field use.
+export const shortDateLabel = (date: DateTime) =>
+	date.toFormat('ccc, MMM d', { locale: 'en-US' });
+
+// A date picker day's date, like "25 September 2026", which starts the day's accessible name.
+export const pickerDayName = (date: DateTime) =>
+	date.toFormat('d MMMM yyyy', { locale: 'en-US' });
+
 // The header's label in month view, like "November 2026".
 export const monthLabel = (date: DateTime) =>
 	date.toFormat('MMMM yyyy', { locale: 'en-US' });

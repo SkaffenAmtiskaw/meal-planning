@@ -23,6 +23,8 @@ export const DATE_STYLES = {
 	monthDay: 'MMMM d',
 	// "November 2026"
 	monthYear: 'MMMM yyyy',
+	// "25 September 2026"
+	dayMonthYear: 'd MMMM yyyy',
 	// "Sat"
 	shortWeekday: 'ccc',
 	// "Jun"

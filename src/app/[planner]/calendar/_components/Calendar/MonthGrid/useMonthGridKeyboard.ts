@@ -1,16 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-
 import type { DateTime } from 'luxon';
 
 import { useToday } from '@/_hooks';
 
-import type {
-	DayKeyboardProps,
-	MealKeyboardProps,
-	MonthGridMeal,
-} from './types';
+import type { DayKeyboardProps, MonthGridMeal } from './types';
 
+import type { MealKeyboardProps } from '../_hooks/types';
 import { useRovingGridFocus } from '../_hooks/useRovingGridFocus';
+import { handleMealCardKey } from '../_utils/handleMealCardKey';
 
 interface UseMonthGridKeyboardOptions {
 	days: DateTime[];
@@ -21,11 +17,7 @@ interface UseMonthGridKeyboardOptions {
 
 interface UseMonthGridKeyboardResult {
 	getDayProps: (dayIndex: number) => DayKeyboardProps;
-	getMealProps: (
-		dayIndex: number,
-		mealIndex: number,
-		isoDate: string,
-	) => MealKeyboardProps;
+	getMealProps: (dayIndex: number, mealId: string) => MealKeyboardProps;
 }
 
 function computeInitialFocusIndex(
@@ -53,143 +45,50 @@ export function useMonthGridKeyboard(
 
 	const { today } = useToday();
 	const initialFocusIndex = computeInitialFocusIndex(days, selectedDate, today);
-	const {
-		getDayProps: getRovingDayProps,
-		setFocusedDayIndex,
-		focusDay,
-	} = useRovingGridFocus({ days, initialFocusIndex });
+	const { tabStop, getDayProps: getRovingDayProps } = useRovingGridFocus({
+		days,
+		initialFocusIndex,
+	});
+	const { stop, moveTo } = tabStop;
 
-	const [mealMode, setMealMode] = useState<{
-		dayIndex: number;
-		mealIndex: number;
-	} | null>(null);
+	const dayMeals = (dayIndex: number) =>
+		mealsByDate.get(days[dayIndex].toISODate() as string) ?? [];
 
-	const mealRefs = useRef<Record<string, (HTMLElement | null)[]>>({});
-	const focusMealFlag = useRef(false);
-	const daysRef = useRef(days);
-	daysRef.current = days;
-	const mealModeRef = useRef(mealMode);
-	mealModeRef.current = mealMode;
-
-	// biome-ignore lint/correctness/useExhaustiveDependencies: reset meal mode when the grid days change
-	useEffect(() => {
-		setMealMode(null);
-		mealRefs.current = {};
-	}, [days]);
-
-	// Programmatic focus for meals.
-	useEffect(() => {
-		if (focusMealFlag.current && mealMode) {
-			focusMealFlag.current = false;
-			// biome-ignore lint/style/noNonNullAssertion: We know this will always be defined.
-			const isoDate = daysRef.current[mealMode.dayIndex].toISODate()!;
-			const refs = mealRefs.current[isoDate];
-			refs?.[mealMode.mealIndex]?.focus();
-		}
-	}, [mealMode]);
-
-	const handleDayClick = useCallback(
-		(dayIndex: number) => () => {
-			setFocusedDayIndex(dayIndex);
-			setMealMode(null);
-		},
-		[setFocusedDayIndex],
-	);
-
-	const handleDayKeyDown = useCallback(
+	const handleDayKeyDown =
 		(dayIndex: number) => (e: React.KeyboardEvent<HTMLElement>) => {
-			if (mealModeRef.current && mealModeRef.current.dayIndex === dayIndex) {
-				// biome-ignore lint/style/noNonNullAssertion: We know this will always be defined.
-				const isoDate = daysRef.current[dayIndex].toISODate()!;
-				const dayMeals = mealsByDate.get(isoDate) ?? [];
-
-				if (e.key === 'ArrowDown') {
-					e.preventDefault();
-					const nextIndex = mealModeRef.current.mealIndex + 1;
-					if (nextIndex < dayMeals.length) {
-						focusMealFlag.current = true;
-						setMealMode({ dayIndex, mealIndex: nextIndex });
-					}
-				} else if (e.key === 'ArrowUp') {
-					e.preventDefault();
-					const prevIndex = mealModeRef.current.mealIndex - 1;
-					if (prevIndex >= 0) {
-						focusMealFlag.current = true;
-						setMealMode({ dayIndex, mealIndex: prevIndex });
-					}
-				} else if (e.key === 'Enter') {
-					e.preventDefault();
-					if (mealModeRef.current.mealIndex < dayMeals.length) {
-						onMealClick?.(dayMeals[mealModeRef.current.mealIndex]);
-					}
-				} else if (e.key === 'Escape') {
-					e.preventDefault();
-					const previousDayIndex = mealModeRef.current.dayIndex;
-					setMealMode(null);
-					focusDay(previousDayIndex);
-				}
+			if (stop?.mealId && stop.dayIndex === dayIndex) {
+				handleMealCardKey(e, {
+					dayIndex,
+					mealId: stop.mealId,
+					meals: dayMeals(dayIndex),
+					tabStop,
+					onMealClick,
+				});
 				return;
 			}
 
 			if (e.key === 'Enter') {
 				e.preventDefault();
-				// biome-ignore lint/style/noNonNullAssertion: We know this will always be defined.
-				const isoDate = daysRef.current[dayIndex].toISODate()!;
-				const dayMeals = mealsByDate.get(isoDate) ?? [];
-				if (dayMeals.length === 1) {
-					onMealClick?.(dayMeals[0]);
-				} else if (dayMeals.length > 1) {
-					focusMealFlag.current = true;
-					setMealMode({ dayIndex, mealIndex: 0 });
+				const meals = dayMeals(dayIndex);
+				if (meals.length === 1) {
+					onMealClick?.(meals[0]);
+				} else if (meals.length > 1) {
+					moveTo({ dayIndex, mealId: meals[0].id }, { focus: true });
 				}
 				return;
 			}
 
 			getRovingDayProps(dayIndex).onKeyDown(e);
-		},
-		[mealsByDate, onMealClick, focusDay, getRovingDayProps],
-	);
+		};
 
-	const getDayProps = useCallback(
-		(dayIndex: number): DayKeyboardProps => {
-			const rovingProps = getRovingDayProps(dayIndex);
-			const isMealModeDay = mealMode?.dayIndex === dayIndex;
-
-			return {
-				tabIndex: isMealModeDay ? -1 : rovingProps.tabIndex,
-				onClick: handleDayClick(dayIndex),
-				onKeyDown: handleDayKeyDown(dayIndex),
-				ref: rovingProps.ref,
-			};
-		},
-		[mealMode, getRovingDayProps, handleDayClick, handleDayKeyDown],
-	);
-
-	const getMealProps = useCallback(
-		(
-			dayIndex: number,
-			mealIndex: number,
-			isoDate: string,
-		): MealKeyboardProps => {
-			const isMealModeDay = mealMode?.dayIndex === dayIndex;
-			const tabIndex =
-				isMealModeDay && mealMode?.mealIndex === mealIndex ? 0 : -1;
-
-			return {
-				tabIndex: tabIndex as 0 | -1,
-				ref: (el: HTMLElement | null) => {
-					if (!mealRefs.current[isoDate]) {
-						mealRefs.current[isoDate] = [];
-					}
-					mealRefs.current[isoDate][mealIndex] = el;
-				},
-			};
-		},
-		[mealMode],
-	);
+	const getDayProps = (dayIndex: number): DayKeyboardProps => ({
+		...getRovingDayProps(dayIndex),
+		onClick: () => moveTo({ dayIndex }, { focus: false }),
+		onKeyDown: handleDayKeyDown(dayIndex),
+	});
 
 	return {
 		getDayProps,
-		getMealProps,
+		getMealProps: tabStop.mealProps,
 	};
 }

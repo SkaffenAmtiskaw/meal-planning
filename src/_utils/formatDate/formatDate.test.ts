@@ -45,6 +45,10 @@ describe('formatDate', () => {
 		expect(formatDate('2026-11-22', 'monthYear')).toBe('November 2026');
 	});
 
+	it('formats dayMonthYear as the day, full month and year', () => {
+		expect(formatDate('2026-09-25', 'dayMonthYear')).toBe('25 September 2026');
+	});
+
 	it('formats shortWeekday as the short weekday', () => {
 		expect(formatDate('2024-06-15', 'shortWeekday')).toBe('Sat');
 	});

@@ -11,6 +11,7 @@ import { addMeal } from './addMeal';
 import { linkedSavedIds } from './linkedSavedIds';
 import { zAddMealInput } from './mealInput';
 
+import { ensureDay } from './_utils/ensureDay';
 import { markSavedItemsUsed } from './_utils/markSavedItemsUsed';
 
 vi.mock(
@@ -37,6 +38,9 @@ vi.mock(
 	'@/_reporting/reportError',
 	async () => await import('#mocks/@/_reporting/reportError'),
 );
+vi.mock('./_utils/ensureDay', () => ({
+	ensureDay: vi.fn(async () => true),
+}));
 vi.mock('./_utils/markSavedItemsUsed', () => ({
 	markSavedItemsUsed: vi.fn(async () => {}),
 }));
@@ -64,8 +68,6 @@ const callAddMeal = (data: unknown) => {
 	return addMeal(data);
 };
 
-const noMatch = { matchedCount: 0 } as never;
-
 const pushedMeal = () =>
 	vi.mocked(planners.updateOne).mock.calls[0][1].$push?.[
 		'calendar.$.meals'
@@ -90,9 +92,10 @@ describe('addMeal', () => {
 
 	describe('when authorized', () => {
 		describe('adding meal to calendar', () => {
-			it('pushes the meal onto the day when the date is already in the calendar', async () => {
+			it('makes sure the day exists, then pushes the meal onto it', async () => {
 				await addMeal(validData);
 
+				expect(ensureDay).toHaveBeenCalledWith(plannerId, '2024-06-15');
 				expect(planners.updateOne).toHaveBeenCalledOnce();
 				expect(planners.updateOne).toHaveBeenCalledWith(
 					{ _id: plannerId, 'calendar.date': '2024-06-15' },
@@ -104,32 +107,12 @@ describe('addMeal', () => {
 				);
 			});
 
-			it('pushes a new day holding the meal when the date is not in the calendar', async () => {
-				vi.mocked(planners.updateOne).mockResolvedValueOnce(noMatch);
-
-				await addMeal(validData);
-
-				expect(planners.updateOne).toHaveBeenCalledTimes(2);
-				expect(planners.updateOne).toHaveBeenLastCalledWith(
-					{ _id: plannerId, 'calendar.date': { $ne: '2024-06-15' } },
-					{
-						$push: {
-							calendar: {
-								date: '2024-06-15',
-								meals: [pushedMeal()],
-							},
-						},
-					},
-				);
-			});
-
-			it('returns Planner not found when neither update matches a planner', async () => {
-				vi.mocked(planners.updateOne)
-					.mockResolvedValueOnce(noMatch)
-					.mockResolvedValueOnce(noMatch);
+			it('returns Planner not found and writes no meal when there is no such planner', async () => {
+				vi.mocked(ensureDay).mockResolvedValueOnce(false);
 
 				const result = await addMeal(validData);
 
+				expect(planners.updateOne).not.toHaveBeenCalled();
 				expect(result).toEqual({ ok: false, error: 'Planner not found' });
 			});
 
@@ -261,9 +244,7 @@ describe('addMeal', () => {
 			});
 
 			it('marks nothing when the planner is not found', async () => {
-				vi.mocked(planners.updateOne)
-					.mockResolvedValueOnce(noMatch)
-					.mockResolvedValueOnce(noMatch);
+				vi.mocked(ensureDay).mockResolvedValueOnce(false);
 
 				await addMeal(validData);
 

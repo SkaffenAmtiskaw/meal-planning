@@ -7,7 +7,7 @@ import { DateTime } from 'luxon';
 import { DatePickerPopover, type DatePickerPopoverProps } from '@/_components';
 
 import { useCalendarContext } from '../Calendar';
-import { useMealDates } from '../../_hooks/useCalendarMeals';
+import { useMealDayMarks } from '../../_hooks/useCalendarMeals';
 
 /**
  * Opens a date picker from the trigger it renders, with the date in view
@@ -18,12 +18,12 @@ export function JumpToDate({
 	renderTrigger,
 }: Pick<DatePickerPopoverProps, 'renderTrigger'>): ReactElement {
 	const { selectedDate, navigateToDate } = useCalendarContext();
-	const mealDates = useMealDates();
+	const mealDayMarks = useMealDayMarks();
 
 	return (
 		<DatePickerPopover
 			value={selectedDate.toISODate()}
-			markedDates={mealDates}
+			{...mealDayMarks}
 			sheetTitle="Jump to date"
 			onChange={(date) => navigateToDate(DateTime.fromISO(date))}
 			renderTrigger={renderTrigger}

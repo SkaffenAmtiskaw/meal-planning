@@ -2,18 +2,20 @@
 
 import { useWindowEvent } from '@mantine/hooks';
 
+import { isEscapePress } from './isEscapePress';
 import { useLayerHold } from './useLayerHold';
 
 /**
- * For a layer inside a modal frame: takes Esc before the frame does while it's
- * open, so one Esc closes only the layer. Mantine's modal listens on the
- * window, so a layer that closes itself on Esc listens there too.
+ * For a layer that closes on Esc. Inside a modal frame it joins the frame's
+ * layers, so one Esc reaches only the newest one. Outside a frame it runs
+ * `onEscape` itself.
  */
 export function useEscapeLayer(open: boolean, onEscape?: () => void): void {
-	useLayerHold(open, 'escape');
+	const inFrame = useLayerHold(open, 'escape', onEscape);
+	const handlesItsOwnEscape = open && !inFrame;
 
 	useWindowEvent('keydown', (event) => {
-		if (open && event.key === 'Escape') {
+		if (handlesItsOwnEscape && isEscapePress(event)) {
 			onEscape?.();
 		}
 	});

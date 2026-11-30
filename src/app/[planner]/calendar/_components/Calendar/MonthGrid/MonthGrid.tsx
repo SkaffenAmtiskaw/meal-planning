@@ -61,9 +61,7 @@ export function MonthGrid({ meals, renderMeal, onMealClick }: MonthGridProps) {
 								isCurrentMonth={day.hasSame(selectedDate, 'month')}
 								meals={mealsByDate.get(isoDate) ?? []}
 								dayProps={getDayProps(dayIndex)}
-								getMealProps={(mealIndex) =>
-									getMealProps(dayIndex, mealIndex, isoDate)
-								}
+								getMealProps={(mealId) => getMealProps(dayIndex, mealId)}
 								renderMeal={renderMeal}
 							/>
 						);

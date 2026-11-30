@@ -76,8 +76,8 @@ export function WeekView({
 							</Box>
 							<Divider my="xs" />
 							<Stack gap="xs">
-								{dayMeals.map((meal, mealIndex) => {
-									const mealProps = getMealProps(index, mealIndex, isoDate);
+								{dayMeals.map((meal) => {
+									const mealProps = getMealProps(index, meal.id);
 
 									return (
 										<Box key={meal.id} onClick={(e) => e.stopPropagation()}>

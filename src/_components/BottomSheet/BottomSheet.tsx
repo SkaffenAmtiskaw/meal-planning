@@ -27,8 +27,7 @@ export function BottomSheet({
 	title,
 	children,
 }: BottomSheetProps): ReactElement {
-	// Inside a modal, Esc closes the sheet first.
-	useEscapeLayer(opened);
+	useEscapeLayer(opened, onClose);
 	const swipeRef = useSwipe<HTMLDivElement>({
 		onSwipe: (direction) => {
 			if (direction === 'down') {
@@ -41,6 +40,8 @@ export function BottomSheet({
 		<Drawer.Root
 			opened={opened}
 			onClose={onClose}
+			// Esc closes it through the layer stack, so inside a modal one Esc reaches only the newest layer.
+			closeOnEscape={false}
 			position="bottom"
 			// Above any modal it opens over, whatever order they mount in.
 			zIndex={getDefaultZIndex('modal') + 1}

@@ -1,0 +1,4 @@
+/* The design tints a card on hover like Mantine's default buttons, but UnstyledButton has no hover state and Mantine has no hover prop. */
+.card:hover {
+	background-color: var(--mantine-color-default-hover);
+}

@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useEscapeLayer, useIsMobile } from '@/_hooks';
+import { useEscapeLayer, useIsMobile, useOutsideClickLayer } from '@/_hooks';
 
 import { AdaptivePopover } from './AdaptivePopover';
 
@@ -16,11 +16,11 @@ vi.mock('../BottomSheet', () => ({
 	),
 }));
 
-function renderAdaptivePopover({ opened = true } = {}) {
+function renderAdaptivePopover({ opened = true, onClose = vi.fn() } = {}) {
 	return render(
 		<AdaptivePopover
 			opened={opened}
-			onClose={vi.fn()}
+			onClose={onClose}
 			sheetTitle="Jump to date"
 			target={<button type="button">Open</button>}
 		>
@@ -53,10 +53,28 @@ describe('AdaptivePopover', () => {
 	it.each([
 		true,
 		false,
-	])('takes Esc from a modal it sits in only while open on desktop (open: %s)', (opened) => {
+	])('closes on Esc through the layer stack only while open on desktop (open: %s)', (opened) => {
+		const onClose = vi.fn();
+		renderAdaptivePopover({ opened, onClose });
+
+		expect(useEscapeLayer).toHaveBeenLastCalledWith(opened, onClose);
+	});
+
+	it.each([
+		true,
+		false,
+	])('holds off a modal’s close on a click outside only while open on desktop (open: %s)', (opened) => {
 		renderAdaptivePopover({ opened });
 
-		expect(useEscapeLayer).toHaveBeenLastCalledWith(opened);
+		expect(useOutsideClickLayer).toHaveBeenLastCalledWith(opened);
+	});
+
+	it('leaves a click outside to the sheet on phones, whose own backdrop takes it', () => {
+		vi.mocked(useIsMobile).mockReturnValueOnce(true);
+
+		renderAdaptivePopover({ opened: true });
+
+		expect(useOutsideClickLayer).toHaveBeenLastCalledWith(false);
 	});
 
 	it('leaves Esc to the sheet on phones, which takes it itself', () => {
@@ -64,7 +82,10 @@ describe('AdaptivePopover', () => {
 
 		renderAdaptivePopover({ opened: true });
 
-		expect(useEscapeLayer).toHaveBeenLastCalledWith(false);
+		expect(useEscapeLayer).toHaveBeenLastCalledWith(
+			false,
+			expect.any(Function),
+		);
 	});
 
 	it.each([

@@ -32,6 +32,12 @@ vi.mock(
 );
 
 vi.mock(
+	'../../_hooks/useCalendarGridFocus',
+	async () =>
+		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarGridFocus'),
+);
+
+vi.mock(
 	'../../_hooks/usePlannerSavedItems',
 	async () =>
 		await import('#mocks/@app/[planner]/calendar/_hooks/usePlannerSavedItems'),

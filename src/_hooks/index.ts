@@ -6,6 +6,7 @@ export * from './useFormFeedback';
 export * from './useIsMobile';
 export * from './useListHighlight';
 export * from './useModalLayers';
+export * from './usePausableTimeout';
 export * from './useScrollItems';
 export * from './useSnackbar';
 export * from './useSwipe';

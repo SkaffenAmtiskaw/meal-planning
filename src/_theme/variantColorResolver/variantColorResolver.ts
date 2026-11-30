@@ -1,5 +1,7 @@
 import {
 	defaultVariantColorsResolver,
+	getPrimaryShade,
+	parseThemeColor,
 	type VariantColorsResolver,
 } from '@mantine/core';
 
@@ -79,13 +81,27 @@ export const variantColorResolver: VariantColorsResolver = (input) => {
 		};
 	}
 
-	// A quiet text button on a navy fill, such as the confirmation bar's Undo: sage text, no fill.
+	/**
+	 * A quiet text button on a dark fill, such as the confirmation bar's Undo, with
+	 * the fill as its `color`. On navy its text is sage. On another fill, such as
+	 * the red failure bar, it's white, because sage is too faint there.
+	 */
 	if (input.variant === 'on-dark') {
+		const fill = parseThemeColor({ color: input.color, theme: input.theme });
+		const onNavy = fill.color === 'navy';
 		return {
 			...defaultResolvedColors,
 			background: 'transparent',
-			hover: input.theme.colors.navy[6],
-			color: input.theme.colors.sage[5],
+			hover: onNavy
+				? input.theme.colors.navy[6]
+				: // A fill given with no shade, such as "red", is drawn in the primary shade.
+					input.theme.colors[fill.color][
+						Math.min(
+							(fill.shade ?? getPrimaryShade(input.theme, 'light')) + 1,
+							9,
+						)
+					],
+			color: onNavy ? input.theme.colors.sage[5] : input.theme.white,
 			border: 'none',
 		};
 	}

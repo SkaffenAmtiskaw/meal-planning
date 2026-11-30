@@ -212,6 +212,82 @@ describe('DatePickerGrid', () => {
 		});
 	});
 
+	it("names a marked day with its date and the caller's wording", () => {
+		render(
+			<DatePickerGrid
+				value="2024-06-15"
+				onChange={vi.fn()}
+				markedDates={['2024-06-12']}
+				markedDateLabel="has meals"
+			/>,
+		);
+
+		expect(lastProps().getDayAriaLabel?.('2024-06-12')).toBe(
+			'12 June 2024, has meals',
+		);
+	});
+
+	it('names an unmarked day with its date alone', () => {
+		render(
+			<DatePickerGrid
+				value="2024-06-15"
+				onChange={vi.fn()}
+				markedDates={['2024-06-12']}
+				markedDateLabel="has meals"
+			/>,
+		);
+
+		expect(lastProps().getDayAriaLabel?.('2024-06-13')).toBe('13 June 2024');
+	});
+
+	it('names a marked day with its date alone when the caller gives no wording', () => {
+		render(
+			<DatePickerGrid
+				value="2024-06-15"
+				onChange={vi.fn()}
+				markedDates={['2024-06-12']}
+			/>,
+		);
+
+		expect(lastProps().getDayAriaLabel?.('2024-06-12')).toBe('12 June 2024');
+	});
+
+	it('marks the selected day for first focus when asked', () => {
+		render(
+			<DatePickerGrid
+				value="2024-06-15"
+				onChange={vi.fn()}
+				autoFocusSelected
+			/>,
+		);
+
+		expect(lastProps().getDayProps?.('2024-06-15')).toMatchObject({
+			'data-autofocus': true,
+		});
+	});
+
+	it('marks no other day for first focus', () => {
+		render(
+			<DatePickerGrid
+				value="2024-06-15"
+				onChange={vi.fn()}
+				autoFocusSelected
+			/>,
+		);
+
+		expect(
+			lastProps().getDayProps?.('2024-06-14')?.['data-autofocus' as never],
+		).toBeUndefined();
+	});
+
+	it('marks no day for first focus unless asked', () => {
+		render(<DatePickerGrid value="2024-06-15" onChange={vi.fn()} />);
+
+		expect(
+			lastProps().getDayProps?.('2024-06-15')?.['data-autofocus' as never],
+		).toBeUndefined();
+	});
+
 	it('does not mark other dates', () => {
 		render(
 			<DatePickerGrid

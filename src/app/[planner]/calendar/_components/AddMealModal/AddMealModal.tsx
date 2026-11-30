@@ -23,9 +23,6 @@ export function AddMealModal({
 			size={1180}
 			fullScreen={isMobile}
 			radius={isMobile ? 0 : undefined}
-			transitionProps={
-				isMobile ? { transition: 'fade', duration: 200 } : undefined
-			}
 			classNames={{ content: classes.content }}
 		>
 			{data !== null && (

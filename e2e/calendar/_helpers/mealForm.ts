@@ -1,5 +1,7 @@
 import { DateTime } from 'luxon';
 
+import { pickerDay } from './pickerDay';
+
 import { expect, type Page } from '../../_fixtures';
 
 type MealFormFields = {
@@ -30,12 +32,7 @@ const pickDate = async (page: Page, date: DateTime) => {
 		await pager.click();
 	}
 
-	// A day button's accessible name, like "15 December 2026", which Mantine gives it.
-	await picker
-		.getByRole('button', {
-			name: date.toFormat('d MMMM yyyy', { locale: 'en-US' }),
-		})
-		.click();
+	await pickerDay(picker, date).click();
 	await expect(picker).toBeHidden();
 };
 

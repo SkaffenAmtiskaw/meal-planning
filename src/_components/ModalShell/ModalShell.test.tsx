@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Modal } from '@mantine/core';
 
-import { ModalLayersProvider, useModalLayers } from '@/_hooks';
+import { ModalLayersProvider, SnackbarSlot, useModalLayers } from '@/_hooks';
 
 import { ModalShell } from './ModalShell';
 
@@ -52,6 +52,27 @@ describe('ModalShell', () => {
 		expect(vi.mocked(ModalLayersProvider).mock.lastCall?.[0].value).toBe(
 			register,
 		);
+	});
+
+	it('gives the bar a slot inside the box while it’s open', () => {
+		renderShell();
+
+		expect(SnackbarSlot).toHaveBeenCalled();
+	});
+
+	it('takes the bar’s slot away as soon as it closes, while the box fades out', () => {
+		// Mantine keeps the box drawn while it fades out, which the mock leaves out.
+		vi.mocked(Modal.Root).mockImplementationOnce(({ children }) => (
+			<>{children}</>
+		));
+
+		render(
+			<ModalShell opened={false} onClose={vi.fn()}>
+				content
+			</ModalShell>,
+		);
+
+		expect(SnackbarSlot).not.toHaveBeenCalled();
 	});
 
 	it('leaves Esc to a layer open inside it, such as a picker or link mode', () => {
