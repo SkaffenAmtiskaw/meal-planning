@@ -6,6 +6,7 @@ import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { ActionBar } from '@/_components';
 import { useCanWrite } from '@/app/[planner]/_components';
 
+import { DuplicateMealButton } from './_components/DuplicateMealButton/DuplicateMealButton';
 import { MoveMealButton } from './_components/MoveMealButton/MoveMealButton';
 
 type Props = {
@@ -24,7 +25,14 @@ export function MealModalFooter({ meal, plannerId }: Props): ReactElement {
 	return (
 		<ActionBar
 			bg="chalk.0"
-			left={canWrite && <MoveMealButton meal={meal} plannerId={plannerId} />}
+			left={
+				canWrite && (
+					<>
+						<MoveMealButton meal={meal} plannerId={plannerId} />
+						<DuplicateMealButton meal={meal} plannerId={plannerId} />
+					</>
+				)
+			}
 		/>
 	);
 }

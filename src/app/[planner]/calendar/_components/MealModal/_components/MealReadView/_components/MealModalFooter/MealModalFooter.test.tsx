@@ -15,10 +15,13 @@ vi.mock(
 vi.mock('./_components/MoveMealButton/MoveMealButton', () => ({
 	MoveMealButton: vi.fn(() => <button type="button">Move to…</button>),
 }));
+vi.mock('./_components/DuplicateMealButton/DuplicateMealButton', () => ({
+	DuplicateMealButton: vi.fn(() => <button type="button">Duplicate…</button>),
+}));
 
 describe('MealModalFooter', () => {
 	it.byAccessLevels(
-		'offers Move to… to members who can change the planner',
+		'offers Move to… and Duplicate… to members who can change the planner',
 		({ accessLevel, expect }) => {
 			vi.mocked(useCanWrite).mockReturnValue(accessLevel !== 'read');
 
@@ -30,6 +33,9 @@ describe('MealModalFooter', () => {
 			);
 
 			expect(screen.queryByRole('button', { name: 'Move to…' }))
+				.atMinLevel('write')
+				.toBeTruthy();
+			expect(screen.queryByRole('button', { name: 'Duplicate…' }))
 				.atMinLevel('write')
 				.toBeTruthy();
 		},

@@ -1,0 +1,104 @@
+import { act, renderHook } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { makeCalendarMeal } from '#fixtures/calendarMeal';
+import { duplicateMeal } from '@/_actions/calendar';
+import { useSnackbar } from '@/_hooks';
+
+import { useDuplicateMeal } from './useDuplicateMeal';
+
+vi.mock(
+	'@/_actions/calendar',
+	async () => await import('#mocks/@/_actions/calendar'),
+);
+vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
+
+const plannerId = 'planner-1';
+const meal = makeCalendarMeal({ id: 'borscht', date: '2026-09-24' });
+const returnFocus = vi.fn();
+const show = vi.fn();
+
+const renderDuplicate = () =>
+	renderHook(() => useDuplicateMeal({ plannerId, meal, returnFocus }));
+
+const copyToFriday = async () => {
+	const { result } = renderDuplicate();
+	await act(() => result.current.duplicateTo('2026-09-25'));
+	return result;
+};
+
+describe('useDuplicateMeal', () => {
+	beforeEach(() => {
+		vi.resetAllMocks();
+		vi.mocked(useSnackbar).mockReturnValue({ show });
+	});
+
+	it('copies the meal to the day', async () => {
+		await copyToFriday();
+
+		expect(duplicateMeal).toHaveBeenCalledWith({
+			plannerId,
+			mealId: 'borscht',
+			toDate: '2026-09-25',
+		});
+	});
+
+	it('shows the copy, with no Undo, once it has saved', async () => {
+		await copyToFriday();
+
+		expect(show).toHaveBeenCalledOnce();
+		expect(show).toHaveBeenCalledWith({
+			message: 'Copied to Fri, Sep 25',
+			returnFocus,
+		});
+	});
+
+	it('is duplicating until the save settles', async () => {
+		let settle = (_: Awaited<ReturnType<typeof duplicateMeal>>) => {};
+		vi.mocked(duplicateMeal).mockReturnValueOnce(
+			new Promise((resolve) => {
+				settle = resolve;
+			}),
+		);
+		const { result } = renderDuplicate();
+		expect(result.current.duplicating).toBe(false);
+
+		let copied: Promise<void> = Promise.resolve();
+		act(() => {
+			copied = result.current.duplicateTo('2026-09-25');
+		});
+		expect(result.current.duplicating).toBe(true);
+
+		await act(async () => {
+			settle({ ok: true, data: undefined });
+			await copied;
+		});
+		expect(result.current.duplicating).toBe(false);
+	});
+
+	it.each([
+		[
+			'fails',
+			() =>
+				vi
+					.mocked(duplicateMeal)
+					.mockResolvedValueOnce({ ok: false, error: 'Meal not found' }),
+		],
+		[
+			'throws',
+			() =>
+				vi.mocked(duplicateMeal).mockRejectedValueOnce(new Error('offline')),
+		],
+	])('shows a red bar with no Try again when the copy %s', async (_case, fail) => {
+		fail();
+
+		await copyToFriday();
+
+		expect(show).toHaveBeenCalledOnce();
+		expect(show).toHaveBeenCalledWith({
+			message: "Couldn't copy this meal. Try again.",
+			tone: 'failure',
+			returnFocus,
+		});
+	});
+});

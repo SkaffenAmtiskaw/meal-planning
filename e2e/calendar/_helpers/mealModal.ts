@@ -1,9 +1,27 @@
+import type { DateTime } from 'luxon';
+
+import { monthCellName } from './calendarLabels';
+
 import type { Page } from '../../_fixtures';
 
 // The meal modal, found by the meal's name, which also checks that a screen reader announces it.
 export const mealModal = (page: Page, name: string) =>
 	page.getByRole('dialog', { name });
 
-// Move to…'s picker, which a screen reader names after the button that opened it.
-export const moveToPicker = (page: Page) =>
-	page.getByRole('dialog', { name: 'Move to…' });
+// The date picker a footer button opens, which a screen reader names after that button, such as "Move to…".
+export const pickerFor = (page: Page, triggerName: string) =>
+	page.getByRole('dialog', { name: triggerName });
+
+// Opens a meal's modal from its month cell, where it's the day's only meal, and returns one of its footer buttons.
+export const openMealAction = async (
+	page: Page,
+	date: DateTime,
+	meal: string,
+	buttonName: string,
+) => {
+	await page
+		.getByRole('gridcell', { name: monthCellName(date, 1) })
+		.getByText(meal)
+		.click();
+	return mealModal(page, meal).getByRole('button', { name: buttonName });
+};
