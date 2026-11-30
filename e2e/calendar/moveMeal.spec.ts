@@ -62,4 +62,19 @@ test('Move to… moves a meal after the meals on its new day, and Undo puts it b
 	).toBeVisible();
 	await expect(mealsIn(page, monday, 3)).toHaveText(MEALS);
 	await expect(mealsIn(page, tuesday, 1)).toHaveText(['Lunch']);
+
+	await modal.getByRole('button', { name: 'Move to…' }).click();
+	await page
+		.getByRole('dialog', { name: 'Move to…' })
+		.getByRole('button', { name: `Next day, ${shortDate(tuesday)}` })
+		.click();
+	await expect(mealsIn(page, tuesday, 2)).toHaveText(['Lunch', 'Dinner']);
+	await page.keyboard.press('Escape');
+
+	await expect(modal).toBeHidden();
+	await expect(
+		page
+			.getByRole('gridcell', { name: weekCellName(tuesday, 2) })
+			.locator(':focus'),
+	).toHaveText('Dinner');
 });

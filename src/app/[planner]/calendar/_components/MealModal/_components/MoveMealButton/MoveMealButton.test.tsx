@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useCalendarGridFocus } from '#calendar/_hooks/useCalendarGridFocus';
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
 
 import { MoveMealButton } from './MoveMealButton';
@@ -8,6 +9,11 @@ import { MoveMealButton } from './MoveMealButton';
 import { useMoveMeal } from '../../_hooks/useMoveMeal/useMoveMeal';
 import { MealDatePickerButton } from '../MealDatePickerButton/MealDatePickerButton';
 
+vi.mock(
+	'#calendar/_hooks/useCalendarGridFocus',
+	async () =>
+		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarGridFocus'),
+);
 vi.mock('../MealDatePickerButton/MealDatePickerButton', () => ({
 	MealDatePickerButton: vi.fn(({ ref }) => (
 		<button ref={ref} type="button">
@@ -21,6 +27,7 @@ vi.mock('../../_hooks/useMoveMeal/useMoveMeal', () => ({
 
 const meal = makeCalendarMeal({ id: 'dinner', date: '2026-09-24' });
 const moveTo = vi.fn();
+const focusMeal = vi.fn();
 
 const pickerProps = () => {
 	const props = vi.mocked(MealDatePickerButton).mock.lastCall?.[0];
@@ -41,6 +48,7 @@ describe('MoveMealButton', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		vi.mocked(useMoveMeal).mockReturnValue({ moveTo, moving: false });
+		vi.mocked(useCalendarGridFocus).mockReturnValue({ focusMeal });
 	});
 
 	it('moves the meal it shows in the planner', () => {
@@ -85,14 +93,25 @@ describe('MoveMealButton', () => {
 		);
 	});
 
-	it('sends focus nowhere once the modal has closed', () => {
+	it('sends focus to the meal on the calendar once the modal has closed', () => {
 		const { unmount } = renderButton();
 		const sendFocus = returnFocus();
 		unmount();
 
-		expect(() =>
-			sendFocus({ date: '2026-09-25', fallbackDate: '2026-09-24' }),
-		).not.toThrow();
-		expect(document.activeElement).toBe(document.body);
+		sendFocus({ date: '2026-09-25', fallbackDate: '2026-09-24' });
+
+		expect(focusMeal).toHaveBeenCalledWith({
+			mealId: 'dinner',
+			date: '2026-09-25',
+			fallbackDate: '2026-09-24',
+		});
+	});
+
+	it('leaves the calendar alone while the modal is open', () => {
+		renderButton();
+
+		returnFocus()({ date: '2026-09-25', fallbackDate: '2026-09-24' });
+
+		expect(focusMeal).not.toHaveBeenCalled();
 	});
 });

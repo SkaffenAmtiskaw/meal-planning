@@ -1,9 +1,24 @@
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DateTime } from 'luxon';
 
+import { useRegisterGridFocus } from '#calendar/_hooks/useCalendarGridFocus';
+
 import { useGridTabStop } from './useGridTabStop';
+
+vi.mock(
+	'#calendar/_hooks/useCalendarGridFocus',
+	async () =>
+		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarGridFocus'),
+);
+
+// What the hook registers with the page's grid focus.
+const gridFocus = () => {
+	const grid = vi.mocked(useRegisterGridFocus).mock.lastCall?.[0];
+	if (!grid) throw new Error('The grid did not register.');
+	return grid;
+};
 
 const days = [
 	DateTime.local(2025, 9, 1),
@@ -135,6 +150,57 @@ describe('useGridTabStop', () => {
 
 		rerender({ days: [...days] });
 
+		expect(result.current.stop).toEqual({ dayIndex: 0 });
+	});
+
+	it("focuses a meal's drawn card when asked from outside the grid", () => {
+		const { result } = renderHook(() =>
+			useGridTabStop({ days, initialFocusIndex: 0 }),
+		);
+		const card = attached();
+		result.current.mealRef(1, 'a')(card);
+
+		let found = false;
+		act(() => {
+			found = gridFocus().focusMeal('a');
+		});
+
+		expect(found).toBe(true);
+		expect(result.current.stop).toEqual({ dayIndex: 1, mealId: 'a' });
+		expect(document.activeElement).toBe(card);
+	});
+
+	it("reports a meal whose card isn't drawn as not found", () => {
+		const { result } = renderHook(() =>
+			useGridTabStop({ days, initialFocusIndex: 0 }),
+		);
+
+		expect(gridFocus().focusMeal('a')).toBe(false);
+		expect(result.current.stop).toEqual({ dayIndex: 0 });
+	});
+
+	it('focuses a day on screen when asked from outside the grid', () => {
+		const { result } = renderHook(() =>
+			useGridTabStop({ days, initialFocusIndex: 0 }),
+		);
+		const day = attached();
+		result.current.dayRef(2)(day);
+
+		let found = false;
+		act(() => {
+			found = gridFocus().focusDay('2025-09-03');
+		});
+
+		expect(found).toBe(true);
+		expect(document.activeElement).toBe(day);
+	});
+
+	it("reports a day that isn't on screen as not found", () => {
+		const { result } = renderHook(() =>
+			useGridTabStop({ days, initialFocusIndex: 0 }),
+		);
+
+		expect(gridFocus().focusDay('2025-10-01')).toBe(false);
 		expect(result.current.stop).toEqual({ dayIndex: 0 });
 	});
 
