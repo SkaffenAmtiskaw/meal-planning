@@ -1,4 +1,5 @@
 import type { SavedItem } from '@/_actions/library/types';
+import { byId } from '@/_utils/byId';
 
 import type { SavedItemCriteria } from './types';
 
@@ -15,6 +16,6 @@ export const filterSavedItems = (
 	return savedItems.filter(
 		(item) =>
 			item.name.toLowerCase().includes(needle) &&
-			tagIds.every((id) => item.tags.some((tag) => tag._id === id)),
+			tagIds.every((id) => item.tags.some(byId(id))),
 	);
 };

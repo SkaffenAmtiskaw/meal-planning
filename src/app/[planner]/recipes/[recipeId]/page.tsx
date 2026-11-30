@@ -6,6 +6,7 @@ import { z } from 'zod';
 
 import { checkAuth } from '@/_actions/auth/checkAuth';
 import { getPlanner } from '@/_actions/planner/getPlanner';
+import { byId } from '@/_utils/byId';
 import { zId } from '@/_utils/zId';
 
 import { RecipeDetail } from './_components/RecipeDetail';
@@ -29,7 +30,7 @@ const RecipePage = async ({
 
 	const planner = await getPlanner(plannerId);
 
-	const recipe = planner.saved.find((item) => item._id === recipeId);
+	const recipe = planner.saved.find(byId(recipeId));
 
 	if (!recipe || 'url' in recipe) {
 		return notFound();

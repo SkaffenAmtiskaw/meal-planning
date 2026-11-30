@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import { byId } from '@/_utils/byId';
+
 type Handlers = {
 	openNote: (dishId: string) => void;
 	closeNote: () => void;
@@ -21,7 +23,7 @@ export const useOpenNote = (
 	dishes: ReadonlyArray<{ _id: string }>,
 ): [string | null, Handlers, string | null] => {
 	const [note, setNote] = useState<NoteState>({ dishId: null, open: false });
-	const inList = dishes.some((dish) => dish._id === note.dishId);
+	const inList = note.dishId !== null && dishes.some(byId(note.dishId));
 
 	return [
 		note.open && inList ? note.dishId : null,

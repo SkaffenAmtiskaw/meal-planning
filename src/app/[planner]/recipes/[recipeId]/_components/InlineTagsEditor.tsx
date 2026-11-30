@@ -8,6 +8,7 @@ import { IconCheck, IconPencil, IconX } from '@tabler/icons-react';
 import { updateRecipeTags } from '@/_actions/library';
 import { useEditMode } from '@/_hooks/useEditMode';
 import type { TagColor } from '@/_theme/types';
+import { byId } from '@/_utils/byId';
 import { catchify } from '@/_utils/catchify';
 import { useCanWrite } from '@/app/[planner]/_components';
 import { Tag } from '@/app/[planner]/_components/Tag/Tag';
@@ -37,7 +38,7 @@ export const InlineTagsEditor = ({
 	const [saveError, setSaveError] = useState<string | null>(null);
 
 	const selectedTags = tagIds
-		.map((id) => availableTags.find((t) => t._id === id))
+		.map((id) => availableTags.find(byId(id)))
 		.filter((t): t is TagOption => t !== undefined);
 
 	const handleEdit = () => {
