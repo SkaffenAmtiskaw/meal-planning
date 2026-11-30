@@ -99,7 +99,8 @@ The messages, in order:
    If a refactor in the tree looks out of proportion to the story, such as moving a lot of code over to a new way, ask in this message whether to do it in this story or move it out, rather than deferring it yourself. Otherwise, refactors are part of the story. Ask whether the shape looks right.
 2. **Each part,** once the user approves the message before it, holding:
    - **The case:** a real case from this project, with what happens today and what happens after. If a piece's decision could go another way than this case shows, give that decision a case of its own.
-   - **Each piece it needs:** if an earlier part already showed the piece, name that part instead of showing the piece again. Otherwise, give its decision in words, with the existing code the decision applies to. The decision is one of built new, used as-is, refactored first, replaced, extracted as a shared piece, or changed, for an existing module the story changes that no target piece replaces. If the decision goes against the critic's verdict, say so and why, rather than quietly overriding it. Then its code: the whole piece if it's new, a diff if it changes existing code, and only the call it's used through if it's used as-is. For a piece you designed in step 4, say what later code will copy from it, such as its shape or names, and which existing code it follows. If it departs from that code, say why and name the code that moves over to the new way.
+   - **The sketch:** the part's pieces, sketched as the `sketching-code` skill describes.
+   - **Precedents and the critic:** for a piece you designed in step 4, say what later code will copy from it, such as its shape or names, and which existing code it follows. If it departs from that code, say why and name the code that moves over to the new way. If a piece's decision goes against the critic's verdict, say so and why, rather than quietly overriding it.
    - **Client components:** which of its pieces are client components, and why.
    - **Cut pieces:** if `target-designer` cut a piece for a later story and it touches this part's behaviors, show it with the later story and the reason, so the user can confirm the cut before it's written to the note.
 
@@ -113,7 +114,8 @@ Once the user approves, if this is a re-assessment, first show them what changed
 Then write the behavior list and the approach under `# Suggested Approach`. If that section holds a list of questions for this step, replace it. The approach is written for `/plan-steps`, which turns it into steps, so it's a reference rather than the messages you showed. Keep the parts, and give each one:
 - the behaviors it covers
 - its case, as a check the build has to pass
-- for each piece, an entry with its number and name, its file, its decision, the existing code it follows or moves over to the new way, what later code copies from it, and the code the user approved, copied unchanged along with the code around it that showed where it runs
+- the sketch the user approved, copied unchanged, with the sentences on each key decision it marks
+- for each piece, an entry with its number and name, its file, its decision, the existing code it follows or moves over to the new way, and what later code copies from it
 - which of its pieces are client components, and why
 - each disagreement with the critic, as settled, with its reason
 - each cut piece, with its later story and the reason
