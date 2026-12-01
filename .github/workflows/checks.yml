@@ -24,45 +24,43 @@ env:
   RESEND_FROM_EMAIL: ci@example.com
   NEXT_PUBLIC_GOOGLE_CLIENT_ID: ci-google-client-id
 
+# Every job except e2e sets MONGOMS_DISABLE_POSTINSTALL, so pnpm install skips the mongod download that only the E2E
+# tests use. See docs/ci.md.
 jobs:
   lint:
     runs-on: ubuntu-latest
+    env:
+      MONGOMS_DISABLE_POSTINSTALL: 1
     steps:
       - uses: actions/checkout@v7
-      - uses: jdx/mise-action@v4
-        with:
-          install_args: node pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: pnpm lint:ci
 
   type-check:
     runs-on: ubuntu-latest
+    env:
+      MONGOMS_DISABLE_POSTINSTALL: 1
     steps:
       - uses: actions/checkout@v7
-      - uses: jdx/mise-action@v4
-        with:
-          install_args: node pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: pnpm check:types
 
   unit-tests:
     runs-on: ubuntu-latest
+    env:
+      MONGOMS_DISABLE_POSTINSTALL: 1
     steps:
       - uses: actions/checkout@v7
-      - uses: jdx/mise-action@v4
-        with:
-          install_args: node pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: pnpm test:coverage
 
   build:
     runs-on: ubuntu-latest
+    env:
+      MONGOMS_DISABLE_POSTINSTALL: 1
     steps:
       - uses: actions/checkout@v7
-      - uses: jdx/mise-action@v4
-        with:
-          install_args: node pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: pnpm build
 
   # Runs only on a PR into a protected branch. The list moves with the rulesets: a protected branch missing from it
@@ -73,10 +71,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: jdx/mise-action@v4
-        with:
-          install_args: node pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       # Chromium and the system libraries it needs, as Playwright's CI guide does. Both projects run in Chromium.
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
@@ -93,8 +88,9 @@ jobs:
       && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
+      # The checkout only supplies scripts/fire.sh. The job runs no pnpm install.
+      - uses: actions/checkout@v7
       # Values from the PR reach the script only through env, since a branch name is untrusted input.
-      # No --retry: /fire doesn't dedupe, so a retry could start two sessions.
       - env:
           ROUTINE_URL: ${{ secrets.ROUTINE_CI_FAILURE_URL }}
           ROUTINE_TOKEN: ${{ secrets.ROUTINE_CI_FAILURE_TOKEN }}
@@ -103,13 +99,8 @@ jobs:
           RUN_ID: ${{ github.run_id }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           NEEDS: ${{ toJSON(needs) }}
+        shell: bash
         run: |
           failed_jobs=$(jq -r '[to_entries[] | select(.value.result == "failure") | .key] | join(", ")' <<< "$NEEDS")
           text="PR #$PR_NUMBER, head branch $HEAD_BRANCH, run $RUN_ID $RUN_URL, failed jobs: $failed_jobs"
-          body=$(jq -n --arg text "$text" '{text: $text}')
-          curl --fail-with-body --silent --show-error -X POST "$ROUTINE_URL" \
-            -H "Authorization: Bearer $ROUTINE_TOKEN" \
-            -H "anthropic-beta: experimental-cc-routine-2026-04-01" \
-            -H "anthropic-version: 2023-06-01" \
-            -H "Content-Type: application/json" \
-            --data "$body"
+          jq -n --arg text "$text" '{text: $text}' | sh scripts/fire.sh

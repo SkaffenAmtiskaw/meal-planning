@@ -73,18 +73,14 @@ jobs:
     if: needs.check.outputs.fire == 'true'
     runs-on: ubuntu-latest
     steps:
+      # The checkout only supplies scripts/fire.sh. The job runs no pnpm install.
+      - uses: actions/checkout@v7
       # The text reaches the script only through env, and jq builds the body, since it holds the build's own output.
       # The text's shape is in step 1 of the vercel-deploy-errors skill, which reads it.
-      # No --retry: /fire doesn't dedupe, so a retry could start two sessions.
       - env:
           ROUTINE_URL: ${{ secrets.ROUTINE_VERCEL_DEPLOY_ERRORS_URL }}
           ROUTINE_TOKEN: ${{ secrets.ROUTINE_VERCEL_DEPLOY_ERRORS_TOKEN }}
           TEXT: ${{ needs.check.outputs.text }}
+        shell: bash
         run: |
-          body=$(jq -n --argjson text "$TEXT" '{text: $text}')
-          curl --fail-with-body --silent --show-error -X POST "$ROUTINE_URL" \
-            -H "Authorization: Bearer $ROUTINE_TOKEN" \
-            -H "anthropic-beta: experimental-cc-routine-2026-04-01" \
-            -H "anthropic-version: 2023-06-01" \
-            -H "Content-Type: application/json" \
-            --data "$body"
+          jq -n --argjson text "$TEXT" '{text: $text}' | sh scripts/fire.sh
