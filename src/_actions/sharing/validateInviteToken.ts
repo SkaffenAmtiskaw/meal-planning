@@ -1,5 +1,7 @@
 'use server';
 
+import { z } from 'zod';
+
 import { pendingInvites } from '@/_models/database/pendingInvites';
 import { planners } from '@/_models/database/planners';
 import { reportError } from '@/_reporting/reportError';
@@ -15,7 +17,10 @@ interface ValidateInviteTokenResult {
 export const validateInviteToken = async (
 	token: string,
 ): Promise<ValidateInviteTokenResult> => {
-	// Use catchify for findOne
+	// A client can send an object, which MongoDB would read as an operator
+	if (!z.string().safeParse(token).success)
+		return { valid: false, reason: 'invalid' };
+
 	const [invite, findError] = await catchify(() =>
 		pendingInvites.findOne({ token }),
 	);

@@ -95,6 +95,22 @@ describe('signUpWithInvite', () => {
 		expect(auth.api.createUser).not.toHaveBeenCalled();
 	});
 
+	it('should return error without a query when the token is not a string', async () => {
+		const result = await signUpWithInvite({
+			token: { $ne: null } as unknown as string,
+			password,
+			name,
+		});
+
+		expect(result).toEqual({
+			success: false,
+			error: 'Invalid or expired invite',
+		});
+		expect(validateInviteToken).not.toHaveBeenCalled();
+		expect(pendingInvites.findOne).not.toHaveBeenCalled();
+		expect(auth.api.createUser).not.toHaveBeenCalled();
+	});
+
 	it('should return error when invite is not found', async () => {
 		vi.mocked(pendingInvites.findOne).mockResolvedValueOnce(null);
 

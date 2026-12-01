@@ -48,6 +48,15 @@ describe('validateInviteToken', () => {
 			expect(result).toEqual({ valid: false, reason: 'invalid' });
 		});
 
+		it('returns invalid without a query for a token that is not a string', async () => {
+			const result = await validateInviteToken({
+				$ne: null,
+			} as unknown as string);
+
+			expect(pendingInvites.findOne).not.toHaveBeenCalled();
+			expect(result).toEqual({ valid: false, reason: 'invalid' });
+		});
+
 		it('returns invalid and reports when the database query fails', async () => {
 			const error = new Error('DB Error');
 			vi.mocked(pendingInvites.findOne).mockRejectedValue(error);

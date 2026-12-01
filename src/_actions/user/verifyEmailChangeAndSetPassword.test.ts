@@ -67,6 +67,20 @@ describe('verifyEmailChangeAndSetPassword', () => {
 			});
 		});
 
+		it('returns an error without a query when the token is not a string', async () => {
+			const result = await verifyEmailChangeAndSetPassword(
+				{ $ne: null } as unknown as string,
+				'password123',
+			);
+
+			expect(users.findOne).not.toHaveBeenCalled();
+			expect(addAuthUserPassword).not.toHaveBeenCalled();
+			expect(result).toEqual({
+				ok: false,
+				error: 'This link is invalid or has expired.',
+			});
+		});
+
 		it('returns an error when the pending change is missing', async () => {
 			mockUserFindOneResult(makeMockUser({ pendingEmailChange: null }));
 

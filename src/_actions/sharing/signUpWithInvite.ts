@@ -1,6 +1,7 @@
 'use server';
 
 import { isAPIError } from 'better-auth/api';
+import { z } from 'zod';
 
 import { addUser } from '@/_actions/user/addUser';
 import { auth } from '@/_auth';
@@ -26,6 +27,10 @@ interface SignUpWithInviteResult {
 export const signUpWithInvite = async (
 	input: SignUpWithInviteInput,
 ): Promise<SignUpWithInviteResult> => {
+	// A client can send an object, which MongoDB would read as an operator
+	if (!z.string().safeParse(input.token).success)
+		return { success: false, error: 'Invalid or expired invite' };
+
 	// Step 1: Validate the token
 	const validation = await validateInviteToken(input.token);
 	if (!validation.valid) {

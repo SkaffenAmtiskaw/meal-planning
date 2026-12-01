@@ -15,6 +15,10 @@ export const verifyEmailChangeAndSetPassword = async (
 	if (!parsed.success)
 		return { ok: false, error: 'Password must be at least 8 characters.' };
 
+	// A client can send an object, which MongoDB would read as an operator
+	if (!z.string().safeParse(token).success)
+		return { ok: false, error: 'This link is invalid or has expired.' };
+
 	const user = await users.findOne({ 'pendingEmailChange.token': token });
 	const pendingChange = user?.pendingEmailChange;
 
