@@ -1,4 +1,6 @@
+export * from './hasMealChanges';
 export * from './hasRequiredFields';
+export * from './isBlankDish';
 export * from './mealToFormValues';
 export * from './mealValues';
 export * from './newDishValues';

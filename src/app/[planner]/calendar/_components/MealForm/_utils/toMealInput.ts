@@ -1,7 +1,7 @@
 import type { MealInput } from '@/_actions/calendar/types';
 
 import type { DishValues, MealValues } from '../../_hooks/useMealForm';
-import { isBlankDish } from '../../_utils/isBlankDish';
+import { isBlankDish } from '../../_hooks/useMealForm/isBlankDish';
 
 /**
  * An empty optional field is left out, as the stored data never holds one. A

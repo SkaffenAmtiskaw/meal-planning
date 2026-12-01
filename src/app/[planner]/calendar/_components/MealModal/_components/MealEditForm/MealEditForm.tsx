@@ -3,6 +3,7 @@
 import { Modal } from '@mantine/core';
 
 import {
+	hasMealChanges,
 	MealFormProvider,
 	mealToFormValues,
 	useMealForm,
@@ -13,7 +14,8 @@ import { MealDate } from '#calendar/_components/MealDate/MealDate';
 import { MealForm } from '#calendar/_components/MealForm';
 import mealFormClasses from '#calendar/_components/MealForm/MealForm.module.css';
 import { updateMeal } from '@/_actions/calendar';
-import { ModalShellHeader } from '@/_components';
+import { ConfirmModal, ModalShellHeader } from '@/_components';
+import { useCloseLayer, useDiscardConfirm } from '@/_hooks';
 
 import type { NoteDraft } from '../MealReadView/_hooks/useOpenNote/types';
 import { MealEditFooter } from './_components/MealEditFooter/MealEditFooter';
@@ -32,6 +34,7 @@ type Props = {
  * Edit mode: the meal form, filled with the meal as it is and any note being
  * typed, under an "Edit Meal" header that follows the form's date. It mounts
  * each time editing begins, so the form starts from the meal as it is then.
+ * Every way out asks first while the form differs from the stored meal.
  */
 export function MealEditForm({
 	meal,
@@ -45,26 +48,37 @@ export function MealEditForm({
 		(input) => updateMeal({ plannerId, mealId: meal.id, ...input }),
 		onSuccess,
 	);
+	const changed = hasMealChanges(form.values, meal);
+	const { requestLeave, confirmProps } = useDiscardConfirm(changed, onCancel);
+	useCloseLayer(true, requestLeave);
 
 	return (
 		<MealFormProvider form={form}>
 			<ModalShellHeader
 				title="Edit Meal"
 				below={<MealDate date={form.values.date} />}
-				onClose={onCancel}
+				onClose={requestLeave}
 			/>
 			<Modal.Body className={mealFormClasses.mealFormBody} p={0}>
 				<MealForm
 					submit={submit}
 					footer={
 						<MealEditFooter
+							changed={changed}
 							saving={submit.status === 'loading'}
-							onCancel={onCancel}
+							onCancel={requestLeave}
 						/>
 					}
 					autoFocusDate
 				/>
 			</Modal.Body>
+			<ConfirmModal
+				{...confirmProps}
+				title="Discard your changes to this meal?"
+				message={`Your edits to ${meal.name} haven't been saved.`}
+				cancelButtonText="Keep editing"
+				confirmButtonText="Discard changes"
+			/>
 		</MealFormProvider>
 	);
 }

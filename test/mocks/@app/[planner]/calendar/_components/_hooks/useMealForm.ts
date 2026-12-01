@@ -41,4 +41,8 @@ export const mealToFormValues = vi.fn(() => makeMealValues());
 
 export const hasRequiredFields = vi.fn(() => true);
 
+export const hasMealChanges = vi.fn(() => false);
+
+export const isBlankDish = vi.fn(() => false);
+
 export const isNamelessDish = vi.fn(() => false);

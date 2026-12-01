@@ -1,8 +1,7 @@
 import { z } from 'zod';
 
+import { isBlankDish } from './isBlankDish';
 import type { DishValues } from './types';
-
-import { isBlankDish } from '../../_utils/isBlankDish';
 
 // A dish that stops a save: something in it, but no name. Spaces count as no name.
 export const isNamelessDish = (dish: DishValues): boolean =>

@@ -17,11 +17,12 @@ type Props = Omit<
  * A modal's box: its overlay and content box. What goes inside draws the
  * header and body, so a part that mounts on each open can draw a header that
  * reads its own state. A layer open inside can hold off the box's own Esc or
- * outside-click close. While it's open, the bar at the bottom of the screen
- * draws inside the box, so it's in the modal's focus order and read out there.
+ * outside-click close, or take them over. While it's open, the bar at the
+ * bottom of the screen draws inside the box, so it's in the modal's focus
+ * order and read out there.
  */
 export function ModalShell({ children, ...rootProps }: Props) {
-	const layers = useModalLayers();
+	const layers = useModalLayers(rootProps.onClose);
 
 	return (
 		<Modal.Root

@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 
 import { ModalLayersProvider } from './ModalLayersProvider';
 import { useLayerHold } from './useLayerHold';
-import type { RegisterLayer } from './types';
+import type { HoldLayer, RegisterLayer } from './types';
 
 describe('useLayerHold', () => {
 	const renderInFrame = (initialOpen: boolean, onEscape?: () => void) => {
@@ -26,7 +26,7 @@ describe('useLayerHold', () => {
 	// The layer the hook registered with the frame.
 	const registeredLayer = (
 		register: ReturnType<typeof renderInFrame>['register'],
-	) => register.mock.calls[0]?.[0];
+	) => register.mock.calls[0]?.[0] as HoldLayer | undefined;
 
 	it('registers its hold with the frame while the layer is open', () => {
 		const { register } = renderInFrame(true);

@@ -4,13 +4,13 @@ import { makeDishValues, makeMealValues } from '#fixtures/dish';
 
 import { toMealInput } from './toMealInput';
 
-import { isBlankDish } from '../../_utils/isBlankDish';
+import { isBlankDish } from '../../_hooks/useMealForm/isBlankDish';
 
 vi.mock(
-	'../../_utils/isBlankDish',
+	'../../_hooks/useMealForm/isBlankDish',
 	async () =>
 		await import(
-			'#mocks/@app/[planner]/calendar/_components/_utils/isBlankDish'
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealForm/isBlankDish'
 		),
 );
 

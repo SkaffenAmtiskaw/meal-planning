@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 
 import {
+	hasMealChanges,
 	MealFormProvider,
 	mealToFormValues,
 	useMealForm,
@@ -14,6 +15,8 @@ import { MealForm } from '#calendar/_components/MealForm';
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { makeMealValues } from '#fixtures/dish';
 import { updateMeal } from '@/_actions/calendar';
+import { ConfirmModal } from '@/_components';
+import { useCloseLayer, useDiscardConfirm } from '@/_hooks';
 
 import { MealEditForm } from './MealEditForm';
 
@@ -47,7 +50,9 @@ vi.mock('./_components/MealEditFooter/MealEditFooter', () => ({
 vi.mock('./_utils/withNoteDraft', () => ({
 	withNoteDraft: vi.fn(() => makeMealValues()),
 }));
+vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 vi.mock('@/_components', () => ({
+	ConfirmModal: vi.fn(() => null),
 	ModalShellHeader: vi.fn(
 		({ below, onClose }: { below?: ReactNode; onClose: () => void }) => (
 			<div>
@@ -135,14 +140,60 @@ describe('MealEditForm', () => {
 		expect(vi.mocked(MealEditFooter).mock.lastCall?.[0].saving).toBe(true);
 	});
 
-	it('cancels from Close in the header and from the footer', () => {
+	it.each([
+		true,
+		false,
+	])('tracks changes against the meal as stored (changed: %s)', (changed) => {
+		const form = useMealForm(makeMealValues());
+		vi.mocked(useMealForm).mockReturnValueOnce(form);
+		vi.mocked(hasMealChanges).mockReturnValueOnce(changed);
+		render(<MealEditForm {...props} />);
+
+		expect(hasMealChanges).toHaveBeenCalledWith(form.values, meal);
+		expect(useDiscardConfirm).toHaveBeenCalledWith(changed, props.onCancel);
+		expect(vi.mocked(MealEditFooter).mock.lastCall?.[0].changed).toBe(changed);
+	});
+
+	it('asks before leaving from Close, Cancel, Esc and a click outside', () => {
+		const requestLeave = vi.fn();
+		vi.mocked(useDiscardConfirm).mockReturnValueOnce({
+			requestLeave,
+			confirmProps: { opened: false, onConfirm: vi.fn(), onClose: vi.fn() },
+		});
 		render(<MealEditForm {...props} />);
 
 		fireEvent.click(screen.getByRole('button', { name: 'Close' }));
 
-		expect(props.onCancel).toHaveBeenCalledTimes(1);
+		expect(requestLeave).toHaveBeenCalledTimes(1);
 		expect(vi.mocked(MealEditFooter).mock.lastCall?.[0].onCancel).toBe(
-			props.onCancel,
+			requestLeave,
 		);
+		expect(useCloseLayer).toHaveBeenLastCalledWith(true, requestLeave);
+	});
+
+	it('asks about discarding the edits to this meal', () => {
+		const confirmProps = {
+			opened: true,
+			onConfirm: vi.fn(),
+			onClose: vi.fn(),
+		};
+		vi.mocked(useDiscardConfirm).mockReturnValueOnce({
+			requestLeave: vi.fn(),
+			confirmProps,
+		});
+		render(
+			<MealEditForm
+				{...props}
+				meal={makeCalendarMeal({ name: 'Dinner - Meatless' })}
+			/>,
+		);
+
+		expect(vi.mocked(ConfirmModal).mock.lastCall?.[0]).toEqual({
+			...confirmProps,
+			title: 'Discard your changes to this meal?',
+			message: "Your edits to Dinner - Meatless haven't been saved.",
+			cancelButtonText: 'Keep editing',
+			confirmButtonText: 'Discard changes',
+		});
 	});
 });

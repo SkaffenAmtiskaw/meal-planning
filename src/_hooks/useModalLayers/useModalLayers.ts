@@ -5,15 +5,26 @@ import { useCallback, useRef, useState } from 'react';
 import { useWindowEvent } from '@mantine/hooks';
 
 import { isEscapePress } from './isEscapePress';
-import type { Layer, RegisterLayer } from './types';
+import type { CloseLayer, HoldLayer, Layer, RegisterLayer } from './types';
+
+const isCloseLayer = (layer: Layer): layer is CloseLayer =>
+	layer.hold === 'close';
+
+const isEscapeLayer = (layer: Layer): layer is HoldLayer =>
+	layer.hold === 'escape';
 
 /**
  * For a modal frame: keeps the layers open inside it in the order they
  * opened. While any layer holds one of the frame's own closes, that close is
- * off, and one Esc goes only to the newest layer that holds Esc.
+ * off, and one Esc goes only to the newest layer that holds Esc. The frame's
+ * close goes to the newest close layer, or to `onClose` while there's none.
  */
-export function useModalLayers(): {
-	rootProps: { closeOnEscape: boolean; closeOnClickOutside: boolean };
+export function useModalLayers(onClose: () => void): {
+	rootProps: {
+		closeOnEscape: boolean;
+		closeOnClickOutside: boolean;
+		onClose: () => void;
+	};
 	register: RegisterLayer;
 } {
 	const [layers, setLayers] = useState<Layer[]>([]);
@@ -45,7 +56,8 @@ export function useModalLayers(): {
 	// The window hears the click after the modal's backdrop does.
 	useWindowEvent('click', () => setHoldingUntilClick(false));
 
-	const escapeLayers = layers.filter((layer) => layer.hold === 'escape');
+	const escapeLayers = layers.filter(isEscapeLayer);
+	const closeLayer = layers.filter(isCloseLayer).at(-1);
 
 	useWindowEvent('keydown', (event) => {
 		if (isEscapePress(event)) {
@@ -59,6 +71,7 @@ export function useModalLayers(): {
 			closeOnClickOutside:
 				!holdingUntilClick &&
 				!layers.some((layer) => layer.hold === 'outsideClick'),
+			onClose: closeLayer?.onClose ?? onClose,
 		},
 		register,
 	};

@@ -2,15 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { makeDishValues, makeMealValues } from '#fixtures/dish';
 
+import { isBlankDish } from './isBlankDish';
 import { isNamelessDish, zMealValues, zRequiredMealFields } from './mealValues';
 
-import { isBlankDish } from '../../_utils/isBlankDish';
-
 vi.mock(
-	'../../_utils/isBlankDish',
+	'./isBlankDish',
 	async () =>
 		await import(
-			'#mocks/@app/[planner]/calendar/_components/_utils/isBlankDish'
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealForm/isBlankDish'
 		),
 );
 
