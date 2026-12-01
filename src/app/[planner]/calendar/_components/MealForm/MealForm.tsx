@@ -19,6 +19,8 @@ type MealFormProps = {
 	submit: Pick<MealFormSubmit, 'onSubmit' | 'error'>;
 	// Each caller brings its own footer, so the form never knows whether it's adding or editing.
 	footer: ReactNode;
+	// For a form that replaces what had focus, so focus lands on its first field.
+	autoFocusDate?: boolean;
 };
 
 /**
@@ -26,7 +28,7 @@ type MealFormProps = {
  * MealFormProvider its caller wraps it in, and the caller decides what saving
  * does and what sits in the footer.
  */
-export const MealForm = ({ submit, footer }: MealFormProps) => {
+export const MealForm = ({ submit, footer, autoFocusDate }: MealFormProps) => {
 	const form = useMealFormContext();
 	const { linkedIds } = useMealDishes();
 	const linking = useDishLinking();
@@ -45,7 +47,7 @@ export const MealForm = ({ submit, footer }: MealFormProps) => {
 							errorMessage={submit.error ?? undefined}
 						/>
 					}
-					meal={<MealFields />}
+					meal={<MealFields autoFocusDate={autoFocusDate} />}
 					dishes={<DishList onAddDish={linking.addDishWithList} />}
 					saved={
 						<SavedRecipesColumn

@@ -1,22 +1,28 @@
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ReactNode } from 'react';
 
+import { mealFormModalSize } from '#calendar/_components/MealForm/mealFormModalSize';
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { ModalShell } from '@/_components';
 
 import { MealModal } from './MealModal';
 
 import { useCalendarMeals } from '../../_hooks/useCalendarMeals';
+import { MealEditForm } from './_components/MealEditForm/MealEditForm';
 import { MealReadView } from './_components/MealReadView/MealReadView';
 import { useMealCloseFocus } from './_hooks/useMealCloseFocus/useMealCloseFocus';
 
 vi.mock('@/_components', () => ({
 	ModalShell: vi.fn(({ children }: { children: ReactNode }) => children),
 }));
+vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 vi.mock('./_components/MealReadView/MealReadView', () => ({
 	MealReadView: vi.fn(() => null),
+}));
+vi.mock('./_components/MealEditForm/MealEditForm', () => ({
+	MealEditForm: vi.fn(() => null),
 }));
 vi.mock(
 	'../../_hooks/useCalendarMeals',
@@ -31,8 +37,11 @@ vi.mock('./_hooks/useMealCloseFocus/useMealCloseFocus', () => ({
 }));
 
 const meal = makeCalendarMeal({ id: 'meal-1', date: '2026-11-29' });
+const draft = { dishId: 'dish-1', text: 'less salt' };
 
 const shellProps = () => vi.mocked(ModalShell).mock.lastCall?.[0];
+const readViewProps = () => vi.mocked(MealReadView).mock.lastCall?.[0];
+const editFormProps = () => vi.mocked(MealEditForm).mock.lastCall?.[0];
 
 const renderModal = (mealId: string | null) =>
 	render(
@@ -42,6 +51,11 @@ const renderModal = (mealId: string | null) =>
 			plannerId="planner-1"
 		/>,
 	);
+
+const startEditing = () => {
+	renderModal('meal-1');
+	act(() => readViewProps()?.onEdit(draft));
+};
 
 describe('MealModal', () => {
 	beforeEach(() => {
@@ -56,12 +70,17 @@ describe('MealModal', () => {
 		expect(MealReadView).not.toHaveBeenCalled();
 	});
 
-	it("opens on the meal it finds by id in the calendar's meals", () => {
+	it("opens on the meal it finds by id in the calendar's meals, in the read view", () => {
 		renderModal('meal-1');
 
 		expect(shellProps()?.opened).toBe(true);
+		expect(shellProps()?.size).toBe(680);
 		expect(MealReadView).toHaveBeenLastCalledWith(
-			expect.objectContaining({ meal, plannerId: 'planner-1' }),
+			expect.objectContaining({
+				meal,
+				plannerId: 'planner-1',
+				focusEdit: false,
+			}),
 			undefined,
 		);
 		expect(useMealCloseFocus).toHaveBeenLastCalledWith(
@@ -85,5 +104,39 @@ describe('MealModal', () => {
 		renderModal('meal-1');
 
 		expect(shellProps()?.returnFocus).toBe(false);
+	});
+
+	it('editing shows the meal form at its size, with the note being typed', () => {
+		startEditing();
+
+		expect(shellProps()).toEqual(expect.objectContaining(mealFormModalSize));
+		expect(editFormProps()).toEqual(
+			expect.objectContaining({ meal, noteDraft: draft }),
+		);
+	});
+
+	it('cancelling goes back to the read view at its size, with focus on Edit meal', () => {
+		startEditing();
+		vi.mocked(MealReadView).mockClear();
+
+		act(() => editFormProps()?.onCancel());
+
+		expect(shellProps()?.size).toBe(680);
+		expect(readViewProps()?.focusEdit).toBe(true);
+	});
+
+	it('once it has closed, the next open starts in the read view, with focus left alone', () => {
+		const onExitTransitionEnd = vi.fn();
+		vi.mocked(useMealCloseFocus).mockReturnValue({
+			handleClose: vi.fn(),
+			onExitTransitionEnd,
+		});
+		startEditing();
+		vi.mocked(MealReadView).mockClear();
+
+		act(() => shellProps()?.onExitTransitionEnd?.());
+
+		expect(readViewProps()?.focusEdit).toBe(false);
+		expect(onExitTransitionEnd).toHaveBeenCalledTimes(1);
 	});
 });

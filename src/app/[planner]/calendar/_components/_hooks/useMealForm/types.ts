@@ -1,6 +1,8 @@
 import type { DishSource } from '@/_actions/calendar/types';
 
 export type DishValues = {
+	// The stored dish a row was filled from. A new row has none.
+	_id?: string;
 	// Keeps a row's identity as dishes come and go. A new row gets a random one.
 	key: string;
 	name: string;

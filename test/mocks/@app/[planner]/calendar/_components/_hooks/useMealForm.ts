@@ -37,6 +37,8 @@ export const useMealDishes = vi.fn(() => makeMealDishes());
 
 export const newMealValues = vi.fn(() => makeMealValues());
 
+export const mealToFormValues = vi.fn(() => makeMealValues());
+
 export const hasRequiredFields = vi.fn(() => true);
 
 export const isNamelessDish = vi.fn(() => false);

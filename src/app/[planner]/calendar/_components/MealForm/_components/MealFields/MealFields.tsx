@@ -15,7 +15,7 @@ import { MealDateField } from '../MealDateField/MealDateField';
  * it: the rest of the Meal column in three columns, a short box in two panes,
  * and 3 rows in a phone's card.
  */
-export const MealFields = () => {
+export const MealFields = ({ autoFocusDate }: { autoFocusDate?: boolean }) => {
 	const form = useMealFormContext();
 
 	return (
@@ -25,6 +25,7 @@ export const MealFields = () => {
 					<MealDateField
 						value={form.values.date}
 						onChange={(date) => form.setFieldValue('date', date)}
+						autoFocus={autoFocusDate}
 					/>
 				</Box>
 				<TextInput

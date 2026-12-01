@@ -1,19 +1,26 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
+import { mealFormModalSize } from '#calendar/_components/MealForm/mealFormModalSize';
 import { ModalShell } from '@/_components';
+import { useEditMode } from '@/_hooks';
 import { byId } from '@/_utils/byId';
 
 import { useCalendarMeals } from '../../_hooks/useCalendarMeals';
 import type { CalendarModalFrameProps } from '../CalendarModal/types';
+import { MealEditForm } from './_components/MealEditForm/MealEditForm';
+import type { NoteDraft } from './_components/MealReadView/_hooks/useOpenNote/types';
 import { MealReadView } from './_components/MealReadView/MealReadView';
 import { useMealCloseFocus } from './_hooks/useMealCloseFocus/useMealCloseFocus';
+
+const readViewSize = { size: 680 };
 
 /**
  * Opens with a meal's id and reads the meal from the calendar's meals, so
  * after a save it shows the meal as it is now. Once it has closed, focus goes
- * to the meal on the calendar, wherever it is now.
+ * to the meal on the calendar, wherever it is now. It shows the meal or, while
+ * editing, the meal form at the form's size.
  */
 export function MealModal({
 	data,
@@ -29,6 +36,26 @@ export function MealModal({
 	);
 
 	const { handleClose, onExitTransitionEnd } = useMealCloseFocus(meal, close);
+	const [editing, { enterEditing, exitEditing }] = useEditMode();
+	const [noteDraft, setNoteDraft] = useState<NoteDraft | null>(null);
+	const [backFromEditing, setBackFromEditing] = useState(false);
+
+	const startEditing = (draft: NoteDraft | null) => {
+		setNoteDraft(draft);
+		enterEditing();
+	};
+
+	const stopEditing = () => {
+		exitEditing();
+		setBackFromEditing(true);
+	};
+
+	// Once the box has faded out, so the next meal opened shows its read view without the box changing as this one closes.
+	const handleExitTransitionEnd = () => {
+		exitEditing();
+		setBackFromEditing(false);
+		onExitTransitionEnd();
+	};
 
 	return (
 		<ModalShell
@@ -36,15 +63,28 @@ export function MealModal({
 			onClose={handleClose}
 			// The card that opened the modal may have moved, so focus goes to the meal through the grid instead.
 			returnFocus={false}
-			onExitTransitionEnd={onExitTransitionEnd}
+			onExitTransitionEnd={handleExitTransitionEnd}
 			centered
-			size={680}
+			{...(editing ? mealFormModalSize : readViewSize)}
 			// Keeps the page's scroll bar, so the calendar behind doesn't shift sideways when the modal opens.
 			removeScrollProps={{ removeScrollBar: false }}
 		>
-			{meal && (
-				<MealReadView meal={meal} plannerId={plannerId} onClose={handleClose} />
-			)}
+			{meal &&
+				(editing ? (
+					<MealEditForm
+						meal={meal}
+						noteDraft={noteDraft}
+						onCancel={stopEditing}
+					/>
+				) : (
+					<MealReadView
+						meal={meal}
+						plannerId={plannerId}
+						onClose={handleClose}
+						onEdit={startEditing}
+						focusEdit={backFromEditing}
+					/>
+				))}
 		</ModalShell>
 	);
 }
