@@ -51,6 +51,18 @@ describe('verifyEmailChange', () => {
 			});
 		});
 
+		test('returns an invalid link error without a query when the token is not a string', async () => {
+			const result = await verifyEmailChange({
+				$ne: null,
+			} as unknown as string);
+
+			expect(users.findOne).not.toHaveBeenCalled();
+			expect(result).toEqual({
+				ok: false,
+				error: 'This link is invalid or has expired.',
+			});
+		});
+
 		test('returns an invalid link error when the user has no pending email change', async () => {
 			givenUserWithToken(makeMockUser({ pendingEmailChange: null }));
 
