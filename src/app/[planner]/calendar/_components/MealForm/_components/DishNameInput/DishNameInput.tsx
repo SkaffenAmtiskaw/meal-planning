@@ -22,6 +22,8 @@ export const DishNameInput = () => {
 			flex={1}
 			{...form.getInputProps(`dishes.${index}.name`, { withError: false })}
 			error={nameError !== null}
+			// Where the cursor lands when a dish next to this one is deleted.
+			data-dish-focus
 		/>
 	);
 };

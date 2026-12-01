@@ -1,15 +1,14 @@
 import 'server-only';
 
-import type { DayInterface, MealInterface } from '@/_models/calendar';
 import { planners } from '@/_models/database/planners';
 import { byId } from '@/_utils/byId';
+
+import type { FoundMeal } from './types';
 
 export const findMeal = async (
 	plannerId: string,
 	mealId: string,
-): Promise<
-	{ day: DayInterface; index: number; meal: MealInterface } | undefined
-> => {
+): Promise<FoundMeal | undefined> => {
 	const planner = await planners.findOne({
 		_id: plannerId,
 		'calendar.meals._id': mealId,

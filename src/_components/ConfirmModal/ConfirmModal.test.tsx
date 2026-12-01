@@ -1,9 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 
+import { Modal } from '@mantine/core';
+
+import { useEscapeLayer } from '@/_hooks';
+
 import { ConfirmModal } from './ConfirmModal';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
+vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 
 vi.mock('@/_components', () => ({
 	FormFeedbackAlert: ({
@@ -16,6 +21,7 @@ vi.mock('@/_components', () => ({
 		status === 'error' ? (
 			<div data-testid="form-feedback-alert">{errorMessage}</div>
 		) : null,
+	modalTransition: { transition: 'fade', duration: 200 },
 }));
 
 const defaultProps = {
@@ -92,5 +98,54 @@ describe('ConfirmModal', () => {
 	test('does not show error alert when errorMessage is undefined', () => {
 		render(<ConfirmModal {...defaultProps} />);
 		expect(screen.queryByTestId('form-feedback-alert')).toBeNull();
+	});
+
+	test('reads "Cancel" on its cancel button unless given other text', () => {
+		const { rerender } = render(<ConfirmModal {...defaultProps} />);
+		expect(screen.getByTestId('cancel-button').textContent).toBe('Cancel');
+
+		rerender(
+			<ConfirmModal {...defaultProps} cancelButtonText="Keep editing" />,
+		);
+		expect(screen.getByTestId('cancel-button').textContent).toBe(
+			'Keep editing',
+		);
+	});
+
+	test('leaves both buttons usable with no loading given', () => {
+		const { loading: _, ...props } = defaultProps;
+		render(<ConfirmModal {...props} />);
+		expect(
+			(screen.getByTestId('cancel-button') as HTMLButtonElement).disabled,
+		).toBe(false);
+		expect(
+			(screen.getByTestId('confirm-button') as HTMLButtonElement).disabled,
+		).toBe(false);
+	});
+
+	test('cancels on Esc through the modal layers while open, not through its own Esc', () => {
+		const onClose = vi.fn();
+		render(<ConfirmModal {...defaultProps} onClose={onClose} />);
+
+		expect(useEscapeLayer).toHaveBeenLastCalledWith(true, onClose);
+		expect(vi.mocked(Modal).mock.lastCall?.[0].closeOnEscape).toBe(false);
+	});
+
+	test('opens in the middle of the screen', () => {
+		render(<ConfirmModal {...defaultProps} />);
+		expect(vi.mocked(Modal).mock.lastCall?.[0].centered).toBe(true);
+	});
+
+	test('opens and closes with the same fade as every modal', () => {
+		render(<ConfirmModal {...defaultProps} />);
+		expect(vi.mocked(Modal).mock.lastCall?.[0].transitionProps).toEqual({
+			transition: 'fade',
+			duration: 200,
+		});
+	});
+
+	test('has no × button, so focus starts on cancel', () => {
+		render(<ConfirmModal {...defaultProps} />);
+		expect(vi.mocked(Modal).mock.lastCall?.[0].withCloseButton).toBe(false);
 	});
 });

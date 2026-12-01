@@ -1,0 +1,18 @@
+/* Mantine sizes a modal to its content; the form fills the modal's full height instead, so its columns can scroll on their own. */
+.content {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+
+	/* A full-screen modal sets this variable to 100dvh with higher specificity, so phones keep the full screen. */
+	--modal-content-height: calc(100dvh - var(--modal-y-offset) * 2);
+}
+
+.body {
+	/* Mantine's Modal.Body scrolls as a whole; the form fills it instead, so only its own parts scroll. */
+	flex: 1 1 auto;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}

@@ -4,11 +4,11 @@ import { schemaResolver, useForm } from '@mantine/form';
 
 import { makeMealValues } from '#fixtures/dish';
 
-import { zMealValues } from './mealValues';
 import { useMealForm } from './useMealForm';
+import { zMealValues } from './zMealValues';
 
 vi.mock('@mantine/form', async () => await import('#mocks/@mantine/form'));
-vi.mock('./mealValues', () => ({ zMealValues: {} }));
+vi.mock('./zMealValues', () => ({ zMealValues: {} }));
 
 describe('useMealForm', () => {
 	it('starts from the values it was given, and checks a save against the meal schema', () => {

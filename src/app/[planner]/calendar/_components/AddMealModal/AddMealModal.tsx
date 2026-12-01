@@ -1,9 +1,10 @@
 'use client';
 
+import { mealFormModalSize } from '#calendar/_components/MealForm/mealFormModalSize';
+import type { MealInput } from '@/_actions/calendar/types';
 import { ModalShell } from '@/_components';
-import { useIsMobile } from '@/_hooks';
-
-import classes from './AddMealModal.module.css';
+import { useIsMobile, useSnackbar } from '@/_hooks';
+import { formatDate } from '@/_utils/formatDate';
 
 import type { CalendarModalFrameProps } from '../CalendarModal/types';
 import { AddMealModalContent } from './_components/AddMealModalContent/AddMealModalContent';
@@ -15,21 +16,32 @@ export function AddMealModal({
 	plannerId,
 }: CalendarModalFrameProps<'add_meal'>) {
 	const isMobile = useIsMobile();
+	const { show } = useSnackbar();
+
+	// The date that went to the server, so the message matches where the meal now shows.
+	const handleSuccess = (saved: MealInput) => {
+		close();
+		show({
+			message: `Added to ${formatDate(saved.date, 'shortWeekdayMonthDay')}`,
+		});
+	};
 
 	return (
 		<ModalShell
 			opened={data !== null}
 			onClose={close}
-			size={1180}
+			{...mealFormModalSize}
 			fullScreen={isMobile}
 			radius={isMobile ? 0 : undefined}
-			classNames={{ content: classes.content }}
+			// Keeps the page's scroll bar, so the calendar behind doesn't shift sideways when the modal opens.
+			removeScrollProps={{ removeScrollBar: false }}
 		>
 			{data !== null && (
 				<AddMealModalContent
 					initialDate={data.initialDate}
 					plannerId={plannerId}
-					close={close}
+					onSuccess={handleSuccess}
+					onCancel={close}
 				/>
 			)}
 		</ModalShell>

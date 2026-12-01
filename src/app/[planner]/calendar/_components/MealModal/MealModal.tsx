@@ -1,24 +1,25 @@
 'use client';
 
-import { useMemo, useRef } from 'react';
+import { useMemo, useState } from 'react';
 
+import { mealFormModalSize } from '#calendar/_components/MealForm/mealFormModalSize';
 import { ModalShell } from '@/_components';
+import { useEditMode, useSnackbar } from '@/_hooks';
 import { byId } from '@/_utils/byId';
 
-import classes from './MealModal.module.css';
-
-import {
-	type MealFocusTarget,
-	useCalendarGridFocus,
-} from '../../_hooks/useCalendarGridFocus';
 import { useCalendarMeals } from '../../_hooks/useCalendarMeals';
 import type { CalendarModalFrameProps } from '../CalendarModal/types';
+import { MealEditForm } from './_components/MealEditForm/MealEditForm';
 import { MealReadView } from './_components/MealReadView/MealReadView';
+import type { NoteDraft } from './_components/MealReadView/types';
+import { useMealCloseFocus } from './_hooks/useMealCloseFocus/useMealCloseFocus';
+
+const readViewSize = { size: 680 };
 
 /**
  * Opens with a meal's id and reads the meal from the calendar's meals, so
  * after a save it shows the meal as it is now. Once it has closed, focus goes
- * to the meal on the calendar, wherever it is now.
+ * to the meal on the calendar, wherever a save has moved it.
  */
 export function MealModal({
 	data,
@@ -26,7 +27,6 @@ export function MealModal({
 	plannerId,
 }: CalendarModalFrameProps<'meal'>) {
 	const meals = useCalendarMeals();
-	const { focusMeal } = useCalendarGridFocus();
 	const mealId = data?.mealId ?? null;
 
 	const meal = useMemo(
@@ -34,21 +34,32 @@ export function MealModal({
 		[meals, mealId],
 	);
 
-	// Where focus goes once the modal closes: the meal where it is now, falling back on its date when this open began.
-	const focusTarget = useRef<MealFocusTarget | null>(null);
-	focusTarget.current = meal && {
-		mealId: meal.id,
-		date: meal.date,
-		fallbackDate:
-			focusTarget.current?.mealId === meal.id
-				? focusTarget.current.fallbackDate
-				: meal.date,
-	};
-	const closing = useRef<MealFocusTarget | null>(null);
+	const { handleClose, onExitTransitionEnd } = useMealCloseFocus(meal, close);
+	const [editing, { enterEditing, exitEditing }] = useEditMode();
+	const { show } = useSnackbar();
+	const [noteDraft, setNoteDraft] = useState<NoteDraft | null>(null);
+	const [backFromEditing, setBackFromEditing] = useState(false);
 
-	const handleClose = () => {
-		closing.current = focusTarget.current;
-		close();
+	const startEditing = (draft: NoteDraft | null) => {
+		setNoteDraft(draft);
+		enterEditing();
+	};
+
+	const stopEditing = () => {
+		exitEditing();
+		setBackFromEditing(true);
+	};
+
+	const handleSaved = () => {
+		stopEditing();
+		show({ message: 'Changes saved.' });
+	};
+
+	// Once the box has faded out, so the next meal opened shows its read view without the box changing as this one closes.
+	const handleExitTransitionEnd = () => {
+		exitEditing();
+		setBackFromEditing(false);
+		onExitTransitionEnd();
 	};
 
 	return (
@@ -57,22 +68,30 @@ export function MealModal({
 			onClose={handleClose}
 			// The card that opened the modal may have moved, so focus goes to the meal through the grid instead.
 			returnFocus={false}
-			// Mantine's focus trap holds focus until the box has closed.
-			onExitTransitionEnd={() => {
-				if (closing.current) {
-					focusMeal(closing.current);
-				}
-				closing.current = null;
-			}}
+			onExitTransitionEnd={handleExitTransitionEnd}
 			centered
-			size={680}
+			{...(editing ? mealFormModalSize : readViewSize)}
 			// Keeps the page's scroll bar, so the calendar behind doesn't shift sideways when the modal opens.
 			removeScrollProps={{ removeScrollBar: false }}
-			classNames={{ header: classes.header }}
 		>
-			{meal && (
-				<MealReadView meal={meal} plannerId={plannerId} onClose={handleClose} />
-			)}
+			{meal &&
+				(editing ? (
+					<MealEditForm
+						meal={meal}
+						plannerId={plannerId}
+						noteDraft={noteDraft}
+						onSuccess={handleSaved}
+						onCancel={stopEditing}
+					/>
+				) : (
+					<MealReadView
+						meal={meal}
+						plannerId={plannerId}
+						onClose={handleClose}
+						onEdit={startEditing}
+						focusEdit={backFromEditing}
+					/>
+				))}
 		</ModalShell>
 	);
 }

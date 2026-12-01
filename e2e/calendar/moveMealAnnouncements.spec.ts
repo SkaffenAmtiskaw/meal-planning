@@ -83,7 +83,8 @@ test('a screen reader hears the move confirmed from inside the modal, and Undo c
 		modal.getByRole('status').getByText(`Moved to ${shortDateLabel(nextDay)}`),
 	).toBeVisible();
 
-	// Past Duplicate…, the footer's next button, to the bar.
+	// Past Duplicate… and Edit meal, the footer's next buttons, to the bar.
+	await page.keyboard.press('Tab');
 	await page.keyboard.press('Tab');
 	await page.keyboard.press('Tab');
 	await expect(modal.getByRole('button', { name: 'Undo' })).toBeFocused();

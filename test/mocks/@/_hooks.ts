@@ -119,16 +119,37 @@ export const useAsyncButton = vi.fn(() => {
 });
 
 /**
- * No layer holds a close by default. A test of a frame with a held close sets:
+ * No layer holds or takes over a close by default, so the frame's close is its own. A test of a frame with a
+ * held close sets:
  *   vi.mocked(useModalLayers).mockReturnValue({
- *     rootProps: { closeOnEscape: false, closeOnClickOutside: true },
+ *     rootProps: { closeOnEscape: false, closeOnClickOutside: true, onClose },
  *     register: vi.fn(),
  *   });
  */
-export const useModalLayers = vi.fn(() => ({
-	rootProps: { closeOnEscape: true, closeOnClickOutside: true },
+export const useModalLayers = vi.fn((onClose: () => void) => ({
+	rootProps: { closeOnEscape: true, closeOnClickOutside: true, onClose },
 	register: vi.fn(() => vi.fn()),
 }));
+
+/**
+ * Leaves at once by default, as with nothing to lose. A test asks first by returning its own value:
+ *   vi.mocked(useDiscardConfirm).mockReturnValue({ requestLeave, confirmProps })
+ */
+export const useDiscardConfirm = vi.fn(
+	(_changed: boolean, onLeave: () => void) => ({
+		requestLeave: onLeave,
+		confirmProps: { opened: false, onConfirm: onLeave, onClose: vi.fn() },
+	}),
+);
+
+/**
+ * A test checks what a layer reports with: expect(useCloseLayer).toHaveBeenLastCalledWith(true, expect.any(Function)),
+ * and closes the frame by calling the `onClose` it was given:
+ *   act(() => vi.mocked(useCloseLayer).mock.lastCall?.[1]());
+ */
+export const useCloseLayer = vi.fn(
+	(_open: boolean, _onClose: () => void) => {},
+);
 
 /**
  * A test checks what a layer reports with: expect(useEscapeLayer).toHaveBeenLastCalledWith(true),

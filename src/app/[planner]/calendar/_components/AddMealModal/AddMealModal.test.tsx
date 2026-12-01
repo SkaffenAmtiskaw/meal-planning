@@ -1,10 +1,10 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ReactNode } from 'react';
 
 import { ModalShell } from '@/_components';
-import { useIsMobile } from '@/_hooks';
+import { useIsMobile, useSnackbar } from '@/_hooks';
 
 import { AddMealModal } from './AddMealModal';
 
@@ -19,6 +19,7 @@ vi.mock('./_components/AddMealModalContent/AddMealModalContent', () => ({
 }));
 
 const shellProps = () => vi.mocked(ModalShell).mock.lastCall?.[0];
+const contentProps = () => vi.mocked(AddMealModalContent).mock.lastCall?.[0];
 const content = () => screen.queryByTestId('add-meal-content');
 
 const props = { data: {}, close: vi.fn(), plannerId: 'planner-1' };
@@ -39,10 +40,10 @@ describe('AddMealModal', () => {
 		render(<AddMealModal {...props} data={{ initialDate: '2026-11-27' }} />);
 
 		expect(shellProps()?.opened).toBe(true);
-		expect(vi.mocked(AddMealModalContent)).toHaveBeenLastCalledWith(
-			{ initialDate: '2026-11-27', plannerId: 'planner-1', close: props.close },
-			undefined,
-		);
+		expect(contentProps()).toMatchObject({
+			initialDate: '2026-11-27',
+			plannerId: 'planner-1',
+		});
 	});
 
 	it('takes its content away on close, so the next open starts afresh', () => {
@@ -54,6 +55,34 @@ describe('AddMealModal', () => {
 
 		rerender(<AddMealModal {...props} data={{ initialDate: '2026-11-29' }} />);
 		expect(content()).not.toBe(first);
+	});
+
+	it('closes after a save, and confirms it with the date the meal was saved on', () => {
+		const show = vi.fn();
+		vi.mocked(useSnackbar).mockReturnValue({ show });
+		render(<AddMealModal {...props} />);
+
+		act(() =>
+			contentProps()?.onSuccess({
+				date: '2026-11-27',
+				mealName: 'Taco Night',
+				dishes: [],
+			}),
+		);
+
+		expect(props.close).toHaveBeenCalledTimes(1);
+		expect(show).toHaveBeenCalledWith({ message: 'Added to Fri, Nov 27' });
+	});
+
+	it('closes on Cancel with no confirmation', () => {
+		const show = vi.fn();
+		vi.mocked(useSnackbar).mockReturnValue({ show });
+		render(<AddMealModal {...props} />);
+
+		act(() => contentProps()?.onCancel());
+
+		expect(props.close).toHaveBeenCalledTimes(1);
+		expect(show).not.toHaveBeenCalled();
 	});
 
 	it.each([

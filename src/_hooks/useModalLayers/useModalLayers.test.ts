@@ -21,6 +21,8 @@ const dispatch = (event: Event) =>
 const pressKey = (key: string) =>
 	dispatch(new KeyboardEvent('keydown', { key }));
 
+const frameClose = vi.fn();
+
 describe('useModalLayers', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
@@ -38,17 +40,47 @@ describe('useModalLayers', () => {
 		return () => act(() => release());
 	};
 
-	it('leaves both closes on while no layer holds one', () => {
-		const { result } = renderHook(() => useModalLayers());
+	it('leaves both closes on, and the close the frame’s own, while no layer holds or takes one', () => {
+		const { result } = renderHook(() => useModalLayers(frameClose));
 
 		expect(result.current.rootProps).toEqual({
 			closeOnEscape: true,
 			closeOnClickOutside: true,
+			onClose: frameClose,
 		});
 	});
 
+	it('hands the frame’s close to the newest close layer, and back once it releases', () => {
+		const { result } = renderHook(() => useModalLayers(frameClose));
+		const older = vi.fn();
+		const newer = vi.fn();
+		open(result, { hold: 'close', onClose: older });
+		const closeNewer = open(result, { hold: 'close', onClose: newer });
+
+		result.current.rootProps.onClose();
+		expect(newer).toHaveBeenCalledOnce();
+		expect(older).not.toHaveBeenCalled();
+		expect(frameClose).not.toHaveBeenCalled();
+
+		closeNewer();
+		result.current.rootProps.onClose();
+		expect(older).toHaveBeenCalledOnce();
+	});
+
+	it('leaves Esc and a click outside on for a close layer, which only takes the close over', () => {
+		const { result } = renderHook(() => useModalLayers(frameClose));
+		const onClose = vi.fn();
+		open(result, { hold: 'close', onClose });
+
+		pressKey('Escape');
+
+		expect(result.current.rootProps.closeOnEscape).toBe(true);
+		expect(result.current.rootProps.closeOnClickOutside).toBe(true);
+		expect(onClose).not.toHaveBeenCalled();
+	});
+
 	it('holds off a close until every layer holding it releases', () => {
-		const { result } = renderHook(() => useModalLayers());
+		const { result } = renderHook(() => useModalLayers(frameClose));
 
 		const closeFirst = open(result, { hold: 'escape' });
 		const closeSecond = open(result, { hold: 'escape' });
@@ -62,11 +94,11 @@ describe('useModalLayers', () => {
 	});
 
 	it('holds off only the close a layer holds', () => {
-		const { result } = renderHook(() => useModalLayers());
+		const { result } = renderHook(() => useModalLayers(frameClose));
 
 		open(result, { hold: 'outsideClick' });
 
-		expect(result.current.rootProps).toEqual({
+		expect(result.current.rootProps).toMatchObject({
 			closeOnEscape: true,
 			closeOnClickOutside: false,
 		});
@@ -74,7 +106,7 @@ describe('useModalLayers', () => {
 
 	// Mantine's popover closes when the button goes down, before the click reaches the modal's backdrop.
 	it('keeps the frame’s outside-click close off until the click that closed a layer lands', () => {
-		const { result } = renderHook(() => useModalLayers());
+		const { result } = renderHook(() => useModalLayers(frameClose));
 		const closePicker = open(result, { hold: 'outsideClick' });
 
 		dispatch(new Event('pointerdown'));
@@ -87,7 +119,7 @@ describe('useModalLayers', () => {
 	});
 
 	it('lets the frame’s outside-click close back on at the next press, when the press that closed a layer never became a click', () => {
-		const { result } = renderHook(() => useModalLayers());
+		const { result } = renderHook(() => useModalLayers(frameClose));
 		const closePicker = open(result, { hold: 'outsideClick' });
 		dispatch(new Event('pointerdown'));
 		closePicker();
@@ -99,7 +131,7 @@ describe('useModalLayers', () => {
 	});
 
 	it('lets the frame’s outside-click close back on at once when a layer closes with no press, such as on Esc', () => {
-		const { result } = renderHook(() => useModalLayers());
+		const { result } = renderHook(() => useModalLayers(frameClose));
 		const closePicker = open(result, { hold: 'outsideClick' });
 
 		closePicker();
@@ -108,7 +140,7 @@ describe('useModalLayers', () => {
 	});
 
 	it('runs only the newest Esc layer’s handler on Esc', () => {
-		const { result } = renderHook(() => useModalLayers());
+		const { result } = renderHook(() => useModalLayers(frameClose));
 		const older = vi.fn();
 		const newer = vi.fn();
 		open(result, { hold: 'escape', onEscape: older });
@@ -121,7 +153,7 @@ describe('useModalLayers', () => {
 	});
 
 	it('skips layers that hold only an outside click', () => {
-		const { result } = renderHook(() => useModalLayers());
+		const { result } = renderHook(() => useModalLayers(frameClose));
 		const onEscape = vi.fn();
 		open(result, { hold: 'escape', onEscape });
 		open(result, { hold: 'outsideClick' });
@@ -132,7 +164,7 @@ describe('useModalLayers', () => {
 	});
 
 	it('closes a picker over a note box, then the note box, then lets the frame close', () => {
-		const { result } = renderHook(() => useModalLayers());
+		const { result } = renderHook(() => useModalLayers(frameClose));
 		const cancelNote = vi.fn();
 		const closePicker = vi.fn();
 		const closeNoteLayers = [
@@ -160,7 +192,7 @@ describe('useModalLayers', () => {
 	});
 
 	it('holds off the frame’s Esc for a layer with no handler, and runs nothing on Esc', () => {
-		const { result } = renderHook(() => useModalLayers());
+		const { result } = renderHook(() => useModalLayers(frameClose));
 		const older = vi.fn();
 		open(result, { hold: 'escape', onEscape: older });
 		open(result, { hold: 'escape' });
@@ -172,7 +204,7 @@ describe('useModalLayers', () => {
 	});
 
 	it('ignores other keys', () => {
-		const { result } = renderHook(() => useModalLayers());
+		const { result } = renderHook(() => useModalLayers(frameClose));
 		const onEscape = vi.fn();
 		open(result, { hold: 'escape', onEscape });
 
