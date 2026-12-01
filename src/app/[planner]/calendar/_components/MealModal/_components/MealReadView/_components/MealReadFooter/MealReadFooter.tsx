@@ -15,11 +15,11 @@ type Props = {
 };
 
 /**
- * The meal modal's footer, holding the meal's quick actions. Every action sits
+ * The read view's footer, holding the meal's quick actions. Every action sits
  * inside the one write-access check, so read-only members see no footer, and
  * an action added later can't reach them by mistake.
  */
-export function MealModalFooter({ meal, plannerId }: Props): ReactElement {
+export function MealReadFooter({ meal, plannerId }: Props): ReactElement {
 	const canWrite = useCanWrite();
 
 	return (

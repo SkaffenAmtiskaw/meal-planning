@@ -5,8 +5,9 @@ import { Modal } from '@mantine/core';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 
 import { MealModalDishList } from './_components/MealModalDishList/MealModalDishList';
-import { MealModalFooter } from './_components/MealModalFooter/MealModalFooter';
 import { MealModalHeader } from './_components/MealModalHeader/MealModalHeader';
+import { MealReadFooter } from './_components/MealReadFooter/MealReadFooter';
+import { useOpenNote } from './_hooks/useOpenNote/useOpenNote';
 
 type Props = {
 	meal: CalendarMeal;
@@ -14,15 +15,21 @@ type Props = {
 	onClose: () => void;
 };
 
-// The header belongs to the view, not the frame, so a view swapped into the same modal brings its own header.
+/**
+ * The header belongs to the view, not the frame, so a view swapped into the
+ * same modal brings its own header. The open note is held here rather than in
+ * the dish list, so the text typed into it can be handed on.
+ */
 export const MealReadView = ({ meal, plannerId, onClose }: Props) => {
+	const note = useOpenNote(meal.dishes);
+
 	return (
 		<>
 			<MealModalHeader meal={meal} onClose={onClose} />
 			<Modal.Body px="lg" pt="lg" pb="md">
-				<MealModalDishList meal={meal} plannerId={plannerId} />
+				<MealModalDishList meal={meal} plannerId={plannerId} note={note} />
 			</Modal.Body>
-			<MealModalFooter meal={meal} plannerId={plannerId} />
+			<MealReadFooter meal={meal} plannerId={plannerId} />
 		</>
 	);
 };

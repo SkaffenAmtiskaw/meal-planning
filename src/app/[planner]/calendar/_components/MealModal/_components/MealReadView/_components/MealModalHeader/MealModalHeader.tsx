@@ -34,6 +34,7 @@ export function MealModalHeader({ meal, onClose }: Props) {
 				)
 			}
 			onClose={onClose}
+			className={classes.header}
 		/>
 	);
 }

@@ -3,7 +3,6 @@
 import { useEffect, useRef } from 'react';
 
 import { Button, Group, Stack, Textarea } from '@mantine/core';
-import { useForm } from '@mantine/form';
 
 import { useAsyncStatus, useEscapeLayer, useOutsideClickLayer } from '@/_hooks';
 import type { ActionResult } from '@/_utils/actionResult';
@@ -11,27 +10,26 @@ import type { ActionResult } from '@/_utils/actionResult';
 type Props = {
 	// Names the box for screen readers, such as "Note for Refried Beans".
 	label: string;
-	note: string | undefined;
+	value: string;
+	onChange: (value: string) => void;
 	save: (note: string) => Promise<ActionResult>;
 	onCancel: () => void;
 	onSaved: () => void;
 };
 
 /**
- * Edits one note in place. It closes only through its callbacks, and a failed
- * save leaves it open with the typed text and the reason under the box.
+ * Edits one note in place. Its text is held by the caller, so the typed text
+ * outlives the box. It closes only through its callbacks, and a failed save
+ * leaves it open with the typed text and the reason under the box.
  */
 export const DishNoteEditor = ({
 	label,
-	note,
+	value,
+	onChange,
 	save,
 	onCancel,
 	onSaved,
 }: Props) => {
-	const form = useForm({
-		mode: 'uncontrolled',
-		initialValues: { note: note ?? '' },
-	});
 	const { status, error, run } = useAsyncStatus();
 	const saving = status === 'loading';
 
@@ -53,14 +51,15 @@ export const DishNoteEditor = ({
 
 	return (
 		<form
-			onSubmit={form.onSubmit((values) =>
-				run(() => save(values.note), onSaved),
-			)}
+			onSubmit={(event) => {
+				event.preventDefault();
+				run(() => save(value), onSaved);
+			}}
 		>
 			<Stack gap="xs">
 				<Textarea
-					key={form.key('note')}
-					{...form.getInputProps('note')}
+					value={value}
+					onChange={(event) => onChange(event.currentTarget.value)}
 					ref={boxRef}
 					aria-label={label}
 					autosize

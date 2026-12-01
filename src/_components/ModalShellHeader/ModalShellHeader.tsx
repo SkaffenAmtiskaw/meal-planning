@@ -10,11 +10,18 @@ type Props = {
 	below?: ReactNode;
 	// Close calls this rather than closing the box itself, so the caller can ask first, such as about unsaved changes.
 	onClose: () => void;
+	className?: string;
 };
 
-export function ModalShellHeader({ title, above, below, onClose }: Props) {
+export function ModalShellHeader({
+	title,
+	above,
+	below,
+	onClose,
+	className,
+}: Props) {
 	return (
-		<Modal.Header>
+		<Modal.Header className={className}>
 			<Stack gap={0}>
 				{above}
 				<Modal.Title fw={700} fz="xl">

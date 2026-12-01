@@ -5,7 +5,7 @@ import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { it } from '#test';
 import { useCanWrite } from '@/app/[planner]/_components';
 
-import { MealModalFooter } from './MealModalFooter';
+import { MealReadFooter } from './MealReadFooter';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock(
@@ -19,14 +19,14 @@ vi.mock('./_components/DuplicateMealButton/DuplicateMealButton', () => ({
 	DuplicateMealButton: vi.fn(() => <button type="button">Duplicate…</button>),
 }));
 
-describe('MealModalFooter', () => {
+describe('MealReadFooter', () => {
 	it.byAccessLevels(
 		'offers Move to… and Duplicate… to members who can change the planner',
 		({ accessLevel, expect }) => {
 			vi.mocked(useCanWrite).mockReturnValue(accessLevel !== 'read');
 
 			render(
-				<MealModalFooter
+				<MealReadFooter
 					meal={makeCalendarMeal({ date: '2026-11-29' })}
 					plannerId="planner-1"
 				/>,

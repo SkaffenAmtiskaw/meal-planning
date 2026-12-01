@@ -12,8 +12,11 @@ vi.mock('./_components/MealModalHeader/MealModalHeader', () => ({
 vi.mock('./_components/MealModalDishList/MealModalDishList', () => ({
 	MealModalDishList: vi.fn(() => null),
 }));
-vi.mock('./_components/MealModalFooter/MealModalFooter', () => ({
-	MealModalFooter: vi.fn(() => null),
+vi.mock('./_components/MealReadFooter/MealReadFooter', () => ({
+	MealReadFooter: vi.fn(() => null),
+}));
+vi.mock('./_hooks/useOpenNote/useOpenNote', () => ({
+	useOpenNote: vi.fn(),
 }));
 
 describe('MealReadView', () => {
