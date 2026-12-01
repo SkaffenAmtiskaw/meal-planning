@@ -1,8 +1,6 @@
 'use client';
 
-import { useContext, useEffect, useRef } from 'react';
-
-import { ModalLayersContext } from './ModalLayersContext';
+import { useLayerHold } from './useLayerHold';
 
 /**
  * For content inside a modal frame that decides what closing means, such as a
@@ -12,15 +10,5 @@ import { ModalLayersContext } from './ModalLayersContext';
  * over, so it does nothing.
  */
 export function useCloseLayer(open: boolean, onClose: () => void): void {
-	const register = useContext(ModalLayersContext);
-	// Read when the close comes, so a new handler each render keeps the layer's place in the order.
-	const onCloseRef = useRef(onClose);
-	onCloseRef.current = onClose;
-
-	useEffect(() => {
-		if (!open || !register) {
-			return;
-		}
-		return register({ hold: 'close', onClose: () => onCloseRef.current() });
-	}, [open, register]);
+	useLayerHold(open, 'close', onClose);
 }

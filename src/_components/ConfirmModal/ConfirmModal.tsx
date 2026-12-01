@@ -2,7 +2,7 @@
 
 import { Button, Group, Modal, Text } from '@mantine/core';
 
-import { FormFeedbackAlert } from '@/_components';
+import { FormFeedbackAlert, modalTransition } from '@/_components';
 import { useEscapeLayer } from '@/_hooks';
 
 type Props = {
@@ -45,6 +45,8 @@ export const ConfirmModal = ({
 				</Text>
 			}
 			closeOnEscape={false}
+			// Its own Modal rather than ModalShell, because the shell's Esc would close it on the same key press that opens it.
+			transitionProps={modalTransition}
 			// With no ×, focus starts on the cancel button, the choice that loses nothing.
 			withCloseButton={false}
 			centered

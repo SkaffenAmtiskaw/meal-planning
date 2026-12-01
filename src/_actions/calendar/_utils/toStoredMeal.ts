@@ -2,9 +2,10 @@ import 'server-only';
 
 import { z } from 'zod';
 
-import type { MealInput } from '@/_actions/calendar/types';
 import type { DishInterface, MealInterface } from '@/_models/calendar';
 import { newId } from '@/_models/database/newId';
+
+import type { MealInput } from '../types';
 
 type DishInput = MealInput['dishes'][number];
 
@@ -35,7 +36,7 @@ export const toStoredMeal = (
 		return {
 			_id: dish._id && keptIds.has(dish._id) ? dish._id : newId(),
 			name: dish.name,
-			...(source ? { source } : {}),
+			...(source && { source }),
 			...(dish.note !== undefined && { note: dish.note }),
 		};
 	});
@@ -43,7 +44,7 @@ export const toStoredMeal = (
 	return {
 		_id: existing?._id ?? newId(),
 		name: mealName,
-		...(description ? { description } : {}),
+		...(description && { description }),
 		dishes: storedDishes,
 	};
 };

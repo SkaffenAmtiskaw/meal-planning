@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { plannerCache } from '@/_actions/_utils/caches';
 import { invalidate } from '@/_actions/_utils/invalidate';
 import { checkAuth } from '@/_actions/auth/checkAuth';
-import { planners } from '@/_models/database/planners';
 
 import { updateMeal } from './updateMeal';
 
@@ -12,6 +11,7 @@ import { findMeal } from './_utils/findMeal';
 import { markSavedItemsUsed } from './_utils/markSavedItemsUsed';
 import { toStoredMeal } from './_utils/toStoredMeal';
 import { writeMealMove } from './_utils/writeMealMove';
+import { writeMealReplace } from './_utils/writeMealReplace';
 
 vi.mock(
 	'@/_actions/_utils/invalidate',
@@ -21,10 +21,6 @@ vi.mock(
 	'@/_actions/auth/checkAuth',
 	async () => await import('#mocks/@/_actions/auth/checkAuth'),
 );
-vi.mock(
-	'@/_models/database/planners',
-	async () => await import('#mocks/@/_models/database/planners'),
-);
 vi.mock('./_utils/ensureDay', () => ({ ensureDay: vi.fn() }));
 vi.mock('./_utils/findMeal', () => ({ findMeal: vi.fn() }));
 vi.mock('./_utils/markSavedItemsUsed', () => ({
@@ -32,6 +28,7 @@ vi.mock('./_utils/markSavedItemsUsed', () => ({
 }));
 vi.mock('./_utils/toStoredMeal', () => ({ toStoredMeal: vi.fn() }));
 vi.mock('./_utils/writeMealMove', () => ({ writeMealMove: vi.fn() }));
+vi.mock('./_utils/writeMealReplace', () => ({ writeMealReplace: vi.fn() }));
 
 const plannerId = '507f1f77bcf86cd799439011';
 const mealId = '507f1f77bcf86cd799439012';
@@ -66,6 +63,7 @@ describe('updateMeal', () => {
 		vi.mocked(toStoredMeal).mockReturnValue(saved);
 		vi.mocked(ensureDay).mockResolvedValue(true);
 		vi.mocked(writeMealMove).mockResolvedValue(true);
+		vi.mocked(writeMealReplace).mockResolvedValue(true);
 	});
 
 	it("checks write access to the meal's planner", async () => {
@@ -89,33 +87,22 @@ describe('updateMeal', () => {
 
 		const result = await save();
 
-		expect(planners.updateOne).not.toHaveBeenCalled();
+		expect(writeMealReplace).not.toHaveBeenCalled();
 		expect(writeMealMove).not.toHaveBeenCalled();
 		expect(markSavedItemsUsed).not.toHaveBeenCalled();
 		expect(result).toEqual({ ok: false, error: 'Meal not found' });
 	});
 
 	describe('on the same day', () => {
-		it('replaces the meal in place, only if it is still as read', async () => {
+		it('writes the saved meal over the meal as read', async () => {
 			await save();
 
-			expect(planners.updateOne).toHaveBeenCalledWith(
-				{
-					_id: plannerId,
-					calendar: { $elemMatch: { date: '2026-11-24', meals: dinner } },
-				},
-				{ $set: { 'calendar.$[day].meals.$[meal]': saved } },
-				{
-					arrayFilters: [{ 'day.date': '2026-11-24' }, { 'meal._id': mealId }],
-				},
-			);
+			expect(writeMealReplace).toHaveBeenCalledWith(plannerId, found, saved);
 			expect(writeMealMove).not.toHaveBeenCalled();
 		});
 
 		it('returns Meal not found and marks nothing when the meal changed after it was read', async () => {
-			vi.mocked(planners.updateOne).mockResolvedValueOnce({
-				matchedCount: 0,
-			} as never);
+			vi.mocked(writeMealReplace).mockResolvedValueOnce(false);
 
 			const result = await save();
 
@@ -138,7 +125,7 @@ describe('updateMeal', () => {
 			expect(vi.mocked(ensureDay).mock.invocationCallOrder[0]).toBeLessThan(
 				vi.mocked(writeMealMove).mock.invocationCallOrder[0],
 			);
-			expect(planners.updateOne).not.toHaveBeenCalled();
+			expect(writeMealReplace).not.toHaveBeenCalled();
 		});
 
 		it('returns Planner not found and writes nothing when the day cannot be made', async () => {

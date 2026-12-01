@@ -10,7 +10,6 @@ import {
 import { useMealFormSubmit } from '#calendar/_components/_hooks/useMealFormSubmit';
 import { MealDate } from '#calendar/_components/MealDate/MealDate';
 import { MealForm } from '#calendar/_components/MealForm';
-import mealFormClasses from '#calendar/_components/MealForm/MealForm.module.css';
 import { addMeal } from '@/_actions/calendar';
 import type { MealInput } from '@/_actions/calendar/types';
 import { ModalShellHeader } from '@/_components';
@@ -66,7 +65,7 @@ export function AddMealModalContent({
 					onClose={onCancel}
 				/>
 			)}
-			<Modal.Body className={mealFormClasses.mealFormBody} p={0}>
+			<Modal.Body p={0}>
 				<MealForm
 					submit={submit}
 					footer={

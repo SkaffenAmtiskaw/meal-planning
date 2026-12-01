@@ -4,6 +4,7 @@ import { Modal } from '@mantine/core';
 
 import {
 	hasMealChanges,
+	hasRequiredFields,
 	MealFormProvider,
 	mealToFormValues,
 	useMealForm,
@@ -12,12 +13,11 @@ import { useMealFormSubmit } from '#calendar/_components/_hooks/useMealFormSubmi
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { MealDate } from '#calendar/_components/MealDate/MealDate';
 import { MealForm } from '#calendar/_components/MealForm';
-import mealFormClasses from '#calendar/_components/MealForm/MealForm.module.css';
 import { updateMeal } from '@/_actions/calendar';
 import { ConfirmModal, ModalShellHeader } from '@/_components';
 import { useCloseLayer, useDiscardConfirm } from '@/_hooks';
 
-import type { NoteDraft } from '../MealReadView/_hooks/useOpenNote/types';
+import type { NoteDraft } from '../MealReadView/types';
 import { MealEditFooter } from './_components/MealEditFooter/MealEditFooter';
 import { withNoteDraft } from './_utils/withNoteDraft';
 
@@ -49,6 +49,7 @@ export function MealEditForm({
 		onSuccess,
 	);
 	const changed = hasMealChanges(form.values, meal);
+	const canSave = changed && hasRequiredFields(form.values);
 	const { requestLeave, confirmProps } = useDiscardConfirm(changed, onCancel);
 	useCloseLayer(true, requestLeave);
 
@@ -59,12 +60,13 @@ export function MealEditForm({
 				below={<MealDate date={form.values.date} />}
 				onClose={requestLeave}
 			/>
-			<Modal.Body className={mealFormClasses.mealFormBody} p={0}>
+			<Modal.Body p={0}>
 				<MealForm
 					submit={submit}
 					footer={
 						<MealEditFooter
 							changed={changed}
+							canSave={canSave}
 							saving={submit.status === 'loading'}
 							onCancel={requestLeave}
 						/>

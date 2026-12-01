@@ -4,10 +4,11 @@ import { Modal } from '@mantine/core';
 
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 
+import type { NoteDraft } from './types';
+
 import { MealModalDishList } from './_components/MealModalDishList/MealModalDishList';
 import { MealModalHeader } from './_components/MealModalHeader/MealModalHeader';
 import { MealReadFooter } from './_components/MealReadFooter/MealReadFooter';
-import type { NoteDraft } from './_hooks/useOpenNote/types';
 import { useOpenNote } from './_hooks/useOpenNote/useOpenNote';
 
 type Props = {

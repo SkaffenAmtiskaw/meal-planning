@@ -21,6 +21,7 @@ vi.mock('@/_components', () => ({
 		status === 'error' ? (
 			<div data-testid="form-feedback-alert">{errorMessage}</div>
 		) : null,
+	modalTransition: { transition: 'fade', duration: 200 },
 }));
 
 const defaultProps = {
@@ -133,6 +134,14 @@ describe('ConfirmModal', () => {
 	test('opens in the middle of the screen', () => {
 		render(<ConfirmModal {...defaultProps} />);
 		expect(vi.mocked(Modal).mock.lastCall?.[0].centered).toBe(true);
+	});
+
+	test('opens and closes with the same fade as every modal', () => {
+		render(<ConfirmModal {...defaultProps} />);
+		expect(vi.mocked(Modal).mock.lastCall?.[0].transitionProps).toEqual({
+			transition: 'fade',
+			duration: 200,
+		});
 	});
 
 	test('has no × button, so focus starts on cancel', () => {

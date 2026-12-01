@@ -10,8 +10,8 @@ import { byId } from '@/_utils/byId';
 import { useCalendarMeals } from '../../_hooks/useCalendarMeals';
 import type { CalendarModalFrameProps } from '../CalendarModal/types';
 import { MealEditForm } from './_components/MealEditForm/MealEditForm';
-import type { NoteDraft } from './_components/MealReadView/_hooks/useOpenNote/types';
 import { MealReadView } from './_components/MealReadView/MealReadView';
+import type { NoteDraft } from './_components/MealReadView/types';
 import { useMealCloseFocus } from './_hooks/useMealCloseFocus/useMealCloseFocus';
 
 const readViewSize = { size: 680 };
@@ -19,8 +19,7 @@ const readViewSize = { size: 680 };
 /**
  * Opens with a meal's id and reads the meal from the calendar's meals, so
  * after a save it shows the meal as it is now. Once it has closed, focus goes
- * to the meal on the calendar, wherever it is now. It shows the meal or, while
- * editing, the meal form at the form's size.
+ * to the meal on the calendar, wherever a save has moved it.
  */
 export function MealModal({
 	data,

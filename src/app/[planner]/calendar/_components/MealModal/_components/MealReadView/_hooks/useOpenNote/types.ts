@@ -1,4 +1,4 @@
-export type NoteDraft = { dishId: string; text: string };
+import type { NoteDraft } from '../../types';
 
 export type OpenNote = {
 	draft: NoteDraft | null;

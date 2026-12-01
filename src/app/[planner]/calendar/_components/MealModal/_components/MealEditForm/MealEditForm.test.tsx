@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 
 import {
 	hasMealChanges,
+	hasRequiredFields,
 	MealFormProvider,
 	mealToFormValues,
 	useMealForm,
@@ -31,9 +32,13 @@ vi.mock(
 			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealForm'
 		),
 );
-vi.mock('#calendar/_components/_hooks/useMealFormSubmit', () => ({
-	useMealFormSubmit: vi.fn(),
-}));
+vi.mock(
+	'#calendar/_components/_hooks/useMealFormSubmit',
+	async () =>
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealFormSubmit'
+		),
+);
 vi.mock(
 	'@/_actions/calendar',
 	async () => await import('#mocks/@/_actions/calendar'),
@@ -51,18 +56,9 @@ vi.mock('./_utils/withNoteDraft', () => ({
 	withNoteDraft: vi.fn(() => makeMealValues()),
 }));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
-vi.mock('@/_components', () => ({
+vi.mock('@/_components', async () => ({
+	...(await import('#mocks/@/_components/ModalShellHeader')),
 	ConfirmModal: vi.fn(() => null),
-	ModalShellHeader: vi.fn(
-		({ below, onClose }: { below?: ReactNode; onClose: () => void }) => (
-			<div>
-				{below}
-				<button type="button" onClick={onClose}>
-					Close
-				</button>
-			</div>
-		),
-	),
 }));
 
 const meal = makeCalendarMeal({ date: '2026-11-24' });
@@ -152,6 +148,27 @@ describe('MealEditForm', () => {
 		expect(hasMealChanges).toHaveBeenCalledWith(form.values, meal);
 		expect(useDiscardConfirm).toHaveBeenCalledWith(changed, props.onCancel);
 		expect(vi.mocked(MealEditFooter).mock.lastCall?.[0].changed).toBe(changed);
+	});
+
+	it.each([
+		{ changed: true, required: true, canSave: true },
+		{ changed: true, required: false, canSave: false },
+		{ changed: false, required: true, canSave: false },
+	])('lets Save changes save only with a change and the required fields filled (changed: $changed, required filled: $required)', ({
+		changed,
+		required,
+		canSave,
+	}) => {
+		const form = useMealForm(makeMealValues());
+		vi.mocked(useMealForm).mockReturnValueOnce(form);
+		vi.mocked(hasMealChanges).mockReturnValueOnce(changed);
+		vi.mocked(hasRequiredFields).mockReturnValueOnce(required);
+		render(<MealEditForm {...props} />);
+
+		expect(vi.mocked(MealEditFooter).mock.lastCall?.[0].canSave).toBe(canSave);
+		if (changed) {
+			expect(hasRequiredFields).toHaveBeenCalledWith(form.values);
+		}
 	});
 
 	it('asks before leaving from Close, Cancel, Esc and a click outside', () => {

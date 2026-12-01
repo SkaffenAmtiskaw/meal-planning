@@ -5,12 +5,3 @@
 	display: flex;
 	flex-direction: column;
 }
-
-.mealFormBody {
-	/* Mantine's Modal.Body scrolls as a whole; the form fills it instead, so only its own parts scroll. */
-	flex: 1 1 auto;
-	min-height: 0;
-	display: flex;
-	flex-direction: column;
-	overflow: hidden;
-}

@@ -98,5 +98,3 @@ export const useMealDishes = () => {
 		deleteDish,
 	};
 };
-
-export type MealDishes = ReturnType<typeof useMealDishes>;

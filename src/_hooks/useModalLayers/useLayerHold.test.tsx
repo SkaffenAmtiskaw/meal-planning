@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 
 import { ModalLayersProvider } from './ModalLayersProvider';
 import { useLayerHold } from './useLayerHold';
-import type { HoldLayer, RegisterLayer } from './types';
+import type { CloseLayer, HoldLayer, RegisterLayer } from './types';
 
 describe('useLayerHold', () => {
 	const renderInFrame = (initialOpen: boolean, onEscape?: () => void) => {
@@ -81,6 +81,23 @@ describe('useLayerHold', () => {
 		const { register } = renderInFrame(true);
 
 		expect(() => registeredLayer(register)?.onEscape?.()).not.toThrow();
+	});
+
+	it('registers a close layer whose close runs the handler', () => {
+		const register = vi.fn<RegisterLayer>(() => () => {});
+		const onClose = vi.fn();
+		renderHook(() => useLayerHold(true, 'close', onClose), {
+			wrapper: ({ children }: { children: ReactNode }) => (
+				<ModalLayersProvider value={register}>{children}</ModalLayersProvider>
+			),
+		});
+
+		(register.mock.calls[0]?.[0] as CloseLayer).onClose();
+
+		expect(register).toHaveBeenCalledWith(
+			expect.objectContaining({ hold: 'close' }),
+		);
+		expect(onClose).toHaveBeenCalledOnce();
 	});
 
 	it('does nothing outside a frame, and says so', () => {

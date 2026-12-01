@@ -31,13 +31,13 @@ vi.mock(
 			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealForm'
 		),
 );
-vi.mock('#calendar/_components/_hooks/useMealFormSubmit', () => ({
-	useMealFormSubmit: vi.fn(() => ({
-		onSubmit: vi.fn(),
-		status: 'idle',
-		error: null,
-	})),
-}));
+vi.mock(
+	'#calendar/_components/_hooks/useMealFormSubmit',
+	async () =>
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealFormSubmit'
+		),
+);
 vi.mock('#calendar/_components/MealForm', () => ({
 	MealForm: vi.fn(({ footer }: { footer: ReactNode }) => footer),
 }));
@@ -47,18 +47,10 @@ vi.mock('#calendar/_components/MealDate/MealDate', () => ({
 vi.mock('../AddMealFooter/AddMealFooter', () => ({
 	AddMealFooter: vi.fn(() => null),
 }));
-vi.mock('@/_components', () => ({
-	ModalShellHeader: vi.fn(
-		({ below, onClose }: { below?: ReactNode; onClose: () => void }) => (
-			<div>
-				{below}
-				<button type="button" onClick={onClose}>
-					Close
-				</button>
-			</div>
-		),
-	),
-}));
+vi.mock(
+	'@/_components',
+	async () => await import('#mocks/@/_components/ModalShellHeader'),
+);
 
 const saved = { date: '2026-11-27', mealName: 'Taco Night', dishes: [] };
 

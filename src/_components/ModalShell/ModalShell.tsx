@@ -6,6 +6,8 @@ import { Modal, type ModalRootProps } from '@mantine/core';
 
 import { ModalLayersProvider, SnackbarSlot, useModalLayers } from '@/_hooks';
 
+import { modalTransition } from './modalTransition';
+
 type Props = Omit<
 	ModalRootProps,
 	'closeOnEscape' | 'closeOnClickOutside' | 'transitionProps' | 'children'
@@ -28,8 +30,7 @@ export function ModalShell({ children, ...rootProps }: Props) {
 		<Modal.Root
 			{...rootProps}
 			{...layers.rootProps}
-			// A plain fade leaves no transform on the open box, so the bar drawn inside it stays at the bottom of the screen.
-			transitionProps={{ transition: 'fade', duration: 200 }}
+			transitionProps={modalTransition}
 		>
 			<ModalLayersProvider value={layers.register}>
 				<Modal.Overlay />

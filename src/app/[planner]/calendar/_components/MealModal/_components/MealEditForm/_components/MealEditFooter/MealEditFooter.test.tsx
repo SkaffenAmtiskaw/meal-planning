@@ -23,31 +23,52 @@ describe('MealEditFooter', () => {
 
 	it('cancels from Cancel', () => {
 		const onCancel = vi.fn();
-		render(<MealEditFooter changed saving={false} onCancel={onCancel} />);
+		render(
+			<MealEditFooter changed canSave saving={false} onCancel={onCancel} />,
+		);
 
 		fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
 		expect(onCancel).toHaveBeenCalledTimes(1);
 	});
 
-	it('holds Save changes back, with no marker, until something changes', () => {
+	it('shows no marker until something changes', () => {
 		render(
-			<MealEditFooter changed={false} saving={false} onCancel={vi.fn()} />,
+			<MealEditFooter
+				changed={false}
+				canSave={false}
+				saving={false}
+				onCancel={vi.fn()}
+			/>,
 		);
 
-		expect(saveProps()?.disabled).toBe(true);
 		expect(UnsavedChangesMarker).not.toHaveBeenCalled();
 	});
 
-	it('lets Save changes save, and shows the marker, once something changes', () => {
-		render(<MealEditFooter changed saving={false} onCancel={vi.fn()} />);
+	it('shows the marker but holds Save changes back while a change leaves a required field empty', () => {
+		render(
+			<MealEditFooter
+				changed
+				canSave={false}
+				saving={false}
+				onCancel={vi.fn()}
+			/>,
+		);
+
+		expect(UnsavedChangesMarker).toHaveBeenCalled();
+		expect(saveProps()?.disabled).toBe(true);
+	});
+
+	it('lets Save changes save once it can', () => {
+		render(
+			<MealEditFooter changed canSave saving={false} onCancel={vi.fn()} />,
+		);
 
 		expect(saveProps()?.disabled).toBe(false);
-		expect(UnsavedChangesMarker).toHaveBeenCalled();
 	});
 
 	it('shows Save changes busy while it saves', () => {
-		render(<MealEditFooter changed saving onCancel={vi.fn()} />);
+		render(<MealEditFooter changed canSave saving onCancel={vi.fn()} />);
 
 		expect(saveProps()?.busy).toBe(true);
 	});

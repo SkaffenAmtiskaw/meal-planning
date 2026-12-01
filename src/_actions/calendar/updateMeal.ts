@@ -2,7 +2,6 @@
 
 import { plannerCache } from '@/_actions/_utils/caches';
 import { defineMutation } from '@/_actions/_utils/defineMutation';
-import { planners } from '@/_models/database/planners';
 import type { ActionResult } from '@/_utils/actionResult';
 
 import { zUpdateMealInput } from './zUpdateMealInput';
@@ -12,6 +11,7 @@ import { findMeal } from './_utils/findMeal';
 import { markSavedItemsUsed } from './_utils/markSavedItemsUsed';
 import { toStoredMeal } from './_utils/toStoredMeal';
 import { writeMealMove } from './_utils/writeMealMove';
+import { writeMealReplace } from './_utils/writeMealReplace';
 
 export const updateMeal = defineMutation({
 	schema: zUpdateMealInput,
@@ -31,23 +31,7 @@ export const updateMeal = defineMutation({
 
 		let written: boolean;
 		if (input.date === found.day.date) {
-			const result = await planners.updateOne(
-				// Names the meal as it was read, so a meal changed, moved or removed since matches nothing.
-				{
-					_id: plannerId,
-					calendar: {
-						$elemMatch: { date: found.day.date, meals: found.meal },
-					},
-				},
-				{ $set: { 'calendar.$[day].meals.$[meal]': meal } },
-				{
-					arrayFilters: [
-						{ 'day.date': found.day.date },
-						{ 'meal._id': mealId },
-					],
-				},
-			);
-			written = result.matchedCount > 0;
+			written = await writeMealReplace(plannerId, found, meal);
 		} else {
 			if (!(await ensureDay(plannerId, input.date)))
 				return { ok: false, error: 'Planner not found' };

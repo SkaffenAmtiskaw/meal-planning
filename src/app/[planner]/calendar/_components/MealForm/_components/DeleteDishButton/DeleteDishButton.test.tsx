@@ -7,6 +7,7 @@ import { makeDish, makeDishValues, makeMealDishes } from '#fixtures/dish';
 import { DeleteDishButton } from './DeleteDishButton';
 
 import { useDish } from '../../_hooks/useDish';
+import { focusDish } from '../../_utils/focusDish';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock(
@@ -23,18 +24,42 @@ vi.mock(
 			'#mocks/@app/[planner]/calendar/_components/MealForm/_hooks/useDish'
 		),
 );
+vi.mock('../../_utils/focusDish', () => ({ focusDish: vi.fn() }));
+
+const dishes = ['tacos', 'rice', 'salsa'].map((key) =>
+	makeDishValues({ key, name: key }),
+);
+
+const deleteDishAt = (index: number) => {
+	vi.mocked(useDish).mockReturnValue(makeDish({ dish: dishes[index], index }));
+	const mealDishes = makeMealDishes({ dishes });
+	vi.mocked(useMealDishes).mockReturnValue(mealDishes);
+	render(<DeleteDishButton />);
+
+	fireEvent.click(screen.getByRole('button', { name: 'Delete dish' }));
+
+	return mealDishes;
+};
 
 describe('DeleteDishButton', () => {
 	it('deletes its dish at once', () => {
-		vi.mocked(useDish).mockReturnValue(
-			makeDish({ dish: makeDishValues({ key: 'soup', name: 'Soup' }) }),
+		const mealDishes = deleteDishAt(1);
+
+		expect(mealDishes.deleteDish).toHaveBeenCalledWith('rice');
+	});
+
+	it('moves the cursor to the next dish, before its own row goes', () => {
+		const mealDishes = deleteDishAt(1);
+
+		expect(focusDish).toHaveBeenCalledWith('salsa');
+		expect(vi.mocked(focusDish).mock.invocationCallOrder[0]).toBeLessThan(
+			vi.mocked(mealDishes.deleteDish).mock.invocationCallOrder[0],
 		);
-		const mealDishes = makeMealDishes();
-		vi.mocked(useMealDishes).mockReturnValue(mealDishes);
-		render(<DeleteDishButton />);
+	});
 
-		fireEvent.click(screen.getByRole('button', { name: 'Delete dish' }));
+	it('moves the cursor to the previous dish when its dish was the last', () => {
+		deleteDishAt(2);
 
-		expect(mealDishes.deleteDish).toHaveBeenCalledWith('soup');
+		expect(focusDish).toHaveBeenCalledWith('rice');
 	});
 });

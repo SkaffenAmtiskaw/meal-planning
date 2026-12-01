@@ -7,5 +7,5 @@ import classes from './mealFormModalSize.module.css';
  */
 export const mealFormModalSize = {
 	size: 1180,
-	classNames: { content: classes.content },
+	classNames: { content: classes.content, body: classes.body },
 };

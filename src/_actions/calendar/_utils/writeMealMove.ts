@@ -3,6 +3,7 @@ import 'server-only';
 import type { MealInterface } from '@/_models/calendar';
 import { planners } from '@/_models/database/planners';
 
+import { mealAsRead } from './mealAsRead';
 import type { FoundMeal } from './types';
 
 /**
@@ -20,11 +21,7 @@ export const writeMealMove = async (
 	position?: number,
 ): Promise<boolean> => {
 	const result = await planners.updateOne(
-		// Names the meal as it was read, on that day, so a meal moved, removed or changed since matches nothing.
-		{
-			_id: plannerId,
-			calendar: { $elemMatch: { date: found.day.date, meals: found.meal } },
-		},
+		mealAsRead(plannerId, found),
 		{
 			$pull: { 'calendar.$[from].meals': { _id: found.meal._id } },
 			$push: {
