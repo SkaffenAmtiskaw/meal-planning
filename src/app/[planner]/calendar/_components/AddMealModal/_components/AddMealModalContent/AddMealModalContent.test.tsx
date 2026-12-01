@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ReactNode } from 'react';
@@ -8,13 +8,15 @@ import {
 	newMealValues,
 	useMealForm,
 } from '#calendar/_components/_hooks/useMealForm';
+import { useMealFormSubmit } from '#calendar/_components/_hooks/useMealFormSubmit';
 import { MealDate } from '#calendar/_components/MealDate/MealDate';
-import { MealForm } from '#calendar/_components/MealForm';
 import { makeMealValues } from '#fixtures/dish';
 import { addMeal } from '@/_actions/calendar';
-import { useIsMobile, useSnackbar } from '@/_hooks';
+import { useIsMobile } from '@/_hooks';
 
 import { AddMealModalContent } from './AddMealModalContent';
+
+import { AddMealFooter } from '../AddMealFooter/AddMealFooter';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
@@ -29,11 +31,21 @@ vi.mock(
 			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealForm'
 		),
 );
+vi.mock('#calendar/_components/_hooks/useMealFormSubmit', () => ({
+	useMealFormSubmit: vi.fn(() => ({
+		onSubmit: vi.fn(),
+		status: 'idle',
+		error: null,
+	})),
+}));
 vi.mock('#calendar/_components/MealForm', () => ({
-	MealForm: vi.fn(() => <div data-testid="meal-form" />),
+	MealForm: vi.fn(({ footer }: { footer: ReactNode }) => footer),
 }));
 vi.mock('#calendar/_components/MealDate/MealDate', () => ({
 	MealDate: vi.fn(() => null),
+}));
+vi.mock('../AddMealFooter/AddMealFooter', () => ({
+	AddMealFooter: vi.fn(() => null),
 }));
 vi.mock('@/_components', () => ({
 	ModalShellHeader: vi.fn(
@@ -48,14 +60,13 @@ vi.mock('@/_components', () => ({
 	),
 }));
 
-const formProps = () => vi.mocked(MealForm).mock.lastCall?.[0];
-
 const saved = { date: '2026-11-27', mealName: 'Taco Night', dishes: [] };
 
 const props = {
 	initialDate: '2026-11-26',
 	plannerId: 'planner-1',
-	close: vi.fn(),
+	onSuccess: vi.fn(),
+	onCancel: vi.fn(),
 };
 
 describe('AddMealModalContent', () => {
@@ -89,42 +100,39 @@ describe('AddMealModalContent', () => {
 		);
 	});
 
-	it("saves to the modal's planner", async () => {
+	it("saves to the modal's planner, and reports a save to the frame", async () => {
 		render(<AddMealModalContent {...props} />);
+		const [save, onSuccess] = vi.mocked(useMealFormSubmit).mock.lastCall ?? [];
 
-		await formProps()?.save(saved);
+		await save?.(saved);
 
 		expect(addMeal).toHaveBeenCalledWith({ plannerId: 'planner-1', ...saved });
+		expect(onSuccess).toBe(props.onSuccess);
 	});
 
-	it('closes after a save, and confirms it with the date the meal was saved on', () => {
-		const show = vi.fn();
-		vi.mocked(useSnackbar).mockReturnValue({ show });
+	it.each([
+		{ status: 'loading', saving: true },
+		{ status: 'error', saving: false },
+	] as const)('shows Add Meal as busy only while it saves ($status)', ({
+		status,
+		saving,
+	}) => {
+		vi.mocked(useMealFormSubmit).mockReturnValueOnce({
+			onSubmit: vi.fn(),
+			status,
+			error: null,
+		});
 		render(<AddMealModalContent {...props} />);
 
-		act(() => formProps()?.onSuccess(saved));
-
-		expect(props.close).toHaveBeenCalledTimes(1);
-		expect(show).toHaveBeenCalledWith({ message: 'Added to Fri, Nov 27' });
+		expect(vi.mocked(AddMealFooter).mock.lastCall?.[0].saving).toBe(saving);
 	});
 
-	it('closes from Close in the desktop header', () => {
+	it('cancels from Close in the desktop header', () => {
 		render(<AddMealModalContent {...props} />);
 
 		fireEvent.click(screen.getByRole('button', { name: 'Close' }));
 
-		expect(props.close).toHaveBeenCalledTimes(1);
-	});
-
-	it('closes on Cancel with no confirmation', () => {
-		const show = vi.fn();
-		vi.mocked(useSnackbar).mockReturnValue({ show });
-		render(<AddMealModalContent {...props} />);
-
-		act(() => formProps()?.onCancel());
-
-		expect(props.close).toHaveBeenCalledTimes(1);
-		expect(show).not.toHaveBeenCalled();
+		expect(props.onCancel).toHaveBeenCalledTimes(1);
 	});
 
 	it('puts Cancel in the top bar on a phone, with no date line', () => {
@@ -134,6 +142,6 @@ describe('AddMealModalContent', () => {
 		expect(MealDate).not.toHaveBeenCalled();
 
 		fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-		expect(props.close).toHaveBeenCalledTimes(1);
+		expect(props.onCancel).toHaveBeenCalledTimes(1);
 	});
 });

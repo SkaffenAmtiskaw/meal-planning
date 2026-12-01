@@ -9,6 +9,4 @@
 .footer {
 	/* The footer stays put below the scrolling content, so it mustn't shrink. */
 	flex-shrink: 0;
-	/* Mantine has no prop for a border on one side. */
-	border-top: 1px solid var(--mantine-color-chalk-3);
 }
