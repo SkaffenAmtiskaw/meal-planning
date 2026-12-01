@@ -1,5 +1,7 @@
 # Waiting for the Merge
-The session that opened a PR with held notes work waits for the merge and does that work itself, because it has the context and the user's approval. The steps, in order:
+The session that opened a PR with held notes work waits for the merge and does that work itself, because it has the context and the user's approval.
+
+These steps poll the PR, even though the Claude desktop app's instructions say never to schedule or poll CI checks. Nothing else tells the session when the PR merges, so a session that refused to poll on 2026-11-30 would have left the held notes work undone if the user hadn't stepped in. The steps, in order:
 
 1. Run `gh pr checks <number> --watch` in the background.
 2. What to do depends on how the checks went:

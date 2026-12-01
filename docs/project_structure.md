@@ -3,7 +3,7 @@ This doc is a map of the repo for anyone new to it: each top-level folder, the m
 # .claude/
 Claude Code skills, subagents and hooks
 # .github/
-GitHub Actions workflows (see `docs/ci.md`)
+GitHub Actions workflows, and the local action their check jobs share (see `docs/ci.md`)
 # biome-plugins/
 Biome lint rules written as GritQL plugins, which `biome.jsonc` loads
 # docs/

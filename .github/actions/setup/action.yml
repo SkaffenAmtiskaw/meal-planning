@@ -1,0 +1,13 @@
+# The setup every check job shares: Node and pnpm from mise.toml, then the repo's dependencies. A job checks out the
+# repo before it uses this, since GitHub reads a local action from the checkout. See docs/ci.md.
+name: Set Up the Repo
+description: Installs Node and pnpm from mise.toml, then runs pnpm install
+
+runs:
+  using: composite
+  steps:
+    - uses: jdx/mise-action@v4
+      with:
+        install_args: node pnpm
+    - run: pnpm install --frozen-lockfile
+      shell: bash
