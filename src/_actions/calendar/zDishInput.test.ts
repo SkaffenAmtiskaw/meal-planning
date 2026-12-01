@@ -1,20 +1,13 @@
 import { describe, expect, test } from 'vitest';
 
-import { zAddMealInput } from './mealInput';
+import { zDishInput } from './zDishInput';
 
 const savedId = '507f1f77bcf86cd799439012';
+const dishId = '507f1f77bcf86cd799439013';
 
-const withDish = (dish: object) => ({
-	plannerId: '507f1f77bcf86cd799439011',
-	date: '2026-11-27',
-	mealName: 'Taco Night',
-	dishes: [dish],
-});
+const parses = (dish: object) => zDishInput.safeParse(dish).success;
 
-const parses = (dish: object) =>
-	zAddMealInput.safeParse(withDish(dish)).success;
-
-describe('zAddMealInput', () => {
+describe('zDishInput', () => {
 	test('accepts a dish with no source', () => {
 		expect(parses({ name: 'Rice' })).toBe(true);
 	});
@@ -49,44 +42,30 @@ describe('zAddMealInput', () => {
 		);
 	});
 
+	test('accepts the id of the stored dish it was filled from', () => {
+		expect(parses({ _id: dishId, name: 'Beans' })).toBe(true);
+	});
+
+	test('rejects a dish id that is not an id', () => {
+		expect(parses({ _id: 'beans', name: 'Beans' })).toBe(false);
+	});
+
 	test.each([
 		['an empty note', ''],
 		['a note of only spaces and blank lines', '  \n \t '],
 	])('accepts %s, which comes out as no note', (_, note) => {
-		const result = zAddMealInput.parse(withDish({ name: 'Rice', note }));
-
-		expect(result.dishes[0].note).toBeUndefined();
+		expect(zDishInput.parse({ name: 'Rice', note }).note).toBeUndefined();
 	});
 
 	test("trims a note's outer spaces", () => {
-		const result = zAddMealInput.parse(
-			withDish({ name: 'Beans', note: '  Two cans  ' }),
+		expect(zDishInput.parse({ name: 'Beans', note: '  Two cans  ' }).note).toBe(
+			'Two cans',
 		);
-
-		expect(result.dishes[0].note).toBe('Two cans');
-	});
-
-	test('rejects an empty description, which is left out instead', () => {
-		expect(
-			zAddMealInput.safeParse({
-				...withDish({ name: 'Rice' }),
-				description: '',
-			}).success,
-		).toBe(false);
 	});
 
 	test('rejects a dish with no name, saying the name is required', () => {
-		const result = zAddMealInput.safeParse(withDish({ name: '' }));
+		const result = zDishInput.safeParse({ name: '' });
 
 		expect(result.error?.issues[0].message).toBe('Dish name is required');
-	});
-
-	test('rejects a meal with no name, saying the name is required', () => {
-		const result = zAddMealInput.safeParse({
-			...withDish({ name: 'Rice' }),
-			mealName: '',
-		});
-
-		expect(result.error?.issues[0].message).toBe('Meal name is required');
 	});
 });

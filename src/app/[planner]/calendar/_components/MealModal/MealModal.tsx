@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 
 import { mealFormModalSize } from '#calendar/_components/MealForm/mealFormModalSize';
 import { ModalShell } from '@/_components';
-import { useEditMode } from '@/_hooks';
+import { useEditMode, useSnackbar } from '@/_hooks';
 import { byId } from '@/_utils/byId';
 
 import { useCalendarMeals } from '../../_hooks/useCalendarMeals';
@@ -37,6 +37,7 @@ export function MealModal({
 
 	const { handleClose, onExitTransitionEnd } = useMealCloseFocus(meal, close);
 	const [editing, { enterEditing, exitEditing }] = useEditMode();
+	const { show } = useSnackbar();
 	const [noteDraft, setNoteDraft] = useState<NoteDraft | null>(null);
 	const [backFromEditing, setBackFromEditing] = useState(false);
 
@@ -48,6 +49,11 @@ export function MealModal({
 	const stopEditing = () => {
 		exitEditing();
 		setBackFromEditing(true);
+	};
+
+	const handleSaved = () => {
+		stopEditing();
+		show({ message: 'Changes saved.' });
 	};
 
 	// Once the box has faded out, so the next meal opened shows its read view without the box changing as this one closes.
@@ -73,7 +79,9 @@ export function MealModal({
 				(editing ? (
 					<MealEditForm
 						meal={meal}
+						plannerId={plannerId}
 						noteDraft={noteDraft}
+						onSuccess={handleSaved}
 						onCancel={stopEditing}
 					/>
 				) : (

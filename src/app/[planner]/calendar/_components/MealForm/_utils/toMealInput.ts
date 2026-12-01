@@ -7,7 +7,8 @@ import { isBlankDish } from '../../_utils/isBlankDish';
  * An empty optional field is left out, as the stored data never holds one. A
  * description or note of only spaces counts as empty, as it does for a blank row.
  */
-const toDishInput = ({ name, source, note }: DishValues) => ({
+const toDishInput = ({ _id, name, source, note }: DishValues) => ({
+	...(_id && { _id }),
 	name,
 	...(source && { source }),
 	...(note.trim() && { note }),

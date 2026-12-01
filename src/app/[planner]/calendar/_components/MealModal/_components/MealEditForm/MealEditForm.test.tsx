@@ -8,10 +8,12 @@ import {
 	mealToFormValues,
 	useMealForm,
 } from '#calendar/_components/_hooks/useMealForm';
+import { useMealFormSubmit } from '#calendar/_components/_hooks/useMealFormSubmit';
 import { MealDate } from '#calendar/_components/MealDate/MealDate';
 import { MealForm } from '#calendar/_components/MealForm';
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { makeMealValues } from '#fixtures/dish';
+import { updateMeal } from '@/_actions/calendar';
 
 import { MealEditForm } from './MealEditForm';
 
@@ -25,6 +27,13 @@ vi.mock(
 		await import(
 			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealForm'
 		),
+);
+vi.mock('#calendar/_components/_hooks/useMealFormSubmit', () => ({
+	useMealFormSubmit: vi.fn(),
+}));
+vi.mock(
+	'@/_actions/calendar',
+	async () => await import('#mocks/@/_actions/calendar'),
 );
 vi.mock('#calendar/_components/MealForm', () => ({
 	MealForm: vi.fn(({ footer }: { footer: ReactNode }) => footer),
@@ -53,11 +62,20 @@ vi.mock('@/_components', () => ({
 
 const meal = makeCalendarMeal({ date: '2026-11-24' });
 const draft = { dishId: 'dish-1', text: 'less salt' };
-const props = { meal, noteDraft: draft, onCancel: vi.fn() };
+const props = {
+	meal,
+	plannerId: 'planner-1',
+	noteDraft: draft,
+	onSuccess: vi.fn(),
+	onCancel: vi.fn(),
+};
+
+const submit = { onSubmit: vi.fn(), status: 'idle' as const, error: null };
 
 describe('MealEditForm', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
+		vi.mocked(useMealFormSubmit).mockReturnValue(submit);
 	});
 
 	it('starts a form from the meal as stored, with the note being typed, and gives it to the meal form', () => {
@@ -89,12 +107,32 @@ describe('MealEditForm', () => {
 		);
 	});
 
-	it('saves nothing yet (coverage only, no logic)', () => {
+	it('saves the input over this meal, in its planner, and reports success', () => {
+		const input = { date: '2026-11-26', mealName: 'Dinner', dishes: [] };
+		render(<MealEditForm {...props} />);
+		const [save, onSuccess] = vi.mocked(useMealFormSubmit).mock.lastCall ?? [];
+
+		save?.(input);
+
+		expect(updateMeal).toHaveBeenCalledWith({
+			plannerId: 'planner-1',
+			mealId: meal.id,
+			...input,
+		});
+		expect(onSuccess).toBe(props.onSuccess);
+		expect(vi.mocked(MealForm).mock.lastCall?.[0].submit).toBe(
+			vi.mocked(useMealFormSubmit).mock.results[0].value,
+		);
+	});
+
+	it('shows Save changes busy while the save runs', () => {
+		vi.mocked(useMealFormSubmit).mockReturnValueOnce({
+			...submit,
+			status: 'loading',
+		});
 		render(<MealEditForm {...props} />);
 
-		vi.mocked(MealForm).mock.lastCall?.[0].submit.onSubmit(
-			makeMealValues() as never,
-		);
+		expect(vi.mocked(MealEditFooter).mock.lastCall?.[0].saving).toBe(true);
 	});
 
 	it('cancels from Close in the header and from the footer', () => {

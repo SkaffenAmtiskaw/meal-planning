@@ -78,6 +78,24 @@ describe('toMealInput', () => {
 		});
 	});
 
+	it('sends the id of the stored dish a row was filled from, and none for a new row', () => {
+		const input = toMealInput(
+			makeMealValues({
+				date: '2026-11-24',
+				mealName: 'Dinner',
+				dishes: [
+					makeDishValues({ _id: 'beans-1', name: 'Black Beans' }),
+					makeDishValues({ key: 'b', name: 'Salsa' }),
+				],
+			}),
+		);
+
+		expect(input.dishes).toEqual([
+			{ _id: 'beans-1', name: 'Black Beans' },
+			{ name: 'Salsa' },
+		]);
+	});
+
 	it('drops blank dishes', () => {
 		const blank = makeDishValues({ key: 'blank' });
 		vi.mocked(isBlankDish).mockImplementation((dish) => dish === blank);

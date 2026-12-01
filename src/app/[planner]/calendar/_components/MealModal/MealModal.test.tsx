@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { mealFormModalSize } from '#calendar/_components/MealForm/mealFormModalSize';
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { ModalShell } from '@/_components';
+import { useSnackbar } from '@/_hooks';
 
 import { MealModal } from './MealModal';
 
@@ -123,6 +124,19 @@ describe('MealModal', () => {
 
 		expect(shellProps()?.size).toBe(680);
 		expect(readViewProps()?.focusEdit).toBe(true);
+	});
+
+	it('a save goes back to the read view at its size, with focus on Edit meal, and says the changes were saved', () => {
+		const show = vi.fn();
+		vi.mocked(useSnackbar).mockReturnValue({ show });
+		startEditing();
+		vi.mocked(MealReadView).mockClear();
+
+		act(() => editFormProps()?.onSuccess());
+
+		expect(shellProps()?.size).toBe(680);
+		expect(readViewProps()?.focusEdit).toBe(true);
+		expect(show).toHaveBeenCalledWith({ message: 'Changes saved.' });
 	});
 
 	it('once it has closed, the next open starts in the read view, with focus left alone', () => {

@@ -14,7 +14,7 @@ vi.mock('@/_components', () => ({
 describe('MealEditFooter', () => {
 	it('cancels from Cancel', () => {
 		const onCancel = vi.fn();
-		render(<MealEditFooter onCancel={onCancel} />);
+		render(<MealEditFooter saving={false} onCancel={onCancel} />);
 
 		fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 

@@ -3,12 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { plannerCache } from '@/_actions/_utils/caches';
 import { invalidate } from '@/_actions/_utils/invalidate';
 import { checkAuth } from '@/_actions/auth/checkAuth';
-import { planners } from '@/_models/database/planners';
 
 import { moveMeal } from './moveMeal';
 
 import { ensureDay } from './_utils/ensureDay';
 import { findMeal } from './_utils/findMeal';
+import { writeMealMove } from './_utils/writeMealMove';
 
 vi.mock(
 	'@/_actions/_utils/invalidate',
@@ -18,15 +18,14 @@ vi.mock(
 	'@/_actions/auth/checkAuth',
 	async () => await import('#mocks/@/_actions/auth/checkAuth'),
 );
-vi.mock(
-	'@/_models/database/planners',
-	async () => await import('#mocks/@/_models/database/planners'),
-);
 vi.mock('./_utils/ensureDay', () => ({
 	ensureDay: vi.fn(async () => true),
 }));
 vi.mock('./_utils/findMeal', () => ({
 	findMeal: vi.fn(),
+}));
+vi.mock('./_utils/writeMealMove', () => ({
+	writeMealMove: vi.fn(async () => true),
 }));
 
 const plannerId = '507f1f77bcf86cd799439011';
@@ -47,19 +46,12 @@ const found = {
 const moveDinner = (toDate: string, index?: number) =>
 	moveMeal({ plannerId, mealId: 'dinner', toDate, index });
 
-const fromThursday = {
-	_id: plannerId,
-	// The meal as it was read, so a meal changed since, such as by a note saved meanwhile, matches nothing.
-	calendar: { $elemMatch: { date: '2026-09-24', meals: dinner } },
-};
-const filters = (toDate: string) => ({
-	arrayFilters: [{ 'from.date': '2026-09-24' }, { 'to.date': toDate }],
-});
-
 describe('moveMeal', () => {
 	beforeEach(() => {
 		vi.resetAllMocks();
 		vi.mocked(findMeal).mockResolvedValue(found);
+		vi.mocked(ensureDay).mockResolvedValue(true);
+		vi.mocked(writeMealMove).mockResolvedValue(true);
 	});
 
 	it("checks write access to the meal's planner", async () => {
@@ -74,18 +66,15 @@ describe('moveMeal', () => {
 		expect(findMeal).toHaveBeenCalledWith(plannerId, 'dinner');
 	});
 
-	it('takes the meal off its day and puts it at the end of the new one in one write', async () => {
+	it('moves the meal as read to the new day, and says where it came from', async () => {
 		const result = await moveDinner('2026-09-25');
 
-		expect(ensureDay).toHaveBeenCalledWith(plannerId, '2026-09-25');
-		expect(planners.updateOne).toHaveBeenCalledOnce();
-		expect(planners.updateOne).toHaveBeenCalledWith(
-			fromThursday,
-			{
-				$pull: { 'calendar.$[from].meals': { _id: 'dinner' } },
-				$push: { 'calendar.$[to].meals': { $each: [dinner] } },
-			},
-			filters('2026-09-25'),
+		expect(writeMealMove).toHaveBeenCalledWith(
+			plannerId,
+			found,
+			dinner,
+			'2026-09-25',
+			undefined,
 		);
 		expect(result).toEqual({
 			ok: true,
@@ -93,25 +82,24 @@ describe('moveMeal', () => {
 		});
 	});
 
-	it('puts the meal at the index it is given', async () => {
+	it('puts the meal at the index it is given, as Undo does', async () => {
 		await moveDinner('2026-09-25', 0);
 
-		expect(planners.updateOne).toHaveBeenCalledWith(
-			fromThursday,
-			{
-				$pull: { 'calendar.$[from].meals': { _id: 'dinner' } },
-				$push: { 'calendar.$[to].meals': { $each: [dinner], $position: 0 } },
-			},
-			filters('2026-09-25'),
+		expect(writeMealMove).toHaveBeenCalledWith(
+			plannerId,
+			found,
+			dinner,
+			'2026-09-25',
+			0,
 		);
 	});
 
-	it('makes sure a day with no stored day exists before moving onto it', async () => {
+	it('makes sure the new day exists before moving onto it', async () => {
 		await moveDinner('2026-09-26');
 
 		expect(ensureDay).toHaveBeenCalledWith(plannerId, '2026-09-26');
 		expect(vi.mocked(ensureDay).mock.invocationCallOrder[0]).toBeLessThan(
-			vi.mocked(planners.updateOne).mock.invocationCallOrder[0],
+			vi.mocked(writeMealMove).mock.invocationCallOrder[0],
 		);
 	});
 
@@ -119,7 +107,7 @@ describe('moveMeal', () => {
 		const result = await moveDinner('2026-09-24');
 
 		expect(ensureDay).not.toHaveBeenCalled();
-		expect(planners.updateOne).not.toHaveBeenCalled();
+		expect(writeMealMove).not.toHaveBeenCalled();
 		expect(result).toEqual({
 			ok: true,
 			data: { fromDate: '2026-09-24', fromIndex: 1 },
@@ -131,14 +119,12 @@ describe('moveMeal', () => {
 
 		const result = await moveDinner('2026-09-25');
 
-		expect(planners.updateOne).not.toHaveBeenCalled();
+		expect(writeMealMove).not.toHaveBeenCalled();
 		expect(result).toEqual({ ok: false, error: 'Meal not found' });
 	});
 
 	it('returns Meal not found when the meal was moved, removed or changed after it was read', async () => {
-		vi.mocked(planners.updateOne).mockResolvedValueOnce({
-			matchedCount: 0,
-		} as never);
+		vi.mocked(writeMealMove).mockResolvedValueOnce(false);
 
 		const result = await moveDinner('2026-09-25');
 
@@ -150,7 +136,7 @@ describe('moveMeal', () => {
 
 		const result = await moveDinner('2026-09-26');
 
-		expect(planners.updateOne).not.toHaveBeenCalled();
+		expect(writeMealMove).not.toHaveBeenCalled();
 		expect(result).toEqual({ ok: false, error: 'Planner not found' });
 	});
 
