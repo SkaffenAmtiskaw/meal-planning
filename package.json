@@ -55,7 +55,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.4.6",
     "@guidepup/virtual-screen-reader": "0.33.0",
     "@playwright/test": "1.65.1",
     "@testing-library/react": "16.3.3",
