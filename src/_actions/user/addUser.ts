@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { addPlanner } from '@/_actions/_utils/addPlanner';
+import { removePlanner } from '@/_actions/_utils/removePlanner';
 import { newId } from '@/_models/database/newId';
 import { users } from '@/_models/database/users';
 import {
@@ -53,6 +54,12 @@ export async function addUser(options: AddUserOptions): Promise<NewUser> {
 		planners: [{ _id: newId(), planner: id, accessLevel: finalAccessLevel }],
 	};
 
-	await users.insertOne(user);
+	try {
+		await users.insertOne(user);
+	} catch (error) {
+		// Each retry, such as a reload of `/` on a first sign-in, would otherwise leave another planner with no member.
+		if (isNewPlanner) await removePlanner(id);
+		throw error;
+	}
 	return user;
 }

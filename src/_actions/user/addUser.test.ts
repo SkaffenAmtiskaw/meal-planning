@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { addPlanner } from '@/_actions/_utils/addPlanner';
+import { removePlanner } from '@/_actions/_utils/removePlanner';
 import { users } from '@/_models/database/users';
 
 import { addUser } from './addUser';
@@ -9,6 +10,9 @@ vi.mock(
 	'@/_actions/_utils/addPlanner',
 	async () => await import('#mocks/@/_actions/_utils/addPlanner'),
 );
+vi.mock('@/_actions/_utils/removePlanner', () => ({
+	removePlanner: vi.fn(),
+}));
 vi.mock(
 	'@/_models/database/users',
 	async () => await import('#mocks/@/_models/database/users'),
@@ -149,6 +153,28 @@ describe('addUser', () => {
 			await expect(addUser({ email: 'cruella@deVil.com' })).rejects.toThrow(
 				'DB error',
 			);
+		});
+
+		it('removes the planner it made when the insert fails', async () => {
+			givenNewPlanner();
+			vi.mocked(users.insertOne).mockRejectedValue(new Error('DB error'));
+
+			await expect(addUser({ email: 'cruella@deVil.com' })).rejects.toThrow(
+				'DB error',
+			);
+			expect(removePlanner).toHaveBeenCalledWith(mockPlannerId);
+		});
+
+		it('leaves a given planner alone when the insert fails', async () => {
+			vi.mocked(users.insertOne).mockRejectedValue(new Error('DB error'));
+
+			await expect(
+				addUser({
+					email: 'cruella@deVil.com',
+					plannerId: 'existing-planner-id',
+				}),
+			).rejects.toThrow('DB error');
+			expect(removePlanner).not.toHaveBeenCalled();
 		});
 	});
 });
