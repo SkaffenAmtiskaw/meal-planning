@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useCalendarGridFocus } from '#calendar/_hooks/useCalendarGridFocus';
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
-import { deleteMeal } from '@/_actions/calendar';
+import { deleteMeal, restoreMeal } from '@/_actions/calendar';
 import { type UndoBar, useSnackbar, useUndoBar } from '@/_hooks';
 
 import { useDeleteMeal } from './useDeleteMeal';
@@ -90,18 +90,57 @@ describe('useDeleteMeal', () => {
 		expect(onDeleted).toHaveBeenCalledOnce();
 	});
 
-	it('Undo fails for now, so the bar shows its red failure', async () => {
+	it('Undo puts the stored meal back on its day at its place', async () => {
 		await deleteDinner();
 		const onUndone = vi.fn();
 
-		expect(await undoBar().undo(onUndone)).toBe(false);
+		expect(await act(() => undoBar().undo(onUndone))).toBe(true);
+		expect(restoreMeal).toHaveBeenCalledWith({
+			plannerId,
+			date: '2026-09-22',
+			index: 1,
+			meal: stored,
+		});
+		expect(onUndone).toHaveBeenCalledOnce();
+	});
+
+	it('a failed Undo resolves false, so the bar shows its red failure with Try again', async () => {
+		vi.mocked(restoreMeal).mockResolvedValueOnce({
+			ok: false,
+			error: 'Planner not found',
+		});
+		await deleteDinner();
+		const onUndone = vi.fn();
+
+		expect(await act(() => undoBar().undo(onUndone))).toBe(false);
 		expect(onUndone).not.toHaveBeenCalled();
 	});
 
-	it("sends focus to the meal's day when the bar's button goes away", async () => {
+	it('an Undo that throws resolves false too', async () => {
+		vi.mocked(restoreMeal).mockRejectedValueOnce(new Error('Network error'));
 		await deleteDinner();
 
-		undoBar().returnFocus(false);
+		expect(await act(() => undoBar().undo(vi.fn()))).toBe(false);
+	});
+
+	it('Undo still works after the component that deleted the meal has gone', async () => {
+		vi.mocked(deleteMeal).mockResolvedValueOnce({
+			ok: true,
+			data: { date: '2026-09-22', index: 1, meal: stored },
+		});
+		const { result, unmount } = renderDelete();
+		await act(() => result.current.deleteMeal());
+		unmount();
+		const onUndone = vi.fn();
+
+		expect(await act(() => undoBar().undo(onUndone))).toBe(true);
+		expect(onUndone).toHaveBeenCalledOnce();
+	});
+
+	it("asks for the meal's card when the bar's button goes away, which falls back to its day if there's no card", async () => {
+		await deleteDinner();
+
+		undoBar().returnFocus(true);
 
 		expect(focusMeal).toHaveBeenCalledWith({
 			mealId: 'dinner',

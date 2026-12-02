@@ -37,3 +37,28 @@ test('a screen reader hears the delete confirmed from the page once the modal cl
 		page.getByRole('gridcell', { name: monthCellName(tomorrow, 1) }),
 	).toBeHidden();
 });
+
+test('a screen reader hears the Undo of a delete confirmed, with focus on the restored meal’s card', {
+	tag: '@desktop-only',
+}, async ({ context, page }) => {
+	const tomorrow = DateTime.now().plus({ days: 1 });
+	await openPlannerCalendar(page, context, {
+		calendar: mealOn(tomorrow, MEAL),
+	});
+	const editMeal = await openMealAction(page, tomorrow, MEAL, 'Edit meal');
+	await editMeal.click();
+	await page.getByRole('button', { name: 'Delete meal' }).click();
+	const undo = page.getByRole('button', { name: 'Undo' });
+	await undo.focus();
+	const screenReader = await startScreenReader(page);
+
+	await page.keyboard.press('Enter');
+	await expect
+		.poll(() => screenReader.spokenPhrases())
+		.toEqual([`button, ${MEAL}`, `polite: Restored ${MEAL}`]);
+	await expect(
+		page
+			.getByRole('gridcell', { name: monthCellName(tomorrow, 1) })
+			.locator(':focus'),
+	).toHaveText(MEAL);
+});
