@@ -1,0 +1,48 @@
+'use client';
+
+import { useMealFormSubmit } from '#calendar/_components/_hooks/useMealFormSubmit';
+import type { CalendarMeal } from '#calendar/_components/Calendar';
+import { useDeleteMeal } from '#calendar/_hooks/useDeleteMeal';
+import { updateMeal } from '@/_actions/calendar';
+import type { MealInput } from '@/_actions/calendar/types';
+
+type Options = {
+	plannerId: string;
+	meal: CalendarMeal;
+	onSaved: () => void;
+	onDeleted: () => void;
+};
+
+/**
+ * Saves the meal or deletes it, one at a time. Starting either clears the
+ * other's error, so `error` is whichever failed last.
+ */
+export const useMealEditActions = ({
+	plannerId,
+	meal,
+	onSaved,
+	onDeleted,
+}: Options) => {
+	const submit = useMealFormSubmit(
+		(input) => updateMeal({ plannerId, mealId: meal.id, ...input }),
+		onSaved,
+	);
+	const removal = useDeleteMeal({ plannerId, meal, onDeleted });
+
+	const save = (input: MealInput) => {
+		removal.reset();
+		submit.onSubmit(input);
+	};
+	const remove = () => {
+		submit.reset();
+		removal.deleteMeal();
+	};
+	const running =
+		submit.status === 'loading'
+			? ('save' as const)
+			: removal.deleting
+				? ('delete' as const)
+				: null;
+
+	return { save, remove, error: removal.error ?? submit.error, running };
+};

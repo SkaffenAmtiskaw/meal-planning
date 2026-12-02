@@ -9,18 +9,15 @@ import {
 	mealToFormValues,
 	useMealForm,
 } from '#calendar/_components/_hooks/useMealForm';
-import { useMealFormSubmit } from '#calendar/_components/_hooks/useMealFormSubmit';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { MealDate } from '#calendar/_components/MealDate/MealDate';
 import { MealForm } from '#calendar/_components/MealForm';
-import { useDeleteMeal } from '#calendar/_hooks/useDeleteMeal';
-import { updateMeal } from '@/_actions/calendar';
-import type { MealInput } from '@/_actions/calendar/types';
 import { ConfirmModal, ModalShellHeader } from '@/_components';
 import { useCloseLayer, useDiscardConfirm } from '@/_hooks';
 
 import type { NoteDraft } from '../MealReadView/types';
 import { MealEditFooter } from './_components/MealEditFooter/MealEditFooter';
+import { useMealEditActions } from './_hooks/useMealEditActions/useMealEditActions';
 import { withNoteDraft } from './_utils/withNoteDraft';
 
 type Props = {
@@ -49,23 +46,12 @@ export function MealEditForm({
 	onDeleted,
 }: Props) {
 	const form = useMealForm(withNoteDraft(mealToFormValues(meal), noteDraft));
-	const submit = useMealFormSubmit(
-		(input) => updateMeal({ plannerId, mealId: meal.id, ...input }),
-		onSuccess,
-	);
-	const removal = useDeleteMeal({ plannerId, meal, onDeleted });
-	// Starting either action clears the other's error, so the alert shows whichever failed last.
-	const error = removal.error ?? submit.error;
-	const save = (input: MealInput) => {
-		removal.reset();
-		submit.onSubmit(input);
-	};
-	const remove = () => {
-		submit.reset();
-		removal.deleteMeal();
-	};
-	const running =
-		submit.status === 'loading' ? 'save' : removal.deleting ? 'delete' : null;
+	const actions = useMealEditActions({
+		plannerId,
+		meal,
+		onSaved: onSuccess,
+		onDeleted,
+	});
 	const changed = hasMealChanges(form.values, meal);
 	const canSave = changed && hasRequiredFields(form.values);
 	const { requestLeave, confirmProps } = useDiscardConfirm(changed, onCancel);
@@ -80,15 +66,15 @@ export function MealEditForm({
 			/>
 			<Modal.Body p={0}>
 				<MealForm
-					onSubmit={save}
-					error={error}
+					onSubmit={actions.save}
+					error={actions.error}
 					footer={
 						<MealEditFooter
 							changed={changed}
 							canSave={canSave}
-							running={running}
+							running={actions.running}
 							onCancel={requestLeave}
-							onDelete={remove}
+							onDelete={actions.remove}
 						/>
 					}
 					autoFocusDate

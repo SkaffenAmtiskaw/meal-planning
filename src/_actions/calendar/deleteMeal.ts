@@ -4,14 +4,12 @@ import { z } from 'zod';
 
 import { plannerCache } from '@/_actions/_utils/caches';
 import { defineMutation } from '@/_actions/_utils/defineMutation';
-import type { MealInterface } from '@/_models/calendar';
 import type { ActionResult } from '@/_utils/actionResult';
+
+import type { DeletedMeal } from './types';
 
 import { findMeal } from './_utils/findMeal';
 import { writeMealRemove } from './_utils/writeMealRemove';
-
-// The meal as it was stored, with its day and its place among that day's meals, so an Undo can put it back.
-type DeletedMeal = { date: string; index: number; meal: MealInterface };
 
 const zDeleteMealInput = z.object({
 	plannerId: z.string(),

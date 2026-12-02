@@ -4,19 +4,14 @@ import { z } from 'zod';
 
 import { plannerCache } from '@/_actions/_utils/caches';
 import { defineMutation } from '@/_actions/_utils/defineMutation';
-import { zMealInterface } from '@/_models/calendar';
 import type { ActionResult } from '@/_utils/actionResult';
+
+import { zDeletedMeal } from './zDeletedMeal';
 
 import { ensureDay } from './_utils/ensureDay';
 import { writeMealRestore } from './_utils/writeMealRestore';
 
-// The meal as `deleteMeal` returned it, with its day and its place among that day's meals.
-const zRestoreMealInput = z.object({
-	plannerId: z.string(),
-	date: z.iso.date(),
-	index: z.number().int().nonnegative(),
-	meal: zMealInterface,
-});
+const zRestoreMealInput = zDeletedMeal.extend({ plannerId: z.string() });
 
 export const restoreMeal = defineMutation({
 	schema: zRestoreMealInput,

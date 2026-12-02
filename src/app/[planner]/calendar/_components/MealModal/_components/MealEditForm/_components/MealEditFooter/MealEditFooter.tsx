@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@mantine/core';
+import { IconTrash } from '@tabler/icons-react';
 
 import { ActionBar, BusyButton, UnsavedChangesMarker } from '@/_components';
 
@@ -32,6 +33,7 @@ export const MealEditFooter = ({
 			<BusyButton
 				variant="subtle"
 				color="red"
+				leftSection={<IconTrash size={16} />}
 				disabled={running === 'save'}
 				busy={running === 'delete'}
 				onClick={onDelete}

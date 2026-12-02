@@ -16,8 +16,8 @@ type Options = {
 /**
  * Deletes a meal and puts "Deleted …" with Undo on the bar, naming the meal as
  * the server stored it. Undo puts that stored copy back in its old place, or
- * shows a red bar with Try again if it fails. Unlike useMoveMeal, a failed
- * delete shows no bar: its error goes back to the caller, for a form's alert.
+ * shows a red bar with Try again if it fails. A failed delete shows no bar:
+ * its error goes back to the caller, which shows it in a form's alert.
  */
 export const useDeleteMeal = ({ plannerId, meal, onDeleted }: Options) => {
 	const deletion = useAsyncStatus();
