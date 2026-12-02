@@ -1,6 +1,7 @@
 import { Resend } from 'resend';
 
 import { reportError } from '@/_reporting/reportError';
+import { escapeHtml } from '@/_utils/escapeHtml';
 import { env } from '@/env';
 
 import type { InviteEmailType } from './types';
@@ -26,13 +27,15 @@ export const sendInviteEmail = async ({
 }: SendInviteEmailOptions): Promise<void> => {
 	const subject = `You've been invited to join ${plannerName} on Meal Planner`;
 
+	const inviterHtml = escapeHtml(inviterName);
+	const plannerHtml = escapeHtml(plannerName);
 	let html: string;
 
 	if (type === 'existing_user') {
-		html = `<p>${inviterName} has invited you to join "${plannerName}" on Meal Planner.</p>
+		html = `<p>${inviterHtml} has invited you to join "${plannerHtml}" on Meal Planner.</p>
 <p>Click <a href="${acceptUrl}">here</a> to accept or decline the invitation.</p>`;
 	} else {
-		html = `<p>${inviterName} has invited you to join "${plannerName}" on Meal Planner.</p>
+		html = `<p>${inviterHtml} has invited you to join "${plannerHtml}" on Meal Planner.</p>
 <p>To accept this invitation, you need to create an account first.</p>
 <p>Click <a href="${acceptUrl}">here</a> to sign up and accept the invitation.</p>`;
 	}

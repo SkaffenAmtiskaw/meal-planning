@@ -11,11 +11,11 @@ test('a renamed planner shows its new name', async ({ context, page }) => {
 	await openPlannerSettings(page, 'Weeknight Dinners');
 
 	await page.getByRole('button', { name: 'Rename', exact: true }).click();
-	await page.getByLabel('Planner name').fill('Family Meals');
+	await page.getByLabel('Planner name').fill('Family (home)');
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 
 	await expect(
-		page.getByRole('button', { name: 'Family Meals' }),
+		page.getByRole('button', { name: 'Family (home)' }),
 	).toBeVisible();
 	await expect(
 		page.getByRole('button', { name: 'Weeknight Dinners' }),

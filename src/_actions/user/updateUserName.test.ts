@@ -44,22 +44,6 @@ describe('updateUserName', () => {
 		expect(users.updateOne).not.toHaveBeenCalled();
 	});
 
-	test('returns error when name contains invalid characters', async () => {
-		vi.mocked(auth.api.getSession).mockResolvedValueOnce(mockSession as never);
-
-		const result = await updateUserName('$evil');
-
-		expect(result).toEqual({ ok: false, error: 'Contains invalid characters' });
-	});
-
-	test('returns error when name exceeds 50 characters', async () => {
-		vi.mocked(auth.api.getSession).mockResolvedValueOnce(mockSession as never);
-
-		const result = await updateUserName('a'.repeat(51));
-
-		expect(result.ok).toBe(false);
-	});
-
 	test('returns error when user is not found', async () => {
 		vi.mocked(auth.api.getSession).mockResolvedValueOnce(mockSession as never);
 		vi.mocked(users.updateOne).mockResolvedValueOnce({

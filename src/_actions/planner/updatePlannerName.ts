@@ -4,7 +4,7 @@ import { checkAuth } from '@/_actions/auth/checkAuth';
 import { planners } from '@/_models/database/planners';
 import type { ActionResult } from '@/_utils/actionResult';
 import { zId } from '@/_utils/zId';
-import { zSafeString } from '@/_utils/zSafeString';
+import { zNonEmptyString } from '@/_utils/zNonEmptyString';
 
 export const updatePlannerName = async (
 	id: string,
@@ -13,7 +13,7 @@ export const updatePlannerName = async (
 	const parsedId = zId.safeParse(id);
 	if (!parsedId.success) return { ok: false, error: 'Invalid planner ID.' };
 
-	const parsedName = zSafeString().safeParse(name);
+	const parsedName = zNonEmptyString.safeParse(name);
 	if (!parsedName.success)
 		return { ok: false, error: parsedName.error.issues[0].message };
 

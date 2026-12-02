@@ -33,12 +33,6 @@ describe('updatePlannerName', () => {
 		expect(result).toEqual({ ok: false, error: expect.any(String) });
 	});
 
-	test('returns error when name contains invalid characters', async () => {
-		const result = await updatePlannerName(validId, 'Name <script>');
-
-		expect(result).toEqual({ ok: false, error: expect.any(String) });
-	});
-
 	test('returns error when user is not authenticated', async () => {
 		vi.mocked(checkAuth).mockResolvedValue({ type: 'unauthenticated' });
 

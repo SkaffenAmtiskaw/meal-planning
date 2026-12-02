@@ -7,7 +7,7 @@ export const signUpFromInvite = async (
 	plannerId: string,
 	password: string,
 ) => {
-	await page.getByLabel('Name').fill('Ivy Invitee');
+	await page.getByLabel('Name').fill('José');
 	await page.getByLabel('Create a password').fill(password);
 	await page.getByRole('button', { name: 'Create Account' }).click();
 

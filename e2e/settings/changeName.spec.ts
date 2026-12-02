@@ -5,7 +5,7 @@ test('saves a changed name and shows it on Settings', async ({
 	context,
 	page,
 }) => {
-	const newName = 'Grace Hopper';
+	const newName = 'Zoë';
 	await signInToNewPlanner(context, {
 		accessLevel: 'owner',
 		user: { name: 'Ada Lovelace' },

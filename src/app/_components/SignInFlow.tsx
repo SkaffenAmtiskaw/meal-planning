@@ -9,7 +9,7 @@ import { checkEmailStatus } from '@/_actions/auth';
 import { client } from '@/_auth/client';
 import { GoogleLogoSVG } from '@/_components/GoogleLogoSVG';
 import { useAsyncButton } from '@/_hooks';
-import { zSafeString } from '@/_utils/zSafeString';
+import { DEFAULT_USER_NAME } from '@/_models/user';
 
 import {
 	AuthLayoutAlert,
@@ -215,12 +215,6 @@ export const SignInFlow: React.FC = () => {
 						setSignupError(null);
 
 						const trimmedName = name.trim();
-						if (trimmedName) {
-							const parsed = zSafeString().safeParse(trimmedName);
-							if (!parsed.success) {
-								throw new Error(parsed.error.issues[0].message);
-							}
-						}
 
 						if (password.length < 8) {
 							throw new Error('Password must be at least 8 characters');
@@ -231,7 +225,7 @@ export const SignInFlow: React.FC = () => {
 						const result = await client.signUp.email({
 							email: currentEmail,
 							password,
-							name: trimmedName || 'New User',
+							name: trimmedName || DEFAULT_USER_NAME,
 							callbackURL: '/verify-email',
 						});
 						if (result.error) {
@@ -254,7 +248,7 @@ export const SignInFlow: React.FC = () => {
 							<TextInput
 								data-testid="name-input"
 								label="Name (optional)"
-								placeholder="New User"
+								placeholder={DEFAULT_USER_NAME}
 								value={name}
 								onChange={(e) => setName(e.currentTarget.value)}
 								w="100%"

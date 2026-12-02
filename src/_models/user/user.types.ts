@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { zId } from '@/_utils/zId';
-import { zSafeString } from '@/_utils/zSafeString';
+import { zNonEmptyString } from '@/_utils/zNonEmptyString';
 
 export const ACCESS_LEVELS = ['owner', 'admin', 'write', 'read'] as const;
 export type AccessLevel = (typeof ACCESS_LEVELS)[number];
@@ -19,7 +19,7 @@ export const DEFAULT_USER_NAME = 'New User';
 export const zUserInterface = z.object({
 	_id: zId,
 	email: z.string(),
-	name: zSafeString().default(DEFAULT_USER_NAME),
+	name: zNonEmptyString.default(DEFAULT_USER_NAME),
 	planners: z.array(zPlannerMembership),
 	pendingEmailChange: z
 		.object({

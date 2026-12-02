@@ -34,6 +34,20 @@ describe('users', () => {
 		});
 	});
 
+	it('stores a name with characters outside unaccented letters', () => {
+		const _id = '507f1f77bcf86cd799439011';
+		users.insertOne({
+			_id,
+			email: 'jose@example.com',
+			name: 'José',
+			planners: [],
+		});
+
+		expect(collection.insertOne).toHaveBeenCalledWith(
+			expect.objectContaining({ name: 'José' }),
+		);
+	});
+
 	it('creates the unique email index and the index on membership planners', async () => {
 		await createUsersIndexes();
 

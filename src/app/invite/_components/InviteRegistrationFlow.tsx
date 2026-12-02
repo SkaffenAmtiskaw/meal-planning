@@ -7,7 +7,7 @@ import { PasswordInput, Stack, TextInput } from '@mantine/core';
 
 import { signUpWithInvite } from '@/_actions/sharing';
 import { useAsyncButton } from '@/_hooks';
-import { zSafeString } from '@/_utils/zSafeString';
+import { DEFAULT_USER_NAME } from '@/_models/user';
 
 import {
 	AuthLayoutAlert,
@@ -41,16 +41,7 @@ export const InviteRegistrationFlow: React.FC<InviteRegistrationFlowProps> = ({
 			return;
 		}
 
-		// Validate name if provided
-		const nameToUse = name.trim() || 'New User';
-		if (name.trim()) {
-			const nameValidation = zSafeString().safeParse(name.trim());
-			if (!nameValidation.success) {
-				const message = nameValidation.error?.issues?.[0]?.message;
-				setValidationError(`Name ${message || 'is invalid'}`);
-				return;
-			}
-		}
+		const nameToUse = name.trim() || DEFAULT_USER_NAME;
 
 		await run(async () => {
 			const result = await signUpWithInvite({
@@ -79,7 +70,7 @@ export const InviteRegistrationFlow: React.FC<InviteRegistrationFlowProps> = ({
 
 				<TextInput
 					label="Name"
-					placeholder="New User"
+					placeholder={DEFAULT_USER_NAME}
 					value={name}
 					onChange={(e) => setName(e.target.value)}
 					data-testid="input-Name"

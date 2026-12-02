@@ -75,6 +75,29 @@ describe('sendInviteEmail', () => {
 		);
 	});
 
+	it.each([
+		'existing_user',
+		'new_user',
+	] as const)('escapes both names in the HTML of an invite of type %s, and leaves the subject as typed', async (type) => {
+		await sendInviteEmail({
+			email: MOCK_EMAIL,
+			plannerName: "Mom & Dad's <b>Meals</b>",
+			inviterName: '<b>José</b>',
+			acceptUrl: MOCK_ACCEPT_URL,
+			type,
+		});
+
+		expect(mockSend).toHaveBeenCalledWith(
+			expect.objectContaining({
+				subject:
+					"You've been invited to join Mom & Dad's <b>Meals</b> on Meal Planner",
+				html: expect.stringContaining(
+					'<p>&lt;b&gt;José&lt;/b&gt; has invited you to join "Mom &amp; Dad&#39;s &lt;b&gt;Meals&lt;/b&gt;" on Meal Planner.</p>',
+				),
+			}),
+		);
+	});
+
 	it('throws when Resend API fails', async () => {
 		const error = new Error('Resend API error');
 		mockSend.mockRejectedValueOnce(error);

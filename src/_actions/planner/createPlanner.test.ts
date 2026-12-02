@@ -29,10 +29,8 @@ vi.mock(
 	'@/_reporting/reportError',
 	async () => await import('#mocks/@/_reporting/reportError'),
 );
-vi.mock('@/_utils/zSafeString', async () => ({
-	zSafeString: vi.fn(() => ({
-		safeParse: mockSafeParse,
-	})),
+vi.mock('@/_utils/zNonEmptyString', async () => ({
+	zNonEmptyString: { safeParse: mockSafeParse },
 }));
 
 // getUser returns a serialized user, so its _id is a string.
@@ -57,17 +55,6 @@ describe('createPlanner', () => {
 			ok: false,
 			error: 'Must be at least 1 character',
 		});
-	});
-
-	it('returns an error when name contains invalid characters', async () => {
-		mockSafeParse.mockReturnValue({
-			success: false,
-			error: { issues: [{ message: 'Contains invalid characters' }] },
-		});
-
-		const result = await createPlanner('Planner <script>');
-
-		expect(result).toEqual({ ok: false, error: 'Contains invalid characters' });
 	});
 
 	it('returns an error when the user is not authenticated', async () => {
