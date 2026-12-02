@@ -29,9 +29,11 @@ vi.mock('./_utils/appendMeal', () => ({
 vi.mock('./_utils/findMeal', () => ({
 	findMeal: vi.fn(),
 }));
-vi.mock('./_utils/markSavedItemsUsed', () => ({
-	markSavedItemsUsed: vi.fn(async () => {}),
-}));
+vi.mock(
+	'@/_actions/calendar/_utils/markSavedItemsUsed',
+	async () =>
+		await import('#mocks/@/_actions/calendar/_utils/markSavedItemsUsed'),
+);
 
 const plannerId = '507f1f77bcf86cd799439011';
 const recipeId = '507f1f77bcf86cd799439012';

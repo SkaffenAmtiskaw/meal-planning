@@ -1,0 +1,59 @@
+'use client';
+
+import type { CalendarMeal } from '#calendar/_components/Calendar';
+import { useCalendarGridFocus } from '#calendar/_hooks/useCalendarGridFocus';
+import { deleteMeal, restoreMeal } from '@/_actions/calendar';
+import { useAsyncStatus, useUndoBar } from '@/_hooks';
+
+type Options = {
+	plannerId: string;
+	// The meal as the screen shows it.
+	meal: CalendarMeal;
+	// Runs in the same update that shows the bar, so whatever showed the meal can close as the bar appears.
+	onDeleted: () => void;
+};
+
+/**
+ * Deletes a meal and puts "Deleted …" with Undo on the bar, naming the meal as
+ * the server stored it. Undo puts that stored copy back in its old place, or
+ * shows a red bar with Try again if it fails. A failed delete shows no bar:
+ * its error goes back to the caller, which shows it in a form's alert.
+ */
+export const useDeleteMeal = ({ plannerId, meal, onDeleted }: Options) => {
+	const deletion = useAsyncStatus();
+	const restoration = useAsyncStatus();
+	const showUndoBar = useUndoBar();
+	const { focusMeal } = useCalendarGridFocus();
+	const mealId = meal.id;
+
+	const remove = async () => {
+		await deletion.run(
+			() => deleteMeal({ plannerId, mealId }),
+			({ date, index, meal: stored }) => {
+				showUndoBar({
+					message: `Deleted ${stored.name}`,
+					undo: async (onUndone) => {
+						const restored = await restoration.run(
+							() => restoreMeal({ plannerId, date, index, meal: stored }),
+							onUndone,
+						);
+						return restored?.ok === true;
+					},
+					undoneMessage: `Restored ${stored.name}`,
+					undoFailedMessage: "Couldn't undo the delete.",
+					// After an Undo the card is back. Without one there's no card, so focus falls back to the meal's day.
+					returnFocus: () =>
+						focusMeal({ mealId: stored._id, date, fallbackDate: date }),
+				});
+				onDeleted();
+			},
+		);
+	};
+
+	return {
+		deleteMeal: remove,
+		deleting: deletion.status === 'loading',
+		error: deletion.error,
+		reset: deletion.reset,
+	};
+};

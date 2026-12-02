@@ -35,4 +35,19 @@ describe('useMealFormSubmit', () => {
 		expect(result.current.status).toBe('error');
 		expect(onSuccess).not.toHaveBeenCalled();
 	});
+
+	it('clears a failed save on reset, as starting another action does', async () => {
+		const save = vi.fn(async () => ({
+			ok: false as const,
+			error: 'Something went wrong',
+		}));
+		const { result } = renderHook(() => useMealFormSubmit(save, vi.fn()));
+		act(() => result.current.onSubmit(input));
+		await waitFor(() => expect(result.current.status).toBe('error'));
+
+		act(() => result.current.reset());
+
+		expect(result.current.error).toBeNull();
+		expect(result.current.status).toBe('idle');
+	});
 });

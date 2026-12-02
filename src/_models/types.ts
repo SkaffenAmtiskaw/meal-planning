@@ -1,4 +1,5 @@
 export * from './calendar/day.types';
+export * from './calendar/zMealInterface';
 export * from './library/bookmark.types';
 export * from './library/recipe.types';
 export * from './library/tag.types';

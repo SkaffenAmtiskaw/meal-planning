@@ -6,4 +6,6 @@ export type MealFormSubmit = {
 	onSubmit: (input: MealInput) => void;
 	status: AsyncStatus;
 	error: string | null;
+	// Clears a failed save, so the form's alert can show another action's error instead.
+	reset: () => void;
 };

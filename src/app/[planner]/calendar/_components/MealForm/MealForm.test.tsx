@@ -57,11 +57,10 @@ const values = makeMealValues({
 });
 
 const renderForm = (
-	submit: Partial<Parameters<typeof MealForm>[0]['submit']> = {},
-) =>
-	render(
-		<MealForm submit={{ onSubmit: vi.fn(), error: null, ...submit }} footer />,
-	);
+	props: Partial<
+		Pick<Parameters<typeof MealForm>[0], 'onSubmit' | 'error'>
+	> = {},
+) => render(<MealForm onSubmit={vi.fn()} error={null} footer {...props} />);
 
 const submit = () =>
 	act(async () => {
@@ -110,7 +109,7 @@ describe('MealForm', () => {
 	it.each([
 		{ error: 'Something went wrong', status: 'error' },
 		{ error: null, status: 'idle' },
-	])('shows the error alert only while a save has failed ($status)', ({
+	])('shows the error alert only while it is given an error ($status)', ({
 		error,
 		status,
 	}) => {

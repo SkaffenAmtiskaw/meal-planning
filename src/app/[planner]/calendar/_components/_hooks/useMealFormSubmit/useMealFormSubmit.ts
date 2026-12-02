@@ -16,7 +16,7 @@ export const useMealFormSubmit = (
 	// Gets the meal as it was saved, so a message can use what went to the server.
 	onSuccess: (saved: MealInput) => void,
 ): MealFormSubmit => {
-	const { status, error, run } = useAsyncStatus();
+	const { status, error, run, reset } = useAsyncStatus();
 
 	const onSubmit = (input: MealInput) => {
 		run(
@@ -25,5 +25,5 @@ export const useMealFormSubmit = (
 		);
 	};
 
-	return { onSubmit, status, error };
+	return { onSubmit, status, error, reset };
 };
