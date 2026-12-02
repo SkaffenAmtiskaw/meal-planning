@@ -36,17 +36,6 @@ describe('user interface', () => {
 		}
 	});
 
-	test('rejects a user with an invalid name', () => {
-		expect(
-			zUserInterface.safeParse({
-				_id: userId,
-				email: 'gaston@villainslair.example.com',
-				name: '$evil',
-				planners: [membership],
-			}).success,
-		).toBe(false);
-	});
-
 	test('accepts a user with no planners', () => {
 		expect(
 			zUserInterface.safeParse({

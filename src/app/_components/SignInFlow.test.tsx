@@ -5,7 +5,6 @@ import { ReadonlyURLSearchParams, useSearchParams } from 'next/navigation';
 
 import { checkEmailStatus } from '@/_actions/auth';
 import { client } from '@/_auth/client';
-import { zSafeString } from '@/_utils/zSafeString';
 
 import { SignInFlow } from './SignInFlow';
 
@@ -56,17 +55,9 @@ vi.mock('@/_actions/auth', async () => await import('#mocks/@/_actions/auth'));
 
 vi.mock('@/_auth/client', async () => await import('#mocks/@/_auth/client'));
 
-vi.mock('@/_utils/zSafeString', () => ({
-	zSafeString: vi.fn(),
-}));
-
 describe('SignInFlow', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		// Set default mock behavior for zSafeString - success by default
-		vi.mocked(zSafeString).mockReturnValue({
-			safeParse: vi.fn().mockReturnValue({ success: true }),
-		} as unknown as ReturnType<typeof zSafeString>);
 	});
 
 	describe('idle step', () => {
@@ -355,41 +346,6 @@ describe('SignInFlow', () => {
 				name: 'Test User',
 				callbackURL: '/verify-email',
 			});
-		});
-
-		it('displays validation error when name is invalid', async () => {
-			// Override for this specific test: validation fails
-			vi.mocked(zSafeString).mockReturnValue({
-				safeParse: vi.fn().mockReturnValue({
-					success: false,
-					error: { issues: [{ message: 'Contains invalid characters' }] },
-				}),
-			} as unknown as ReturnType<typeof zSafeString>);
-
-			render(<SignInFlow />);
-
-			fireEvent.change(screen.getByTestId('email-input'), {
-				target: { value: 'new@example.com' },
-			});
-			fireEvent.click(screen.getByTestId('continue-button'));
-
-			await waitFor(() => screen.getByTestId('name-input'));
-
-			// Enter any name - the mock will return error regardless of value
-			fireEvent.change(screen.getByTestId('name-input'), {
-				target: { value: 'Test User' },
-			});
-			fireEvent.change(screen.getByTestId('create-password-input'), {
-				target: { value: 'password123' },
-			});
-			fireEvent.click(screen.getByTestId('create-account-button'));
-
-			await waitFor(() => {
-				expect(screen.getByTestId('signup-error-alert').textContent).toContain(
-					'Contains invalid characters',
-				);
-			});
-			expect(client.signUp.email).not.toHaveBeenCalled();
 		});
 
 		it('displays error when password < 8 chars', async () => {

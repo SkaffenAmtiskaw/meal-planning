@@ -17,13 +17,11 @@ test('a planner made from New Planner shows in the list', async ({
 
 	// The existing planner's rename field is also labelled "Planner name".
 	const dialog = page.getByRole('dialog');
-	await dialog.getByLabel('Planner name').fill('Weekend Brunch');
+	await dialog.getByLabel('Planner name').fill("Mom & Dad's");
 	await dialog.getByRole('button', { name: 'Create' }).click();
 
 	await expect(
 		page.getByRole('button', { name: 'Weeknight Dinners' }),
 	).toBeVisible();
-	await expect(
-		page.getByRole('button', { name: 'Weekend Brunch' }),
-	).toBeVisible();
+	await expect(page.getByRole('button', { name: "Mom & Dad's" })).toBeVisible();
 });

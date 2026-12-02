@@ -4,7 +4,6 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useRouter } from 'next/navigation';
 
 import { signUpWithInvite } from '@/_actions/sharing';
-import { zSafeString } from '@/_utils/zSafeString';
 
 import { InviteRegistrationFlow } from './InviteRegistrationFlow';
 
@@ -29,12 +28,6 @@ vi.mock(
 );
 
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
-
-vi.mock('@/_utils/zSafeString', () => ({
-	zSafeString: vi.fn(() => ({
-		safeParse: vi.fn(() => ({ success: true })),
-	})),
-}));
 
 const mockPush = vi.fn();
 const mockSignUpWithInvite = vi.mocked(signUpWithInvite);
@@ -132,53 +125,6 @@ describe('InviteRegistrationFlow', () => {
 	});
 
 	describe('validation', () => {
-		it('validates name with zSafeString when provided', () => {
-			vi.mocked(zSafeString).mockReturnValue({
-				safeParse: vi.fn().mockReturnValue({
-					success: false,
-					error: { issues: [{ message: 'contains invalid characters' }] },
-				}),
-			} as unknown as ReturnType<typeof zSafeString>);
-
-			render(<InviteRegistrationFlow {...defaultProps} />);
-
-			const nameInput = screen.getByTestId('input-Name');
-			const passwordInput = screen.getByTestId('input-Create a password');
-			const submitButton = screen.getByText('Create Account');
-
-			fireEvent.change(nameInput, { target: { value: 'any-value' } });
-			fireEvent.change(passwordInput, { target: { value: 'password123' } });
-			fireEvent.click(submitButton);
-
-			expect(screen.getByRole('alert')).toBeDefined();
-			expect(
-				screen.getByText('Name contains invalid characters'),
-			).toBeDefined();
-			expect(mockSignUpWithInvite).not.toHaveBeenCalled();
-		});
-
-		it('shows fallback error message when name validation fails without message', () => {
-			vi.mocked(zSafeString).mockReturnValue({
-				safeParse: vi.fn().mockReturnValue({
-					success: false,
-					error: { issues: undefined },
-				}),
-			} as unknown as ReturnType<typeof zSafeString>);
-
-			render(<InviteRegistrationFlow {...defaultProps} />);
-
-			const nameInput = screen.getByTestId('input-Name');
-			const passwordInput = screen.getByTestId('input-Create a password');
-			const submitButton = screen.getByText('Create Account');
-
-			fireEvent.change(nameInput, { target: { value: 'any-value' } });
-			fireEvent.change(passwordInput, { target: { value: 'password123' } });
-			fireEvent.click(submitButton);
-
-			expect(screen.getByRole('alert')).toBeDefined();
-			expect(screen.getByText('Name is invalid')).toBeDefined();
-		});
-
 		it('shows error when password < 8 characters', () => {
 			render(<InviteRegistrationFlow {...defaultProps} />);
 

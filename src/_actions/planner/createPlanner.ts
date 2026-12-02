@@ -9,10 +9,10 @@ import type { PlannerMembership } from '@/_models/user';
 import { reportError } from '@/_reporting/reportError';
 import type { ActionResult } from '@/_utils/actionResult';
 import { catchify } from '@/_utils/catchify';
-import { zSafeString } from '@/_utils/zSafeString';
+import { zNonEmptyString } from '@/_utils/zNonEmptyString';
 
 export const createPlanner = async (name: string): Promise<ActionResult> => {
-	const parsedName = zSafeString().safeParse(name);
+	const parsedName = zNonEmptyString.safeParse(name);
 	if (!parsedName.success)
 		return { ok: false, error: parsedName.error.issues[0].message };
 
