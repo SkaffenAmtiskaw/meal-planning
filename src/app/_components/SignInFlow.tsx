@@ -9,6 +9,7 @@ import { checkEmailStatus } from '@/_actions/auth';
 import { client } from '@/_auth/client';
 import { GoogleLogoSVG } from '@/_components/GoogleLogoSVG';
 import { useAsyncButton } from '@/_hooks';
+import { DEFAULT_USER_NAME } from '@/_models/user';
 
 import {
 	AuthLayoutAlert,
@@ -224,7 +225,7 @@ export const SignInFlow: React.FC = () => {
 						const result = await client.signUp.email({
 							email: currentEmail,
 							password,
-							name: trimmedName || 'New User',
+							name: trimmedName || DEFAULT_USER_NAME,
 							callbackURL: '/verify-email',
 						});
 						if (result.error) {
@@ -247,7 +248,7 @@ export const SignInFlow: React.FC = () => {
 							<TextInput
 								data-testid="name-input"
 								label="Name (optional)"
-								placeholder="New User"
+								placeholder={DEFAULT_USER_NAME}
 								value={name}
 								onChange={(e) => setName(e.currentTarget.value)}
 								w="100%"
