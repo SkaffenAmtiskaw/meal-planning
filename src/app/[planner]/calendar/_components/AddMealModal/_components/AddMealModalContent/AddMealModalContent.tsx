@@ -67,7 +67,8 @@ export function AddMealModalContent({
 			)}
 			<Modal.Body p={0}>
 				<MealForm
-					submit={submit}
+					onSubmit={submit.onSubmit}
+					error={submit.error}
 					footer={
 						<AddMealFooter
 							saving={submit.status === 'loading'}

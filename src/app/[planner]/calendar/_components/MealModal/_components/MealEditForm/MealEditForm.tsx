@@ -9,16 +9,15 @@ import {
 	mealToFormValues,
 	useMealForm,
 } from '#calendar/_components/_hooks/useMealForm';
-import { useMealFormSubmit } from '#calendar/_components/_hooks/useMealFormSubmit';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { MealDate } from '#calendar/_components/MealDate/MealDate';
 import { MealForm } from '#calendar/_components/MealForm';
-import { updateMeal } from '@/_actions/calendar';
 import { ConfirmModal, ModalShellHeader } from '@/_components';
 import { useCloseLayer, useDiscardConfirm } from '@/_hooks';
 
 import type { NoteDraft } from '../MealReadView/types';
 import { MealEditFooter } from './_components/MealEditFooter/MealEditFooter';
+import { useMealEditActions } from './_hooks/useMealEditActions/useMealEditActions';
 import { withNoteDraft } from './_utils/withNoteDraft';
 
 type Props = {
@@ -28,6 +27,8 @@ type Props = {
 	noteDraft: NoteDraft | null;
 	onSuccess: () => void;
 	onCancel: () => void;
+	// Runs once the meal is deleted, with no discard question, since Undo brings the meal back as last saved.
+	onDeleted: () => void;
 };
 
 /**
@@ -42,12 +43,15 @@ export function MealEditForm({
 	noteDraft,
 	onSuccess,
 	onCancel,
+	onDeleted,
 }: Props) {
 	const form = useMealForm(withNoteDraft(mealToFormValues(meal), noteDraft));
-	const submit = useMealFormSubmit(
-		(input) => updateMeal({ plannerId, mealId: meal.id, ...input }),
-		onSuccess,
-	);
+	const actions = useMealEditActions({
+		plannerId,
+		meal,
+		onSaved: onSuccess,
+		onDeleted,
+	});
 	const changed = hasMealChanges(form.values, meal);
 	const canSave = changed && hasRequiredFields(form.values);
 	const { requestLeave, confirmProps } = useDiscardConfirm(changed, onCancel);
@@ -62,13 +66,15 @@ export function MealEditForm({
 			/>
 			<Modal.Body p={0}>
 				<MealForm
-					submit={submit}
+					onSubmit={actions.save}
+					error={actions.error}
 					footer={
 						<MealEditFooter
 							changed={changed}
 							canSave={canSave}
-							saving={submit.status === 'loading'}
+							running={actions.running}
 							onCancel={requestLeave}
+							onDelete={actions.remove}
 						/>
 					}
 					autoFocusDate

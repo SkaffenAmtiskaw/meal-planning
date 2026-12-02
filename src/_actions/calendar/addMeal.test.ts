@@ -26,9 +26,11 @@ vi.mock(
 vi.mock('./_utils/appendMeal', () => ({
 	appendMeal: vi.fn(async () => true),
 }));
-vi.mock('./_utils/markSavedItemsUsed', () => ({
-	markSavedItemsUsed: vi.fn(async () => {}),
-}));
+vi.mock(
+	'@/_actions/calendar/_utils/markSavedItemsUsed',
+	async () =>
+		await import('#mocks/@/_actions/calendar/_utils/markSavedItemsUsed'),
+);
 vi.mock('./_utils/toStoredMeal', () => ({
 	toStoredMeal: vi.fn(),
 }));

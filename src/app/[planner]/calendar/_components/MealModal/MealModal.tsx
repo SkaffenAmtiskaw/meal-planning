@@ -82,6 +82,8 @@ export function MealModal({
 						noteDraft={noteDraft}
 						onSuccess={handleSaved}
 						onCancel={stopEditing}
+						// The frame's own close skips the discard question, and clearing the open meal keeps Undo from opening the modal again.
+						onDeleted={handleClose}
 					/>
 				) : (
 					<MealReadView

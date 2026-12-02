@@ -1,0 +1,1 @@
+export { useDeleteMeal } from './useDeleteMeal';

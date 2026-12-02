@@ -16,7 +16,9 @@ import { DishLinkingProvider, useDishLinking } from './_hooks/useDishLinking';
 import { toMealInput } from './_utils/toMealInput';
 
 type MealFormProps = {
-	submit: Pick<MealFormSubmit, 'onSubmit' | 'error'>;
+	onSubmit: MealFormSubmit['onSubmit'];
+	// What the alert above the dishes shows. Each caller picks it, since a form can have more than one action that fails.
+	error: string | null;
 	// Each caller brings its own footer, so the form never knows whether it's adding or editing.
 	footer: ReactNode;
 	// For a form that replaces what had focus, so focus lands on its first field.
@@ -28,7 +30,12 @@ type MealFormProps = {
  * MealFormProvider its caller wraps it in, and the caller decides what saving
  * does and what sits in the footer.
  */
-export const MealForm = ({ submit, footer, autoFocusDate }: MealFormProps) => {
+export const MealForm = ({
+	onSubmit,
+	error,
+	footer,
+	autoFocusDate,
+}: MealFormProps) => {
 	const form = useMealFormContext();
 	const { linkedIds } = useMealDishes();
 	const linking = useDishLinking();
@@ -36,15 +43,15 @@ export const MealForm = ({ submit, footer, autoFocusDate }: MealFormProps) => {
 	return (
 		<form
 			// Runs only once the values pass, so a nameless dish stops the save with its mark.
-			onSubmit={form.onSubmit((values) => submit.onSubmit(toMealInput(values)))}
+			onSubmit={form.onSubmit((values) => onSubmit(toMealInput(values)))}
 			className={classes.form}
 		>
 			<DishLinkingProvider value={linking}>
 				<MealFormLayout
 					alert={
 						<FormFeedbackAlert
-							status={submit.error ? 'error' : 'idle'}
-							errorMessage={submit.error ?? undefined}
+							status={error ? 'error' : 'idle'}
+							errorMessage={error ?? undefined}
 						/>
 					}
 					meal={<MealFields autoFocusDate={autoFocusDate} />}
