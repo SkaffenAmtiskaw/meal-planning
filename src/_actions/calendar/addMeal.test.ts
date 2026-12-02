@@ -3,13 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { plannerCache } from '@/_actions/_utils/caches';
 import { invalidate } from '@/_actions/_utils/invalidate';
 import { checkAuth } from '@/_actions/auth/checkAuth';
-import { newId } from '@/_models/database/newId';
 
 import { addMeal } from './addMeal';
-import { zAddMealInput } from './mealInput';
+import { zAddMealInput } from './zAddMealInput';
 
 import { appendMeal } from './_utils/appendMeal';
 import { markSavedItemsUsed } from './_utils/markSavedItemsUsed';
+import { toStoredMeal } from './_utils/toStoredMeal';
 
 vi.mock(
 	'@/_actions/_utils/invalidate',
@@ -20,12 +20,8 @@ vi.mock(
 	async () => await import('#mocks/@/_actions/auth/checkAuth'),
 );
 vi.mock(
-	'@/_actions/calendar/mealInput',
-	async () => await import('#mocks/@/_actions/calendar/mealInput'),
-);
-vi.mock(
-	'@/_models/database/newId',
-	async () => await import('#mocks/@/_models/database/newId'),
+	'@/_actions/calendar/zAddMealInput',
+	async () => await import('#mocks/@/_actions/calendar/zAddMealInput'),
 );
 vi.mock('./_utils/appendMeal', () => ({
 	appendMeal: vi.fn(async () => true),
@@ -33,201 +29,71 @@ vi.mock('./_utils/appendMeal', () => ({
 vi.mock('./_utils/markSavedItemsUsed', () => ({
 	markSavedItemsUsed: vi.fn(async () => {}),
 }));
+vi.mock('./_utils/toStoredMeal', () => ({
+	toStoredMeal: vi.fn(),
+}));
 
 const plannerId = '507f1f77bcf86cd799439011';
-const savedItemId = '507f1f77bcf86cd799439012';
 
-const validData = {
-	plannerId,
+const mealInput = {
 	date: '2024-06-15',
 	mealName: 'Lunch',
 	dishes: [{ name: 'Soup' }],
 };
+const validData = { plannerId, ...mealInput };
 
-const parsesTo = (data: unknown) =>
-	vi
-		.mocked(zAddMealInput.safeParse)
-		.mockReturnValue({ success: true, data } as never);
-
-const callAddMeal = (data: unknown) => {
-	parsesTo(data);
-	return addMeal(data);
+const stored = {
+	_id: 'meal-id',
+	name: 'Lunch',
+	dishes: [{ _id: 'soup-id', name: 'Soup' }],
 };
-
-const pushedMeal = () =>
-	vi.mocked(appendMeal).mock.calls[0][2] as unknown as Record<string, unknown>;
-
-const pushedDish = () =>
-	(pushedMeal().dishes as Array<Record<string, unknown>>)[0];
 
 describe('addMeal', () => {
 	beforeEach(() => {
 		vi.resetAllMocks();
-		parsesTo(validData);
+		vi.mocked(zAddMealInput.safeParse).mockReturnValue({
+			success: true,
+			data: validData,
+		} as never);
+		vi.mocked(appendMeal).mockResolvedValue(true);
+		vi.mocked(toStoredMeal).mockReturnValue(stored);
 	});
 
-	describe('authorization', () => {
-		it("checks write access to the meal's planner", async () => {
-			await addMeal(validData);
+	it("checks write access to the meal's planner", async () => {
+		await addMeal(validData);
 
-			expect(checkAuth).toHaveBeenCalledWith(plannerId, 'write');
-		});
+		expect(checkAuth).toHaveBeenCalledWith(plannerId, 'write');
 	});
 
-	describe('when authorized', () => {
-		describe('adding meal to calendar', () => {
-			it("adds the meal after the day's other meals", async () => {
-				await addMeal(validData);
+	it("stores the meal, made from the form's input, after the day's other meals", async () => {
+		await addMeal(validData);
 
-				expect(appendMeal).toHaveBeenCalledOnce();
-				expect(appendMeal).toHaveBeenCalledWith(
-					plannerId,
-					'2024-06-15',
-					expect.objectContaining({ name: 'Lunch' }),
-				);
-			});
+		expect(toStoredMeal).toHaveBeenCalledWith(mealInput);
+		expect(appendMeal).toHaveBeenCalledWith(plannerId, '2024-06-15', stored);
+	});
 
-			it('returns Planner not found when there is no such planner', async () => {
-				vi.mocked(appendMeal).mockResolvedValueOnce(false);
+	it("marks the stored meal's linked saved items used", async () => {
+		await addMeal(validData);
 
-				const result = await addMeal(validData);
+		expect(markSavedItemsUsed).toHaveBeenCalledWith(plannerId, stored.dishes);
+	});
 
-				expect(result).toEqual({ ok: false, error: 'Planner not found' });
-			});
+	it('returns Planner not found and marks nothing when there is no such planner', async () => {
+		vi.mocked(appendMeal).mockResolvedValueOnce(false);
 
-			it('gives the meal and each dish a new id', async () => {
-				vi.mocked(newId)
-					.mockReturnValueOnce('toast-id')
-					.mockReturnValueOnce('tea-id')
-					.mockReturnValueOnce('meal-id');
+		const result = await addMeal(validData);
 
-				await callAddMeal({
-					...validData,
-					dishes: [{ name: 'Toast' }, { name: 'Tea' }],
-				});
+		expect(markSavedItemsUsed).not.toHaveBeenCalled();
+		expect(result).toEqual({ ok: false, error: 'Planner not found' });
+	});
 
-				expect(pushedMeal()).toMatchObject({
-					_id: 'meal-id',
-					dishes: [
-						{ _id: 'toast-id', name: 'Toast' },
-						{ _id: 'tea-id', name: 'Tea' },
-					],
-				});
-			});
-		});
+	it("invalidates the planner's calendar and saved items and returns no data", async () => {
+		const result = await addMeal(validData);
 
-		describe('dish source mapping', () => {
-			it("stores a saved source as the saved item's id", async () => {
-				await callAddMeal({
-					...validData,
-					dishes: [
-						{ name: 'Pasta', source: { kind: 'saved', savedId: savedItemId } },
-					],
-				});
-
-				expect(pushedDish().source).toBe(savedItemId);
-			});
-
-			it('stores a reference that is a URL as a url object', async () => {
-				await callAddMeal({
-					...validData,
-					dishes: [
-						{
-							name: 'Pasta',
-							source: { kind: 'reference', text: 'https://example.com' },
-						},
-					],
-				});
-
-				expect(pushedDish().source).toEqual({ url: 'https://example.com' });
-			});
-
-			it('stores any other reference as a ref object', async () => {
-				await callAddMeal({
-					...validData,
-					dishes: [
-						{
-							name: 'Pasta',
-							source: { kind: 'reference', text: 'The Flavor Bible' },
-						},
-					],
-				});
-
-				expect(pushedDish().source).toEqual({ ref: 'The Flavor Bible' });
-			});
-
-			it('leaves out source when the dish has none', async () => {
-				await addMeal(validData);
-
-				expect(pushedDish()).not.toHaveProperty('source');
-			});
-		});
-
-		describe('optional fields', () => {
-			it('includes description when provided', async () => {
-				await callAddMeal({ ...validData, description: 'A hearty lunch' });
-
-				expect(pushedMeal().description).toBe('A hearty lunch');
-			});
-
-			it('leaves out description when it is empty', async () => {
-				await callAddMeal({ ...validData, description: '' });
-
-				expect(pushedMeal()).not.toHaveProperty('description');
-			});
-
-			it('includes dish note when provided', async () => {
-				await callAddMeal({
-					...validData,
-					dishes: [{ name: 'Pasta', note: 'Extra cheese' }],
-				});
-
-				expect(pushedDish().note).toBe('Extra cheese');
-			});
-
-			it('leaves out dish note when the dish has none', async () => {
-				await callAddMeal({
-					...validData,
-					dishes: [{ name: 'Pasta', note: undefined }],
-				});
-
-				expect(pushedDish()).not.toHaveProperty('note');
-			});
-		});
-
-		describe('marking linked saved items used', () => {
-			it("marks the meal's stored dishes used", async () => {
-				await callAddMeal({
-					...validData,
-					dishes: [
-						{ name: 'Pasta', source: { kind: 'saved', savedId: savedItemId } },
-						{ name: 'Salad', source: { kind: 'reference', text: 'p. 12' } },
-					],
-				});
-
-				expect(markSavedItemsUsed).toHaveBeenCalledWith(
-					plannerId,
-					pushedMeal().dishes,
-				);
-			});
-
-			it('marks nothing when the planner is not found', async () => {
-				vi.mocked(appendMeal).mockResolvedValueOnce(false);
-
-				await addMeal(validData);
-
-				expect(markSavedItemsUsed).not.toHaveBeenCalled();
-			});
-		});
-
-		it("invalidates the planner's calendar and saved items and returns no data", async () => {
-			const result = await addMeal(validData);
-
-			expect(invalidate).toHaveBeenCalledWith([
-				plannerCache.calendar(plannerId),
-				plannerCache.saved(plannerId),
-			]);
-			expect(result).toEqual({ ok: true, data: undefined });
-		});
+		expect(invalidate).toHaveBeenCalledWith([
+			plannerCache.calendar(plannerId),
+			plannerCache.saved(plannerId),
+		]);
+		expect(result).toEqual({ ok: true, data: undefined });
 	});
 });

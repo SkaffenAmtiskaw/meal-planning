@@ -2,7 +2,7 @@
 
 import { createFormContext, schemaResolver } from '@mantine/form';
 
-import { zMealValues } from './mealValues';
+import { zMealValues } from './zMealValues';
 import type { MealValues } from './types';
 
 const [MealFormProvider, useMealFormContext, useMealFormBase] =
@@ -12,10 +12,10 @@ const [MealFormProvider, useMealFormContext, useMealFormBase] =
 export { MealFormProvider, useMealFormContext };
 
 /**
- * The meal form's values in Mantine Form. The frame that shows the form creates
- * it, so the frame can read it too, such as the date in Add Meal's header.
- * Controlled, because the dish count, the Added marks and Add Meal's button
- * change as the values do.
+ * The meal form's values in Mantine Form. The part around the form creates it,
+ * so its header and footer can read the values too, such as the picked date.
+ * Controlled, because what's drawn from the values, such as the dish count,
+ * changes as they do.
  */
 export const useMealForm = (initialValues: MealValues) =>
 	useMealFormBase({
@@ -25,5 +25,3 @@ export const useMealForm = (initialValues: MealValues) =>
 		// A stopped save's errors stay until the next save. A row shows its mark only while its dish is still nameless.
 		clearInputErrorOnChange: false,
 	});
-
-export type MealForm = ReturnType<typeof useMealForm>;

@@ -6,19 +6,18 @@ import { useForm } from '@mantine/form';
 import { makeDishValues, makeMealValues } from '#fixtures/dish';
 import type { SavedItem } from '@/_actions/library/types';
 
+import { isBlankDish } from './isBlankDish';
 import { useMealDishes } from './useMealDishes';
 import { useMealFormContext } from './useMealForm';
 import type { DishValues } from './types';
 
-import { isBlankDish } from '../../_utils/isBlankDish';
-
 vi.mock('@mantine/form', async () => await import('#mocks/@mantine/form'));
 vi.mock('./useMealForm', () => ({ useMealFormContext: vi.fn() }));
 vi.mock(
-	'../../_utils/isBlankDish',
+	'./isBlankDish',
 	async () =>
 		await import(
-			'#mocks/@app/[planner]/calendar/_components/_utils/isBlankDish'
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealForm/isBlankDish'
 		),
 );
 

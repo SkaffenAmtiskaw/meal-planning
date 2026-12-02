@@ -10,21 +10,19 @@ import { useCanWrite } from '@/app/[planner]/_components';
 
 import classes from './MealModalDishList.module.css';
 
+import type { OpenNote } from '../../_hooks/useOpenNote/types';
 import { DishNoteButton } from './_components/DishNoteButton/DishNoteButton';
 import { DishNoteEditor } from './_components/DishNoteEditor/DishNoteEditor';
 import { MealModalDishRow } from './_components/MealModalDishRow/MealModalDishRow';
-import { useOpenNote } from './_hooks/useOpenNote/useOpenNote';
 
 type Props = {
 	meal: CalendarMeal;
 	plannerId: string;
+	note: OpenNote;
 };
 
-export const MealModalDishList = ({ meal, plannerId }: Props) => {
+export const MealModalDishList = ({ meal, plannerId, note }: Props) => {
 	const canWrite = useCanWrite();
-	const [openDishId, { openNote, closeNote }, closedDishId] = useOpenNote(
-		meal.dishes,
-	);
 
 	if (meal.dishes.length === 0) {
 		return null;
@@ -35,7 +33,7 @@ export const MealModalDishList = ({ meal, plannerId }: Props) => {
 			<DishesHeading count={meal.dishes.length} />
 			<div className={classes.rows}>
 				{meal.dishes.map((dish) => {
-					const editing = dish._id === openDishId;
+					const draft = note.draft?.dishId === dish._id ? note.draft : null;
 
 					return (
 						<MealModalDishRow
@@ -43,20 +41,21 @@ export const MealModalDishList = ({ meal, plannerId }: Props) => {
 							dish={dish}
 							plannerId={plannerId}
 							note={
-								editing ? (
+								draft ? (
 									<DishNoteEditor
 										label={`Note for ${dish.name}`}
-										note={dish.note}
-										save={(note) =>
+										value={draft.text}
+										onChange={note.setText}
+										save={(text) =>
 											updateDishNote({
 												plannerId,
 												mealId: meal.id,
 												dishId: dish._id,
-												note,
+												note: text,
 											})
 										}
-										onCancel={closeNote}
-										onSaved={closeNote}
+										onCancel={note.closeNote}
+										onSaved={note.closeNote}
 									/>
 								) : (
 									<DishNote note={dish.note} size="sm" />
@@ -64,11 +63,11 @@ export const MealModalDishList = ({ meal, plannerId }: Props) => {
 							}
 							action={
 								canWrite &&
-								!editing && (
+								!draft && (
 									<DishNoteButton
 										hasNote={Boolean(dish.note)}
-										onClick={() => openNote(dish._id)}
-										autoFocus={dish._id === closedDishId}
+										onClick={() => note.openNote(dish._id, dish.note ?? '')}
+										autoFocus={dish._id === note.closedDishId}
 									/>
 								)
 							}

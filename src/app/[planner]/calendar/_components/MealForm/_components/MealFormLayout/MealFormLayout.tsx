@@ -21,7 +21,8 @@ type Props = {
 };
 
 /**
- * Lays out the form's parts above a footer that stays put. A phone has no room
+ * Lays out the form's parts above a footer that stays put. The footer draws
+ * its own border and padding. A phone has no room
  * for a Saved recipes column, so it gets a layout of its own.
  */
 export const MealFormLayout = ({
@@ -45,12 +46,7 @@ export const MealFormLayout = ({
 					saved={saved}
 				/>
 			)}
-			<Box
-				className={classes.footer}
-				px={isMobile ? 'md' : 'lg'}
-				py="md"
-				data-testid="footer"
-			>
+			<Box className={classes.footer} data-testid="footer">
 				{footer}
 			</Box>
 		</Box>

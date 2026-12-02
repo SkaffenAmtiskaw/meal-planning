@@ -4,15 +4,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useForm } from '@mantine/form';
 
 import { makeDishValues, makeMealValues } from '#fixtures/dish';
-import { useFormFeedback } from '@/_hooks';
+import { FormFeedbackAlert } from '@/_components';
 
 import { MealForm } from './MealForm';
 
-import { hasRequiredFields, useMealFormContext } from '../_hooks/useMealForm';
-import { MealFormFooter } from './_components/MealFormFooter/MealFormFooter';
+import { useMealFormContext } from '../_hooks/useMealForm';
 
 vi.mock('@mantine/form', async () => await import('#mocks/@mantine/form'));
-vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 vi.mock('@/_components', () => ({
 	FormFeedbackAlert: vi.fn(() => null),
 }));
@@ -31,8 +29,9 @@ vi.mock(
 		),
 );
 vi.mock('./_components/MealFormLayout/MealFormLayout', () => ({
-	MealFormLayout: vi.fn(({ meal, dishes, saved, footer }) => (
+	MealFormLayout: vi.fn(({ alert, meal, dishes, saved, footer }) => (
 		<>
+			{alert}
 			{meal}
 			{dishes}
 			{saved}
@@ -47,9 +46,6 @@ vi.mock('./_components/MealFields/MealFields', () => ({
 vi.mock('./_components/DishList/DishList', () => ({
 	DishList: vi.fn(() => null),
 }));
-vi.mock('./_components/MealFormFooter/MealFormFooter', () => ({
-	MealFormFooter: vi.fn(() => null),
-}));
 vi.mock('./_components/SavedRecipesColumn/SavedRecipesColumn', () => ({
 	SavedRecipesColumn: vi.fn(() => null),
 }));
@@ -60,22 +56,11 @@ const values = makeMealValues({
 	dishes: [makeDishValues({ name: 'Tacos' })],
 });
 
-const savedInput = {
-	date: '2026-11-27',
-	mealName: 'Taco Night',
-	dishes: [{ name: 'Tacos' }],
-};
-
-const ok = { ok: true as const, data: undefined };
-
-const renderForm = (props: Partial<Parameters<typeof MealForm>[0]> = {}) =>
+const renderForm = (
+	submit: Partial<Parameters<typeof MealForm>[0]['submit']> = {},
+) =>
 	render(
-		<MealForm
-			save={vi.fn(async () => ok)}
-			onSuccess={vi.fn()}
-			onCancel={vi.fn()}
-			{...props}
-		/>,
+		<MealForm submit={{ onSubmit: vi.fn(), error: null, ...submit }} footer />,
 	);
 
 const submit = () =>
@@ -88,53 +73,52 @@ describe('MealForm', () => {
 		vi.clearAllMocks();
 	});
 
-	it('saves the values through the save it was given, then reports the saved meal', async () => {
+	it('hands the values on as a meal to save', async () => {
 		vi.mocked(useMealFormContext).mockReturnValue(
 			useForm({ initialValues: values }) as unknown as ReturnType<
 				typeof useMealFormContext
 			>,
 		);
-		const save = vi.fn(async () => ok);
-		const onSuccess = vi.fn();
-		renderForm({ save, onSuccess });
+		const onSubmit = vi.fn();
+		renderForm({ onSubmit });
 
 		await submit();
 
-		expect(save).toHaveBeenCalledWith(savedInput);
-		expect(onSuccess).toHaveBeenCalledWith(savedInput);
+		expect(onSubmit).toHaveBeenCalledWith({
+			date: '2026-11-27',
+			mealName: 'Taco Night',
+			dishes: [{ name: 'Tacos' }],
+		});
 	});
 
 	it("submits through the form, so a save waits on the form's checks", async () => {
 		const form = useMealFormContext();
-		const onSubmit = vi.fn(() => vi.fn());
-		vi.mocked(useMealFormContext).mockReturnValue({ ...form, onSubmit });
-		const save = vi.fn(async () => ok);
-		renderForm({ save });
+		const formSubmit = vi.fn(() => vi.fn());
+		vi.mocked(useMealFormContext).mockReturnValue({
+			...form,
+			onSubmit: formSubmit,
+		});
+		const onSubmit = vi.fn();
+		renderForm({ onSubmit });
 
 		await submit();
 
-		expect(onSubmit).toHaveBeenCalledTimes(1);
-		expect(save).not.toHaveBeenCalled();
-	});
-
-	it('closes at once after a save, with no countdown', () => {
-		renderForm();
-
-		expect(vi.mocked(useFormFeedback)).toHaveBeenCalledWith({
-			successDuration: 0,
-		});
+		expect(formSubmit).toHaveBeenCalledTimes(1);
+		expect(onSubmit).not.toHaveBeenCalled();
 	});
 
 	it.each([
-		true,
-		false,
-	])('lets Add Meal be pressed only once the required fields are filled (%s)', (filled) => {
-		vi.mocked(hasRequiredFields).mockReturnValue(filled);
-		renderForm();
+		{ error: 'Something went wrong', status: 'error' },
+		{ error: null, status: 'idle' },
+	])('shows the error alert only while a save has failed ($status)', ({
+		error,
+		status,
+	}) => {
+		renderForm({ error });
 
-		expect(vi.mocked(MealFormFooter).mock.lastCall?.[0].canSubmit).toBe(filled);
-		expect(hasRequiredFields).toHaveBeenCalledWith(
-			vi.mocked(useMealFormContext).mock.results[0].value.values,
+		expect(vi.mocked(FormFeedbackAlert)).toHaveBeenLastCalledWith(
+			{ status, errorMessage: error ?? undefined },
+			undefined,
 		);
 	});
 });

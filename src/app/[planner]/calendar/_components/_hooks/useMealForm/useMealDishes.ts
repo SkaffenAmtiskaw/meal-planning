@@ -4,11 +4,10 @@ import { linkedSavedIds } from '@/_actions/calendar/linkedSavedIds';
 import type { DishSource } from '@/_actions/calendar/types';
 import type { SavedItem } from '@/_actions/library/types';
 
+import { isBlankDish } from './isBlankDish';
 import { newDishValues } from './newDishValues';
 import { useMealFormContext } from './useMealForm';
 import type { DishValues } from './types';
-
-import { isBlankDish } from '../../_utils/isBlankDish';
 
 const savedSource = (item: SavedItem): DishSource => ({
 	kind: 'saved',
@@ -99,5 +98,3 @@ export const useMealDishes = () => {
 		deleteDish,
 	};
 };
-
-export type MealDishes = ReturnType<typeof useMealDishes>;

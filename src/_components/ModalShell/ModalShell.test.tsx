@@ -17,13 +17,13 @@ const withLayers = (rootProps: {
 	closeOnClickOutside: boolean;
 }) =>
 	vi.mocked(useModalLayers).mockReturnValueOnce({
-		rootProps,
+		rootProps: { ...rootProps, onClose: vi.fn() },
 		register: vi.fn(),
 	});
 
-const renderShell = () =>
+const renderShell = (onClose = vi.fn()) =>
 	render(
-		<ModalShell opened onClose={vi.fn()}>
+		<ModalShell opened onClose={onClose}>
 			content
 		</ModalShell>,
 	);
@@ -31,6 +31,24 @@ const renderShell = () =>
 describe('ModalShell', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
+	});
+
+	it('closes through whichever close the layers inside it pick', () => {
+		const onClose = vi.fn();
+		const layerClose = vi.fn();
+		vi.mocked(useModalLayers).mockReturnValueOnce({
+			rootProps: {
+				closeOnEscape: true,
+				closeOnClickOutside: true,
+				onClose: layerClose,
+			},
+			register: vi.fn(),
+		});
+
+		renderShell(onClose);
+
+		expect(useModalLayers).toHaveBeenCalledWith(onClose);
+		expect(rootProps()?.onClose).toBe(layerClose);
 	});
 
 	it('closes on Esc and on a click outside while no layer inside holds either', () => {
@@ -43,7 +61,11 @@ describe('ModalShell', () => {
 	it('lets the layers inside it register their holds', () => {
 		const register = vi.fn();
 		vi.mocked(useModalLayers).mockReturnValueOnce({
-			rootProps: { closeOnEscape: true, closeOnClickOutside: true },
+			rootProps: {
+				closeOnEscape: true,
+				closeOnClickOutside: true,
+				onClose: vi.fn(),
+			},
 			register,
 		});
 

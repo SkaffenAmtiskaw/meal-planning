@@ -7,20 +7,23 @@ import {
 	newMealValues,
 	useMealForm,
 } from '#calendar/_components/_hooks/useMealForm';
+import { useMealFormSubmit } from '#calendar/_components/_hooks/useMealFormSubmit';
 import { MealDate } from '#calendar/_components/MealDate/MealDate';
 import { MealForm } from '#calendar/_components/MealForm';
 import { addMeal } from '@/_actions/calendar';
 import type { MealInput } from '@/_actions/calendar/types';
 import { ModalShellHeader } from '@/_components';
-import { useIsMobile, useSnackbar } from '@/_hooks';
-import { formatDate } from '@/_utils/formatDate';
+import { useIsMobile } from '@/_hooks';
 
 import classes from './AddMealModalContent.module.css';
+
+import { AddMealFooter } from '../AddMealFooter/AddMealFooter';
 
 type Props = {
 	initialDate?: string;
 	plannerId: string;
-	close: () => void;
+	onSuccess: (saved: MealInput) => void;
+	onCancel: () => void;
 };
 
 /**
@@ -28,24 +31,29 @@ type Props = {
  * on each open, so every open starts a fresh form from its own date, and the
  * header reads the picked date from that form.
  */
-export function AddMealModalContent({ initialDate, plannerId, close }: Props) {
+export function AddMealModalContent({
+	initialDate,
+	plannerId,
+	onSuccess,
+	onCancel,
+}: Props) {
 	const isMobile = useIsMobile();
-	const { show } = useSnackbar();
 	const form = useMealForm(newMealValues(initialDate));
-
-	// The date that went to the server, so the message matches where the meal now shows.
-	const handleSuccess = (saved: MealInput) => {
-		close();
-		show({
-			message: `Added to ${formatDate(saved.date, 'shortWeekdayMonthDay')}`,
-		});
-	};
+	const submit = useMealFormSubmit(
+		(input) => addMeal({ plannerId, ...input }),
+		onSuccess,
+	);
 
 	return (
 		<MealFormProvider form={form}>
 			{isMobile ? (
 				<Modal.Header className={classes.phoneHeader}>
-					<Button variant="subtle" px={0} justify="flex-start" onClick={close}>
+					<Button
+						variant="subtle"
+						px={0}
+						justify="flex-start"
+						onClick={onCancel}
+					>
 						Cancel
 					</Button>
 					<Modal.Title fw={700}>Add Meal</Modal.Title>
@@ -54,14 +62,18 @@ export function AddMealModalContent({ initialDate, plannerId, close }: Props) {
 				<ModalShellHeader
 					title="Add Meal"
 					below={<MealDate date={form.values.date} />}
-					onClose={close}
+					onClose={onCancel}
 				/>
 			)}
-			<Modal.Body className={classes.body} p={0}>
+			<Modal.Body p={0}>
 				<MealForm
-					save={(input) => addMeal({ plannerId, ...input })}
-					onSuccess={handleSuccess}
-					onCancel={close}
+					submit={submit}
+					footer={
+						<AddMealFooter
+							saving={submit.status === 'loading'}
+							onCancel={onCancel}
+						/>
+					}
 				/>
 			</Modal.Body>
 		</MealFormProvider>

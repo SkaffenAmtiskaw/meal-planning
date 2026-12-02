@@ -7,6 +7,7 @@ import {
 	pickerDayName,
 	shortDateLabel,
 } from './_helpers/calendarLabels';
+import { fillMealForm } from './_helpers/mealForm';
 import { mealOn } from './_helpers/mealOn';
 import { pickerDay } from './_helpers/pickerDay';
 
@@ -76,6 +77,48 @@ test('a screen reader hears the Date field’s picker open, name a day with meal
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([ADD_MEAL_DIALOG, filledField]);
 	await expect(form).toBeVisible();
+});
+
+test('a screen reader hears a failed save’s error alert with focus still on Add Meal', {
+	tag: '@desktop-only',
+}, async ({ context, page }) => {
+	await openPlannerCalendar(page, context);
+	await page.getByRole('button', { name: 'Add Meal' }).click();
+	await fillMealForm(page, {
+		date: DateTime.now().toISODate(),
+		name: 'Dinner - Meatless',
+		description: '',
+	});
+	const save = page
+		.getByRole('dialog', { name: 'Add Meal' })
+		.getByRole('button', { name: 'Add Meal' });
+	// Holds the save's request until the busy button is checked, then fails it as a dropped connection would.
+	let failSave = () => {};
+	await page.route('**/*', async (route) => {
+		if (!(await route.request().headerValue('next-action'))) {
+			return route.fallback();
+		}
+		await new Promise<void>((resolve) => {
+			failSave = resolve;
+		});
+		await route.abort();
+	});
+	await save.focus();
+	const screenReader = await startScreenReader(page);
+
+	// The reader says nothing as the button turns busy, because focus stays on it rather than moving.
+	await page.keyboard.press('Enter');
+	await expect(save).toHaveAttribute('aria-disabled', 'true');
+	await expect(save).toBeFocused();
+	expect(await screenReader.spokenPhrases()).toEqual([]);
+
+	failSave();
+	// Mantine's Alert sets its ids just after it appears, and the reader reads a live region again on each change, so only what's read counts.
+	await expect
+		.poll(async () => [...new Set(await screenReader.spokenPhrases())])
+		.toEqual(['assertive: Failed to fetch']);
+	await expect(save).toBeFocused();
+	await expect(save).not.toHaveAttribute('aria-disabled');
 });
 
 // The phone form has no Close button, so focus moves to Cancel, the first button in its header.

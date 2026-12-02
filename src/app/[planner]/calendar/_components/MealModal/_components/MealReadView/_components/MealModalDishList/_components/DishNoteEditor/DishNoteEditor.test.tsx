@@ -7,18 +7,19 @@ import type { ActionResult } from '@/_utils/actionResult';
 import { DishNoteEditor } from './DishNoteEditor';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
-vi.mock('@mantine/form', async () => await import('#mocks/@mantine/form'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 
 const save = vi.fn<(note: string) => Promise<ActionResult>>();
+const onChange = vi.fn();
 const onCancel = vi.fn();
 const onSaved = vi.fn();
 
-const renderEditor = () =>
+const renderEditor = (value = 'Two cans of pintos.') =>
 	render(
 		<DishNoteEditor
 			label="Note for Refried Beans"
-			note="Two cans of pintos."
+			value={value}
+			onChange={onChange}
 			save={save}
 			onCancel={onCancel}
 			onSaved={onSaved}
@@ -55,20 +56,12 @@ describe('DishNoteEditor', () => {
 		expect(useOutsideClickLayer).toHaveBeenLastCalledWith(true);
 	});
 
-	it('starts from the note, or empty for a dish with no note', () => {
-		const { rerender } = renderEditor();
-		expect(box()).toHaveProperty('value', 'Two cans of pintos.');
+	it('reports the typed text', () => {
+		renderEditor();
 
-		rerender(
-			<DishNoteEditor
-				label="Note for Refried Beans"
-				note={undefined}
-				save={save}
-				onCancel={onCancel}
-				onSaved={onSaved}
-			/>,
-		);
-		expect(box()).toHaveProperty('value', '');
+		fireEvent.change(box(), { target: { value: 'Two cans, rinsed.' } });
+
+		expect(onChange).toHaveBeenCalledWith('Two cans, rinsed.');
 	});
 
 	it('puts the cursor after the note, so typing adds to it', () => {
@@ -97,9 +90,8 @@ describe('DishNoteEditor', () => {
 	});
 
 	it('saves the typed note and calls onSaved once it succeeds', async () => {
-		renderEditor();
+		renderEditor('Two cans, rinsed.');
 
-		fireEvent.change(box(), { target: { value: 'Two cans, rinsed.' } });
 		await act(async () => {
 			fireEvent.click(screen.getByRole('button', { name: 'Save note' }));
 		});

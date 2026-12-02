@@ -1,53 +1,36 @@
 'use client';
 
 import { ActionIcon } from '@mantine/core';
-import { useDisclosure } from '@mantine/hooks';
 import { IconTrash } from '@tabler/icons-react';
 
 import { useMealDishes } from '#calendar/_components/_hooks/useMealForm';
-import { ConfirmModal } from '@/_components';
 
 import { useDish } from '../../_hooks/useDish';
+import { focusDish } from '../../_utils/focusDish';
 
 /**
- * The trash icon, which asks before it deletes the dish. Deleting a dish only
- * changes the form's values, so it uses ConfirmModal directly rather than
- * ConfirmButton, which runs an action.
+ * The trash icon. Changing your mind about a dish is a normal part of planning, so it deletes at once.
+ * The button goes with its row, so the cursor moves to the next dish, or the previous one if this was the last.
  */
 export const DeleteDishButton = () => {
-	const { dish } = useDish();
-	const { deleteDish } = useMealDishes();
-	const [opened, { open, close }] = useDisclosure(false);
+	const { dish, index } = useDish();
+	const { dishes, deleteDish } = useMealDishes();
 
-	const confirm = () => {
-		close();
+	// The button shows only while the meal has another dish, so there's always a neighbour.
+	const deleteThisDish = () => {
+		focusDish((dishes[index + 1] ?? dishes[index - 1]).key);
 		deleteDish(dish.key);
 	};
 
 	return (
-		<>
-			<ActionIcon
-				variant="subtle"
-				color="red"
-				size="input-sm"
-				aria-label="Delete dish"
-				onClick={open}
-			>
-				<IconTrash size={18} />
-			</ActionIcon>
-			<ConfirmModal
-				opened={opened}
-				onClose={close}
-				onConfirm={confirm}
-				loading={false}
-				title="Delete Dish"
-				message={
-					dish.name
-						? `Remove "${dish.name}" from this meal?`
-						: 'Remove this dish from this meal?'
-				}
-				confirmButtonText="Delete"
-			/>
-		</>
+		<ActionIcon
+			variant="subtle"
+			color="red"
+			size="input-sm"
+			aria-label="Delete dish"
+			onClick={deleteThisDish}
+		>
+			<IconTrash size={18} />
+		</ActionIcon>
 	);
 };

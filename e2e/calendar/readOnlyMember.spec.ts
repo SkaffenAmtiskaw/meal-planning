@@ -44,6 +44,7 @@ test('read-only member sees meals and no write controls on desktop', {
 	await expect(modal.getByRole('button', { name: 'Duplicate…' })).toHaveCount(
 		0,
 	);
+	await expect(modal.getByRole('button', { name: 'Edit meal' })).toHaveCount(0);
 	await page.keyboard.press('Escape');
 	await expect(modal).toBeHidden();
 

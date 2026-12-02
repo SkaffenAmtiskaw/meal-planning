@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ReactNode } from 'react';
@@ -10,6 +10,7 @@ import { useCanWrite } from '@/app/[planner]/_components';
 
 import { MealModalDishList } from './MealModalDishList';
 
+import type { OpenNote } from '../../_hooks/useOpenNote/types';
 import { DishNoteEditor } from './_components/DishNoteEditor/DishNoteEditor';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
@@ -67,10 +68,32 @@ const meal = makeCalendarMeal({
 	],
 });
 
-const renderList = (dishes = meal.dishes) =>
+const openNote = (overrides: Partial<OpenNote> = {}): OpenNote => ({
+	draft: null,
+	closedDishId: null,
+	openNote: vi.fn(),
+	setText: vi.fn(),
+	closeNote: vi.fn(),
+	...overrides,
+});
+
+const renderList = ({
+	dishes = meal.dishes,
+	note = openNote(),
+}: {
+	dishes?: typeof meal.dishes;
+	note?: OpenNote;
+} = {}) =>
 	render(
-		<MealModalDishList meal={{ ...meal, dishes }} plannerId="planner-1" />,
+		<MealModalDishList
+			meal={{ ...meal, dishes }}
+			plannerId="planner-1"
+			note={note}
+		/>,
 	);
+
+const typingInBeans = () =>
+	openNote({ draft: { dishId: 'beans', text: 'Two cans, rinsed.' } });
 
 const editorProps = () => vi.mocked(DishNoteEditor).mock.lastCall?.[0];
 
@@ -87,7 +110,7 @@ describe('MealModalDishList', () => {
 	});
 
 	it('draws nothing for a meal with no dishes', () => {
-		const { container } = renderList([]);
+		const { container } = renderList({ dishes: [] });
 
 		expect(container.firstChild).toBeNull();
 		expect(DishesHeading).not.toHaveBeenCalled();
@@ -109,41 +132,55 @@ describe('MealModalDishList', () => {
 		expect(screen.queryAllByRole('button')).toHaveLength(0);
 	});
 
-	it("opens a dish's note box in place of its note line and button", () => {
-		renderList();
+	it("opens a dish's note from its stored note, or empty for a dish with none", () => {
+		const note = openNote();
+		renderList({ note });
 
 		fireEvent.click(screen.getByRole('button', { name: 'Edit note' }));
+		fireEvent.click(screen.getByRole('button', { name: 'Add note' }));
+
+		expect(vi.mocked(note.openNote).mock.calls).toEqual([
+			['beans', 'Two cans of pintos.'],
+			['pico', ''],
+		]);
+	});
+
+	it("shows the open note's box, with its typed text, in place of its note line and button", () => {
+		renderList({ note: typingInBeans() });
 
 		const [beansRow] = screen.getAllByTestId('dish-row');
 		expect(beansRow.textContent).toBe('Refried Beans');
 		expect(
 			screen.getByRole('textbox', { name: 'Note for Refried Beans' }),
 		).toBeDefined();
-		expect(editorProps()?.note).toBe('Two cans of pintos.');
+		expect(screen.getAllByRole('textbox')).toHaveLength(1);
+		expect(editorProps()?.value).toBe('Two cans, rinsed.');
 	});
 
-	it('opening a second note box closes the first', () => {
-		renderList();
+	it('keeps the text typed into the box', () => {
+		const note = typingInBeans();
+		renderList({ note });
 
-		fireEvent.click(screen.getByRole('button', { name: 'Edit note' }));
-		fireEvent.click(screen.getByRole('button', { name: 'Add note' }));
+		editorProps()?.onChange('Two cans, drained.');
 
-		expect(screen.getAllByRole('textbox')).toHaveLength(1);
-		expect(
-			screen.getByRole('textbox', { name: 'Note for Pico de Gallo' }),
-		).toBeDefined();
+		expect(note.setText).toHaveBeenCalledWith('Two cans, drained.');
 	});
 
 	it.each([
 		['cancelled', 'onCancel'],
 		['saved', 'onSaved'],
-	] as const)('closes the box once it is %s, and focuses its button', (_case, callback) => {
-		renderList();
+	] as const)('closes the box once it is %s', (_case, callback) => {
+		const note = typingInBeans();
+		renderList({ note });
 
-		fireEvent.click(screen.getByRole('button', { name: 'Edit note' }));
-		act(() => editorProps()?.[callback]());
+		editorProps()?.[callback]();
 
-		expect(screen.queryByRole('textbox')).toBeNull();
+		expect(note.closeNote).toHaveBeenCalledOnce();
+	});
+
+	it('focuses the button of the dish whose note just closed', () => {
+		renderList({ note: openNote({ closedDishId: 'beans' }) });
+
 		expect(
 			screen
 				.getAllByRole('button')
@@ -152,9 +189,10 @@ describe('MealModalDishList', () => {
 	});
 
 	it('saves the note to the dish in this meal', () => {
-		renderList();
+		renderList({
+			note: openNote({ draft: { dishId: 'pico', text: '' } }),
+		});
 
-		fireEvent.click(screen.getByRole('button', { name: 'Add note' }));
 		editorProps()?.save('Fresh, not jarred.');
 
 		expect(updateDishNote).toHaveBeenCalledWith({

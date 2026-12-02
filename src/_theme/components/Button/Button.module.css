@@ -2,3 +2,15 @@
 .root[data-variant="on-dark"]:focus-visible {
 	outline-color: var(--mantine-color-white);
 }
+
+/*
+ * The design keeps a held-back main action light orange, so the screen's next step still shows, where Mantine draws
+ * every disabled button gray. Mantine's variant colors don't cover the disabled state. A loading button keeps its
+ * full orange and spinner.
+ */
+.root[data-variant="cta"]:where(:disabled, [data-disabled]):not(
+		[data-loading]
+	) {
+	background: var(--mantine-color-ember-3);
+	color: var(--mantine-color-white);
+}

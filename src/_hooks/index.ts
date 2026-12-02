@@ -1,5 +1,6 @@
 export * from './useAsyncButton';
 export * from './useAsyncStatus';
+export * from './useDiscardConfirm';
 export * from './useEditMode';
 export * from './useFocusOnExpand';
 export * from './useFormFeedback';

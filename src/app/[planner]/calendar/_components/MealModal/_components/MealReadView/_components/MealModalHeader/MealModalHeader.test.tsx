@@ -1,8 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { ReactNode } from 'react';
-
 import { Box } from '@mantine/core';
 
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
@@ -15,16 +13,10 @@ vi.mock('@/_theme/colors', async () => await import('#mocks/@/_theme/colors'));
 vi.mock('#calendar/_components/MealDate/MealDate', () => ({
 	MealDate: vi.fn(() => null),
 }));
-vi.mock('@/_components', () => ({
-	ModalShellHeader: vi.fn(
-		({ above, below }: { above?: ReactNode; below?: ReactNode }) => (
-			<>
-				{above}
-				<div data-testid="below">{below}</div>
-			</>
-		),
-	),
-}));
+vi.mock(
+	'@/_components',
+	async () => await import('#mocks/@/_components/ModalShellHeader'),
+);
 
 const meal = makeCalendarMeal({ date: '2026-11-29', color: 'honey' });
 
@@ -46,12 +38,14 @@ describe('MealModalHeader', () => {
 			/>,
 		);
 
-		expect(screen.getByTestId('below').textContent).toBe('Family dinner');
+		expect(screen.getByTestId('header-below').textContent).toBe(
+			'Family dinner',
+		);
 	});
 
 	it('draws nothing under the title when the meal has no description', () => {
 		render(<MealModalHeader meal={meal} onClose={vi.fn()} />);
 
-		expect(screen.getByTestId('below').childNodes).toHaveLength(0);
+		expect(screen.getByTestId('header-below').childNodes).toHaveLength(0);
 	});
 });

@@ -80,6 +80,7 @@ export const DishRow = ({ canDelete }: Props) => {
 				!canDelete && classes.noDelete,
 			)}
 			data-testid="dish-row"
+			data-dish-key={dish.key}
 		>
 			<div className={classes.line}>
 				<div className={classes.name} ref={setNameNode}>
@@ -100,6 +101,8 @@ export const DishRow = ({ canDelete }: Props) => {
 							className={classes.arrow}
 							aria-label={open ? 'Collapse dish' : 'Expand dish'}
 							aria-expanded={open}
+							// Where the cursor lands on a phone when a dish next to this one is deleted.
+							data-dish-focus={isMobile || undefined}
 							onClick={togglePanel}
 						>
 							{open ? (
