@@ -18,4 +18,5 @@ export const useMealFormSubmit = vi.fn<typeof useMealFormSubmitType>(() => ({
 	onSubmit: vi.fn(),
 	status: 'idle',
 	error: null,
+	reset: vi.fn(),
 }));

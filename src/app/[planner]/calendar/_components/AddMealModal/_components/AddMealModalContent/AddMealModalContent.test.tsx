@@ -10,6 +10,7 @@ import {
 } from '#calendar/_components/_hooks/useMealForm';
 import { useMealFormSubmit } from '#calendar/_components/_hooks/useMealFormSubmit';
 import { MealDate } from '#calendar/_components/MealDate/MealDate';
+import { MealForm } from '#calendar/_components/MealForm';
 import { makeMealValues } from '#fixtures/dish';
 import { addMeal } from '@/_actions/calendar';
 import { useIsMobile } from '@/_hooks';
@@ -113,10 +114,27 @@ describe('AddMealModalContent', () => {
 			onSubmit: vi.fn(),
 			status,
 			error: null,
+			reset: vi.fn(),
 		});
 		render(<AddMealModalContent {...props} />);
 
 		expect(vi.mocked(AddMealFooter).mock.lastCall?.[0].saving).toBe(saving);
+	});
+
+	it("gives the meal form its save, and the save's error for its alert", () => {
+		const onSubmit = vi.fn();
+		vi.mocked(useMealFormSubmit).mockReturnValueOnce({
+			onSubmit,
+			status: 'error',
+			error: 'Something went wrong',
+			reset: vi.fn(),
+		});
+		render(<AddMealModalContent {...props} />);
+
+		expect(vi.mocked(MealForm).mock.lastCall?.[0]).toMatchObject({
+			onSubmit,
+			error: 'Something went wrong',
+		});
 	});
 
 	it('cancels from Close in the desktop header', () => {

@@ -139,6 +139,20 @@ describe('MealModal', () => {
 		expect(show).toHaveBeenCalledWith({ message: 'Changes saved.' });
 	});
 
+	it("a delete closes the modal through the frame's own close, with no discard question, keeping edit mode's size while it fades", () => {
+		const handleClose = vi.fn();
+		vi.mocked(useMealCloseFocus).mockReturnValue({
+			handleClose,
+			onExitTransitionEnd: vi.fn(),
+		});
+		startEditing();
+
+		act(() => editFormProps()?.onDeleted());
+
+		expect(handleClose).toHaveBeenCalledOnce();
+		expect(shellProps()).toEqual(expect.objectContaining(mealFormModalSize));
+	});
+
 	it('once it has closed, the next open starts in the read view, with focus left alone', () => {
 		const onExitTransitionEnd = vi.fn();
 		vi.mocked(useMealCloseFocus).mockReturnValue({

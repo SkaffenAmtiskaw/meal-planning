@@ -13,6 +13,7 @@ import {
 import { useMealFormSubmit } from '#calendar/_components/_hooks/useMealFormSubmit';
 import { MealDate } from '#calendar/_components/MealDate/MealDate';
 import { MealForm } from '#calendar/_components/MealForm';
+import { useDeleteMeal } from '#calendar/_hooks/useDeleteMeal';
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { makeMealValues } from '#fixtures/dish';
 import { updateMeal } from '@/_actions/calendar';
@@ -38,6 +39,11 @@ vi.mock(
 		await import(
 			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealFormSubmit'
 		),
+);
+vi.mock(
+	'#calendar/_hooks/useDeleteMeal',
+	async () =>
+		await import('#mocks/@app/[planner]/calendar/_hooks/useDeleteMeal'),
 );
 vi.mock(
 	'@/_actions/calendar',
@@ -69,14 +75,27 @@ const props = {
 	noteDraft: draft,
 	onSuccess: vi.fn(),
 	onCancel: vi.fn(),
+	onDeleted: vi.fn(),
 };
 
-const submit = { onSubmit: vi.fn(), status: 'idle' as const, error: null };
+const submit = {
+	onSubmit: vi.fn(),
+	status: 'idle' as const,
+	error: null,
+	reset: vi.fn(),
+};
+const removal = {
+	deleteMeal: vi.fn(async () => {}),
+	deleting: false,
+	error: null,
+	reset: vi.fn(),
+};
 
 describe('MealEditForm', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		vi.mocked(useMealFormSubmit).mockReturnValue(submit);
+		vi.mocked(useDeleteMeal).mockReturnValue(removal);
 	});
 
 	it('starts a form from the meal as stored, with the note being typed, and gives it to the meal form', () => {
@@ -121,19 +140,77 @@ describe('MealEditForm', () => {
 			...input,
 		});
 		expect(onSuccess).toBe(props.onSuccess);
-		expect(vi.mocked(MealForm).mock.lastCall?.[0].submit).toBe(
-			vi.mocked(useMealFormSubmit).mock.results[0].value,
+	});
+
+	it('saves from the meal form, first clearing a failed delete', () => {
+		const input = { date: '2026-11-26', mealName: 'Dinner', dishes: [] };
+		render(<MealEditForm {...props} />);
+
+		vi.mocked(MealForm).mock.lastCall?.[0].onSubmit(input);
+
+		expect(removal.reset).toHaveBeenCalledOnce();
+		expect(submit.onSubmit).toHaveBeenCalledWith(input);
+		expect(removal.reset.mock.invocationCallOrder[0]).toBeLessThan(
+			submit.onSubmit.mock.invocationCallOrder[0],
 		);
 	});
 
-	it('shows Save changes busy while the save runs', () => {
+	it('deletes this meal in its planner from Delete meal, first clearing a failed save, and reports the delete to the modal', () => {
+		render(<MealEditForm {...props} />);
+
+		vi.mocked(MealEditFooter).mock.lastCall?.[0].onDelete();
+
+		expect(useDeleteMeal).toHaveBeenCalledWith({
+			plannerId: 'planner-1',
+			meal,
+			onDeleted: props.onDeleted,
+		});
+		expect(submit.reset).toHaveBeenCalledOnce();
+		expect(removal.deleteMeal).toHaveBeenCalledOnce();
+		expect(submit.reset.mock.invocationCallOrder[0]).toBeLessThan(
+			removal.deleteMeal.mock.invocationCallOrder[0],
+		);
+	});
+
+	it.each([
+		{ saving: true, deleting: false, running: 'save' },
+		{ saving: false, deleting: true, running: 'delete' },
+		{ saving: false, deleting: false, running: null },
+	] as const)('tells the footer which action is running (save running: $saving, delete running: $deleting)', ({
+		saving,
+		deleting,
+		running,
+	}) => {
 		vi.mocked(useMealFormSubmit).mockReturnValueOnce({
 			...submit,
-			status: 'loading',
+			status: saving ? 'loading' : 'idle',
+		});
+		vi.mocked(useDeleteMeal).mockReturnValueOnce({ ...removal, deleting });
+		render(<MealEditForm {...props} />);
+
+		expect(vi.mocked(MealEditFooter).mock.lastCall?.[0].running).toBe(running);
+	});
+
+	it.each([
+		{ saveError: 'Save failed', deleteError: null, shown: 'Save failed' },
+		{ saveError: null, deleteError: 'Delete failed', shown: 'Delete failed' },
+		{ saveError: null, deleteError: null, shown: null },
+	])("shows the failed action's error in the form's alert (save: $saveError, delete: $deleteError)", ({
+		saveError,
+		deleteError,
+		shown,
+	}) => {
+		vi.mocked(useMealFormSubmit).mockReturnValueOnce({
+			...submit,
+			error: saveError,
+		});
+		vi.mocked(useDeleteMeal).mockReturnValueOnce({
+			...removal,
+			error: deleteError,
 		});
 		render(<MealEditForm {...props} />);
 
-		expect(vi.mocked(MealEditFooter).mock.lastCall?.[0].saving).toBe(true);
+		expect(vi.mocked(MealForm).mock.lastCall?.[0].error).toBe(shown);
 	});
 
 	it.each([

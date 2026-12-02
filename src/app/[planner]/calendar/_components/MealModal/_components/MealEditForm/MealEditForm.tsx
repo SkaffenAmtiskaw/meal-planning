@@ -13,7 +13,9 @@ import { useMealFormSubmit } from '#calendar/_components/_hooks/useMealFormSubmi
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { MealDate } from '#calendar/_components/MealDate/MealDate';
 import { MealForm } from '#calendar/_components/MealForm';
+import { useDeleteMeal } from '#calendar/_hooks/useDeleteMeal';
 import { updateMeal } from '@/_actions/calendar';
+import type { MealInput } from '@/_actions/calendar/types';
 import { ConfirmModal, ModalShellHeader } from '@/_components';
 import { useCloseLayer, useDiscardConfirm } from '@/_hooks';
 
@@ -28,6 +30,8 @@ type Props = {
 	noteDraft: NoteDraft | null;
 	onSuccess: () => void;
 	onCancel: () => void;
+	// Runs once the meal is deleted, with no discard question, since Undo brings the meal back as last saved.
+	onDeleted: () => void;
 };
 
 /**
@@ -42,12 +46,26 @@ export function MealEditForm({
 	noteDraft,
 	onSuccess,
 	onCancel,
+	onDeleted,
 }: Props) {
 	const form = useMealForm(withNoteDraft(mealToFormValues(meal), noteDraft));
 	const submit = useMealFormSubmit(
 		(input) => updateMeal({ plannerId, mealId: meal.id, ...input }),
 		onSuccess,
 	);
+	const removal = useDeleteMeal({ plannerId, meal, onDeleted });
+	// Starting either action clears the other's error, so the alert shows whichever failed last.
+	const error = removal.error ?? submit.error;
+	const save = (input: MealInput) => {
+		removal.reset();
+		submit.onSubmit(input);
+	};
+	const remove = () => {
+		submit.reset();
+		removal.deleteMeal();
+	};
+	const running =
+		submit.status === 'loading' ? 'save' : removal.deleting ? 'delete' : null;
 	const changed = hasMealChanges(form.values, meal);
 	const canSave = changed && hasRequiredFields(form.values);
 	const { requestLeave, confirmProps } = useDiscardConfirm(changed, onCancel);
@@ -62,13 +80,15 @@ export function MealEditForm({
 			/>
 			<Modal.Body p={0}>
 				<MealForm
-					submit={submit}
+					onSubmit={save}
+					error={error}
 					footer={
 						<MealEditFooter
 							changed={changed}
 							canSave={canSave}
-							saving={submit.status === 'loading'}
+							running={running}
 							onCancel={requestLeave}
+							onDelete={remove}
 						/>
 					}
 					autoFocusDate

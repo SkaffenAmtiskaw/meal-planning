@@ -15,6 +15,15 @@ export const addMeal = vi.fn(async () => ({
 	data: undefined,
 }));
 
+export const deleteMeal = vi.fn(async () => ({
+	ok: true as const,
+	data: {
+		date: '2026-09-22',
+		index: 0,
+		meal: { _id: 'dinner', name: 'Dinner', dishes: [] },
+	},
+}));
+
 export const duplicateMeal = vi.fn(async () => ({
 	ok: true as const,
 	data: undefined,
