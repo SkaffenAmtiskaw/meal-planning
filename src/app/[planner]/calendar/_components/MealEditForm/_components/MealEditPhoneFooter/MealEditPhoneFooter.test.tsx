@@ -1,11 +1,15 @@
 import { render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { ReactNode } from 'react';
+
 import { UnsavedChangesMarker } from '@/_components';
 
 import { MealEditPhoneFooter } from './MealEditPhoneFooter';
 
-vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
+vi.mock('#calendar/_components/PhoneFormFooter/PhoneFormFooter', () => ({
+	PhoneFormFooter: ({ children }: { children: ReactNode }) => children,
+}));
 vi.mock('@/_components', () => ({
 	UnsavedChangesMarker: vi.fn(() => null),
 }));

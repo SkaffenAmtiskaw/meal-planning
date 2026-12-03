@@ -7,6 +7,7 @@ import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { dayFullName } from './_helpers/calendarLabels';
 import { fillMealForm, saveMealForm } from './_helpers/mealForm';
 import { mealOn } from './_helpers/mealOn';
+import { openList } from './_helpers/openList';
 
 const MEAL = 'Dinner - Meatless';
 const RENAMED = 'Taco Night';
@@ -19,11 +20,6 @@ const listDay = (page: Page, date: DateTime) =>
 
 const editButton = (page: Page, name: string) =>
 	page.getByRole('button', { name: `Edit ${name}` });
-
-const openList = async (page: Page) => {
-	// The switcher's radio inputs are hidden, so a user clicks, and the spec finds, each option's text.
-	await page.getByText('List', { exact: true }).click();
-};
 
 test('Edit on a desktop list card saves the meal from its form, and the card shows under its new day with focus on its Edit button', {
 	tag: '@desktop-only',

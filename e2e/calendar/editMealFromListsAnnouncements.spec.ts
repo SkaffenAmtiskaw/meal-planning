@@ -4,6 +4,7 @@ import { expect, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { dayFullName, shortDateLabel } from './_helpers/calendarLabels';
 import { mealOn } from './_helpers/mealOn';
+import { openList } from './_helpers/openList';
 
 const MEAL = "Rapunzel's Rampion Salad";
 const RENAMED = 'Taco Night';
@@ -18,8 +19,7 @@ test('a screen reader hears focus move into the Edit Meal form from a desktop li
 	await openPlannerCalendar(page, context, {
 		calendar: mealOn(tomorrow, MEAL),
 	});
-	// The switcher's radio inputs are hidden, so a user clicks, and the spec finds, each option's text.
-	await page.getByText('List', { exact: true }).click();
+	await openList(page);
 	await page.getByRole('button', { name: `Edit ${MEAL}` }).focus();
 
 	const screenReader = await startScreenReader(page);
@@ -40,7 +40,7 @@ test('a screen reader hears "Changes saved." once a desktop list save closes the
 	await openPlannerCalendar(page, context, {
 		calendar: mealOn(tomorrow, MEAL),
 	});
-	await page.getByText('List', { exact: true }).click();
+	await openList(page);
 	await page.getByRole('button', { name: `Edit ${MEAL}` }).click();
 	await page.getByRole('textbox', { name: 'Meal name' }).fill(RENAMED);
 	await page.getByRole('button', { name: 'Save changes' }).focus();
@@ -62,7 +62,7 @@ test("a screen reader hears a delete from a desktop list's form confirmed, with 
 	await openPlannerCalendar(page, context, {
 		calendar: mealOn(tomorrow, MEAL),
 	});
-	await page.getByText('List', { exact: true }).click();
+	await openList(page);
 	await page.getByRole('button', { name: `Edit ${MEAL}` }).click();
 	await page.getByRole('button', { name: 'Delete meal' }).focus();
 	const screenReader = await startScreenReader(page);

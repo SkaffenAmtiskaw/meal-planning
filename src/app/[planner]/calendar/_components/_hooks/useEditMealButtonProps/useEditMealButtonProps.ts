@@ -3,11 +3,12 @@
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { useCalendarModal } from '#calendar/_hooks/useCalendarModal';
 
-interface EditMealButtonProps {
+import { FOCUS_MARKERS } from '../../_utils/focusMarkers';
+
+type EditMealButtonProps = {
 	onClick: () => void;
 	'aria-label': string;
-	'data-edit-meal-button': string;
-}
+} & Record<(typeof FOCUS_MARKERS)['editMealButton'], string>;
 
 /**
  * The props of a meal's Edit button, which opens the Edit Meal form for it.
@@ -23,6 +24,6 @@ export function useEditMealButtonProps(
 	return {
 		onClick: () => open('edit_meal', { mealId: meal.id }),
 		'aria-label': `Edit ${meal.name}`,
-		'data-edit-meal-button': meal.id,
+		[FOCUS_MARKERS.editMealButton]: meal.id,
 	};
 }

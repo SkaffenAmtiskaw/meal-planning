@@ -6,6 +6,7 @@ import { TAG_COLORS } from '@/_theme/colors';
 
 import type { MealCardProps } from './types';
 
+import { FOCUS_MARKERS } from '../_utils/focusMarkers';
 import { MealDishList } from './_components/MealDishList/MealDishList';
 
 export function MealCard({
@@ -23,7 +24,7 @@ export function MealCard({
 			px="sm"
 			data-testid="meal-card"
 			// Focus moves here after an action takes it off the card's own buttons.
-			data-meal-card={meal.id}
+			{...{ [FOCUS_MARKERS.mealCard]: meal.id }}
 			tabIndex={-1}
 			// The rail's color comes from the meal, which no theme value or Paper prop can set.
 			style={{ borderLeft: `4px solid ${TAG_COLORS[meal.color].border}` }}

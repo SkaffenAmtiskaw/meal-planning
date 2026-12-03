@@ -15,7 +15,11 @@ import { MealReadView } from './_components/MealReadView/MealReadView';
 import type { NoteDraft } from './_components/MealReadView/types';
 import { withNoteDraft } from './_utils/withNoteDraft';
 
-const readViewSize = { size: 680 };
+const readViewProps = {
+	size: 680,
+	// Keeps the page's scroll bar, so the calendar behind doesn't shift sideways when the modal opens.
+	removeScrollProps: { removeScrollBar: false },
+};
 
 /**
  * Opens with a meal's id and reads the meal from the calendar's meals, so
@@ -66,13 +70,11 @@ export function MealModal({
 		<ModalShell
 			opened={meal !== null}
 			onClose={handleClose}
-			// The card that opened the modal may have moved, so focus goes to the meal through the grid instead.
+			// The card that opened the modal may have moved, so focus goes to the meal through the calendar instead.
 			returnFocus={false}
 			onExitTransitionEnd={handleExitTransitionEnd}
 			centered
-			{...(editing ? mealFormModalProps : readViewSize)}
-			// Keeps the page's scroll bar, so the calendar behind doesn't shift sideways when the modal opens.
-			removeScrollProps={{ removeScrollBar: false }}
+			{...(editing ? mealFormModalProps : readViewProps)}
 		>
 			{meal &&
 				(editing ? (

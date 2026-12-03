@@ -12,6 +12,7 @@ import { formatDate } from '@/_utils/formatDate';
 import styles from './ScrollingDayList.module.css';
 
 import { useListScroll } from '../../_hooks/useListScroll';
+import { FOCUS_MARKERS } from '../_utils/focusMarkers';
 import { getListDayRange } from '../_utils/getListDayRange';
 import { useListFocusTargets } from './_hooks/useListFocusTargets/useListFocusTargets';
 
@@ -50,7 +51,7 @@ export function ScrollingDayList({
 					// Focus lands on the day, named with its date, when the meal it was sent to has left the list.
 					<li
 						key={date.toISODate()}
-						data-day={date.toISODate()}
+						{...{ [FOCUS_MARKERS.day]: date.toISODate() }}
 						aria-label={formatDate(date, 'weekdayMonthDay')}
 						tabIndex={-1}
 					>

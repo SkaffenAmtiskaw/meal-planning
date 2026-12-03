@@ -2,6 +2,7 @@
 
 import type { RefObject } from 'react';
 
+import { markerSelector } from '#calendar/_components/_utils/focusMarkers';
 import { useRegisterCalendarFocus } from '#calendar/_hooks/useCalendarFocus';
 
 // Focuses the first element in the region that the selector matches, and reports whether there was one.
@@ -21,9 +22,9 @@ export const useListFocusTargets = (
 ): void => {
 	useRegisterCalendarFocus({
 		focusMealCard: (mealId) =>
-			focusIn(regionRef.current, `[data-meal-card="${mealId}"]`),
+			focusIn(regionRef.current, markerSelector('mealCard', mealId)),
 		focusEditButton: (mealId) =>
-			focusIn(regionRef.current, `[data-edit-meal-button="${mealId}"]`),
-		focusDay: (date) => focusIn(regionRef.current, `[data-day="${date}"]`),
+			focusIn(regionRef.current, markerSelector('editMealButton', mealId)),
+		focusDay: (date) => focusIn(regionRef.current, markerSelector('day', date)),
 	});
 };

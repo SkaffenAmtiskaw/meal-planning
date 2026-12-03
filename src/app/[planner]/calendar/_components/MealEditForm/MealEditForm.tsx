@@ -82,11 +82,11 @@ export function MealEditForm({
 				/>
 			)}
 			<Modal.Body p={0}>
-				{isMobile ? (
-					<MealForm
-						onSubmit={actions.save}
-						error={actions.error}
-						end={
+				<MealForm
+					onSubmit={actions.save}
+					error={actions.error}
+					end={
+						isMobile ? (
 							<DeleteMealButton
 								variant="white-outline"
 								size="md"
@@ -94,20 +94,16 @@ export function MealEditForm({
 								running={actions.running}
 								onDelete={actions.remove}
 							/>
-						}
-						footer={
+						) : undefined
+					}
+					footer={
+						isMobile ? (
 							<MealEditPhoneFooter
 								changed={changed}
 								canSave={canSave}
 								running={actions.running}
 							/>
-						}
-					/>
-				) : (
-					<MealForm
-						onSubmit={actions.save}
-						error={actions.error}
-						footer={
+						) : (
 							<MealEditFooter
 								changed={changed}
 								canSave={canSave}
@@ -115,10 +111,10 @@ export function MealEditForm({
 								onCancel={requestLeave}
 								onDelete={actions.remove}
 							/>
-						}
-						autoFocusDate
-					/>
-				)}
+						)
+					}
+					autoFocusDate={!isMobile}
+				/>
 			</Modal.Body>
 			<ConfirmModal
 				{...confirmProps}

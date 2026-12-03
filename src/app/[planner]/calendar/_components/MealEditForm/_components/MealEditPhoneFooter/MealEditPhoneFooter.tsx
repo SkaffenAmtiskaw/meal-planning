@@ -1,10 +1,7 @@
 'use client';
 
-import { Stack } from '@mantine/core';
-
+import { PhoneFormFooter } from '#calendar/_components/PhoneFormFooter/PhoneFormFooter';
 import { UnsavedChangesMarker } from '@/_components';
-
-import classes from './MealEditPhoneFooter.module.css';
 
 import type { MealEditRunning } from '../../_hooks/useMealEditActions/types';
 import { SaveChangesButton } from '../SaveChangesButton/SaveChangesButton';
@@ -22,7 +19,7 @@ type Props = {
  * its scroll, so the footer holds only the save.
  */
 export const MealEditPhoneFooter = ({ changed, canSave, running }: Props) => (
-	<Stack className={classes.root} gap="xs" align="center" p="md">
+	<PhoneFormFooter>
 		{changed && <UnsavedChangesMarker />}
 		<SaveChangesButton
 			canSave={canSave}
@@ -30,5 +27,5 @@ export const MealEditPhoneFooter = ({ changed, canSave, running }: Props) => (
 			size="lg"
 			fullWidth
 		/>
-	</Stack>
+	</PhoneFormFooter>
 );

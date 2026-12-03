@@ -16,6 +16,7 @@ import { ModalShellHeader, PhoneModalHeader } from '@/_components';
 import { useIsMobile } from '@/_hooks';
 
 import { AddMealFooter } from '../AddMealFooter/AddMealFooter';
+import { AddMealPhoneFooter } from '../AddMealPhoneFooter/AddMealPhoneFooter';
 
 type Props = {
 	initialDate?: string;
@@ -41,6 +42,7 @@ export function AddMealModalContent({
 		(input) => addMeal({ plannerId, ...input }),
 		onSuccess,
 	);
+	const saving = submit.status === 'loading';
 
 	return (
 		<MealFormProvider form={form}>
@@ -58,10 +60,11 @@ export function AddMealModalContent({
 					onSubmit={submit.onSubmit}
 					error={submit.error}
 					footer={
-						<AddMealFooter
-							saving={submit.status === 'loading'}
-							onCancel={onCancel}
-						/>
+						isMobile ? (
+							<AddMealPhoneFooter saving={saving} />
+						) : (
+							<AddMealFooter saving={saving} onCancel={onCancel} />
+						)
 					}
 				/>
 			</Modal.Body>

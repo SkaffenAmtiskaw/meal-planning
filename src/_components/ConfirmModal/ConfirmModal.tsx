@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import { Button, Group, Modal, Stack, Text } from '@mantine/core';
 
 import { FormFeedbackAlert, modalTransition } from '@/_components';
@@ -13,7 +15,7 @@ type Props = {
 	loading?: boolean;
 	errorMessage?: string;
 	title: string;
-	message: React.ReactNode;
+	message: ReactNode;
 	confirmButtonText?: string;
 	cancelButtonText?: string;
 };
