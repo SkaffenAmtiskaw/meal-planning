@@ -16,6 +16,9 @@ vi.mock('../AddMealModal/AddMealModal', () => ({
 	AddMealModal: vi.fn(() => null),
 }));
 
+vi.mock('../EditMealModal/EditMealModal', () => ({
+	EditMealModal: vi.fn(() => null),
+}));
 vi.mock('../MealModal/MealModal', () => ({
 	MealModal: vi.fn(() => null),
 }));

@@ -6,6 +6,8 @@ import { useDeleteMeal } from '#calendar/_hooks/useDeleteMeal';
 import { updateMeal } from '@/_actions/calendar';
 import type { MealInput } from '@/_actions/calendar/types';
 
+import type { MealEditRunning } from './types';
+
 type Options = {
 	plannerId: string;
 	meal: CalendarMeal;
@@ -37,12 +39,8 @@ export const useMealEditActions = ({
 		submit.reset();
 		removal.deleteMeal();
 	};
-	const running =
-		submit.status === 'loading'
-			? ('save' as const)
-			: removal.deleting
-				? ('delete' as const)
-				: null;
+	const running: MealEditRunning =
+		submit.status === 'loading' ? 'save' : removal.deleting ? 'delete' : null;
 
 	return { save, remove, error: removal.error ?? submit.error, running };
 };

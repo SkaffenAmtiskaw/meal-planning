@@ -1,9 +1,9 @@
 'use client';
 
-import { Button, Group, Modal, Text } from '@mantine/core';
+import { Button, Group, Modal, Stack, Text } from '@mantine/core';
 
 import { FormFeedbackAlert, modalTransition } from '@/_components';
-import { useEscapeLayer } from '@/_hooks';
+import { useEscapeLayer, useIsMobile } from '@/_hooks';
 
 type Props = {
 	opened: boolean;
@@ -34,6 +34,34 @@ export const ConfirmModal = ({
 	cancelButtonText = 'Cancel',
 }: Props) => {
 	useEscapeLayer(opened, onClose);
+	const isMobile = useIsMobile();
+
+	const cancel = (
+		<Button
+			data-testid="cancel-button"
+			// Focus starts here, the choice that loses nothing, wherever the button sits.
+			data-autofocus
+			disabled={loading}
+			onClick={onClose}
+			variant="default"
+			size={isMobile ? 'lg' : undefined}
+			fullWidth={isMobile}
+		>
+			{cancelButtonText}
+		</Button>
+	);
+	const confirm = (
+		<Button
+			color="red.9"
+			data-testid="confirm-button"
+			loading={loading}
+			onClick={onConfirm}
+			size={isMobile ? 'lg' : undefined}
+			fullWidth={isMobile}
+		>
+			{confirmButtonText}
+		</Button>
+	);
 
 	return (
 		<Modal
@@ -47,7 +75,6 @@ export const ConfirmModal = ({
 			closeOnEscape={false}
 			// Its own Modal rather than ModalShell, because the shell's Esc would close it on the same key press that opens it.
 			transitionProps={modalTransition}
-			// With no ×, focus starts on the cancel button, the choice that loses nothing.
 			withCloseButton={false}
 			centered
 		>
@@ -56,24 +83,18 @@ export const ConfirmModal = ({
 				status={errorMessage ? 'error' : 'idle'}
 				errorMessage={errorMessage}
 			/>
-			<Group justify="flex-end" mt="md">
-				<Button
-					data-testid="cancel-button"
-					disabled={loading}
-					onClick={onClose}
-					variant="default"
-				>
-					{cancelButtonText}
-				</Button>
-				<Button
-					color="red.9"
-					data-testid="confirm-button"
-					loading={loading}
-					onClick={onConfirm}
-				>
-					{confirmButtonText}
-				</Button>
-			</Group>
+			{isMobile ? (
+				// A phone stacks full-width buttons a thumb can reach, with the action on top.
+				<Stack gap="xs" mt="md">
+					{confirm}
+					{cancel}
+				</Stack>
+			) : (
+				<Group justify="flex-end" mt="md">
+					{cancel}
+					{confirm}
+				</Group>
+			)}
 		</Modal>
 	);
 };

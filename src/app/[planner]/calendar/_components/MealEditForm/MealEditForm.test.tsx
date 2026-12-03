@@ -13,12 +13,14 @@ import { MealDate } from '#calendar/_components/MealDate/MealDate';
 import { MealForm } from '#calendar/_components/MealForm';
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { makeMealValues } from '#fixtures/dish';
-import { ConfirmModal } from '@/_components';
-import { useCloseLayer, useDiscardConfirm } from '@/_hooks';
+import { ConfirmModal, PhoneModalHeader } from '@/_components';
+import { useCloseLayer, useDiscardConfirm, useIsMobile } from '@/_hooks';
 
 import { MealEditForm } from './MealEditForm';
 
+import { DeleteMealButton } from './_components/DeleteMealButton/DeleteMealButton';
 import { MealEditFooter } from './_components/MealEditFooter/MealEditFooter';
+import { MealEditPhoneFooter } from './_components/MealEditPhoneFooter/MealEditPhoneFooter';
 import { useMealEditActions } from './_hooks/useMealEditActions/useMealEditActions';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
@@ -41,10 +43,21 @@ vi.mock('#calendar/_components/MealDate/MealDate', () => ({
 vi.mock('./_components/MealEditFooter/MealEditFooter', () => ({
 	MealEditFooter: vi.fn(() => null),
 }));
+vi.mock('./_components/MealEditPhoneFooter/MealEditPhoneFooter', () => ({
+	MealEditPhoneFooter: vi.fn(() => null),
+}));
+vi.mock('./_components/DeleteMealButton/DeleteMealButton', () => ({
+	DeleteMealButton: vi.fn(() => null),
+}));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 vi.mock('@/_components', async () => ({
 	...(await import('#mocks/@/_components/ModalShellHeader')),
 	ConfirmModal: vi.fn(() => null),
+	PhoneModalHeader: vi.fn(({ onCancel }: { onCancel: () => void }) => (
+		<button type="button" onClick={onCancel}>
+			Cancel
+		</button>
+	)),
 }));
 
 const meal = makeCalendarMeal({ date: '2026-11-24' });
@@ -160,6 +173,49 @@ describe('MealEditForm', () => {
 			requestLeave,
 		);
 		expect(useCloseLayer).toHaveBeenLastCalledWith(true, requestLeave);
+	});
+
+	it('on a phone, puts Cancel in the top bar, Delete meal at the end of the scroll and only the save in the footer, with no field taking focus', () => {
+		vi.mocked(useIsMobile).mockReturnValueOnce(true);
+		const requestLeave = vi.fn();
+		vi.mocked(useDiscardConfirm).mockReturnValueOnce({
+			requestLeave,
+			confirmProps: { opened: false, onConfirm: vi.fn(), onClose: vi.fn() },
+		});
+		vi.mocked(hasMealChanges).mockReturnValueOnce(true);
+		vi.mocked(hasRequiredFields).mockReturnValueOnce(true);
+
+		render(<MealEditForm {...props} />);
+		const form = vi.mocked(MealForm).mock.lastCall?.[0];
+		render(<div>{form?.end}</div>);
+
+		expect(PhoneModalHeader).toHaveBeenLastCalledWith(
+			expect.objectContaining({ title: 'Edit Meal' }),
+			undefined,
+		);
+		fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+		expect(requestLeave).toHaveBeenCalledTimes(1);
+		expect(form?.autoFocusDate).toBeFalsy();
+		expect(vi.mocked(DeleteMealButton).mock.lastCall?.[0]).toMatchObject({
+			running: 'delete',
+			onDelete: actions.remove,
+		});
+		expect(vi.mocked(MealEditPhoneFooter).mock.lastCall?.[0]).toEqual({
+			changed: true,
+			canSave: true,
+			running: 'delete',
+		});
+		expect(MealEditFooter).not.toHaveBeenCalled();
+	});
+
+	it('on desktop, keeps Delete meal in the footer, with nothing at the end of the scroll, and focus on the first field', () => {
+		render(<MealEditForm {...props} />);
+
+		const form = vi.mocked(MealForm).mock.lastCall?.[0];
+		expect(form?.end).toBeUndefined();
+		expect(form?.autoFocusDate).toBe(true);
+		expect(PhoneModalHeader).not.toHaveBeenCalled();
+		expect(MealEditPhoneFooter).not.toHaveBeenCalled();
 	});
 
 	it('asks about discarding the edits to this meal', () => {

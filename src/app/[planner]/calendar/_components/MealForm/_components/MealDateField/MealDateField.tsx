@@ -40,6 +40,8 @@ export function MealDateField({
 					leftSection={<IconCalendar size={16} />}
 					onClick={onClick}
 					autoFocus={autoFocus}
+					// A modal that opens with the form focuses its first control once its box is open, which would take focus from here.
+					data-autofocus={autoFocus || undefined}
 				>
 					{value !== '' && formatDate(value, 'shortWeekdayMonthDay')}
 				</DateFieldTrigger>

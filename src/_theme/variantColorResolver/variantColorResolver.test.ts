@@ -105,7 +105,7 @@ describe('variantColorResolver', () => {
 		);
 	});
 
-	it("resolves the white-outline variant to the white variant's colors inside a light navy border", () => {
+	it("resolves the white-outline variant to the white variant's colors inside a light border of its color", () => {
 		const white = defaultVariantColorsResolver({
 			color: 'navy',
 			theme,
@@ -118,6 +118,20 @@ describe('variantColorResolver', () => {
 			...white,
 			hover: NAVY_RAMPS[0],
 			border: `1px solid ${NAVY_RAMPS[2]}`,
+		});
+	});
+
+	it('draws the white-outline border and hover in its color, such as red', () => {
+		expect(
+			variantColorResolver({ color: 'red', theme, variant: 'white-outline' }),
+		).toMatchObject({
+			color: defaultVariantColorsResolver({
+				color: 'red',
+				theme,
+				variant: 'white',
+			}).color,
+			hover: theme.colors.red[0],
+			border: `1px solid ${theme.colors.red[2]}`,
 		});
 	});
 

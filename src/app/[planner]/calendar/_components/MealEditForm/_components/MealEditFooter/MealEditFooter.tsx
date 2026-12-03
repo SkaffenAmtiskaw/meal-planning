@@ -1,25 +1,26 @@
 'use client';
 
 import { Button } from '@mantine/core';
-import { IconTrash } from '@tabler/icons-react';
 
-import { ActionBar, BusyButton, UnsavedChangesMarker } from '@/_components';
+import { ActionBar, UnsavedChangesMarker } from '@/_components';
+
+import type { MealEditRunning } from '../../_hooks/useMealEditActions/types';
+import { DeleteMealButton } from '../DeleteMealButton/DeleteMealButton';
+import { SaveChangesButton } from '../SaveChangesButton/SaveChangesButton';
 
 type Props = {
 	// Whether the form differs from the meal as stored.
 	changed: boolean;
-	// Whether there's a change and Date and Meal name are filled, as Add Meal's button waits for.
 	canSave: boolean;
-	// The action running now, if any. Only one runs at a time, so the other's button is held back.
-	running: 'save' | 'delete' | null;
+	running: MealEditRunning;
 	onCancel: () => void;
 	onDelete: () => void;
 };
 
 /**
- * Edit mode's footer: Delete meal on the left, Cancel and Save changes on the
- * right. The marker shows as soon as anything changes, even while Save changes
- * is held back.
+ * The desktop edit form's footer: Delete meal on the left, Cancel and Save
+ * changes on the right. The marker shows as soon as anything changes, even
+ * while Save changes is held back.
  */
 export const MealEditFooter = ({
 	changed,
@@ -30,16 +31,11 @@ export const MealEditFooter = ({
 }: Props) => (
 	<ActionBar
 		left={
-			<BusyButton
+			<DeleteMealButton
 				variant="subtle"
-				color="red"
-				leftSection={<IconTrash size={16} />}
-				disabled={running === 'save'}
-				busy={running === 'delete'}
-				onClick={onDelete}
-			>
-				Delete meal
-			</BusyButton>
+				running={running}
+				onDelete={onDelete}
+			/>
 		}
 		right={
 			<>
@@ -47,14 +43,7 @@ export const MealEditFooter = ({
 				<Button variant="subtle" onClick={onCancel}>
 					Cancel
 				</Button>
-				<BusyButton
-					type="submit"
-					variant="cta"
-					disabled={!canSave || running === 'delete'}
-					busy={running === 'save'}
-				>
-					Save changes
-				</BusyButton>
+				<SaveChangesButton canSave={canSave} running={running} />
 			</>
 		}
 	/>

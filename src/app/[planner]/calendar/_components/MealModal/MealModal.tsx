@@ -1,13 +1,12 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 import { mealToFormValues } from '#calendar/_components/_hooks/useMealForm';
+import { useCalendarMeal } from '#calendar/_hooks/useCalendarMeals';
 import { ModalShell } from '@/_components';
 import { useEditMode, useSnackbar } from '@/_hooks';
-import { byId } from '@/_utils/byId';
 
-import { useCalendarMeals } from '../../_hooks/useCalendarMeals';
 import { useMealCloseFocus } from '../_hooks/useMealCloseFocus/useMealCloseFocus';
 import { useMealFormModalProps } from '../_hooks/useMealFormModalProps';
 import type { CalendarModalFrameProps } from '../CalendarModal/types';
@@ -28,13 +27,7 @@ export function MealModal({
 	close,
 	plannerId,
 }: CalendarModalFrameProps<'meal'>) {
-	const meals = useCalendarMeals();
-	const mealId = data?.mealId ?? null;
-
-	const meal = useMemo(
-		() => (mealId === null ? null : (meals.find(byId(mealId)) ?? null)),
-		[meals, mealId],
-	);
+	const meal = useCalendarMeal(data?.mealId);
 
 	const { handleClose, onExitTransitionEnd } = useMealCloseFocus(
 		meal,

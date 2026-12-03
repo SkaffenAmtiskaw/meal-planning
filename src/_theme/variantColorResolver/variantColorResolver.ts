@@ -61,12 +61,16 @@ export const variantColorResolver: VariantColorsResolver = (input) => {
 		};
 	}
 
-	// A quiet button on a tinted surface, such as a saved recipe's Add: white, inside a light navy border.
+	// A quiet button on a tinted surface, such as a saved recipe's Add or a phone form's Delete meal: white, inside a light border of its color.
 	if (input.variant === 'white-outline') {
+		const ramp =
+			input.theme.colors[
+				parseThemeColor({ color: input.color, theme: input.theme }).color
+			];
 		return {
 			...defaultVariantColorsResolver({ ...input, variant: 'white' }),
-			hover: input.theme.colors.navy[0],
-			border: `1px solid ${input.theme.colors.navy[2]}`,
+			hover: ramp[0],
+			border: `1px solid ${ramp[2]}`,
 		};
 	}
 
