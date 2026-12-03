@@ -3,6 +3,7 @@
 import { mealToFormValues } from '#calendar/_components/_hooks/useMealForm';
 import { useCalendarMeal } from '#calendar/_hooks/useCalendarMeals';
 import { ModalShell } from '@/_components';
+import { useSnackbar } from '@/_hooks';
 
 import { useMealCloseFocus } from '../_hooks/useMealCloseFocus/useMealCloseFocus';
 import { useMealFormModalProps } from '../_hooks/useMealFormModalProps';
@@ -11,8 +12,8 @@ import { MealEditForm } from '../MealEditForm/MealEditForm';
 
 /**
  * Opens straight on the edit form for a meal, by its id, with no read view
- * first. Once it has closed, focus goes to the meal's Edit button, wherever a
- * save has moved the meal.
+ * first. A save closes it with a bar saying so. Once it has closed, focus goes
+ * to the meal's Edit button, wherever a save has moved the meal.
  */
 export function EditMealModal({
 	data,
@@ -26,6 +27,12 @@ export function EditMealModal({
 		'editButton',
 	);
 	const modalProps = useMealFormModalProps();
+	const { show } = useSnackbar();
+
+	const handleSaved = () => {
+		handleClose();
+		show({ message: 'Changes saved.' });
+	};
 
 	return (
 		<ModalShell
@@ -42,7 +49,7 @@ export function EditMealModal({
 					meal={meal}
 					plannerId={plannerId}
 					initialValues={mealToFormValues(meal)}
-					onSuccess={handleClose}
+					onSuccess={handleSaved}
 					onCancel={handleClose}
 					// The frame's own close skips the discard question, and clearing the open meal keeps Undo from opening the form again.
 					onDeleted={handleClose}

@@ -8,6 +8,7 @@ import { useCalendarMeal } from '#calendar/_hooks/useCalendarMeals';
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { makeMealValues } from '#fixtures/dish';
 import { ModalShell } from '@/_components';
+import { useSnackbar } from '@/_hooks';
 
 import { EditMealModal } from './EditMealModal';
 
@@ -15,6 +16,7 @@ import { useMealCloseFocus } from '../_hooks/useMealCloseFocus/useMealCloseFocus
 import { useMealFormModalProps } from '../_hooks/useMealFormModalProps';
 import { MealEditForm } from '../MealEditForm/MealEditForm';
 
+vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 vi.mock('@/_components', () => ({
 	ModalShell: vi.fn(({ children }: { children: ReactNode }) => children),
 }));
@@ -119,14 +121,27 @@ describe('EditMealModal', () => {
 	});
 
 	it.each([
-		'onSuccess',
 		'onCancel',
 		'onDeleted',
-	] as const)('closes through its own close from %s', (callback) => {
+	] as const)('closes through its own close from %s, with no bar of its own', (callback) => {
+		const show = vi.fn();
+		vi.mocked(useSnackbar).mockReturnValue({ show });
 		renderModal('meal-1');
 
 		act(() => formProps()?.[callback]());
 
 		expect(handleClose).toHaveBeenCalledTimes(1);
+		expect(show).not.toHaveBeenCalled();
+	});
+
+	it('a save closes it through its own close and says the changes were saved', () => {
+		const show = vi.fn();
+		vi.mocked(useSnackbar).mockReturnValue({ show });
+		renderModal('meal-1');
+
+		act(() => formProps()?.onSuccess());
+
+		expect(handleClose).toHaveBeenCalledTimes(1);
+		expect(show).toHaveBeenCalledWith({ message: 'Changes saved.' });
 	});
 });

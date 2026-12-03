@@ -4,15 +4,25 @@ import { pickerDay } from './pickerDay';
 
 import { expect, type Page } from '../../_fixtures';
 
+// The fields to fill. A field left out keeps what the form shows.
 type MealFormFields = {
 	// An ISO date, YYYY-MM-DD, which the helper picks in the Date field's picker.
-	date: string;
-	name: string;
-	description: string;
+	date?: string;
+	name?: string;
+	description?: string;
 };
 
-// The open Add Meal form. Found by its title, since the Date field's picker is a dialog too.
-const mealForm = (page: Page) => page.getByRole('dialog', { name: 'Add Meal' });
+// The form's title, which is also the dialog's name.
+type MealFormTitle = 'Add Meal' | 'Edit Meal';
+
+const saveButtonName = {
+	'Add Meal': 'Add Meal',
+	'Edit Meal': 'Save changes',
+} satisfies Record<MealFormTitle, string>;
+
+// The open meal form. Found by its title, since the Date field's picker is a dialog too.
+const mealForm = (page: Page, title: MealFormTitle) =>
+	page.getByRole('dialog', { name: title });
 
 // Picks a day in the open Date picker, paging from the month it shows to the day's month.
 const pickDate = async (page: Page, date: DateTime) => {
@@ -36,19 +46,31 @@ const pickDate = async (page: Page, date: DateTime) => {
 	await expect(picker).toBeHidden();
 };
 
-// Fills the open Add Meal form's date, name and description, on desktop or phone.
+// Fills the open meal form's date, name and description, on desktop or phone.
 export const fillMealForm = async (
 	page: Page,
 	{ date, name, description }: MealFormFields,
+	title: MealFormTitle = 'Add Meal',
 ) => {
-	const form = mealForm(page);
-	await form.getByRole('button', { name: 'Date' }).click();
-	await pickDate(page, DateTime.fromISO(date));
-	await form.getByRole('textbox', { name: 'Meal name' }).fill(name);
-	await form.getByRole('textbox', { name: 'Description' }).fill(description);
+	const form = mealForm(page, title);
+	if (date !== undefined) {
+		await form.getByRole('button', { name: 'Date' }).click();
+		await pickDate(page, DateTime.fromISO(date));
+	}
+	if (name !== undefined) {
+		await form.getByRole('textbox', { name: 'Meal name' }).fill(name);
+	}
+	if (description !== undefined) {
+		await form.getByRole('textbox', { name: 'Description' }).fill(description);
+	}
 };
 
-// Saves the open Add Meal form.
-export const saveMealForm = async (page: Page) => {
-	await mealForm(page).getByRole('button', { name: 'Add Meal' }).click();
+// Saves the open meal form.
+export const saveMealForm = async (
+	page: Page,
+	title: MealFormTitle = 'Add Meal',
+) => {
+	await mealForm(page, title)
+		.getByRole('button', { name: saveButtonName[title] })
+		.click();
 };
