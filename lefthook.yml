@@ -1,7 +1,7 @@
 pre-commit:
   commands:
     biome:
-      run: pnpm biome check --write --no-errors-on-unmatched {staged_files}
+      run: pnpm biome check --write --error-on-warnings --no-errors-on-unmatched {staged_files}
       stage_fixed: true
       glob: "*.{js,jsx,ts,tsx,json}"
     test-coverage:
