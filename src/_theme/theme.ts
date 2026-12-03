@@ -24,6 +24,7 @@ import { navLinkDefaults } from './components/NavLink/NavLink';
 import { variantColorResolver } from './variantColorResolver/variantColorResolver';
 
 export const theme = createTheme({
+	respectReducedMotion: true,
 	fontFamily: 'Inter, sans-serif',
 	fontFamilyMonospace: 'JetBrains Mono, monospace',
 	primaryColor: 'navy',
