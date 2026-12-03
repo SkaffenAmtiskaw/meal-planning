@@ -63,6 +63,11 @@ Nothing in `e2e/` or `test/factories/` deletes data. No code there calls `delete
 ## Each Test Gets Its Own Client IP
 The `test` fixture gives each test its own random client IP, through an `X-Forwarded-For` header in Playwright's `extraHTTPHeaders`. A production build turns on better-auth's rate limit, which counts requests by client IP. With no header, Next gives every request the same IP, so tests would share one count and run into the limit.
 
+## Mantine's Transitions Are Off
+Every test runs with Mantine's transitions off, so an accordion, modal or menu is in its final place as soon as it opens, and a spec never waits for it to finish moving. While an element is still sliding into place, a click can land where it was a moment before. The test then fails even though nothing a user sees is wrong.
+
+Two settings turn them off, and the tests need both. `playwright.config.ts` sets `reducedMotion: 'reduce'`, so the browser asks for less motion. The theme sets `respectReducedMotion: true`, so Mantine skips its transitions when a browser asks, for users who turn on reduced motion as well as for tests.
+
 ## Use User-Facing Locators
 Find elements the way a user would, with Playwright's user-facing locators, such as `getByRole`, `getByText` and `getByLabel`. They also check what a user sees, such as a button's accessible name. If none of them can pick an element out, use `getByTestId`. Never use CSS or XPath selectors, because they break whenever the markup changes, even when nothing a user sees has changed.
 
