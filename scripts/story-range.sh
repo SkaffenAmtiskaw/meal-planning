@@ -8,26 +8,15 @@
 # touch files the note doesn't name. Changes nothing.
 # Usage: sh scripts/story-range.sh "<note name>"
 
+. "$(dirname "$0")/notes-repo.sh"
 cd "$(dirname "$0")/.." || exit 1
-notes_repo=$(sh scripts/notes-dir.sh) || exit 1
 name="$1"
 if [ -z "$name" ]; then
   echo 'Usage: sh scripts/story-range.sh "<note name>"'
   exit 1
 fi
 
-matches=$(cd "$notes_repo" && find . \( -name .git -o -name .obsidian \) -prune -o -type f -name "$name.md" -print | sed 's|^\./||')
-count=$(printf '%s' "$matches" | grep -c .)
-if [ "$count" -eq 0 ]; then
-  echo "No note named \"$name\" in the notes repo."
-  exit 1
-fi
-if [ "$count" -gt 1 ]; then
-  echo "More than one note named \"$name\":"
-  printf '%s\n' "$matches"
-  exit 1
-fi
-note=$matches
+note=$(find_note "$name") || exit 1
 
 branch=$(git symbolic-ref --quiet --short HEAD) || { echo "HEAD isn't on a branch."; exit 1; }
 case "$branch" in

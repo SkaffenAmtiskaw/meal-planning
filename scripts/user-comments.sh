@@ -7,7 +7,7 @@
 # a line really is a user's comment is still the reader's call. Changes nothing.
 # Usage: sh scripts/user-comments.sh "<note name>"
 
-notes_repo=$(sh "$(dirname "$0")/notes-dir.sh") || exit 1
+. "$(dirname "$0")/notes-repo.sh"
 cd "$notes_repo" || exit 1
 name="$1"
 if [ -z "$name" ]; then
@@ -15,18 +15,7 @@ if [ -z "$name" ]; then
   exit 1
 fi
 
-matches=$(find . \( -name .git -o -name .obsidian \) -prune -o -type f -name "$name.md" -print | sed 's|^\./||')
-count=$(printf '%s' "$matches" | grep -c .)
-if [ "$count" -eq 0 ]; then
-  echo "No note named \"$name\" in the notes repo."
-  exit 1
-fi
-if [ "$count" -gt 1 ]; then
-  echo "More than one note named \"$name\":"
-  printf '%s\n' "$matches"
-  exit 1
-fi
-note=$matches
+note=$(find_note "$name") || exit 1
 
 confirmed=$(awk 'FNR == 1 && $0 != "---" { exit } FNR > 1 && $0 == "---" { exit }
   /^confirmed:/ { sub(/^confirmed:[ \t]*/, ""); print; exit }' "$note")
@@ -44,7 +33,8 @@ if git ls-files --error-unmatch -- "$note" > /dev/null 2>&1; then
   git blame --date=short -- "$note"
 else
   awk '{ printf "00000000 (Not Committed Yet 0000-00-00 %d) %s\n", NR, $0 }' "$note"
-fi | awk -v confirmed="$confirmed" '
+fi | awk -v confirmed="$confirmed" -v user_tag="$user_comment_tag" \
+  -v user_signature="$user_comment_signature" '
   {
     d = "[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]"
     if (!match($0, d " +" NR "\\) ")) next
@@ -56,10 +46,7 @@ fi | awk -v confirmed="$confirmed" '
   fm { if (text == "---") fm = 0; next }
   {
     plain = text; gsub(/`[^`]*`/, "", plain)
-    who = "[A-Z][a-z]+( [A-Z][a-z]+)?"
-    tag = plain ~ ("^[ \t]*([-*>][ \t]+)?(\\[[ xX]\\][ \t]+)?\\[" who "\\]")
-    sig = plain ~ ("[^ \t-][ \t]+(-|–|—)[ \t]*" who "[.]?[ \t]*$")
-    if (!tag && !sig) next
+    if (plain !~ user_tag && plain !~ user_signature) next
     if (commit ~ /^0+$/) { when = "uncommitted"; age = "new" }
     else age = (when > confirmed) ? "new" : "old"
     gsub(/^[ \t]+/, "", text)

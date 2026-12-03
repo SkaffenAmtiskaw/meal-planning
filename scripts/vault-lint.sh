@@ -12,13 +12,13 @@
 # Changes nothing. Exits 1 if it reports anything.
 # Usage: sh scripts/vault-lint.sh [note name or path ...]
 
-notes_repo=$(sh "$(dirname "$0")/notes-dir.sh") || exit 1
+. "$(dirname "$0")/notes-repo.sh"
 cd "$notes_repo" || exit 1
 roadmap="Roadmap.md"
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 
-find . \( -name .git -o -name .obsidian \) -prune -o -type f -print | sed 's|^\./||' > "$tmp/all"
+vault_files > "$tmp/all"
 grep '\.md$' "$tmp/all" | sort > "$tmp/notes"
 grep -v '\.md$' "$tmp/all" | while IFS= read -r f; do basename "$f"; done | sort -u > "$tmp/files"
 while IFS= read -r n; do basename "$n" .md; done < "$tmp/notes" | sort -u > "$tmp/names"
