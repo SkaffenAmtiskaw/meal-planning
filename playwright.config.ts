@@ -33,7 +33,8 @@ Object.assign(process.env, e2eEnv);
 export default defineConfig({
 	testDir: 'e2e',
 	reporter: [['list'], ['html', { open: 'never' }]],
-	use: { baseURL },
+	// Reduced motion turns off Mantine's transitions, so a click never lands on an element still sliding into place.
+	use: { baseURL, reducedMotion: 'reduce' },
 	projects: [
 		{
 			name: 'desktop',
