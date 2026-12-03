@@ -9,11 +9,10 @@
 # nothing.
 # Usage: sh scripts/vault-orphans.sh
 
-notes_repo=$(sh "$(dirname "$0")/notes-dir.sh") || exit 1
+. "$(dirname "$0")/notes-repo.sh"
 cd "$notes_repo" || exit 1
 
-candidates=$(find . \( -name .git -o -name .obsidian \) -prune -o -type f ! -name '*.md' ! -name '.*' -print |
-  sed 's|^\./||' | sort)
+candidates=$(vault_files ! -name '*.md' ! -name '.*' | sort)
 
 # Grows until stable: each pass drops the references coming from files already
 # found to be orphans.
@@ -24,8 +23,7 @@ while :; do
     [ -n "$file" ] || continue
     name=$(basename "$file")
     encoded=$(printf '%s' "$name" | sed 's/ /%20/g')
-    referenced=$(grep -rlIF --exclude-dir=.obsidian --exclude-dir=.git -e "$name" -e "$encoded" . |
-      sed 's|^\./||' | while IFS= read -r ref; do
+    referenced=$(vault_grep -lIF -e "$name" -e "$encoded" | while IFS= read -r ref; do
         [ "$ref" = "$file" ] && continue
         printf '%s\n' "$orphans" | grep -qxF -- "$ref" && continue
         echo "$ref"

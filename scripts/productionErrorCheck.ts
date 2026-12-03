@@ -15,8 +15,9 @@
 // Usage: pnpm -s errors:check [--reported <path to the reported list>]
 // (-s hides pnpm's script banner, which would come before the JSON on stdout)
 
-import { existsSync, readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
+
+import { routineCheck } from './routineCheck.ts';
 
 // The list keeps every issue's last known status, so an issue that drops out
 // of the query's date range keeps the status it had. `issues` is missing when
@@ -82,13 +83,7 @@ const ENV_BUDGET = 100_000;
 const MAX_CHOSEN = 5;
 const PAGE_SIZE = 100;
 
-const fail = (message: string): never => {
-	console.error(`errors:check: ${message}`);
-	process.exit(1);
-};
-
-const required = (name: string): string =>
-	process.env[name] || fail(`${name} isn't set`);
+const { fail, required, readReported } = routineCheck('errors:check');
 
 const projectId = required('POSTHOG_PROJECT_ID');
 // Empty when the secret is missing; PostHog's refusal then becomes the text.
@@ -98,33 +93,26 @@ const { values: args } = parseArgs({
 	options: { reported: { type: 'string' } },
 });
 
-const readReported = (path: string): Reported => {
-	if (!existsSync(path)) {
-		return fail(`the reported list ${path} doesn't exist`);
+const isReported = (list: unknown): list is Reported => {
+	if (typeof list !== 'object' || list === null) {
+		return false;
 	}
-	let list: Reported;
-	try {
-		list = JSON.parse(readFileSync(path, 'utf8')) as Reported;
-	} catch {
-		return fail(`the reported list ${path} isn't valid JSON`);
-	}
-	if (
-		typeof list !== 'object' ||
-		list === null ||
-		typeof list.refusalReported !== 'boolean' ||
-		(list.issues !== undefined &&
-			(typeof list.issues !== 'object' ||
-				!Object.values(list.issues).every((s) => typeof s === 'string')))
-	) {
-		return fail(
-			`the reported list ${path} isn't { issues?: { <id>: <status> }, refusalReported: boolean }`,
-		);
-	}
-	return list;
+	const { issues, refusalReported } = list as Partial<Reported>;
+	return (
+		typeof refusalReported === 'boolean' &&
+		(issues === undefined ||
+			(typeof issues === 'object' &&
+				issues !== null &&
+				Object.values(issues).every((s) => typeof s === 'string')))
+	);
 };
 
 const previous: Reported | undefined = args.reported
-	? readReported(args.reported)
+	? readReported(
+			args.reported,
+			isReported,
+			'{ issues?: { <id>: <status> }, refusalReported: boolean }',
+		)
 	: undefined;
 
 const print = (chosen: Chosen[], reported: Reported): void => {

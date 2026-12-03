@@ -146,7 +146,7 @@ None of the first three cases applies to a failed production deployment, so it a
 
 ## The Two Jobs
 The workflow has two jobs, split as `dependency-updates.yml`'s are, so each secret sits in one job:
-- **`check`** installs Node and pnpm from `mise.toml` and runs `pnpm -s vercel:check` with the Vercel token. The script uses only Node's built-in modules, so the job runs no `pnpm install`, and no package's install script runs beside the token. Its outputs are whether to fire and the `text`.
+- **`check`** installs Node and pnpm from `mise.toml` and runs `pnpm -s vercel:check` with the Vercel token. The script, and the `scripts/routineCheck.ts` helpers it imports, use only Node's built-in modules, so the job runs no `pnpm install`, and no package's install script runs beside the token. Its outputs are whether to fire and the `text`.
 - **`start-vercel-deploy-errors`** runs only when `check` says to fire. It starts the routine, and holds the routine's two secrets and nothing else.
 
 A branch name and the build log are untrusted input, so the event's values reach the check only through its step's `env:`, and `start-vercel-deploy-errors` builds the `/fire` body with `jq`.
@@ -191,7 +191,7 @@ These cases hold back issues the check would otherwise choose:
 
 ## The Two Jobs
 The workflow has two jobs, split as `dependency-updates.yml`'s are, so each secret sits in one job:
-- **`check`** installs Node and pnpm from `mise.toml`, restores the reported list and runs `pnpm -s errors:check` with the PostHog read key. The script uses only Node's built-in modules, so the job runs no `pnpm install`, and no package's install script runs beside the key. Its outputs are a `text` for each chosen issue and the updated list.
+- **`check`** installs Node and pnpm from `mise.toml`, restores the reported list and runs `pnpm -s errors:check` with the PostHog read key. The script, and the `scripts/routineCheck.ts` helpers it imports, use only Node's built-in modules, so the job runs no `pnpm install`, and no package's install script runs beside the key. Its outputs are a `text` for each chosen issue and the updated list.
 - **`start-production-errors`** runs whenever `check` succeeds, even with nothing chosen, so the list keeps up with each issue's status. It starts the routine once per `text`, then saves the list. It holds the routine's two secrets and nothing else.
 
 If a call to start the routine fails, `start-production-errors` still makes the remaining calls, then saves the list. An issue whose call failed keeps the entry it had, or still has none, so the next run sends it again. Then the job fails, so the run shows in Actions.
