@@ -5,6 +5,7 @@ import type { ReactElement } from 'react';
 
 import { Group, Paper, ScrollArea, Stack, Text } from '@mantine/core';
 
+import { MealCard } from '#calendar/_components/MealCard/MealCard';
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
 import { useTodayOrThrow } from '@/_hooks';
 import { formatDate } from '@/_utils/formatDate';
@@ -12,7 +13,6 @@ import { formatDate } from '@/_utils/formatDate';
 import styles from './MobileAgenda.module.css';
 
 import { useCalendarContext } from '../CalendarContext';
-import { MealCard } from '../MealCard/MealCard';
 
 interface MobileAgendaProps {
 	plannerId: string;

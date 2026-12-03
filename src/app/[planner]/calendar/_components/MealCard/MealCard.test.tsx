@@ -6,12 +6,12 @@ import { TAG_COLORS } from '@/_theme/colors';
 
 import { MealCard } from './MealCard';
 
-import type { CalendarMeal } from '../types';
+import type { CalendarMeal } from '../Calendar';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_theme/colors', async () => await import('#mocks/@/_theme/colors'));
 
-vi.mock('../_components/MealDishList/MealDishList', () => ({
+vi.mock('./_components/MealDishList/MealDishList', () => ({
 	MealDishList: vi.fn(() => <ul data-testid="meal-dish-list" />),
 }));
 
@@ -59,17 +59,5 @@ describe('MealCard', () => {
 		renderCard();
 
 		expect(screen.queryByTestId('meal-dish-list')).toBeNull();
-	});
-
-	it('shows the actions it is given', () => {
-		render(
-			<MealCard
-				meal={baseMeal}
-				plannerId="planner-1"
-				actions={<button type="button">Edit</button>}
-			/>,
-		);
-
-		expect(screen.getByRole('button', { name: 'Edit' })).toBeDefined();
 	});
 });

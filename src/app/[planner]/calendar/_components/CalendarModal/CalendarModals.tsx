@@ -11,8 +11,12 @@ import { AddMealModal } from '../AddMealModal/AddMealModal';
 import { MealModal } from '../MealModal/MealModal';
 import { dataIfOpen } from './_utils/dataIfOpen';
 
+// A stand-in until the Edit Meal frame is built, so Edit opens nothing yet.
+const EditMealPlaceholder = () => null;
+
 const MODAL_FRAMES: CalendarModalFrames = {
 	add_meal: AddMealModal,
+	edit_meal: EditMealPlaceholder,
 	meal: MealModal,
 };
 

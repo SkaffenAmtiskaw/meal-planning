@@ -19,11 +19,16 @@ vi.mock(
 		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarMeals'),
 );
 
-vi.mock('../../Calendar/MealCard/MealCard', () => ({
+vi.mock('#calendar/_components/MealCard/MealCard', () => ({
 	MealCard: vi.fn(({ meal }: { meal: CalendarMeal }) => (
 		<div data-testid="meal-card" data-meal-id={meal.id} />
 	)),
 }));
+
+vi.mock(
+	'#calendar/_components/PhoneMealCardActions/PhoneMealCardActions',
+	() => ({ PhoneMealCardActions: vi.fn(() => null) }),
+);
 
 vi.mock('./PhoneDayLabel', () => ({
 	PhoneDayLabel: vi.fn(() => <span data-testid="day-label" />),

@@ -1,8 +1,10 @@
 import type { AddMealModalData } from '../../_components/AddMealModal/types';
+import type { EditMealModalData } from '../../_components/EditMealModal/types';
 import type { MealModalData } from '../../_components/MealModal/types';
 
 export interface CalendarModalData {
 	add_meal: AddMealModalData;
+	edit_meal: EditMealModalData;
 	meal: MealModalData;
 }
 

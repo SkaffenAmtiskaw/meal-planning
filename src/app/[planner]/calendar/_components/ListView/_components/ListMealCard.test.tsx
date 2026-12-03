@@ -3,22 +3,26 @@ import { beforeEach, describe, it, vi } from 'vitest';
 
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
 
-import { MealCardWithDragHandle } from './MealCardWithDragHandle';
+import { ListMealCard } from './ListMealCard';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
-vi.mock('../../Calendar/MealCard/MealCard', () => ({
+vi.mock('#calendar/_components/MealCard/MealCard', () => ({
 	MealCard: vi.fn(() => <div data-testid="meal-card" />),
 }));
 
-describe('MealCardWithDragHandle', () => {
+vi.mock('./DesktopMealCardActions', () => ({
+	DesktopMealCardActions: vi.fn(() => null),
+}));
+
+describe('ListMealCard', () => {
 	beforeEach(() => {
 		vi.resetAllMocks();
 	});
 
 	it('renders (coverage only, no logic)', () => {
 		render(
-			<MealCardWithDragHandle
+			<ListMealCard
 				meal={makeCalendarMeal({ name: 'Grilled Salmon' })}
 				plannerId="planner-1"
 			/>,
