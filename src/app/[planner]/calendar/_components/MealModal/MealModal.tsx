@@ -8,12 +8,12 @@ import { useEditMode, useSnackbar } from '@/_hooks';
 import { byId } from '@/_utils/byId';
 
 import { useCalendarMeals } from '../../_hooks/useCalendarMeals';
+import { useMealCloseFocus } from '../_hooks/useMealCloseFocus/useMealCloseFocus';
 import { useMealFormModalProps } from '../_hooks/useMealFormModalProps';
 import type { CalendarModalFrameProps } from '../CalendarModal/types';
 import { MealEditForm } from '../MealEditForm/MealEditForm';
 import { MealReadView } from './_components/MealReadView/MealReadView';
 import type { NoteDraft } from './_components/MealReadView/types';
-import { useMealCloseFocus } from './_hooks/useMealCloseFocus/useMealCloseFocus';
 import { withNoteDraft } from './_utils/withNoteDraft';
 
 const readViewSize = { size: 680 };
@@ -36,7 +36,11 @@ export function MealModal({
 		[meals, mealId],
 	);
 
-	const { handleClose, onExitTransitionEnd } = useMealCloseFocus(meal, close);
+	const { handleClose, onExitTransitionEnd } = useMealCloseFocus(
+		meal,
+		close,
+		'card',
+	);
 	const mealFormModalProps = useMealFormModalProps();
 	const [editing, { enterEditing, exitEditing }] = useEditMode();
 	const { show } = useSnackbar();

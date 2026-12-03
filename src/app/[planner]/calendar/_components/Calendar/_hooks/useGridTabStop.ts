@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { DateTime } from 'luxon';
 
-import { useRegisterGridFocus } from '#calendar/_hooks/useCalendarGridFocus';
+import { useRegisterCalendarFocus } from '#calendar/_hooks/useCalendarFocus';
 
 import type { MealKeyboardProps } from './types';
 
@@ -21,7 +21,7 @@ const toStop = (dayIndex: number | null): TabStop | null =>
 /**
  * A calendar grid's roving tab stop over its day cells and meal cards. Moving
  * the stop can also move focus there, once the render that draws it is done.
- * While the grid shows, it registers with the page's grid focus, so code
+ * While the grid shows, it registers with the page's calendar focus, so code
  * outside the grid can send focus to a meal's card or a day.
  */
 export function useGridTabStop({ days, initialFocusIndex }: Options) {
@@ -75,14 +75,16 @@ export function useGridTabStop({ days, initialFocusIndex }: Options) {
 		[],
 	);
 
-	useRegisterGridFocus({
-		focusMeal: (mealId) => {
+	useRegisterCalendarFocus({
+		focusMealCard: (mealId) => {
 			const card = mealRefs.current.get(mealId);
 			if (card) {
 				moveTo({ dayIndex: card.dayIndex, mealId }, { focus: true });
 			}
 			return card !== undefined;
 		},
+		// The grids draw no Edit buttons.
+		focusEditButton: () => false,
 		focusDay: (date) => {
 			const dayIndex = days.findIndex((day) => day.toISODate() === date);
 			if (dayIndex !== -1) {

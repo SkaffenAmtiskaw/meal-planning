@@ -1,14 +1,17 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useCalendarGridFocus } from '#calendar/_hooks/useCalendarGridFocus';
+import {
+	type MealFocusTargetKind,
+	useCalendarFocus,
+} from '#calendar/_hooks/useCalendarFocus';
 
 import { useMealCloseFocus } from './useMealCloseFocus';
 
 vi.mock(
-	'#calendar/_hooks/useCalendarGridFocus',
+	'#calendar/_hooks/useCalendarFocus',
 	async () =>
-		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarGridFocus'),
+		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarFocus'),
 );
 
 type Meal = { id: string; date: string } | null;
@@ -16,15 +19,16 @@ type Meal = { id: string; date: string } | null;
 const focusMeal = vi.fn();
 const close = vi.fn();
 
-const renderFocus = (meal: Meal) =>
-	renderHook(({ meal }: { meal: Meal }) => useMealCloseFocus(meal, close), {
-		initialProps: { meal },
-	});
+const renderFocus = (meal: Meal, target: MealFocusTargetKind = 'card') =>
+	renderHook(
+		({ meal }: { meal: Meal }) => useMealCloseFocus(meal, close, target),
+		{ initialProps: { meal } },
+	);
 
 describe('useMealCloseFocus', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		vi.mocked(useCalendarGridFocus).mockReturnValue({ focusMeal });
+		vi.mocked(useCalendarFocus).mockReturnValue({ focusMeal });
 	});
 
 	it('closes the modal', () => {
@@ -43,10 +47,25 @@ describe('useMealCloseFocus', () => {
 
 		act(() => result.current.onExitTransitionEnd());
 		expect(focusMeal).toHaveBeenCalledWith({
+			target: 'card',
 			mealId: 'meal-1',
 			date: '2026-11-29',
 			fallbackDate: '2026-11-29',
 		});
+	});
+
+	it("asks for the meal's Edit button when that's the target it's given", () => {
+		const { result } = renderFocus(
+			{ id: 'meal-1', date: '2026-11-29' },
+			'editButton',
+		);
+
+		act(() => result.current.handleClose());
+		act(() => result.current.onExitTransitionEnd());
+
+		expect(focusMeal).toHaveBeenCalledWith(
+			expect.objectContaining({ target: 'editButton', mealId: 'meal-1' }),
+		);
 	});
 
 	it('falls back on the day the meal was on when the modal opened', () => {
@@ -60,6 +79,7 @@ describe('useMealCloseFocus', () => {
 		act(() => result.current.onExitTransitionEnd());
 
 		expect(focusMeal).toHaveBeenCalledWith({
+			target: 'card',
 			mealId: 'meal-1',
 			date: '2026-12-01',
 			fallbackDate: '2026-11-29',
@@ -81,6 +101,7 @@ describe('useMealCloseFocus', () => {
 		act(() => result.current.onExitTransitionEnd());
 
 		expect(focusMeal).toHaveBeenLastCalledWith({
+			target: 'card',
 			mealId: 'meal-1',
 			date: '2026-12-05',
 			fallbackDate: '2026-12-01',

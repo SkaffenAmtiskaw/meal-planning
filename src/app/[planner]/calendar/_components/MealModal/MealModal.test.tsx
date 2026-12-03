@@ -12,10 +12,10 @@ import { useSnackbar } from '@/_hooks';
 import { MealModal } from './MealModal';
 
 import { useCalendarMeals } from '../../_hooks/useCalendarMeals';
+import { useMealCloseFocus } from '../_hooks/useMealCloseFocus/useMealCloseFocus';
 import { useMealFormModalProps } from '../_hooks/useMealFormModalProps';
 import { MealEditForm } from '../MealEditForm/MealEditForm';
 import { MealReadView } from './_components/MealReadView/MealReadView';
-import { useMealCloseFocus } from './_hooks/useMealCloseFocus/useMealCloseFocus';
 import { withNoteDraft } from './_utils/withNoteDraft';
 
 vi.mock('@/_components', () => ({
@@ -46,7 +46,7 @@ vi.mock(
 	async () =>
 		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarMeals'),
 );
-vi.mock('./_hooks/useMealCloseFocus/useMealCloseFocus', () => ({
+vi.mock('../_hooks/useMealCloseFocus/useMealCloseFocus', () => ({
 	useMealCloseFocus: vi.fn(() => ({
 		handleClose: vi.fn(),
 		onExitTransitionEnd: vi.fn(),
@@ -103,6 +103,7 @@ describe('MealModal', () => {
 		expect(useMealCloseFocus).toHaveBeenLastCalledWith(
 			meal,
 			expect.any(Function),
+			'card',
 		);
 	});
 
@@ -114,6 +115,7 @@ describe('MealModal', () => {
 		expect(useMealCloseFocus).toHaveBeenLastCalledWith(
 			null,
 			expect.any(Function),
+			'card',
 		);
 	});
 

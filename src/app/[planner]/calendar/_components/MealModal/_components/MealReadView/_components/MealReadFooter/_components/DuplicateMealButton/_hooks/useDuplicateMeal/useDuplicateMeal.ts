@@ -1,7 +1,7 @@
 'use client';
 
 import type { CalendarMeal } from '#calendar/_components/Calendar';
-import type { MealFocusTarget } from '#calendar/_hooks/useCalendarGridFocus';
+import type { MealFocusRequest } from '#calendar/_hooks/useCalendarFocus';
 import { duplicateMeal } from '@/_actions/calendar';
 import { useAsyncStatus, useSnackbar } from '@/_hooks';
 import { formatDate } from '@/_utils/formatDate';
@@ -11,7 +11,7 @@ type Options = {
 	// The meal as the screen shows it.
 	meal: CalendarMeal;
 	// Sends focus to the meal, on the day given, when the bar goes away.
-	returnFocus: (target: Omit<MealFocusTarget, 'mealId'>) => void;
+	returnFocus: (days: Pick<MealFocusRequest, 'date' | 'fallbackDate'>) => void;
 };
 
 /**

@@ -10,7 +10,7 @@ import { CalendarViewContent } from './CalendarViewContent';
 
 import { CalendarProvider } from '../Calendar';
 import { CalendarModals } from '../CalendarModal';
-import { CalendarGridFocusProvider } from '../../_hooks/useCalendarGridFocus';
+import { CalendarFocusProvider } from '../../_hooks/useCalendarFocus';
 import { CalendarDaysProvider } from '../../_hooks/useCalendarMeals';
 import { CalendarModalProvider } from '../../_hooks/useCalendarModal';
 import { PlannerSavedItemsProvider } from '../../_hooks/usePlannerSavedItems';
@@ -36,12 +36,12 @@ export function CalendarView({
 			<CalendarDaysProvider calendar={calendar}>
 				<CalendarProvider>
 					<SnackbarProvider>
-						<CalendarGridFocusProvider>
+						<CalendarFocusProvider>
 							<CalendarModalProvider>
 								<CalendarViewContent plannerId={plannerId} />
 								<CalendarModals plannerId={plannerId} />
 							</CalendarModalProvider>
-						</CalendarGridFocusProvider>
+						</CalendarFocusProvider>
 					</SnackbarProvider>
 				</CalendarProvider>
 			</CalendarDaysProvider>
