@@ -1,11 +1,9 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-	CalendarModalContext,
-	type CalendarModalContextValue,
-	useCalendarModal,
-} from './CalendarModalContext';
+import { CalendarModalContext } from './CalendarModalContext';
+import { useCalendarModal } from './useCalendarModal';
+import type { CalendarModalContextValue } from './types';
 
 describe('useCalendarModal', () => {
 	it('throws when used outside provider', () => {

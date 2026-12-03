@@ -9,9 +9,10 @@ import type { DayInterface } from '@/_models/types';
 import { CalendarViewContent } from './CalendarViewContent';
 
 import { CalendarProvider } from '../Calendar';
-import { CalendarModalProvider, CalendarModals } from '../CalendarModal';
+import { CalendarModals } from '../CalendarModal';
 import { CalendarGridFocusProvider } from '../../_hooks/useCalendarGridFocus';
 import { CalendarDaysProvider } from '../../_hooks/useCalendarMeals';
+import { CalendarModalProvider } from '../../_hooks/useCalendarModal';
 import { PlannerSavedItemsProvider } from '../../_hooks/usePlannerSavedItems';
 
 type Props = {

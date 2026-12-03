@@ -9,7 +9,7 @@ import type {
 	CalendarModalType,
 } from './types';
 
-/** Holds which calendar modal is open and what it opened with. `CalendarModals` draws them. */
+/** Holds which calendar modal is open and what it opened with. */
 export function CalendarModalProvider({ children }: { children: ReactNode }) {
 	const [state, setState] = useState<CalendarModalState>({
 		type: null,

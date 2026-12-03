@@ -2,17 +2,19 @@
 
 import { useMemo, useState } from 'react';
 
-import { mealFormModalSize } from '#calendar/_components/MealForm/mealFormModalSize';
+import { mealToFormValues } from '#calendar/_components/_hooks/useMealForm';
 import { ModalShell } from '@/_components';
 import { useEditMode, useSnackbar } from '@/_hooks';
 import { byId } from '@/_utils/byId';
 
 import { useCalendarMeals } from '../../_hooks/useCalendarMeals';
+import { useMealFormModalProps } from '../_hooks/useMealFormModalProps';
 import type { CalendarModalFrameProps } from '../CalendarModal/types';
-import { MealEditForm } from './_components/MealEditForm/MealEditForm';
+import { MealEditForm } from '../MealEditForm/MealEditForm';
 import { MealReadView } from './_components/MealReadView/MealReadView';
 import type { NoteDraft } from './_components/MealReadView/types';
 import { useMealCloseFocus } from './_hooks/useMealCloseFocus/useMealCloseFocus';
+import { withNoteDraft } from './_utils/withNoteDraft';
 
 const readViewSize = { size: 680 };
 
@@ -35,6 +37,7 @@ export function MealModal({
 	);
 
 	const { handleClose, onExitTransitionEnd } = useMealCloseFocus(meal, close);
+	const mealFormModalProps = useMealFormModalProps();
 	const [editing, { enterEditing, exitEditing }] = useEditMode();
 	const { show } = useSnackbar();
 	const [noteDraft, setNoteDraft] = useState<NoteDraft | null>(null);
@@ -70,7 +73,7 @@ export function MealModal({
 			returnFocus={false}
 			onExitTransitionEnd={handleExitTransitionEnd}
 			centered
-			{...(editing ? mealFormModalSize : readViewSize)}
+			{...(editing ? mealFormModalProps : readViewSize)}
 			// Keeps the page's scroll bar, so the calendar behind doesn't shift sideways when the modal opens.
 			removeScrollProps={{ removeScrollBar: false }}
 		>
@@ -79,7 +82,7 @@ export function MealModal({
 					<MealEditForm
 						meal={meal}
 						plannerId={plannerId}
-						noteDraft={noteDraft}
+						initialValues={withNoteDraft(mealToFormValues(meal), noteDraft)}
 						onSuccess={handleSaved}
 						onCancel={stopEditing}
 						// The frame's own close skips the discard question, and clearing the open meal keeps Undo from opening the modal again.

@@ -6,13 +6,13 @@ import type { ReactNode } from 'react';
 import { DateTime } from 'luxon';
 
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
+import { useCalendarModal } from '#calendar/_hooks/useCalendarModal';
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { useCanWrite } from '@/app/[planner]/_components';
 
 import { DayRow } from './DayRow';
 
 import type { CalendarMeal } from '../../Calendar';
-import { useCalendarModal } from '../../CalendarModal';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
@@ -22,9 +22,9 @@ vi.mock(
 );
 
 vi.mock(
-	'../../CalendarModal',
+	'#calendar/_hooks/useCalendarModal',
 	async () =>
-		await import('#mocks/@app/[planner]/calendar/_components/CalendarModal'),
+		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarModal'),
 );
 
 vi.mock(

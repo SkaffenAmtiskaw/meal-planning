@@ -5,8 +5,8 @@ import { useCallback, useMemo } from 'react';
 import { WeekMealCard } from './WeekMealCard';
 
 import { WeekView, type WeekViewMeal, type WeekViewProps } from '../Calendar';
-import { useCalendarModal } from '../CalendarModal';
 import { useCalendarMeals } from '../../_hooks/useCalendarMeals';
+import { useCalendarModal } from '../../_hooks/useCalendarModal';
 
 interface MealWeekViewProps {
 	plannerId: string;

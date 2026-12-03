@@ -5,9 +5,9 @@ import { useCallback, useMemo } from 'react';
 import { MonthMealCard } from './MonthMealCard';
 
 import { MonthGrid } from '../Calendar';
-import { useCalendarModal } from '../CalendarModal';
 import type { MonthGridMeal, MonthGridMealRenderProps } from '../Calendar';
 import { useCalendarMeals } from '../../_hooks/useCalendarMeals';
+import { useCalendarModal } from '../../_hooks/useCalendarModal';
 
 export function MealCalendar() {
 	const { open } = useCalendarModal();

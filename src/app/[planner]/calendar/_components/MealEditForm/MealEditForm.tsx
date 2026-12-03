@@ -6,7 +6,7 @@ import {
 	hasMealChanges,
 	hasRequiredFields,
 	MealFormProvider,
-	mealToFormValues,
+	type MealValues,
 	useMealForm,
 } from '#calendar/_components/_hooks/useMealForm';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
@@ -15,16 +15,14 @@ import { MealForm } from '#calendar/_components/MealForm';
 import { ConfirmModal, ModalShellHeader } from '@/_components';
 import { useCloseLayer, useDiscardConfirm } from '@/_hooks';
 
-import type { NoteDraft } from '../MealReadView/types';
 import { MealEditFooter } from './_components/MealEditFooter/MealEditFooter';
 import { useMealEditActions } from './_hooks/useMealEditActions/useMealEditActions';
-import { withNoteDraft } from './_utils/withNoteDraft';
 
 type Props = {
 	meal: CalendarMeal;
 	plannerId: string;
-	// The note being typed in the read view when editing began.
-	noteDraft: NoteDraft | null;
+	// What the form starts from. Changes are still tracked against the meal as stored.
+	initialValues: MealValues;
 	onSuccess: () => void;
 	onCancel: () => void;
 	// Runs once the meal is deleted, with no discard question, since Undo brings the meal back as last saved.
@@ -32,20 +30,20 @@ type Props = {
 };
 
 /**
- * Edit mode: the meal form, filled with the meal as it is and any note being
- * typed, under an "Edit Meal" header that follows the form's date. It mounts
- * each time editing begins, so the form starts from the meal as it is then.
- * Every way out asks first while the form differs from the stored meal.
+ * The meal form for editing a stored meal, under an "Edit Meal" header that
+ * follows the form's date. It mounts each time editing begins, so the form
+ * starts afresh from the values it's given. Every way out asks first while the
+ * form differs from the stored meal.
  */
 export function MealEditForm({
 	meal,
 	plannerId,
-	noteDraft,
+	initialValues,
 	onSuccess,
 	onCancel,
 	onDeleted,
 }: Props) {
-	const form = useMealForm(withNoteDraft(mealToFormValues(meal), noteDraft));
+	const form = useMealForm(initialValues);
 	const actions = useMealEditActions({
 		plannerId,
 		meal,

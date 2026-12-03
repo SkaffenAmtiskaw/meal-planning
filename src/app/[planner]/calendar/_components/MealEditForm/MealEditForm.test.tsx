@@ -7,7 +7,6 @@ import {
 	hasMealChanges,
 	hasRequiredFields,
 	MealFormProvider,
-	mealToFormValues,
 	useMealForm,
 } from '#calendar/_components/_hooks/useMealForm';
 import { MealDate } from '#calendar/_components/MealDate/MealDate';
@@ -21,7 +20,6 @@ import { MealEditForm } from './MealEditForm';
 
 import { MealEditFooter } from './_components/MealEditFooter/MealEditFooter';
 import { useMealEditActions } from './_hooks/useMealEditActions/useMealEditActions';
-import { withNoteDraft } from './_utils/withNoteDraft';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock(
@@ -43,9 +41,6 @@ vi.mock('#calendar/_components/MealDate/MealDate', () => ({
 vi.mock('./_components/MealEditFooter/MealEditFooter', () => ({
 	MealEditFooter: vi.fn(() => null),
 }));
-vi.mock('./_utils/withNoteDraft', () => ({
-	withNoteDraft: vi.fn(() => makeMealValues()),
-}));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 vi.mock('@/_components', async () => ({
 	...(await import('#mocks/@/_components/ModalShellHeader')),
@@ -53,11 +48,10 @@ vi.mock('@/_components', async () => ({
 }));
 
 const meal = makeCalendarMeal({ date: '2026-11-24' });
-const draft = { dishId: 'dish-1', text: 'less salt' };
 const props = {
 	meal,
 	plannerId: 'planner-1',
-	noteDraft: draft,
+	initialValues: makeMealValues({ date: '2026-11-24', mealName: 'Dinner' }),
 	onSuccess: vi.fn(),
 	onCancel: vi.fn(),
 	onDeleted: vi.fn(),
@@ -76,16 +70,10 @@ describe('MealEditForm', () => {
 		vi.mocked(useMealEditActions).mockReturnValue(actions);
 	});
 
-	it('starts a form from the meal as stored, with the note being typed, and gives it to the meal form', () => {
-		const stored = makeMealValues({ date: '2026-11-24' });
-		const start = makeMealValues({ date: '2026-11-24', mealName: 'Dinner' });
-		vi.mocked(mealToFormValues).mockReturnValueOnce(stored);
-		vi.mocked(withNoteDraft).mockReturnValueOnce(start);
+	it('starts a form from the values it was given, and gives it to the meal form', () => {
 		render(<MealEditForm {...props} />);
 
-		expect(mealToFormValues).toHaveBeenCalledWith(meal);
-		expect(withNoteDraft).toHaveBeenCalledWith(stored, draft);
-		expect(useMealForm).toHaveBeenCalledWith(start);
+		expect(useMealForm).toHaveBeenCalledWith(props.initialValues);
 		expect(vi.mocked(MealFormProvider).mock.lastCall?.[0].form).toBe(
 			vi.mocked(useMealForm).mock.results[0].value,
 		);

@@ -1,6 +1,6 @@
 import type { MealValues } from '#calendar/_components/_hooks/useMealForm';
 
-import type { NoteDraft } from '../../MealReadView/types';
+import type { NoteDraft } from '../_components/MealReadView/types';
 
 // The text being typed in a dish's note when editing began, so it isn't lost on the way into the form.
 export const withNoteDraft = (

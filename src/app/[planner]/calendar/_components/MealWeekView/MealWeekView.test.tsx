@@ -7,13 +7,13 @@ import { MealWeekView } from './MealWeekView';
 import { WeekMealCard } from './WeekMealCard';
 
 import { WeekView } from '../Calendar';
-import { useCalendarModal } from '../CalendarModal';
 import { useCalendarMeals } from '../../_hooks/useCalendarMeals';
+import { useCalendarModal } from '../../_hooks/useCalendarModal';
 
 vi.mock(
-	'../CalendarModal',
+	'../../_hooks/useCalendarModal',
 	async () =>
-		await import('#mocks/@app/[planner]/calendar/_components/CalendarModal'),
+		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarModal'),
 );
 
 vi.mock('../Calendar', async () => ({

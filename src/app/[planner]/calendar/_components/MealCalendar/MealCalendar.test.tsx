@@ -7,14 +7,14 @@ import { MealCalendar } from './MealCalendar';
 import { MonthMealCard } from './MonthMealCard';
 
 import { MonthGrid } from '../Calendar';
-import { useCalendarModal } from '../CalendarModal';
 import type { MonthGridMeal } from '../Calendar';
 import { useCalendarMeals } from '../../_hooks/useCalendarMeals';
+import { useCalendarModal } from '../../_hooks/useCalendarModal';
 
 vi.mock(
-	'../CalendarModal',
+	'../../_hooks/useCalendarModal',
 	async () =>
-		await import('#mocks/@app/[planner]/calendar/_components/CalendarModal'),
+		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarModal'),
 );
 
 vi.mock('../Calendar', async () => ({

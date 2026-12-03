@@ -1,23 +1,9 @@
 import type { ComponentType } from 'react';
 
-import type { AddMealModalData } from '../AddMealModal/types';
-import type { MealModalData } from '../MealModal/types';
-
-export interface CalendarModalData {
-	add_meal: AddMealModalData;
-	meal: MealModalData;
-}
-
-export type CalendarModalType = keyof CalendarModalData;
-
-export type CalendarModalState =
-	| { type: null; data: null }
-	| {
-			[K in CalendarModalType]: {
-				type: K;
-				data: CalendarModalData[K];
-			};
-	  }[CalendarModalType];
+import type {
+	CalendarModalData,
+	CalendarModalType,
+} from '../../_hooks/useCalendarModal';
 
 // A frame stays mounted, so its modal can animate open, and is open while `data` isn't null.
 export interface CalendarModalFrameProps<K extends CalendarModalType> {

@@ -1,8 +1,8 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { useCalendarModal } from './CalendarModalContext';
 import { CalendarModalProvider } from './CalendarModalProvider';
+import { useCalendarModal } from './useCalendarModal';
 
 const renderModalState = () =>
 	renderHook(() => useCalendarModal(), { wrapper: CalendarModalProvider })

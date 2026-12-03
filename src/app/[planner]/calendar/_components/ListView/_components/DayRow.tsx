@@ -7,6 +7,7 @@ import { Box, Flex, Stack } from '@mantine/core';
 import type { DateTime } from 'luxon';
 
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
+import { useCalendarModal } from '#calendar/_hooks/useCalendarModal';
 import { useCanWrite } from '@/app/[planner]/_components';
 
 import { AddMealGutterButton } from './AddMealGutterButton';
@@ -14,8 +15,6 @@ import { AddMealRow } from './AddMealRow';
 import { ListDayGutter } from './ListDayGutter';
 import { MealCardWithDragHandle } from './MealCardWithDragHandle';
 import styles from './DayRow.module.css';
-
-import { useCalendarModal } from '../../CalendarModal';
 
 interface DayRowProps {
 	ref?: Ref<HTMLDivElement>;
