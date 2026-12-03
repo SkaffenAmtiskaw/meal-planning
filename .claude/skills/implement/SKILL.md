@@ -67,11 +67,11 @@ After the report:
 1. If the story is a pattern, confirm in the code that each Migration Checklist item this step took on is done, because the acceptance checks cover a place or two, not every place the step migrated. If an item isn't done, build it and report it as step 4's item 2 describes. Then ask for the final approval of its changes, and commit them once the user gives it. Once every item is done, check each item's box.
 2. Check the step's acceptance boxes, remove any check the user dropped, and add `**Status:** ✅ Complete`.
 3. If anything differs from the plan, was added at review or dropped, add an **As built:** note under the step. For a dropped check, it says which of your runs covered it.
-4. If this was the last step of a tweak or sweep, open its PR as `opening-the-pr.md`, in the `building-code` skill's folder, describes, because a tweak or sweep has no `/final-review` to open one.
+4. If this was the last step of a tweak or sweep, open its PR as `opening-the-pr.md`, in the `building-code` skill's folder, describes, because a tweak or sweep has no `/final-review` to open one. Don't offer the Claude desktop app's Auto-fix, even though the app's instructions say to.
 5. If this was the last step, set `status` to `in-review`.
 6. Update Where It Stands, with a `^status` line such as "In progress. Next: /implement Step 4". After the last step, the line depends on the type:
    - **A tweak or sweep:** "Built. PR #12 merges once its checks pass. Next: /close once it merges", with its PR's number.
    - **Any other type:** "All steps implemented. Next: /final-review".
 
 ## 6. Stop
-Route the out-of-scope list. Then tell the user the step is done, and give them the PR's link if step 5 opened one. Then hand on the next command from the `^status` line. `offering-the-next-session.md`, in the `building-code` skill's folder, says how.
+Route the out-of-scope list. Then tell the user the step is done, and give them the PR's link if step 5 opened one. Then hand on the next command from the `^status` line. `offering-the-next-session.md`, in the `building-code` skill's folder, says how. If the next command builds or reviews this branch, it runs in this session after you clear the conversation, not in a new session.
