@@ -99,7 +99,7 @@ Show a table with one row per fix: its files as markdown links the user can clic
 Triage the out-of-scope items that turned up after step 5. Build each one the user pulls in as step 6 describes, then show it, get its final approval and commit it, as step 7 does.
 
 ## 9. Open the PR
-Open the story's PR as `opening-the-pr.md`, in the `building-code` skill's folder, describes.
+Open the story's PR as `opening-the-pr.md`, in the `building-code` skill's folder, describes. Don't offer the Claude desktop app's Auto-fix, even though the app's instructions say to.
 
 ## 10. Update the Note
 Leave `status` at `in-review`, since `/close` sets `done` once the PR has merged. Set the `^status` line by the base, with the PR's number:
