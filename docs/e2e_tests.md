@@ -18,10 +18,11 @@ When the app shows the user a failure, how it's tested depends on whether a brow
 If a flow's design or plan names what a screen reader announces through it, the change adds or updates a spec that checks those announcements, as "Screen-Reader Tests" describes. A design or plan names them where the markup alone may not tell a screen-reader user what happened: a control built without a Mantine component, content that changes without the user moving to it, or focus that the code moves. A message in a live region is the usual case of content that changes.
 
 ## Bug Fixes
-How a bug fix is tested depends on whether a marked test already waits on it and what the bug broke:
+If a bug fix gets a test, the test goes at the lowest level that can show the bug, because E2E tests are heavy and expensive to run. The test fails without the fix, so the bug can't come back unnoticed. What a fix's test is, if it has one, depends on whether a marked test already waits on the fix, where the bug can be shown and whether it broke a flow's main path:
 - **If the flow's E2E test is marked `test.fail()` for the bug:** the fix takes the marker out, as "Tests a Known Bug Breaks" describes.
-- **If the bug broke a flow's main path and no E2E test caught it:** the fix adds the test that would have, so the bug can't come back unnoticed.
-- **Otherwise:** the fix's test, if it needs one, is a unit test.
+- **If a unit test can show the bug,** such as a check that rejects valid input: the fix adds a unit test, even when the bug broke a flow's main path.
+- **If only a browser can show the bug, and it broke a flow's main path,** such as a saved meal that doesn't show on its day until the page is reloaded: the fix adds or updates the flow's E2E test, so that it would have caught the bug.
+- **Otherwise,** such as a layout bug that leaves the flow working: the fix needs no automated test, because E2E tests cover only the paths users depend on. Following the bug's repro steps in the running app checks the fix.
 
 # How a Test Stays Reliable
 A test that depends on anything outside itself, such as data another test made or the order tests run in, fails some runs and passes others, because tests run in parallel and can be retried. A test can also fail when nothing a user sees is wrong, such as when its markup changes or its data isn't what the app would have made. The rules below prevent both, so a failing test means a flow is broken.
