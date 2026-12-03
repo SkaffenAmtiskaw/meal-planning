@@ -40,8 +40,10 @@ When a skill or agent doesn't copy a rule, how it refers to the rule depends on 
 
 The reverse holds too: a shared-rule skill holds only the shared rule. Which skill uses it, at which step, and who does what go in each skill that uses it, never in the shared-rule skill, because each skill knows its own steps and a list kept in the shared rule goes stale as skills change.
 
+Where a skill or agent names a rule's home, and the session's general instructions give a different answer at that point, the reference also says in a clause what the home decides. The general instructions are AGENTS.md and the Claude desktop app's. An agent that doesn't open the home then still gets the home's answer rather than the general one. On 2026-12-02 an `/implement` session that never opened `offering-the-next-session.md` followed AGENTS.md's archiving rule and sent the next step to a new session.
+
 ## Repeats and Differences
 When a skill or agent covers a rule that's kept elsewhere, what to do with its passage depends on what the passage says and whether the rule may be copied:
 - **If the passage says something the rule doesn't:** ask the user whether the difference is a deliberate exception or drift. Keep an exception in the skill or agent, and remove drift.
-- **Otherwise, if "Referring to a Rule Kept Elsewhere" lets the skill or agent copy the rule:** keep the copy.
+- **Otherwise, if "Referring to a Rule Kept Elsewhere" lets the skill or agent copy the rule, or has its reference say what the home decides:** keep the copy.
 - **Otherwise,** it's a plain repeat, so remove it without asking the user. This includes procedure lines, such as a step that says to go through approvals "one at a time", which only repeats the rule on questions.
