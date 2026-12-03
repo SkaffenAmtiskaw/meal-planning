@@ -7,7 +7,7 @@
 # Usage: sh scripts/note-refs.sh "<note name>"
 
 code_repo=$(cd "$(dirname "$0")/.." && pwd) || exit 1
-notes_repo=$(sh "$code_repo/scripts/notes-dir.sh") || exit 1
+. "$code_repo/scripts/notes-repo.sh"
 cd "$notes_repo" || exit 1
 name="$1"
 if [ -z "$name" ]; then
@@ -15,18 +15,7 @@ if [ -z "$name" ]; then
   exit 1
 fi
 
-matches=$(find . \( -name .git -o -name .obsidian \) -prune -o -type f -name "$name.md" -print | sed 's|^\./||')
-count=$(printf '%s' "$matches" | grep -c .)
-if [ "$count" -eq 0 ]; then
-  echo "No note named \"$name\" in the notes repo."
-  exit 1
-fi
-if [ "$count" -gt 1 ]; then
-  echo "More than one note named \"$name\":"
-  printf '%s\n' "$matches"
-  exit 1
-fi
-note=$matches
+note=$(find_note "$name") || exit 1
 echo "Note: $note"
 
 # Its files: everything it embeds or links that isn't a note, found by name as
@@ -35,7 +24,7 @@ refs=$(grep -oE '\[\[[^]|#]+\.[A-Za-z0-9]+(\||#|\]\])|\]\([^)]+\.[A-Za-z0-9]+\)|
   sed -E 's/^\[\[//; s/(\||#|\]\])$//; s/^\]\(//; s/\)$//; s/^src="//; s/"$//' |
   sed 's/%20/ /g' | grep -vE '\.md$' | while IFS= read -r ref; do basename "$ref"; done | sort -u)
 files=$(printf '%s\n' "$refs" | while IFS= read -r f; do
-  [ -n "$f" ] && find . \( -name .git -o -name .obsidian \) -prune -o -type f -name "$f" -print | sed 's|^\./||'
+  [ -n "$f" ] && vault_files -name "$f"
 done | sort -u)
 folders=$(printf '%s\n' "$files" | while IFS= read -r f; do
   [ -n "$f" ] || continue
@@ -54,9 +43,10 @@ echo
 
 # Tags one file's lines that mention the name. Frontmatter lists are tagged by
 # their key; a user's comment, a line that starts with a name tag or ends with a
-# signature (as in user-comments.sh), gets an extra tag.
+# signature, gets an extra tag.
 tag() {
-  awk -v name="$name" -v roadmap="Roadmap.md" '
+  awk -v name="$name" -v roadmap="Roadmap.md" -v user_tag="$user_comment_tag" \
+    -v user_signature="$user_comment_signature" '
     FNR == 1 { fm = ($0 == "---"); key = ""; if (fm) next }
     fm && $0 == "---" { fm = 0; next }
     fm && match($0, /^[A-Za-z_-]+:/) { key = substr($0, 1, RLENGTH - 1) }
@@ -76,9 +66,7 @@ tag() {
       else if (link) kind = "link"
       else kind = "plain text"
       plain = $0; gsub(/`[^`]*`/, "", plain)
-      who = "[A-Z][a-z]+( [A-Z][a-z]+)?"
-      if (plain ~ ("^[ \t]*([-*>][ \t]+)?(\\[[ xX]\\][ \t]+)?\\[" who "\\]") ||
-        plain ~ ("[^ \t-][ \t]+(-|–|—)[ \t]*" who "[.]?[ \t]*$")) kind = kind ", user'"'"'s comment"
+      if (plain ~ user_tag || plain ~ user_signature) kind = kind ", user'"'"'s comment"
       text = $0; gsub(/^[ \t]+/, "", text)
       if (length(text) > 160) text = substr(text, 1, 157) "..."
       printf "%s:%d\t%s\t%s\n", FILENAME, FNR, kind, text
@@ -86,7 +74,7 @@ tag() {
 }
 
 echo "In the vault (file:line, kind, text):"
-vault=$(grep -rlF --exclude-dir=.obsidian --exclude-dir=.git -e "$name" . | sed 's|^\./||' | grep -vxF -- "$note")
+vault=$(vault_grep -lF -e "$name" | grep -vxF -- "$note")
 if [ -n "$vault" ]; then
   printf '%s\n' "$vault" | while IFS= read -r f; do tag "$f"; done
 else
@@ -100,7 +88,7 @@ if [ -n "$files" ]; then
   hits=$(printf '%s\n' "$files" | while IFS= read -r f; do
     base=$(basename "$f")
     encoded=$(printf '%s' "$base" | sed 's/ /%20/g')
-    grep -rnIF --exclude-dir=.obsidian --exclude-dir=.git -e "$base" -e "$encoded" . | sed 's|^\./||' |
+    vault_grep -nIF -e "$base" -e "$encoded" |
       grep -vF -- "$note:" | while IFS= read -r hit; do
         where=${hit%%:*}; rest=${hit#*:}; line=${rest%%:*}; text=${rest#*:}
         [ "$where" = "$f" ] && continue

@@ -16,6 +16,8 @@
 // Usage: pnpm -s vercel:check
 // (-s hides pnpm's script banner, which would come before the JSON on stdout)
 
+import { routineCheck } from './routineCheck.ts';
+
 type Result = { fire: boolean; reason: string; text: string };
 
 type VercelDeployment = {
@@ -47,13 +49,7 @@ const TAIL_LINES = 100;
 const CHECK_POLL_MS = 30_000;
 const CHECK_WAIT_MS = 20 * 60_000;
 
-const fail = (message: string): never => {
-	console.error(`vercel:check: ${message}`);
-	process.exit(1);
-};
-
-const required = (name: string): string =>
-	process.env[name] || fail(`${name} isn't set`);
+const { fail, required } = routineCheck('vercel:check');
 
 const environment = required('ENVIRONMENT');
 const branch = required('BRANCH');
@@ -282,7 +278,3 @@ const text =
 		: fitText([identifiers, ...status], logParts.errors, logParts.tail);
 
 print({ fire: true, reason: '', text });
-
-// Makes the file a module, which top-level await needs, since it imports
-// nothing.
-export {};

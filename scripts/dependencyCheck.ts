@@ -12,8 +12,9 @@
 // (-s hides pnpm's script banner, which would come before the JSON on stdout)
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
+
+import { routineCheck } from './routineCheck.ts';
 
 type Finding =
 	| {
@@ -42,26 +43,10 @@ type OutdatedPackage = {
 	latest: string;
 };
 
-const fail = (message: string): never => {
-	console.error(`deps:check: ${message}`);
-	process.exit(1);
-};
+const { fail, readReported } = routineCheck('deps:check');
 
-const readReported = (path: string): string[] => {
-	if (!existsSync(path)) {
-		return fail(`the reported list ${path} doesn't exist`);
-	}
-	let list: unknown;
-	try {
-		list = JSON.parse(readFileSync(path, 'utf8'));
-	} catch {
-		return fail(`the reported list ${path} isn't valid JSON`);
-	}
-	if (!Array.isArray(list) || !list.every((id) => typeof id === 'string')) {
-		return fail(`the reported list ${path} isn't a JSON array of strings`);
-	}
-	return list;
-};
+const isIdList = (list: unknown): list is string[] =>
+	Array.isArray(list) && list.every((id) => typeof id === 'string');
 
 // `pnpm audit` and `pnpm outdated` exit non-zero when they find something, so
 // the exit code alone can't tell findings from a failure. A failure prints
@@ -152,7 +137,9 @@ const isVersionId = (id: string): boolean => id.lastIndexOf('@') > 0;
 const { values } = parseArgs({
 	options: { reported: { type: 'string' }, weekly: { type: 'boolean' } },
 });
-const reportedList = values.reported ? readReported(values.reported) : [];
+const reportedList = values.reported
+	? readReported(values.reported, isIdList, 'a JSON array of strings')
+	: [];
 const reported = new Set(reportedList);
 const findings = [...runAudit(), ...(values.weekly ? runOutdated() : [])];
 // The hourly check can't tell whether a reported version is still current, so
