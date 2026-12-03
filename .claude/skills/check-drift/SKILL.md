@@ -13,7 +13,11 @@ hooks:
 
 Check the note **$ARGUMENTS** for drift.
 
-Find where the note's remaining work no longer holds, mark each place with a ⚠️ Check Drift callout and send the note to the skill that fixes it. Make only the changes the steps below name. Don't rewrite anything else, because the skill that wrote each section settled it with the user and is the one to re-settle it.
+Find each place where a change made since the note's `confirmed` date means its remaining work no longer holds. Mark each place with a ⚠️ Check Drift callout, and send the note to the skill that fixes it. A change is a commit, a changed doc, another note's change, a service's new release or a new comment from the user.
+
+A problem the plan already had on its `confirmed` date isn't drift, so don't report it, even if it's real. Other steps catch those: the note was reviewed when it was planned, the build stops on a plan it can't follow, and `/final-review` and the release audits look for bugs. A drift check that also re-reviews the plan finds something on every run and sends the note back to planning for it.
+
+Make only the changes the steps below name. Don't rewrite anything else, because the skill that wrote each section settled it with the user and is the one to re-settle it.
 
 Invoke the `editing-notes` skill first, since this run changes notes.
 
@@ -32,21 +36,30 @@ Run `sh scripts/user-comments.sh "<note name>"`. It lists the lines that look li
 - **Otherwise, if it's old:** leave it, since it was handled when `confirmed` was set.
 - **Otherwise, if it's new:** it's a change the user has already decided, so each place it affects in the remaining work becomes a finding.
 
-## 3. Send out the checkers
+## 3. Find the changes and send out the checkers
 Write the note's footprint to a scratch file, from the remaining work:
 - **Named code:** every file, component, hook, action, route and prop it names.
 - **Kinds of things it builds,** such as a server action, a modal form or a unit test for a hook.
 - **UI areas,** such as the mobile day section header.
 - **Services:** every service, config key and Claude Code feature it uses.
 
-Then run the `code-drift-checker` and `note-drift-checker` subagents in parallel. Give each one the notes repo's path, the note path, the `confirmed` date, the footprint file and the remaining work: which steps, or "the whole approach" for a `spec` note. Don't tell them what you expect them to find, because a checker that knows what you expect tends to find that and miss the rest.
+Then run `sh scripts/commits-since.sh <confirmed>` with the note's `confirmed` date. Add its output to the end of the footprint file, leaving out the commits this story's own steps made, because they're the plan being built, not drift.
 
-If the note is a pattern, also run the `convention-auditor` subagent alongside them, as `pattern.md` in this skill's folder describes.
+The checkers, and when each runs. Run the ones that apply in parallel:
+- **`note-drift-checker`:** on every run. It's quick, because it reads only the notes changed since `confirmed`.
+- **`code-drift-checker`:**
+  - **If no listed change could touch the footprint, no pattern or infra note covering a kind of thing in the footprint changed since `confirmed`, and the footprint names no service:** skip it and say so in one line. Nothing it checks has changed.
+  - **Otherwise, including when you can't tell:** run it. A service counts even with no listed change, because a service changes outside the repo.
+- **`convention-auditor`:** if the note is a pattern and a listed change could touch code its Convention covers, or you can't tell. `pattern.md` in this skill's folder says what to send it.
+
+Give each drift checker the notes repo's path, the note path, the `confirmed` date, the footprint file and the remaining work: which steps, or "the whole approach" for a `spec` note. Don't tell the checkers what you expect them to find, because a checker that knows what you expect tends to find that and miss the rest.
 
 ## 4. Sort the checkers' findings
-First, for each finding with an **Unverified** line, settle the fact it names, using what it says would settle it, because the answer can drop the finding or change how it's sorted.
+First, drop two kinds of drift checker finding: one that names no change since `confirmed` as its cause, and one that an earlier ⚠️ Check Drift callout already settled. `pattern.md` says which of `convention-auditor`'s items to keep.
 
-If one of the user's comments already settles a checker's finding, merge it into the finding from that comment. It needs no decision. Drop any finding that an earlier ⚠️ Check Drift callout already settled.
+Then, for each finding with an **Unverified** line, settle the fact it names, using what it says would settle it, because the answer can drop the finding or change how it's sorted.
+
+If one of the user's comments already settles a checker's finding, merge it into the finding from that comment. It needs no decision.
 
 If a checker's finding has one obvious fix, and the fix keeps what the text is for, correct the text without asking and write no callout. For example, a name or path that moved, or a check whose search would also match unrelated code. The user approved what each line is for, not its exact wording, so a correction like this needs no decision.
 
