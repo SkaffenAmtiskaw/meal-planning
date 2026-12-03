@@ -7,15 +7,13 @@ import { Box, Flex, Stack } from '@mantine/core';
 import type { DateTime } from 'luxon';
 
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
-import { useCanWrite } from '@/app/[planner]/_components';
+import { useCalendarModal } from '#calendar/_hooks/useCalendarModal';
 
 import { AddMealGutterButton } from './AddMealGutterButton';
 import { AddMealRow } from './AddMealRow';
 import { ListDayGutter } from './ListDayGutter';
-import { MealCardWithDragHandle } from './MealCardWithDragHandle';
+import { ListMealCard } from './ListMealCard';
 import styles from './DayRow.module.css';
-
-import { useCalendarModal } from '../../CalendarModal';
 
 interface DayRowProps {
 	ref?: Ref<HTMLDivElement>;
@@ -31,10 +29,8 @@ export function DayRow({
 	plannerId,
 }: DayRowProps): ReactElement {
 	const meals = useDayMeals(date);
-	const canWrite = useCanWrite();
 	const { open } = useCalendarModal();
 	const isToday = date.hasSame(today, 'day');
-	const hasMeals = meals.length > 0;
 
 	const handleAddMeal = (): void => {
 		open('add_meal', { initialDate: date.toISODate() ?? undefined });
@@ -51,26 +47,18 @@ export function DayRow({
 			<ListDayGutter
 				date={date}
 				isToday={isToday}
-				addMealButton={
-					canWrite && <AddMealGutterButton onClick={handleAddMeal} />
-				}
+				addMealButton={<AddMealGutterButton onClick={handleAddMeal} />}
 			/>
 			<Box className={styles.meals} flex={1} miw={0} mih={40} pl={14}>
-				{(hasMeals || canWrite) && (
-					<Stack gap="xs">
-						{hasMeals ? (
-							meals.map((meal) => (
-								<MealCardWithDragHandle
-									key={meal.id}
-									meal={meal}
-									plannerId={plannerId}
-								/>
-							))
-						) : (
-							<AddMealRow onClick={handleAddMeal} />
-						)}
-					</Stack>
-				)}
+				<Stack gap="xs">
+					{meals.length > 0 ? (
+						meals.map((meal) => (
+							<ListMealCard key={meal.id} meal={meal} plannerId={plannerId} />
+						))
+					) : (
+						<AddMealRow onClick={handleAddMeal} />
+					)}
+				</Stack>
 			</Box>
 		</Flex>
 	);

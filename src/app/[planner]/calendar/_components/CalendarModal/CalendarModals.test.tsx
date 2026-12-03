@@ -3,10 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ReactNode } from 'react';
 
-import { useCalendarModal } from './CalendarModalContext';
-import { CalendarModalProvider } from './CalendarModalProvider';
 import { CalendarModals } from './CalendarModals';
 
+import {
+	CalendarModalProvider,
+	useCalendarModal,
+} from '../../_hooks/useCalendarModal';
 import { AddMealModal } from '../AddMealModal/AddMealModal';
 import { MealModal } from '../MealModal/MealModal';
 
@@ -14,6 +16,9 @@ vi.mock('../AddMealModal/AddMealModal', () => ({
 	AddMealModal: vi.fn(() => null),
 }));
 
+vi.mock('../EditMealModal/EditMealModal', () => ({
+	EditMealModal: vi.fn(() => null),
+}));
 vi.mock('../MealModal/MealModal', () => ({
 	MealModal: vi.fn(() => null),
 }));

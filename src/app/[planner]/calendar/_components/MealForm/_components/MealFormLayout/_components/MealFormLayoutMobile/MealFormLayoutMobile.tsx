@@ -8,10 +8,12 @@ type Props = {
 	alert: ReactNode;
 	meal: ReactNode;
 	dishes: ReactNode;
+	// What sits after the dishes, at the end of the scroll.
+	end?: ReactNode;
 };
 
 /** One scrolling column, so the meal fields scroll away as the dishes come into view. */
-export const MealFormLayoutMobile = ({ alert, meal, dishes }: Props) => (
+export const MealFormLayoutMobile = ({ alert, meal, dishes, end }: Props) => (
 	<ScrollArea className={classes.fill} bg="chalk.0">
 		<Stack gap="md" p="md">
 			{alert}
@@ -19,6 +21,7 @@ export const MealFormLayoutMobile = ({ alert, meal, dishes }: Props) => (
 				{meal}
 			</Paper>
 			{dishes}
+			{end}
 		</Stack>
 	</ScrollArea>
 );

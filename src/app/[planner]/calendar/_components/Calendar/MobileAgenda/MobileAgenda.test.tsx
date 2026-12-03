@@ -23,7 +23,7 @@ vi.mock(
 	async () =>
 		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarMeals'),
 );
-vi.mock('../MealCard/MealCard', () => ({
+vi.mock('#calendar/_components/MealCard/MealCard', () => ({
 	MealCard: vi.fn(() => <div data-testid="meal-card" />),
 }));
 

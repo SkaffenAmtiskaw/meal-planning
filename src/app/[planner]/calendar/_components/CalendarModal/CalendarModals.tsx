@@ -1,19 +1,20 @@
 'use client';
 
-import { useCalendarModal } from './CalendarModalContext';
-import type {
-	CalendarModalFrame,
-	CalendarModalFrames,
-	CalendarModalState,
-	CalendarModalType,
-} from './types';
+import type { CalendarModalFrame, CalendarModalFrames } from './types';
 
+import {
+	type CalendarModalState,
+	type CalendarModalType,
+	useCalendarModal,
+} from '../../_hooks/useCalendarModal';
 import { AddMealModal } from '../AddMealModal/AddMealModal';
+import { EditMealModal } from '../EditMealModal/EditMealModal';
 import { MealModal } from '../MealModal/MealModal';
 import { dataIfOpen } from './_utils/dataIfOpen';
 
 const MODAL_FRAMES: CalendarModalFrames = {
 	add_meal: AddMealModal,
+	edit_meal: EditMealModal,
 	meal: MealModal,
 };
 

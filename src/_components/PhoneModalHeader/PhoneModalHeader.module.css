@@ -1,0 +1,7 @@
+.root {
+	/* Mantine's header spreads its children apart; the phone's top bar centers the title between Cancel and an empty right side. */
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	/* Mantine has no prop for a border on one side. */
+	border-bottom: 1px solid var(--mantine-color-chalk-3);
+}

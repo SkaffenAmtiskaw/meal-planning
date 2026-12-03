@@ -1,20 +1,25 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
-import { mealFormModalSize } from '#calendar/_components/MealForm/mealFormModalSize';
+import { mealToFormValues } from '#calendar/_components/_hooks/useMealForm';
+import { useCalendarMeal } from '#calendar/_hooks/useCalendarMeals';
 import { ModalShell } from '@/_components';
 import { useEditMode, useSnackbar } from '@/_hooks';
-import { byId } from '@/_utils/byId';
 
-import { useCalendarMeals } from '../../_hooks/useCalendarMeals';
+import { useMealCloseFocus } from '../_hooks/useMealCloseFocus/useMealCloseFocus';
+import { useMealFormModalProps } from '../_hooks/useMealFormModalProps';
 import type { CalendarModalFrameProps } from '../CalendarModal/types';
-import { MealEditForm } from './_components/MealEditForm/MealEditForm';
+import { MealEditForm } from '../MealEditForm/MealEditForm';
 import { MealReadView } from './_components/MealReadView/MealReadView';
 import type { NoteDraft } from './_components/MealReadView/types';
-import { useMealCloseFocus } from './_hooks/useMealCloseFocus/useMealCloseFocus';
+import { withNoteDraft } from './_utils/withNoteDraft';
 
-const readViewSize = { size: 680 };
+const readViewProps = {
+	size: 680,
+	// Keeps the page's scroll bar, so the calendar behind doesn't shift sideways when the modal opens.
+	removeScrollProps: { removeScrollBar: false },
+};
 
 /**
  * Opens with a meal's id and reads the meal from the calendar's meals, so
@@ -26,15 +31,14 @@ export function MealModal({
 	close,
 	plannerId,
 }: CalendarModalFrameProps<'meal'>) {
-	const meals = useCalendarMeals();
-	const mealId = data?.mealId ?? null;
+	const meal = useCalendarMeal(data?.mealId);
 
-	const meal = useMemo(
-		() => (mealId === null ? null : (meals.find(byId(mealId)) ?? null)),
-		[meals, mealId],
+	const { handleClose, onExitTransitionEnd } = useMealCloseFocus(
+		meal,
+		close,
+		'card',
 	);
-
-	const { handleClose, onExitTransitionEnd } = useMealCloseFocus(meal, close);
+	const mealFormModalProps = useMealFormModalProps();
 	const [editing, { enterEditing, exitEditing }] = useEditMode();
 	const { show } = useSnackbar();
 	const [noteDraft, setNoteDraft] = useState<NoteDraft | null>(null);
@@ -66,20 +70,18 @@ export function MealModal({
 		<ModalShell
 			opened={meal !== null}
 			onClose={handleClose}
-			// The card that opened the modal may have moved, so focus goes to the meal through the grid instead.
+			// The card that opened the modal may have moved, so focus goes to the meal through the calendar instead.
 			returnFocus={false}
 			onExitTransitionEnd={handleExitTransitionEnd}
 			centered
-			{...(editing ? mealFormModalSize : readViewSize)}
-			// Keeps the page's scroll bar, so the calendar behind doesn't shift sideways when the modal opens.
-			removeScrollProps={{ removeScrollBar: false }}
+			{...(editing ? mealFormModalProps : readViewProps)}
 		>
 			{meal &&
 				(editing ? (
 					<MealEditForm
 						meal={meal}
 						plannerId={plannerId}
-						noteDraft={noteDraft}
+						initialValues={withNoteDraft(mealToFormValues(meal), noteDraft)}
 						onSuccess={handleSaved}
 						onCancel={stopEditing}
 						// The frame's own close skips the discard question, and clearing the open meal keeps Undo from opening the modal again.

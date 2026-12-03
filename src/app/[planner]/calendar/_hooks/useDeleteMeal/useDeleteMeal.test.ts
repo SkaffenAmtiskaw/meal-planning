@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useCalendarGridFocus } from '#calendar/_hooks/useCalendarGridFocus';
+import { useCalendarFocus } from '#calendar/_hooks/useCalendarFocus';
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { deleteMeal, restoreMeal } from '@/_actions/calendar';
 import { type UndoBar, useSnackbar, useUndoBar } from '@/_hooks';
@@ -14,9 +14,9 @@ vi.mock(
 );
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 vi.mock(
-	'#calendar/_hooks/useCalendarGridFocus',
+	'#calendar/_hooks/useCalendarFocus',
 	async () =>
-		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarGridFocus'),
+		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarFocus'),
 );
 
 const plannerId = 'planner-1';
@@ -65,7 +65,7 @@ describe('useDeleteMeal', () => {
 	beforeEach(() => {
 		vi.resetAllMocks();
 		vi.mocked(useSnackbar).mockReturnValue({ show });
-		vi.mocked(useCalendarGridFocus).mockReturnValue({ focusMeal });
+		vi.mocked(useCalendarFocus).mockReturnValue({ focusMeal });
 	});
 
 	it('deletes the meal from its planner', async () => {
@@ -143,6 +143,7 @@ describe('useDeleteMeal', () => {
 		undoBar().returnFocus(true);
 
 		expect(focusMeal).toHaveBeenCalledWith({
+			target: 'card',
 			mealId: 'dinner',
 			date: '2026-09-22',
 			fallbackDate: '2026-09-22',

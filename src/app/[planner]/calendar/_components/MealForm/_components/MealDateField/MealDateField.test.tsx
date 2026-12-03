@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DatePickerPopover } from '@/_components';
+import { DateFieldTrigger, DatePickerPopover } from '@/_components';
 
 import { MealDateField } from './MealDateField';
 
@@ -46,6 +46,21 @@ describe('MealDateField', () => {
 
 		expect(screen.getByRole('button').textContent).toBe('');
 		expect(popoverProps()?.value).toBeNull();
+	});
+
+	it.each([
+		{ autoFocus: true, marked: true },
+		{ autoFocus: undefined, marked: undefined },
+	])("marks itself as a modal's first focus only when it takes focus (autoFocus: $autoFocus)", ({
+		autoFocus,
+		marked,
+	}) => {
+		render(<MealDateField value="" onChange={vi.fn()} autoFocus={autoFocus} />);
+
+		expect(vi.mocked(DateFieldTrigger).mock.lastCall?.[0]).toMatchObject({
+			autoFocus,
+			'data-autofocus': marked,
+		});
 	});
 
 	it('shows the Today footer in the picker', () => {

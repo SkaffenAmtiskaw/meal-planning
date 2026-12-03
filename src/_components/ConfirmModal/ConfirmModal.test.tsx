@@ -1,9 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 
-import { Modal } from '@mantine/core';
+import { Button, Modal } from '@mantine/core';
 
-import { useEscapeLayer } from '@/_hooks';
+import { expectInDomOrder } from '#test';
+import { useEscapeLayer, useIsMobile } from '@/_hooks';
 
 import { ConfirmModal } from './ConfirmModal';
 
@@ -144,8 +145,27 @@ describe('ConfirmModal', () => {
 		});
 	});
 
-	test('has no × button, so focus starts on cancel', () => {
+	test('has no ×, and starts focus on cancel, the choice that loses nothing', () => {
 		render(<ConfirmModal {...defaultProps} />);
 		expect(vi.mocked(Modal).mock.lastCall?.[0].withCloseButton).toBe(false);
+		expect(vi.mocked(Button)).toHaveBeenCalledWith(
+			expect.objectContaining({
+				'data-testid': 'cancel-button',
+				'data-autofocus': true,
+			}),
+			undefined,
+		);
+	});
+
+	test.each([
+		{ isMobile: false, order: ['cancel-button', 'confirm-button'] },
+		{ isMobile: true, order: ['confirm-button', 'cancel-button'] },
+	])('puts confirm first only on a phone, where the buttons stack (phone: $isMobile)', ({
+		isMobile,
+		order,
+	}) => {
+		vi.mocked(useIsMobile).mockReturnValueOnce(isMobile);
+		render(<ConfirmModal {...defaultProps} />);
+		expectInDomOrder(order);
 	});
 });

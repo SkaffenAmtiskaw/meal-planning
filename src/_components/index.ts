@@ -16,6 +16,7 @@ export * from './LinkButton';
 export * from './ModalShell';
 export * from './ModalShellHeader';
 export * from './NumberMark';
+export * from './PhoneModalHeader';
 export * from './PillButton';
 export * from './SectionLabel';
 export * from './StringArrayInput';

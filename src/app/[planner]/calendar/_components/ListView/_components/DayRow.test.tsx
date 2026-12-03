@@ -6,25 +6,19 @@ import type { ReactNode } from 'react';
 import { DateTime } from 'luxon';
 
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
+import { useCalendarModal } from '#calendar/_hooks/useCalendarModal';
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
-import { useCanWrite } from '@/app/[planner]/_components';
 
 import { DayRow } from './DayRow';
 
 import type { CalendarMeal } from '../../Calendar';
-import { useCalendarModal } from '../../CalendarModal';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
 vi.mock(
-	'@/app/[planner]/_components',
-	async () => await import('#mocks/@/app/[planner]/_components'),
-);
-
-vi.mock(
-	'../../CalendarModal',
+	'#calendar/_hooks/useCalendarModal',
 	async () =>
-		await import('#mocks/@app/[planner]/calendar/_components/CalendarModal'),
+		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarModal'),
 );
 
 vi.mock(
@@ -33,8 +27,8 @@ vi.mock(
 		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarMeals'),
 );
 
-vi.mock('./MealCardWithDragHandle', () => ({
-	MealCardWithDragHandle: vi.fn(({ meal }: { meal: CalendarMeal }) => (
+vi.mock('./ListMealCard', () => ({
+	ListMealCard: vi.fn(({ meal }: { meal: CalendarMeal }) => (
 		<div data-testid="meal-card" data-meal-id={meal.id} />
 	)),
 }));
@@ -168,20 +162,11 @@ describe('DayRow', () => {
 			});
 		});
 
-		it('renders both triggers when user has write access and there are no meals', () => {
+		it('renders both triggers when there are no meals', () => {
 			renderRow();
 
 			expect(screen.getByTestId('gutter-trigger')).toBeDefined();
 			expect(screen.getByTestId('ghost-trigger')).toBeDefined();
-		});
-
-		it('does not render add affordances when user has read-only access', () => {
-			vi.mocked(useCanWrite).mockReturnValue(false);
-
-			renderRow();
-
-			expect(screen.queryByText('Add meal')).toBeNull();
-			expect(screen.queryByRole('button')).toBeNull();
 		});
 
 		it('does not render the ghost trigger when the day has meals', () => {

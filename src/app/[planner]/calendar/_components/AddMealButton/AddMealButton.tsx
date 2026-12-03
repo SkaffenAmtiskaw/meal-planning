@@ -7,7 +7,7 @@ import { IconPlus } from '@tabler/icons-react';
 
 import { useCanWrite } from '@/app/[planner]/_components';
 
-import { useCalendarModal } from '../CalendarModal';
+import { useCalendarModal } from '../../_hooks/useCalendarModal';
 
 export function AddMealButton(): ReactElement | null {
 	const canWrite = useCanWrite();

@@ -19,10 +19,14 @@ vi.mock('./CalendarViewContent', async () => ({
 	CalendarViewContent: vi.fn(() => null),
 }));
 
+vi.mock('../CalendarModal', async () => ({
+	CalendarModals: vi.fn(() => null),
+}));
+
 vi.mock(
-	'../CalendarModal',
+	'../../_hooks/useCalendarModal',
 	async () =>
-		await import('#mocks/@app/[planner]/calendar/_components/CalendarModal'),
+		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarModal'),
 );
 
 vi.mock(
@@ -32,9 +36,9 @@ vi.mock(
 );
 
 vi.mock(
-	'../../_hooks/useCalendarGridFocus',
+	'../../_hooks/useCalendarFocus',
 	async () =>
-		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarGridFocus'),
+		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarFocus'),
 );
 
 vi.mock(

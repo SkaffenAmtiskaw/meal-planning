@@ -5,7 +5,7 @@ import { useCanWrite } from '@/app/[planner]/_components';
 
 import { AddMealButton } from './AddMealButton';
 
-import { useCalendarModal } from '../CalendarModal';
+import { useCalendarModal } from '../../_hooks/useCalendarModal';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
@@ -17,9 +17,9 @@ vi.mock(
 );
 
 vi.mock(
-	'../CalendarModal',
+	'../../_hooks/useCalendarModal',
 	async () =>
-		await import('#mocks/@app/[planner]/calendar/_components/CalendarModal'),
+		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarModal'),
 );
 
 describe('AddMealButton', () => {

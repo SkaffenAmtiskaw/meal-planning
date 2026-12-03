@@ -6,9 +6,11 @@
  *     await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarMeals')
  *   );
  *
- * `useCalendarMeals` and `useDayMeals` return an empty array by default, and
- * `useMealDayMarks` marks no days. Override in specific tests with:
+ * `useCalendarMeals` and `useDayMeals` return an empty array by default,
+ * `useCalendarMeal` finds no meal, and `useMealDayMarks` marks no days.
+ * Override in specific tests with:
  *   vi.mocked(useCalendarMeals).mockReturnValue([...])
+ *   vi.mocked(useCalendarMeal).mockReturnValue(meal)
  *   vi.mocked(useDayMeals).mockReturnValue([...])
  *   vi.mocked(useMealDayMarks).mockReturnValue({ markedDates: ['2024-06-12'], markedDateLabel: 'has meals' })
  *
@@ -22,6 +24,10 @@ import type { ReactNode } from 'react';
 import type { CalendarMeal } from '@/app/[planner]/calendar/_components/Calendar';
 
 export const useCalendarMeals = vi.fn((): CalendarMeal[] => []);
+
+export const useCalendarMeal = vi.fn(
+	(_mealId: string | undefined): CalendarMeal | null => null,
+);
 
 export const useDayMeals = vi.fn((): CalendarMeal[] => []);
 

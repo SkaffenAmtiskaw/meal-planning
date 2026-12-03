@@ -21,6 +21,8 @@ type MealFormProps = {
 	error: string | null;
 	// Each caller brings its own footer, so the form never knows whether it's adding or editing.
 	footer: ReactNode;
+	// What sits at the end of a phone's scroll, after the dishes.
+	end?: ReactNode;
 	// For a form that replaces what had focus, so focus lands on its first field.
 	autoFocusDate?: boolean;
 };
@@ -34,6 +36,7 @@ export const MealForm = ({
 	onSubmit,
 	error,
 	footer,
+	end,
 	autoFocusDate,
 }: MealFormProps) => {
 	const form = useMealFormContext();
@@ -65,6 +68,7 @@ export const MealForm = ({
 							onPick={linking.pickSavedItem}
 						/>
 					}
+					end={end}
 					footer={footer}
 				/>
 			</DishLinkingProvider>

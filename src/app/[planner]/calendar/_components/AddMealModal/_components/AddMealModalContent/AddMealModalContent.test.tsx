@@ -13,11 +13,13 @@ import { MealDate } from '#calendar/_components/MealDate/MealDate';
 import { MealForm } from '#calendar/_components/MealForm';
 import { makeMealValues } from '#fixtures/dish';
 import { addMeal } from '@/_actions/calendar';
+import { PhoneModalHeader } from '@/_components';
 import { useIsMobile } from '@/_hooks';
 
 import { AddMealModalContent } from './AddMealModalContent';
 
 import { AddMealFooter } from '../AddMealFooter/AddMealFooter';
+import { AddMealPhoneFooter } from '../AddMealPhoneFooter/AddMealPhoneFooter';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
@@ -48,10 +50,17 @@ vi.mock('#calendar/_components/MealDate/MealDate', () => ({
 vi.mock('../AddMealFooter/AddMealFooter', () => ({
 	AddMealFooter: vi.fn(() => null),
 }));
-vi.mock(
-	'@/_components',
-	async () => await import('#mocks/@/_components/ModalShellHeader'),
-);
+vi.mock('../AddMealPhoneFooter/AddMealPhoneFooter', () => ({
+	AddMealPhoneFooter: vi.fn(() => null),
+}));
+vi.mock('@/_components', async () => ({
+	...(await import('#mocks/@/_components/ModalShellHeader')),
+	PhoneModalHeader: vi.fn(({ onCancel }: { onCancel: () => void }) => (
+		<button type="button" onClick={onCancel}>
+			Cancel
+		</button>
+	)),
+}));
 
 const saved = { date: '2026-11-27', mealName: 'Taco Night', dishes: [] };
 
@@ -150,8 +159,27 @@ describe('AddMealModalContent', () => {
 		render(<AddMealModalContent {...props} />);
 
 		expect(MealDate).not.toHaveBeenCalled();
+		expect(vi.mocked(PhoneModalHeader).mock.lastCall?.[0]).toEqual({
+			title: 'Add Meal',
+			onCancel: props.onCancel,
+		});
 
 		fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 		expect(props.onCancel).toHaveBeenCalledTimes(1);
+	});
+
+	it.each([
+		{ isMobile: false, footer: AddMealFooter, other: AddMealPhoneFooter },
+		{ isMobile: true, footer: AddMealPhoneFooter, other: AddMealFooter },
+	])('draws the footer for its screen (phone: $isMobile)', ({
+		isMobile,
+		footer,
+		other,
+	}) => {
+		vi.mocked(useIsMobile).mockReturnValueOnce(isMobile);
+		render(<AddMealModalContent {...props} />);
+
+		expect(footer).toHaveBeenCalled();
+		expect(other).not.toHaveBeenCalled();
 	});
 });

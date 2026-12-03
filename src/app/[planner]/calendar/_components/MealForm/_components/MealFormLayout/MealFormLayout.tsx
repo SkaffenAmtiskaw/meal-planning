@@ -17,6 +17,8 @@ type Props = {
 	dishes: ReactNode;
 	// The desktop Saved recipes column's content. A phone has no column, so it isn't shown there.
 	saved: ReactNode;
+	// What sits at the end of a phone's scroll. Desktop has a footer for it instead, so it isn't shown there.
+	end?: ReactNode;
 	footer: ReactNode;
 };
 
@@ -30,6 +32,7 @@ export const MealFormLayout = ({
 	meal,
 	dishes,
 	saved,
+	end,
 	footer,
 }: Props) => {
 	const isMobile = useIsMobile();
@@ -37,7 +40,12 @@ export const MealFormLayout = ({
 	return (
 		<Box className={classes.root}>
 			{isMobile ? (
-				<MealFormLayoutMobile alert={alert} meal={meal} dishes={dishes} />
+				<MealFormLayoutMobile
+					alert={alert}
+					meal={meal}
+					dishes={dishes}
+					end={end}
+				/>
 			) : (
 				<MealFormLayoutDesktop
 					alert={alert}

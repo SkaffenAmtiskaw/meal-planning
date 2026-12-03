@@ -4,13 +4,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 
 import { ModalShell } from '@/_components';
-import { useIsMobile, useSnackbar } from '@/_hooks';
+import { useSnackbar } from '@/_hooks';
 
 import { AddMealModal } from './AddMealModal';
 
+import { useMealFormModalProps } from '../_hooks/useMealFormModalProps';
 import { AddMealModalContent } from './_components/AddMealModalContent/AddMealModalContent';
 
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
+vi.mock('../_hooks/useMealFormModalProps', () => ({
+	useMealFormModalProps: () => ({ size: 1180, fullScreen: true }),
+}));
 vi.mock('@/_components', () => ({
 	ModalShell: vi.fn(({ children }: { children: ReactNode }) => children),
 }));
@@ -85,13 +89,9 @@ describe('AddMealModal', () => {
 		expect(show).not.toHaveBeenCalled();
 	});
 
-	it.each([
-		true,
-		false,
-	])('fills the screen only on a phone (%s)', (isMobile) => {
-		vi.mocked(useIsMobile).mockReturnValueOnce(isMobile);
+	it("takes the meal form's box", () => {
 		render(<AddMealModal {...props} />);
 
-		expect(shellProps()?.fullScreen).toBe(isMobile);
+		expect(shellProps()).toMatchObject(useMealFormModalProps());
 	});
 });

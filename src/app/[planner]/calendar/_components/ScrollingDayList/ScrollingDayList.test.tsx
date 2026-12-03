@@ -10,6 +10,7 @@ import { ScrollingDayList } from './ScrollingDayList';
 
 import { useListScroll } from '../../_hooks/useListScroll';
 import { getListDayRange } from '../_utils/getListDayRange';
+import { useListFocusTargets } from './_hooks/useListFocusTargets/useListFocusTargets';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
@@ -22,9 +23,14 @@ vi.mock('../../_hooks/useListScroll', () => ({
 	useListScroll: vi.fn(),
 }));
 
+vi.mock('./_hooks/useListFocusTargets/useListFocusTargets', () => ({
+	useListFocusTargets: vi.fn(),
+}));
+
 const today = DateTime.local(2024, 6, 15);
 const days = [14, 15, 16].map((day) => DateTime.local(2024, 6, day));
 const dayRef = vi.fn((date: DateTime) => Object.assign(vi.fn(), { date }));
+const regionRef = { current: null };
 
 describe('ScrollingDayList', () => {
 	beforeEach(() => {
@@ -32,10 +38,13 @@ describe('ScrollingDayList', () => {
 		vi.mocked(useToday).mockReturnValue(makeKnownDay(today));
 		vi.mocked(useTodayOrThrow).mockReturnValue(today);
 		vi.mocked(getListDayRange).mockReturnValue(days);
-		vi.mocked(useListScroll).mockReturnValue({
-			regionRef: { current: null },
-			dayRef,
-		});
+		vi.mocked(useListScroll).mockReturnValue({ regionRef, dayRef });
+	});
+
+	it('answers focus requests from inside its scroll region', () => {
+		render(<ScrollingDayList renderDay={() => null} />);
+
+		expect(useListFocusTargets).toHaveBeenCalledWith(regionRef);
 	});
 
 	it("draws each day of the window around the viewer's today as a list item", () => {

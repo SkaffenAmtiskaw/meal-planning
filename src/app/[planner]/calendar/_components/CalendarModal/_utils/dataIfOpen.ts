@@ -2,7 +2,7 @@ import type {
 	CalendarModalData,
 	CalendarModalState,
 	CalendarModalType,
-} from '../types';
+} from '#calendar/_hooks/useCalendarModal';
 
 /** The data `type` was opened with while it's the open modal, or else null. */
 export function dataIfOpen<K extends CalendarModalType>(

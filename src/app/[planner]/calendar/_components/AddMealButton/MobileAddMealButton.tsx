@@ -10,7 +10,7 @@ import { formatDate } from '@/_utils/formatDate';
 import { useCanWrite } from '@/app/[planner]/_components';
 
 import { useCalendarContext } from '../Calendar';
-import { useCalendarModal } from '../CalendarModal';
+import { useCalendarModal } from '../../_hooks/useCalendarModal';
 
 // The phone calendar's floating Add Meal button, which opens Add Meal with the selected day filled in.
 export function MobileAddMealButton(): ReactElement | null {

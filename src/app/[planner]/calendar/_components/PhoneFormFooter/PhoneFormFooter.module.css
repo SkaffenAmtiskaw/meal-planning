@@ -1,0 +1,4 @@
+/* The footer is a column with a full-width button, which an action bar's two ends can't stretch, and Mantine has no prop for a border on one side. */
+.root {
+	border-top: 1px solid var(--mantine-color-chalk-3);
+}

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Modal } from '@mantine/core';
+import { Modal } from '@mantine/core';
 
 import {
 	MealFormProvider,
@@ -12,12 +12,11 @@ import { MealDate } from '#calendar/_components/MealDate/MealDate';
 import { MealForm } from '#calendar/_components/MealForm';
 import { addMeal } from '@/_actions/calendar';
 import type { MealInput } from '@/_actions/calendar/types';
-import { ModalShellHeader } from '@/_components';
+import { ModalShellHeader, PhoneModalHeader } from '@/_components';
 import { useIsMobile } from '@/_hooks';
 
-import classes from './AddMealModalContent.module.css';
-
 import { AddMealFooter } from '../AddMealFooter/AddMealFooter';
+import { AddMealPhoneFooter } from '../AddMealPhoneFooter/AddMealPhoneFooter';
 
 type Props = {
 	initialDate?: string;
@@ -43,21 +42,12 @@ export function AddMealModalContent({
 		(input) => addMeal({ plannerId, ...input }),
 		onSuccess,
 	);
+	const saving = submit.status === 'loading';
 
 	return (
 		<MealFormProvider form={form}>
 			{isMobile ? (
-				<Modal.Header className={classes.phoneHeader}>
-					<Button
-						variant="subtle"
-						px={0}
-						justify="flex-start"
-						onClick={onCancel}
-					>
-						Cancel
-					</Button>
-					<Modal.Title fw={700}>Add Meal</Modal.Title>
-				</Modal.Header>
+				<PhoneModalHeader title="Add Meal" onCancel={onCancel} />
 			) : (
 				<ModalShellHeader
 					title="Add Meal"
@@ -70,10 +60,11 @@ export function AddMealModalContent({
 					onSubmit={submit.onSubmit}
 					error={submit.error}
 					footer={
-						<AddMealFooter
-							saving={submit.status === 'loading'}
-							onCancel={onCancel}
-						/>
+						isMobile ? (
+							<AddMealPhoneFooter saving={saving} />
+						) : (
+							<AddMealFooter saving={saving} onCancel={onCancel} />
+						)
 					}
 				/>
 			</Modal.Body>

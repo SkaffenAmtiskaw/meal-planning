@@ -7,12 +7,11 @@ import { IconPlus } from '@tabler/icons-react';
 
 import type { DateTime } from 'luxon';
 
+import { useCalendarModal } from '#calendar/_hooks/useCalendarModal';
 import { formatDate } from '@/_utils/formatDate';
 import { useCanWrite } from '@/app/[planner]/_components';
 
 import styles from './AddMealForDayButton.module.css';
-
-import { useCalendarModal } from '../../CalendarModal';
 
 interface AddMealForDayButtonProps {
 	date: DateTime;

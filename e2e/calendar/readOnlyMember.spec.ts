@@ -72,4 +72,10 @@ test('read-only member sees meals and no write controls on phone', {
 
 	await expect(page.getByText(MEAL_NAME)).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Add Meal' })).toHaveCount(0);
+	await expect(
+		page.getByRole('button', { name: `Edit ${MEAL_NAME}` }),
+	).toHaveCount(0);
+	await expect(
+		page.getByRole('button', { name: `More actions for ${MEAL_NAME}` }),
+	).toHaveCount(0);
 });

@@ -3,19 +3,19 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DateTime } from 'luxon';
 
-import { useRegisterGridFocus } from '#calendar/_hooks/useCalendarGridFocus';
+import { useRegisterCalendarFocus } from '#calendar/_hooks/useCalendarFocus';
 
 import { useGridTabStop } from './useGridTabStop';
 
 vi.mock(
-	'#calendar/_hooks/useCalendarGridFocus',
+	'#calendar/_hooks/useCalendarFocus',
 	async () =>
-		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarGridFocus'),
+		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarFocus'),
 );
 
-// What the hook registers with the page's grid focus.
+// What the hook registers with the page's calendar focus.
 const gridFocus = () => {
-	const grid = vi.mocked(useRegisterGridFocus).mock.lastCall?.[0];
+	const grid = vi.mocked(useRegisterCalendarFocus).mock.lastCall?.[0];
 	if (!grid) throw new Error('The grid did not register.');
 	return grid;
 };
@@ -162,7 +162,7 @@ describe('useGridTabStop', () => {
 
 		let found = false;
 		act(() => {
-			found = gridFocus().focusMeal('a');
+			found = gridFocus().focusMealCard('a');
 		});
 
 		expect(found).toBe(true);
@@ -175,7 +175,17 @@ describe('useGridTabStop', () => {
 			useGridTabStop({ days, initialFocusIndex: 0 }),
 		);
 
-		expect(gridFocus().focusMeal('a')).toBe(false);
+		expect(gridFocus().focusMealCard('a')).toBe(false);
+		expect(result.current.stop).toEqual({ dayIndex: 0 });
+	});
+
+	it("reports an Edit button as not found, since the grids don't draw one", () => {
+		const { result } = renderHook(() =>
+			useGridTabStop({ days, initialFocusIndex: 0 }),
+		);
+		result.current.mealProps(1, 'a').ref(attached());
+
+		expect(gridFocus().focusEditButton('a')).toBe(false);
 		expect(result.current.stop).toEqual({ dayIndex: 0 });
 	});
 
