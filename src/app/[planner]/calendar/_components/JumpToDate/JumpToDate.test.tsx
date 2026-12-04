@@ -10,9 +10,10 @@ import { JumpToDate } from './JumpToDate';
 import { useCalendarContext } from '../Calendar/CalendarContext';
 import type { CalendarContextValue } from '../Calendar/types';
 
-vi.mock('@/_components', () => ({
-	DatePickerPopover: vi.fn(() => null),
-}));
+vi.mock(
+	'@/_components',
+	async () => await import('#mocks/@/_components/DatePickerPopover'),
+);
 
 vi.mock(
 	'../../_hooks/useCalendarMeals',

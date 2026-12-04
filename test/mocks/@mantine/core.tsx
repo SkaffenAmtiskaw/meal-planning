@@ -207,10 +207,27 @@ export const Popover = Object.assign(
 	)),
 	{
 		Target: vi.fn(({ children }: WithChildren) => <>{children}</>),
-		Dropdown: vi.fn(({ children }: WithChildren) =>
-			React.useContext(PopoverOpenedContext) ? (
-				<div data-testid="popover-dropdown">{children}</div>
-			) : null,
+		Dropdown: vi.fn(
+			({
+				children,
+				role,
+				'aria-label': ariaLabel,
+				'aria-labelledby': ariaLabelledBy,
+			}: WithChildren & {
+				role?: string;
+				'aria-label'?: string;
+				'aria-labelledby'?: string;
+			}) =>
+				React.useContext(PopoverOpenedContext) ? (
+					<div
+						data-testid="popover-dropdown"
+						role={role}
+						aria-label={ariaLabel}
+						aria-labelledby={ariaLabelledBy}
+					>
+						{children}
+					</div>
+				) : null,
 		),
 	},
 );

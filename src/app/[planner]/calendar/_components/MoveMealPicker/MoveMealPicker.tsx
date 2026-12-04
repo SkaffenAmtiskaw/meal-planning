@@ -2,8 +2,10 @@
 
 import type { ReactElement } from 'react';
 
-import type { MealPickerProps } from '../types';
-import { MealDatePickerLayer } from '../MealDatePickerLayer/MealDatePickerLayer';
+import { useMealDatePickerProps } from '#calendar/_components/_hooks/useMealDatePickerProps/useMealDatePickerProps';
+import type { MealPickerProps } from '#calendar/_components/types';
+import { DatePickerPopover } from '@/_components';
+
 import { useMoveMeal } from './_hooks/useMoveMeal/useMoveMeal';
 
 /**
@@ -17,13 +19,13 @@ export function MoveMealPicker({
 	renderTrigger,
 	position,
 }: MealPickerProps): ReactElement {
+	const pickerProps = useMealDatePickerProps('Move to', meal.date);
 	const { moveTo, moving } = useMoveMeal({ plannerId, meal, returnFocus });
 
 	return (
-		<MealDatePickerLayer
-			label="Move to"
-			mealDate={meal.date}
-			onPick={moveTo}
+		<DatePickerPopover
+			{...pickerProps}
+			onChange={moveTo}
 			position={position}
 			renderTrigger={(trigger) => renderTrigger({ ...trigger, busy: moving })}
 		/>

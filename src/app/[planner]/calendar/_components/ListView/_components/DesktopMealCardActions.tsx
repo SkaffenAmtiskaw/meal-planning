@@ -6,11 +6,13 @@ import { Button, Group } from '@mantine/core';
 import { IconPencil } from '@tabler/icons-react';
 
 import { useEditMealButtonProps } from '#calendar/_components/_hooks/useEditMealButtonProps/useEditMealButtonProps';
-import { useMealCardFocusReturn } from '#calendar/_components/_hooks/useMealCardFocusReturn/useMealCardFocusReturn';
+import { useMealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { MoveMealPicker } from '#calendar/_components/MoveMealPicker/MoveMealPicker';
 import { BusyButton } from '@/_components';
 import { useCanWrite } from '@/app/[planner]/_components';
+
+import { MealCardMoreMenu } from './MealCardMoreMenu/MealCardMoreMenu';
 
 interface DesktopMealCardActionsProps {
 	meal: CalendarMeal;
@@ -28,7 +30,8 @@ export function DesktopMealCardActions({
 }: DesktopMealCardActionsProps): ReactElement | null {
 	const canWrite = useCanWrite();
 	const editButtonProps = useEditMealButtonProps(meal);
-	const { returnFocus } = useMealCardFocusReturn(meal.id);
+	// Move to… takes the meal off this card, so its button isn't given the ref and focus goes to the card.
+	const { returnFocus } = useMealFocusReturn(meal.id);
 
 	if (!canWrite) {
 		return null;
@@ -61,6 +64,7 @@ export function DesktopMealCardActions({
 					</BusyButton>
 				)}
 			/>
+			<MealCardMoreMenu meal={meal} plannerId={plannerId} />
 		</Group>
 	);
 }

@@ -1,5 +1,6 @@
 import type { DateTime } from 'luxon';
 
+import { pickerFor } from './mealModal';
 import { pickerDay } from './pickerDay';
 
 import type { Page } from '../../_fixtures';
@@ -8,9 +9,8 @@ import type { Page } from '../../_fixtures';
 export const moveToButton = (page: Page, mealName: string) =>
 	page.getByRole('button', { name: `Move to…, ${mealName}` });
 
-// The picker Move to… opens: a popover named after its button on desktop, and a sheet titled "Move to" on a phone.
-export const movePicker = (page: Page) =>
-	page.getByRole('dialog', { name: /^Move to/ });
+// The picker Move to… opens, found by its title, which names it on desktop and on a phone.
+export const movePicker = (page: Page) => pickerFor(page, 'Move to');
 
 /**
  * A day in the open Move to picker, after turning to the next month if the

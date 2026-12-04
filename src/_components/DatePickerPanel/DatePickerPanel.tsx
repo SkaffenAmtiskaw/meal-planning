@@ -4,8 +4,6 @@ import type { ReactElement } from 'react';
 
 import { Divider, Stack, Text } from '@mantine/core';
 
-import { useIsMobile } from '@/_hooks';
-
 import type { DatePickerPanelProps } from './types';
 
 import { DatePickerGrid } from '../DatePickerGrid';
@@ -22,21 +20,12 @@ export function DatePickerPanel({
 	onChange,
 	markedDates,
 	markedDateLabel,
-	label,
 	shortcuts = [],
 	hint,
 	withTodayFooter = false,
 }: DatePickerPanelProps): ReactElement {
-	// On phones the label is the sheet's title, so the panel doesn't repeat it.
-	const isMobile = useIsMobile();
-
 	return (
 		<Stack gap="sm">
-			{label && !isMobile && (
-				<Text fz="md" fw={700}>
-					{label}
-				</Text>
-			)}
 			{shortcuts.length > 0 && (
 				<>
 					<DateShortcutCards shortcuts={shortcuts} onPick={onChange} />

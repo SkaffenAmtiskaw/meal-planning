@@ -1,16 +1,25 @@
 import { render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useMealDatePickerProps } from '#calendar/_components/_hooks/useMealDatePickerProps/useMealDatePickerProps';
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
+import { DatePickerPopover } from '@/_components';
 
 import { MoveMealPicker } from './MoveMealPicker';
 
-import { MealDatePickerLayer } from '../MealDatePickerLayer/MealDatePickerLayer';
 import { useMoveMeal } from './_hooks/useMoveMeal/useMoveMeal';
 
-vi.mock('../MealDatePickerLayer/MealDatePickerLayer', () => ({
-	MealDatePickerLayer: vi.fn(() => null),
-}));
+vi.mock(
+	'@/_components',
+	async () => await import('#mocks/@/_components/DatePickerPopover'),
+);
+vi.mock(
+	'#calendar/_components/_hooks/useMealDatePickerProps/useMealDatePickerProps',
+	async () =>
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealDatePickerProps/useMealDatePickerProps'
+		),
+);
 vi.mock('./_hooks/useMoveMeal/useMoveMeal', () => ({
 	useMoveMeal: vi.fn(() => ({ moveTo: vi.fn(), moving: false })),
 }));
@@ -20,9 +29,9 @@ const moveTo = vi.fn();
 const returnFocus = vi.fn();
 const renderTrigger = vi.fn(() => <button type="button">Move to…</button>);
 
-const layerProps = () => {
-	const props = vi.mocked(MealDatePickerLayer).mock.lastCall?.[0];
-	if (!props) throw new Error('MealDatePickerLayer was not rendered.');
+const popoverProps = () => {
+	const props = vi.mocked(DatePickerPopover).mock.lastCall?.[0];
+	if (!props) throw new Error('DatePickerPopover was not rendered.');
 	return props;
 };
 
@@ -63,11 +72,14 @@ describe('MoveMealPicker', () => {
 			/>,
 		);
 
-		layerProps().onPick('2026-09-25');
+		popoverProps().onChange('2026-09-25');
 
-		expect(layerProps()).toMatchObject({
-			label: 'Move to',
-			mealDate: '2026-09-24',
+		expect(useMealDatePickerProps).toHaveBeenCalledWith(
+			'Move to',
+			'2026-09-24',
+		);
+		expect(popoverProps()).toMatchObject({
+			title: 'Move to',
 			position: 'top-start',
 		});
 		expect(moveTo).toHaveBeenCalledWith('2026-09-25');
@@ -81,7 +93,7 @@ describe('MoveMealPicker', () => {
 		renderPicker();
 		const onClick = vi.fn();
 
-		layerProps().renderTrigger({ opened: true, onClick });
+		popoverProps().renderTrigger({ opened: true, onClick });
 
 		expect(renderTrigger).toHaveBeenCalledWith({
 			opened: true,

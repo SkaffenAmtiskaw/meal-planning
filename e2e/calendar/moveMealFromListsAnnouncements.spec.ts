@@ -29,7 +29,7 @@ const afterMoveTo = (phrases: string[]) =>
 const focusedCard = (page: Page, date: DateTime) =>
 	listDay(page, date).locator(`[${FOCUS_MARKERS.mealCard}]:focus`);
 
-test('a screen reader hears Move to… on a desktop list card by its visible text, then the meal', {
+test('a screen reader hears Move to… on a desktop list card by its visible text, then the meal, and its picker by its title', {
 	tag: '@desktop-only',
 }, async ({ context, page }) => {
 	const tomorrow = DateTime.now().plus({ days: 1 });
@@ -44,6 +44,15 @@ test('a screen reader hears Move to… on a desktop list card by its visible tex
 	await expect
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([`button, Move to…, ${MEAL}, not expanded, has popup dialog`]);
+
+	await screenReader.clearSpokenPhrases();
+	await page.keyboard.press('Enter');
+	await expect
+		.poll(() => screenReader.spokenPhrases())
+		.toEqual([
+			'dialog, Move to',
+			`button, Next day, ${shortDateLabel(tomorrow.plus({ days: 1 }))}`,
+		]);
 });
 
 test('a screen reader hears a move from a desktop list card confirmed, with focus on the card under its new day, then the Undo, with focus on its card on its old day', {

@@ -3,27 +3,24 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DatePickerPopover } from './DatePickerPopover';
 
-vi.mock('../AdaptivePopover', () => ({
-	AdaptivePopover: vi.fn(
+vi.mock('../DatePickerLayer', () => ({
+	DatePickerLayer: vi.fn(
 		({
 			opened,
 			onClose,
-			target,
-			children,
+			anchor,
 		}: {
 			opened: boolean;
 			onClose: () => void;
-			target: React.ReactNode;
-			children: React.ReactNode;
+			anchor: React.ReactNode;
 		}) => (
 			<>
-				{target}
+				{anchor}
 				{opened && (
-					<div>
+					<div data-testid="picker">
 						<button type="button" onClick={onClose}>
 							Dismiss
 						</button>
-						{children}
 					</div>
 				)}
 			</>
@@ -31,25 +28,12 @@ vi.mock('../AdaptivePopover', () => ({
 	),
 }));
 
-vi.mock('../DatePickerPanel', () => ({
-	DatePickerPanel: vi.fn(
-		({ onChange }: { onChange: (date: string) => void }) => (
-			<input
-				type="date"
-				data-testid="date-picker-panel"
-				onChange={(event) => onChange(event.target.value)}
-			/>
-		),
-	),
-}));
-
-const onChange = vi.fn();
-
 function renderPopover() {
 	return render(
 		<DatePickerPopover
 			value="2024-06-15"
-			onChange={onChange}
+			onChange={vi.fn()}
+			name="Date"
 			sheetTitle="Jump to date"
 			renderTrigger={({ opened, onClick }) => (
 				<button type="button" data-opened={String(opened)} onClick={onClick}>
@@ -69,12 +53,12 @@ describe('DatePickerPopover', () => {
 
 	it('opens the picker when the trigger is clicked, and tells the trigger', () => {
 		renderPopover();
-		expect(screen.queryByTestId('date-picker-panel')).toBeNull();
+		expect(screen.queryByTestId('picker')).toBeNull();
 		expect(trigger().getAttribute('data-opened')).toBe('false');
 
 		fireEvent.click(trigger());
 
-		expect(screen.getByTestId('date-picker-panel')).toBeDefined();
+		expect(screen.getByTestId('picker')).toBeDefined();
 		expect(trigger().getAttribute('data-opened')).toBe('true');
 	});
 
@@ -84,27 +68,25 @@ describe('DatePickerPopover', () => {
 		fireEvent.click(trigger());
 		fireEvent.click(trigger());
 
-		expect(screen.queryByTestId('date-picker-panel')).toBeNull();
+		expect(screen.queryByTestId('picker')).toBeNull();
 	});
 
-	it('closes when the popover or sheet asks to, such as on Esc or a click outside', () => {
+	it('closes when the picker asks to, such as after a pick or on Esc', () => {
 		renderPopover();
 		fireEvent.click(trigger());
 
 		fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
 
-		expect(screen.queryByTestId('date-picker-panel')).toBeNull();
+		expect(screen.queryByTestId('picker')).toBeNull();
 	});
 
-	it('reports the picked date and closes', () => {
+	it('tells screen readers its trigger opens a dialog, and whether it is open', () => {
 		renderPopover();
+		expect(trigger().getAttribute('aria-haspopup')).toBe('dialog');
+		expect(trigger().getAttribute('aria-expanded')).toBe('false');
+
 		fireEvent.click(trigger());
 
-		fireEvent.change(screen.getByTestId('date-picker-panel'), {
-			target: { value: '2024-07-20' },
-		});
-
-		expect(onChange).toHaveBeenCalledWith('2024-07-20');
-		expect(screen.queryByTestId('date-picker-panel')).toBeNull();
+		expect(trigger().getAttribute('aria-expanded')).toBe('true');
 	});
 });
