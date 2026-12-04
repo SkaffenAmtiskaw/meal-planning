@@ -80,7 +80,9 @@ Keep a running list of anything that looks outside the story or step you're work
 What you do with something the user raises depends on what it is:
 - **Work they put forward for what you're settling with them,** such as a tool to try or a case to cover: whether it's part of the work is their call, not yours. So if it looks outside the work, say why at that point and ask whether to pull it in. Asking at triage is too late, because by then the work has been settled without it. If they leave it out, put it on the list and note that they did, so triage only routes it.
 - **Feedback on how a skill, subagent or the workflow behaves,** when this session isn't working on that same skill or subagent:
-  - **If an agent did something it shouldn't have, or didn't do what it should,** in this session or another: offer `/debrief`, even if you've already put this case right. `/debrief` works out whether the cause could come back, and fixes it if so. Leave the feedback off the list, whether or not the user takes the offer, because the offer is where they decide whether to deal with it.
+  - **If an agent did something it shouldn't have, or didn't do what it should,** in this session or another: leave the feedback off the list, because `/debrief`, or your offer of it, is where the user decides whether to deal with it. `/debrief` works out whether the cause could come back, and fixes it if so. What else you do depends on the case:
+    - **If it was this session's own mistake and you can still put it right:** say plainly what you got wrong, and put it right, asking first only where the fix needs the user's say. `/debrief` fixes only the cause, so this case stays wrong unless you fix it. If the user has asked for `/debrief`, run it, and its last step says when to make the fix. Otherwise, make the fix now, then offer `/debrief`.
+    - **Otherwise:** offer `/debrief`, unless the user has asked for it, in which case run it.
   - **Otherwise,** such as a capability they'd like added: put it on the list, even when it's also saved as a memory.
 - **Anything else,** such as a problem they point out in passing: put it on the list.
 
