@@ -32,6 +32,7 @@ export const RecipeChip = ({ onTogglePanel }: Props) => {
 			<PillButton
 				variant="dashed"
 				className={classes.root}
+				title="Link recipe"
 				onClick={() => startLinking(dish.key)}
 			>
 				<DishSourceMark kind="none" />
