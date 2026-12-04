@@ -2,6 +2,7 @@ import { Anchor, Divider, Group, Stack } from '@mantine/core';
 
 import { resolveTags } from '@/_actions/library/resolveTags';
 import { LinkAnchor } from '@/_components';
+import { isBookmark } from '@/_models/library';
 import type {
 	BookmarkInterface,
 	RecipeInterface,
@@ -20,10 +21,6 @@ type Props = {
 	plannerId: string;
 	tags: TagInterface[];
 };
-
-const isBookmark = (
-	item: RecipeInterface | BookmarkInterface,
-): item is BookmarkInterface => !!(item as BookmarkInterface).url;
 
 const SavedList = ({ items, plannerId, tags }: Props) => (
 	<Stack gap={0}>

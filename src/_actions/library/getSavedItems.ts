@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { getPlanner } from '@/_actions/planner/getPlanner';
+import { isBookmark } from '@/_models/library';
 
 import { resolveTags } from './resolveTags';
 import type { SavedItem } from './types';
@@ -18,8 +19,7 @@ export const getSavedItems = async (
 			tags: resolveTags(item.tags, planner.tags),
 			...(item.lastUsedAt && { lastUsedAt: item.lastUsedAt.toISOString() }),
 		};
-		// Only a bookmark has a url, so stored items need no kind of their own.
-		return 'url' in item
+		return isBookmark(item)
 			? { ...summary, kind: 'bookmark', url: item.url }
 			: { ...summary, kind: 'recipe' };
 	});

@@ -1,4 +1,5 @@
 import { getSavedItem } from '@/_actions/library/getSavedItem';
+import { isBookmark } from '@/_models/library';
 import type { PlannerInterface } from '@/_models/types';
 
 import { ModalWrapper } from './ModalWrapper';
@@ -24,10 +25,10 @@ const getModal = async ({
 	if (status === 'edit' && itemId) {
 		const item = await getSavedItem(planner._id, itemId);
 
-		if (type === 'bookmark' && 'url' in item) {
+		if (type === 'bookmark' && isBookmark(item)) {
 			return { status, type, item };
 		}
-		if (type === 'recipe' && !('url' in item)) {
+		if (type === 'recipe' && !isBookmark(item)) {
 			return { status, type, item };
 		}
 	}
