@@ -6,14 +6,6 @@ import { formatWeekRange } from './formatWeekRange';
 
 import type { CalendarViewType } from '../../Calendar';
 
-export const VIEW_LABELS: Record<CalendarViewType, string> = {
-	list: 'List',
-	month: 'Month',
-	week: 'Week',
-};
-
-export const DEFAULT_VIEWS: CalendarViewType[] = ['month', 'week', 'list'];
-
 const formatMonthLabel = (date: DateTime): string =>
 	formatDate(date, 'monthYear');
 
