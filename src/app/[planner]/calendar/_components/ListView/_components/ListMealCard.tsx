@@ -25,7 +25,9 @@ export function ListMealCard({
 				<MealCard
 					meal={meal}
 					plannerId={plannerId}
-					headerActions={<DesktopMealCardActions meal={meal} />}
+					headerActions={
+						<DesktopMealCardActions meal={meal} plannerId={plannerId} />
+					}
 				/>
 			</Box>
 		</Flex>
