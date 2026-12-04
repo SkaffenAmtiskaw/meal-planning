@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useCallback, useState } from 'react';
+import { type ReactNode, useCallback, useMemo, useState } from 'react';
 
 import type { DateTime, DurationLike } from 'luxon';
 
@@ -51,14 +51,6 @@ export function CalendarProvider({
 		setSelectedDate(today);
 	}
 
-	const handleSetSelectedDate = useCallback((date: DateTime) => {
-		setSelectedDate(date);
-	}, []);
-
-	const handleSetViewType = useCallback((view: CalendarViewType) => {
-		setViewType(view);
-	}, []);
-
 	const navigateToDate = useCallback((date: DateTime) => {
 		setSelectedDate(date);
 		setJump((previous) => ({ date, id: (previous?.id ?? 0) + 1 }));
@@ -78,17 +70,28 @@ export function CalendarProvider({
 		navigateToDate(selectedDate.plus(NAVIGATION_STEPS[viewType]));
 	}, [navigateToDate, selectedDate, viewType]);
 
-	const contextValue = {
-		selectedDate,
-		viewType,
-		jump,
-		setSelectedDate: handleSetSelectedDate,
-		setViewType: handleSetViewType,
-		navigateToDate,
-		goToToday,
-		goToPrevious,
-		goToNext,
-	};
+	const contextValue = useMemo(
+		() => ({
+			selectedDate,
+			viewType,
+			jump,
+			setSelectedDate,
+			setViewType,
+			navigateToDate,
+			goToToday,
+			goToPrevious,
+			goToNext,
+		}),
+		[
+			selectedDate,
+			viewType,
+			jump,
+			navigateToDate,
+			goToToday,
+			goToPrevious,
+			goToNext,
+		],
+	);
 
 	return (
 		<CalendarContext.Provider value={contextValue}>
