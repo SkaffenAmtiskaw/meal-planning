@@ -1,31 +1,39 @@
 import { render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MealDatePickerLayer } from '#calendar/_components/MealDatePickerLayer/MealDatePickerLayer';
+import { useDuplicateMeal } from '#calendar/_components/_hooks/useDuplicateMeal/useDuplicateMeal';
+import { useMealDatePickerProps } from '#calendar/_components/_hooks/useMealDatePickerProps/useMealDatePickerProps';
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
+import { DatePickerPopover } from '@/_components';
 
 import { DuplicateMealPicker } from './DuplicateMealPicker';
 
-import { useDuplicateMeal } from './_hooks/useDuplicateMeal/useDuplicateMeal';
-
 vi.mock(
-	'#calendar/_components/MealDatePickerLayer/MealDatePickerLayer',
+	'@/_components',
+	async () => await import('#mocks/@/_components/DatePickerPopover'),
+);
+vi.mock(
+	'#calendar/_components/_hooks/useMealDatePickerProps/useMealDatePickerProps',
+	() => ({ useMealDatePickerProps: vi.fn(() => ({ title: 'Duplicate to' })) }),
+);
+vi.mock(
+	'#calendar/_components/_hooks/useDuplicateMeal/useDuplicateMeal',
 	() => ({
-		MealDatePickerLayer: vi.fn(() => null),
+		useDuplicateMeal: vi.fn(() => ({
+			duplicateTo: vi.fn(),
+			duplicating: false,
+		})),
 	}),
 );
-vi.mock('./_hooks/useDuplicateMeal/useDuplicateMeal', () => ({
-	useDuplicateMeal: vi.fn(() => ({ duplicateTo: vi.fn(), duplicating: false })),
-}));
 
 const meal = makeCalendarMeal({ id: 'borscht', date: '2026-09-24' });
 const duplicateTo = vi.fn();
 const returnFocus = vi.fn();
 const renderTrigger = vi.fn(() => <button type="button">Duplicate…</button>);
 
-const layerProps = () => {
-	const props = vi.mocked(MealDatePickerLayer).mock.lastCall?.[0];
-	if (!props) throw new Error('MealDatePickerLayer was not rendered.');
+const popoverProps = () => {
+	const props = vi.mocked(DatePickerPopover).mock.lastCall?.[0];
+	if (!props) throw new Error('DatePickerPopover was not rendered.');
 	return props;
 };
 
@@ -48,10 +56,31 @@ describe('DuplicateMealPicker', () => {
 		});
 	});
 
+	it("opens the Duplicate to picker on the meal's day, where the caller puts it", () => {
+		render(
+			<DuplicateMealPicker
+				meal={meal}
+				plannerId="planner-1"
+				returnFocus={returnFocus}
+				renderTrigger={renderTrigger}
+				position="top-start"
+			/>,
+		);
+
+		expect(useMealDatePickerProps).toHaveBeenCalledWith(
+			'Duplicate to',
+			'2026-09-24',
+		);
+		expect(popoverProps()).toMatchObject({
+			title: 'Duplicate to',
+			position: 'top-start',
+		});
+	});
+
 	it("copies the meal onto its own day when that's the day picked", () => {
 		renderPicker();
 
-		layerProps().onPick('2026-09-24');
+		popoverProps().onChange('2026-09-24');
 
 		expect(duplicateTo).toHaveBeenCalledWith('2026-09-24');
 	});
@@ -74,7 +103,7 @@ describe('DuplicateMealPicker', () => {
 		renderPicker();
 		const onClick = vi.fn();
 
-		layerProps().renderTrigger({ opened: false, onClick });
+		popoverProps().renderTrigger({ opened: false, onClick });
 
 		expect(renderTrigger).toHaveBeenCalledWith({
 			opened: false,

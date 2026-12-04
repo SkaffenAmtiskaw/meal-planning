@@ -1,5 +1,5 @@
+import type { MealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/types';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
-import type { MealFocusRequest } from '#calendar/_hooks/useCalendarFocus';
 import type { DatePickerPopoverProps } from '@/_components';
 
 type PickerTrigger = Parameters<DatePickerPopoverProps['renderTrigger']>[0];
@@ -9,7 +9,7 @@ export type MealPickerProps = {
 	meal: CalendarMeal;
 	plannerId: string;
 	// Sends focus to the meal, on the day given, once the action is done.
-	returnFocus: (days: Pick<MealFocusRequest, 'date' | 'fallbackDate'>) => void;
+	returnFocus: MealFocusReturn;
 	/**
 	 * Draws the button that opens the picker, so each place gives it its own
 	 * look. `busy` is true while the pick is saving.

@@ -1,13 +1,12 @@
-import { render } from '@testing-library/react';
+import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DateTime } from 'luxon';
 
 import { makeKnownDay, makeUnknownDay } from '#fixtures/viewerDay';
-import { DatePickerPopover } from '@/_components';
 import { useToday } from '@/_hooks';
 
-import { MealDatePickerLayer } from './MealDatePickerLayer';
+import { useMealDatePickerProps } from './useMealDatePickerProps';
 
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 vi.mock(
@@ -15,27 +14,8 @@ vi.mock(
 	async () =>
 		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarMeals'),
 );
-vi.mock('@/_components', () => ({
-	DatePickerPopover: vi.fn(() => null),
-}));
 
-const popoverProps = () => {
-	const props = vi.mocked(DatePickerPopover).mock.lastCall?.[0];
-	if (!props) throw new Error('DatePickerPopover was not rendered.');
-	return props;
-};
-
-const renderLayer = () =>
-	render(
-		<MealDatePickerLayer
-			label="Move to"
-			mealDate="2026-11-29"
-			onPick={vi.fn()}
-			renderTrigger={() => <button type="button">Move to…</button>}
-		/>,
-	);
-
-describe('MealDatePickerLayer', () => {
+describe('useMealDatePickerProps', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		vi.mocked(useToday).mockReturnValue(
@@ -44,9 +24,11 @@ describe('MealDatePickerLayer', () => {
 	});
 
 	it("works out the shortcut cards from the meal's date", () => {
-		renderLayer();
+		const { result } = renderHook(() =>
+			useMealDatePickerProps('Move to', '2026-11-29'),
+		);
 
-		expect(popoverProps().shortcuts).toEqual([
+		expect(result.current.shortcuts).toEqual([
 			{ label: 'Next day', date: '2026-11-30' },
 			{ label: 'Week later', date: '2026-12-06' },
 		]);
@@ -57,8 +39,10 @@ describe('MealDatePickerLayer', () => {
 			makeUnknownDay(DateTime.fromISO('2026-11-28')),
 		);
 
-		renderLayer();
+		const { result } = renderHook(() =>
+			useMealDatePickerProps('Move to', '2026-11-29'),
+		);
 
-		expect(popoverProps().shortcuts).toEqual([]);
+		expect(result.current.shortcuts).toEqual([]);
 	});
 });

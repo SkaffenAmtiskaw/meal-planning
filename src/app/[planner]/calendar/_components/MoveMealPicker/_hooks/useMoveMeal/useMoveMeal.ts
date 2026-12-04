@@ -1,7 +1,7 @@
 'use client';
 
+import type { MealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/types';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
-import type { MealFocusRequest } from '#calendar/_hooks/useCalendarFocus';
 import { moveMeal } from '@/_actions/calendar';
 import { useAsyncStatus, useSnackbar, useUndoBar } from '@/_hooks';
 import { formatDate } from '@/_utils/formatDate';
@@ -11,7 +11,7 @@ type Options = {
 	// The meal as the screen shows it.
 	meal: CalendarMeal;
 	// Where focus goes once the meal moves and when the bar's button goes away: the meal's day, and the day it just left.
-	returnFocus: (days: Pick<MealFocusRequest, 'date' | 'fallbackDate'>) => void;
+	returnFocus: MealFocusReturn;
 };
 
 /**

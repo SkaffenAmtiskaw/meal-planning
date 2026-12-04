@@ -3,7 +3,7 @@ import { beforeEach, describe, vi } from 'vitest';
 
 import type { ReactElement } from 'react';
 
-import { useMealCardFocusReturn } from '#calendar/_components/_hooks/useMealCardFocusReturn/useMealCardFocusReturn';
+import { useMealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn';
 import { MoveMealPicker } from '#calendar/_components/MoveMealPicker/MoveMealPicker';
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { it } from '#test';
@@ -32,8 +32,11 @@ vi.mock(
 );
 
 vi.mock(
-	'#calendar/_components/_hooks/useMealCardFocusReturn/useMealCardFocusReturn',
-	() => ({ useMealCardFocusReturn: vi.fn() }),
+	'#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn',
+	async () =>
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn'
+		),
 );
 
 const meal = makeCalendarMeal({ name: 'Dinner - Meatless' });
@@ -42,7 +45,10 @@ const returnFocus = vi.fn();
 describe('DesktopMealCardActions', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		vi.mocked(useMealCardFocusReturn).mockReturnValue({ returnFocus });
+		vi.mocked(useMealFocusReturn).mockReturnValue({
+			buttonRef: { current: null },
+			returnFocus,
+		});
 	});
 
 	it.byAccessLevels(
@@ -104,7 +110,7 @@ describe('DesktopMealCardActions', () => {
 
 		render(<DesktopMealCardActions meal={meal} plannerId="planner-1" />);
 
-		expect(useMealCardFocusReturn).toHaveBeenCalledWith(meal.id);
+		expect(useMealFocusReturn).toHaveBeenCalledWith(meal.id);
 		expect(vi.mocked(MoveMealPicker).mock.lastCall?.[0]).toMatchObject({
 			meal,
 			plannerId: 'planner-1',
