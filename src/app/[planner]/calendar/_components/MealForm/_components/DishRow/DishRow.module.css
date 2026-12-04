@@ -29,8 +29,6 @@
 
 .chips {
 	grid-area: chips;
-	/* A grid item won't shrink below its content by default, so a long label would take its full width from the name. Mantine has no prop for a grid item's minimum width. */
-	min-width: 0;
 }
 
 .arrow {
