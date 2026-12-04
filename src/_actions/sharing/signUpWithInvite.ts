@@ -82,7 +82,6 @@ export const signUpWithInvite = async (
 			email: invite.email,
 			plannerId: invite.planner,
 			name: normalizedName,
-			skipPlannerCreation: true,
 			accessLevel: invite.accessLevel,
 		}),
 	);

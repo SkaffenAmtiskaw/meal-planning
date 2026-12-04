@@ -180,7 +180,6 @@ describe('signUpWithInvite', () => {
 			email,
 			plannerId,
 			name: 'Test User',
-			skipPlannerCreation: true,
 			accessLevel: 'write',
 		});
 		expect(pendingInvites.deleteOne).toHaveBeenCalledWith({ _id: inviteId });
