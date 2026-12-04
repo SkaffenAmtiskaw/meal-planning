@@ -5,8 +5,8 @@ import { UserMenu } from './UserMenu';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
-vi.mock('./SignOutButton', () => ({
-	SignOutButton: () => <div data-testid="sign-out-button">Log Out</div>,
+vi.mock('./SignOutMenuItem', () => ({
+	SignOutMenuItem: () => <div data-testid="sign-out-button">Log Out</div>,
 }));
 
 // InviteBadge is a server component that fetches; here it only passes its children through.

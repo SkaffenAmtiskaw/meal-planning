@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import { client } from '@/_auth/client';
 
-import { SignOutButton } from './SignOutButton';
+import { SignOutMenuItem } from './SignOutMenuItem';
 
 const mockPush = vi.fn();
 
@@ -15,7 +15,7 @@ vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
 vi.mock('@/_auth/client', async () => await import('#mocks/@/_auth/client'));
 
-describe('SignOutButton', () => {
+describe('SignOutMenuItem', () => {
 	beforeAll(() => {
 		const defaultRouter = vi.mocked(useRouter)();
 		vi.mocked(useRouter).mockReturnValue({
@@ -30,7 +30,7 @@ describe('SignOutButton', () => {
 
 	it('clicking calls signOut and redirects to /', async () => {
 		vi.mocked(client.signOut).mockResolvedValueOnce(undefined);
-		render(<SignOutButton />);
+		render(<SignOutMenuItem />);
 		fireEvent.click(screen.getByTestId('sign-out-button'));
 		await waitFor(() => {
 			expect(client.signOut).toHaveBeenCalledOnce();

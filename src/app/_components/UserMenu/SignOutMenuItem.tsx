@@ -7,7 +7,7 @@ import { IconLogout } from '@tabler/icons-react';
 
 import { client } from '@/_auth/client';
 
-const SignOutButton = () => {
+const SignOutMenuItem = () => {
 	const router = useRouter();
 
 	const handleSignOut = async () => {
@@ -26,4 +26,4 @@ const SignOutButton = () => {
 	);
 };
 
-export { SignOutButton };
+export { SignOutMenuItem };
