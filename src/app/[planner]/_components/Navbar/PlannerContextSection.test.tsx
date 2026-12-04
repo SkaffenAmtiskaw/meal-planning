@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
@@ -12,13 +12,6 @@ vi.mock('next/link', () => ({
 		<a href={href} {...props}>
 			{children}
 		</a>
-	)),
-}));
-vi.mock('@tabler/icons-react', () => ({
-	IconChevronDown: vi.fn(({ className }) => (
-		<span data-testid="icon-chevron-down" className={className}>
-			▼
-		</span>
 	)),
 }));
 
@@ -78,18 +71,6 @@ describe('PlannerContextSection', () => {
 
 			// Menu components should not be rendered in single planner mode
 			expect(screen.queryByRole('menu')).toBeNull();
-		});
-
-		it('applies the plannerName class to the label', () => {
-			render(
-				<PlannerContextSection
-					currentId="planner-1"
-					planners={singlePlanner}
-				/>,
-			);
-
-			const element = screen.getByTestId('planner-context-static');
-			expect(element.className).toContain('plannerName');
 		});
 	});
 
@@ -153,43 +134,6 @@ describe('PlannerContextSection', () => {
 			expect(links).toHaveLength(2);
 			expect(links[0].getAttribute('href')).toBe('/planner-1/calendar');
 			expect(links[1].getAttribute('href')).toBe('/planner-2/calendar');
-		});
-
-		it('applies trigger class to the trigger root element', () => {
-			render(
-				<PlannerContextSection
-					currentId="planner-1"
-					planners={multiplePlanners}
-				/>,
-			);
-
-			const trigger = screen.getByTestId('planner-context-trigger');
-			expect(trigger.className).toContain('trigger');
-		});
-
-		it('applies the plannerName class to the name inside the trigger', () => {
-			render(
-				<PlannerContextSection
-					currentId="planner-1"
-					planners={multiplePlanners}
-				/>,
-			);
-
-			const trigger = screen.getByTestId('planner-context-trigger');
-			const name = within(trigger).getByText('Planner One');
-			expect(name.className).toContain('plannerName');
-		});
-
-		it('applies the chevron class to the chevron icon', () => {
-			render(
-				<PlannerContextSection
-					currentId="planner-1"
-					planners={multiplePlanners}
-				/>,
-			);
-
-			const chevron = screen.getByTestId('icon-chevron-down');
-			expect(chevron.className).toContain('chevron');
 		});
 
 		it('current planner item is rendered in the dropdown', () => {

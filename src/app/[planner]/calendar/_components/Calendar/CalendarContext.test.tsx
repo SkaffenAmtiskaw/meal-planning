@@ -1,5 +1,7 @@
-import { render } from '@testing-library/react';
+import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+
+import type { ReactNode } from 'react';
 
 import { DateTime } from 'luxon';
 
@@ -8,12 +10,7 @@ import type { CalendarContextValue } from './types';
 
 describe('useCalendarContext', () => {
 	it('throws when used outside provider', () => {
-		const TestComponent = () => {
-			useCalendarContext();
-			return null;
-		};
-
-		expect(() => render(<TestComponent />)).toThrow(
+		expect(() => renderHook(() => useCalendarContext())).toThrow(
 			'useCalendarContext must be used within a CalendarProvider',
 		);
 	});
@@ -30,20 +27,14 @@ describe('useCalendarContext', () => {
 			goToPrevious: vi.fn(),
 			goToNext: vi.fn(),
 		};
-
-		let capturedValue: CalendarContextValue | undefined;
-
-		const TestComponent = () => {
-			capturedValue = useCalendarContext();
-			return null;
-		};
-
-		render(
+		const wrapper = ({ children }: { children: ReactNode }) => (
 			<CalendarContext.Provider value={mockValue}>
-				<TestComponent />
-			</CalendarContext.Provider>,
+				{children}
+			</CalendarContext.Provider>
 		);
 
-		expect(capturedValue).toBe(mockValue);
+		const { result } = renderHook(() => useCalendarContext(), { wrapper });
+
+		expect(result.current).toBe(mockValue);
 	});
 });

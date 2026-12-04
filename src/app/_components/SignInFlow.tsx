@@ -336,9 +336,6 @@ export const SignInFlow: React.FC = () => {
 						Check your inbox — we sent a password reset link to {step.email}.
 					</AuthLayoutAlert>
 				);
-
-			default:
-				return null;
 		}
 	};
 

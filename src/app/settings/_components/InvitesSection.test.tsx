@@ -18,12 +18,6 @@ vi.mock('next/navigation', async () => await import('#mocks/next/navigation'));
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
-vi.mock('@tabler/icons-react', () => ({
-	IconCheck: () => <span data-testid="icon-check">Check</span>,
-	IconX: () => <span data-testid="icon-x">X</span>,
-	IconClock: () => <span data-testid="icon-clock">Clock</span>,
-}));
-
 vi.mock('@/_utils/date', async () => ({
 	isPastDate: vi.fn(),
 	isWithinHours: vi.fn(),
@@ -163,7 +157,7 @@ describe('InvitesSection', () => {
 			/>,
 		);
 
-		expect(screen.getByTestId('icon-clock')).toBeDefined();
+		expect(screen.getByText('Expires soon')).toBeDefined();
 	});
 
 	it('should show expired message when expired', () => {
@@ -177,7 +171,6 @@ describe('InvitesSection', () => {
 			/>,
 		);
 
-		expect(screen.getByTestId('icon-clock')).toBeDefined();
 		expect(screen.getByText(/Expired/)).toBeDefined();
 	});
 

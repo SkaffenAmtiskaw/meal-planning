@@ -61,7 +61,7 @@ describe('settings layout', () => {
 	it('redirects to / when user has no session', async () => {
 		vi.mocked(getUser).mockRejectedValueOnce(new Error('No Valid Session'));
 
-		await Layout({ children: null });
+		await expect(Layout({ children: null })).rejects.toThrow();
 
 		expect(vi.mocked(redirect)).toHaveBeenCalledWith('/');
 		expect(reportError).not.toHaveBeenCalled();
@@ -71,7 +71,7 @@ describe('settings layout', () => {
 		const error = new Error('DB connection timeout');
 		vi.mocked(getUser).mockRejectedValueOnce(error);
 
-		await Layout({ children: null });
+		await expect(Layout({ children: null })).rejects.toThrow();
 
 		expect(vi.mocked(redirect)).toHaveBeenCalledWith('/');
 		expect(reportError).toHaveBeenCalledWith(error);
@@ -80,7 +80,7 @@ describe('settings layout', () => {
 	it('redirects to / when user has no planners', async () => {
 		vi.mocked(getUser).mockResolvedValueOnce({ planners: [] } as never);
 
-		await Layout({ children: null });
+		await expect(Layout({ children: null })).rejects.toThrow();
 
 		expect(vi.mocked(redirect)).toHaveBeenCalledWith('/');
 	});
