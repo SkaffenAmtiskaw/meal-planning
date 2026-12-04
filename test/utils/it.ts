@@ -23,11 +23,11 @@ const byAccessLevels = (
 	fn: (context: AccessLevelTestContext) => void | Promise<void>,
 ) => {
 	for (const testLevel of ACCESS_LEVELS) {
-		baseIt(`${name} - ${testLevel}`, ({ expect, ...context }) => {
+		baseIt(`${name} - ${testLevel}`, async ({ expect, ...context }) => {
 			const extendedExpect: CustomExpect = <T>(
 				value: T,
 			): EnhancedAssertion<T> => {
-				const assertion = Object.assign(expect(value), {});
+				const assertion = expect(value);
 
 				return Object.assign(assertion, {
 					onlyAtLevel: (assertionLevel: Level) =>
@@ -45,7 +45,7 @@ const byAccessLevels = (
 				}) as unknown as EnhancedAssertion<T>;
 			};
 
-			fn({ ...context, accessLevel: testLevel, expect: extendedExpect });
+			await fn({ ...context, accessLevel: testLevel, expect: extendedExpect });
 		});
 	}
 };
