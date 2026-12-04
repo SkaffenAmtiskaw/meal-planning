@@ -59,6 +59,14 @@ describe('InviteForm', () => {
 		expect(button).toHaveProperty('disabled', true);
 	});
 
+	it('disables invite button for an email the server would refuse', () => {
+		render(<InviteForm {...defaultProps} />);
+		const input = screen.getByTestId('email-input');
+		fireEvent.change(input, { target: { value: 'a..b@example.com' } });
+		const button = screen.getByTestId('invite-button');
+		expect(button).toHaveProperty('disabled', true);
+	});
+
 	it('disables invite button when status is loading', () => {
 		render(<InviteForm {...defaultProps} status="loading" />);
 		const input = screen.getByTestId('email-input');
