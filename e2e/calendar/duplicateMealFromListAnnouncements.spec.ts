@@ -1,17 +1,15 @@
 import { DateTime } from 'luxon';
 
-import { expect, type Page, startScreenReader, test } from '../_fixtures';
+import { expect, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { shortDateLabel } from './_helpers/calendarLabels';
 import { listDay } from './_helpers/listDay';
+import { moreButton } from './_helpers/listMoreMenu';
+import { pickerFor } from './_helpers/mealModal';
 import { mealOn } from './_helpers/mealOn';
 import { openList } from './_helpers/openList';
 
 const MEAL = 'Dinner - Meatless';
-
-// The ⋯ button, found by its spoken name.
-const moreButton = (page: Page) =>
-	page.getByRole('button', { name: `More actions for ${MEAL}` });
 
 test('a screen reader hears ⋯ on a desktop list card open its menu, and Duplicate… open the Duplicate to picker', {
 	tag: '@desktop-only',
@@ -23,7 +21,7 @@ test('a screen reader hears ⋯ on a desktop list card open its menu, and Duplic
 	await openList(page);
 	const screenReader = await startScreenReader(page);
 
-	await moreButton(page).focus();
+	await moreButton(page, MEAL).focus();
 	await expect
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([
@@ -58,10 +56,9 @@ test('a screen reader hears a copy from a desktop list card confirmed, with focu
 		calendar: mealOn(tomorrow, MEAL),
 	});
 	await openList(page);
-	await moreButton(page).click();
+	await moreButton(page, MEAL).click();
 	await page.getByRole('menuitem', { name: 'Duplicate…' }).click();
-	await page
-		.getByRole('dialog', { name: 'Duplicate to', exact: true })
+	await pickerFor(page, 'Duplicate to')
 		.getByRole('button', { name: `Next day, ${shortDateLabel(nextDay)}` })
 		.focus();
 	const screenReader = await startScreenReader(page);
@@ -73,11 +70,7 @@ test('a screen reader hears a copy from a desktop list card confirmed, with focu
 			`button, More actions for ${MEAL}, not expanded, has popup menu`,
 			`polite: Copied to ${shortDateLabel(nextDay)}`,
 		]);
-	await expect(
-		listDay(page, tomorrow).getByRole('button', {
-			name: `More actions for ${MEAL}`,
-		}),
-	).toBeFocused();
+	await expect(moreButton(listDay(page, tomorrow), MEAL)).toBeFocused();
 });
 
 test('closing the Duplicate to picker from a desktop list card with Esc or a click outside puts focus back on ⋯', {
@@ -87,12 +80,9 @@ test('closing the Duplicate to picker from a desktop list card with Esc or a cli
 		calendar: mealOn(DateTime.now().plus({ days: 1 }), MEAL),
 	});
 	await openList(page);
-	const picker = page.getByRole('dialog', {
-		name: 'Duplicate to',
-		exact: true,
-	});
+	const picker = pickerFor(page, 'Duplicate to');
 	const openPicker = async () => {
-		await moreButton(page).click();
+		await moreButton(page, MEAL).click();
 		await page.getByRole('menuitem', { name: 'Duplicate…' }).click();
 		await expect(picker).toBeVisible();
 	};
@@ -100,11 +90,11 @@ test('closing the Duplicate to picker from a desktop list card with Esc or a cli
 	await openPicker();
 	await page.keyboard.press('Escape');
 	await expect(picker).toBeHidden();
-	await expect(moreButton(page)).toBeFocused();
+	await expect(moreButton(page, MEAL)).toBeFocused();
 
 	await openPicker();
 	// A spot beside the list, where a click lands on nothing that takes focus.
 	await page.mouse.click(5, 400);
 	await expect(picker).toBeHidden();
-	await expect(moreButton(page)).toBeFocused();
+	await expect(moreButton(page, MEAL)).toBeFocused();
 });

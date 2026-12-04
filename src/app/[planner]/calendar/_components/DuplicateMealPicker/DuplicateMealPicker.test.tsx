@@ -14,7 +14,10 @@ vi.mock(
 );
 vi.mock(
 	'#calendar/_components/_hooks/useMealDatePickerProps/useMealDatePickerProps',
-	() => ({ useMealDatePickerProps: vi.fn(() => ({ title: 'Duplicate to' })) }),
+	async () =>
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealDatePickerProps/useMealDatePickerProps'
+		),
 );
 vi.mock(
 	'#calendar/_components/_hooks/useDuplicateMeal/useDuplicateMeal',

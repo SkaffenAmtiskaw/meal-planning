@@ -8,7 +8,7 @@ import type { Page } from '../../_fixtures';
 export const mealModal = (page: Page, name: string) =>
 	page.getByRole('dialog', { name });
 
-// The date picker a footer button opens, found by the title at its top, which names it, such as "Move to".
+// A meal's date picker, from the meal modal or a list card, found by the title at its top, which names it, such as "Move to".
 export const pickerFor = (page: Page, title: string) =>
 	page.getByRole('dialog', { name: title, exact: true });
 

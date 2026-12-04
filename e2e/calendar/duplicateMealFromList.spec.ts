@@ -4,6 +4,8 @@ import { expect, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { shortDateLabel } from './_helpers/calendarLabels';
 import { listDay } from './_helpers/listDay';
+import { moreButton } from './_helpers/listMoreMenu';
+import { pickerFor } from './_helpers/mealModal';
 import { mealsOnDay } from './_helpers/mealsOnDay';
 import { openList } from './_helpers/openList';
 
@@ -20,10 +22,9 @@ test('Duplicate… in a desktop list card’s ⋯ menu copies the meal after the
 	});
 	await openList(page);
 
-	await page.getByRole('button', { name: `More actions for ${MEAL}` }).click();
+	await moreButton(page, MEAL).click();
 	await page.getByRole('menuitem', { name: 'Duplicate…' }).click();
-	await page
-		.getByRole('dialog', { name: 'Duplicate to', exact: true })
+	await pickerFor(page, 'Duplicate to')
 		.getByRole('button', { name: `Next day, ${shortDateLabel(nextDay)}` })
 		.click();
 

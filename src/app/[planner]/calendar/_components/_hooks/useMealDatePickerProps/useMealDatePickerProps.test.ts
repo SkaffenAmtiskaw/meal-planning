@@ -23,6 +23,18 @@ describe('useMealDatePickerProps', () => {
 		);
 	});
 
+	it("names the picker by its title, selects the meal's date and says a meal joins any already there", () => {
+		const { result } = renderHook(() =>
+			useMealDatePickerProps('Move to', '2026-11-29'),
+		);
+
+		expect(result.current).toMatchObject({
+			title: 'Move to',
+			value: '2026-11-29',
+			hint: 'Dots mark days that already have meals. This one will be added alongside them.',
+		});
+	});
+
 	it("works out the shortcut cards from the meal's date", () => {
 		const { result } = renderHook(() =>
 			useMealDatePickerProps('Move to', '2026-11-29'),

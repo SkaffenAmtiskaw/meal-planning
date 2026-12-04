@@ -15,7 +15,10 @@ vi.mock(
 );
 vi.mock(
 	'#calendar/_components/_hooks/useMealDatePickerProps/useMealDatePickerProps',
-	() => ({ useMealDatePickerProps: vi.fn(() => ({ title: 'Move to' })) }),
+	async () =>
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealDatePickerProps/useMealDatePickerProps'
+		),
 );
 vi.mock('./_hooks/useMoveMeal/useMoveMeal', () => ({
 	useMoveMeal: vi.fn(() => ({ moveTo: vi.fn(), moving: false })),

@@ -28,9 +28,7 @@ export function DatePickerLayer({
 			onClose={onClose}
 			anchor={anchor}
 			position={position}
-			{...(props.title === undefined
-				? { name: props.name, sheetTitle: props.sheetTitle }
-				: { title: props.title })}
+			{...(title === undefined ? { name, sheetTitle } : { title })}
 		>
 			<DatePickerPanel
 				{...panelProps}
