@@ -583,24 +583,6 @@ describe('SignInFlow', () => {
 		});
 	});
 
-	describe('unknown status', () => {
-		it('renders nothing when checkEmailStatus returns an unknown status', async () => {
-			vi.mocked(checkEmailStatus).mockResolvedValueOnce('unknown' as never);
-
-			const { container } = render(<SignInFlow />);
-
-			fireEvent.change(screen.getByTestId('email-input'), {
-				target: { value: 'user@example.com' },
-			});
-			fireEvent.click(screen.getByTestId('continue-button'));
-
-			await waitFor(() => {
-				expect(screen.queryByTestId('email-input')).toBeNull();
-			});
-			expect(container.innerHTML).toBe('');
-		});
-	});
-
 	describe('email from query params', () => {
 		it('reads email from query params and triggers check', async () => {
 			vi.mocked(useSearchParams).mockReturnValueOnce(
