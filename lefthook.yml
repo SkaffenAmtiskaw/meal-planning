@@ -13,5 +13,8 @@ pre-commit:
     build:
       run: pnpm build
       glob: "src/**/*.{ts,tsx}"
+    skill-copies:
+      run: sh scripts/skill-copies.sh
+      glob: ".claude/**/*.md"
     cleanup:
       run: if [ -d .scratch ]; then find .scratch -type f -mmin +1440 -delete; find .scratch -mindepth 1 -type d -empty -delete; fi

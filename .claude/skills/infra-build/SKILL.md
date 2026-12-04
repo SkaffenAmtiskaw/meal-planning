@@ -66,4 +66,11 @@ After the report:
 5. Update Where It Stands, with a `^status` line such as "In progress. Next: /infra-build Step 4", or "All steps implemented. Next: /final-review" after the last step.
 
 ## 6. Stop
-Route the out-of-scope list. Then tell the user the step is done, and hand on the next command from the `^status` line. `offering-the-next-session.md`, in the `building-code` skill's folder, says how. If the next command builds or reviews this branch, it runs in this session after you clear the conversation, not in a new session.
+1. **Route the out-of-scope list.**
+2. **Commit stray files:** run `git status`. If it lists anything, show the user the files, ask whether to commit them, and wait for their answer. If they say yes, commit them.
+3. **Hand on the next command** from the `^status` line, `/infra-build` or `/final-review`. It builds or reviews this branch, so it runs in this session. A session started for it would nest under this one. The steps, in order:
+   <!-- copy: handoff-in-this-session -->
+   1. Rename this session with `set_session_title` to `<Skill> - <Note Name> (Step <N>)`, naming the next command's skill and step, such as "Implement - Drop Mongoose (Step 5)". Leave out the step if the command has none, as in "Final Review - Drop Mongoose". The user often leaves between steps, and the title is how they see where the story stands when they come back. The skill in it also tells this session apart from a planning session for the same note.
+   2. As your last call, clear this session's conversation with `clear_session` and `session_id` "self", so the next step starts with an empty context.
+   3. In the message after it, tell the user the step is done, and give them the next command with the note's name, to type here when they're ready. Tell them the session clears its conversation when this turn ends, and that "Resume previous session" brings this step's conversation back.
+   <!-- /copy -->

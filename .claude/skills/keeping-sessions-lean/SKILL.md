@@ -13,7 +13,7 @@ Each session should load only the instructions it uses, because instructions a s
 
 The ways to keep a session to the instructions it uses each fit a different shape of problem:
 - A rule goes where only the sessions that need it load it. The `rule-placement` skill says where each kind of rule goes, including:
-  - A procedure several skills follow goes in a shared-rule skill.
+  - If several skills or agents each carry out a procedure as one of their own steps, at a step most of their runs reach, it goes in a marked copy in each. Otherwise, it goes in a shared-rule skill.
   - A rule only one branch of a run needs goes in a supporting file.
 - A skill or agent reads only the files its steps need, since each one loads whole, as "What a Skill Reads" describes.
 - A step that reads a lot to reach a short answer goes to a subagent, as "When to Hand Work to a Subagent" describes.
@@ -32,6 +32,6 @@ Invoking a skill, preloading it with `skills:` and reading a file with Read each
 A subagent works in its own context, with its instructions in its agent file, and only its report comes back to the session that called it. If a step needs the user's answers along the way, or the session needs what the step reads, such as the files it will edit next, keep the step in the session, since a subagent can't ask the user anything. Otherwise, if the step reads a lot to reach a short answer, such as comparing a note's remaining work against the code, hand it to a subagent, so the session loads only the answer, not the step's instructions or everything it read.
 
 ## When to Split a Skill
-Split a skill by mode when a run takes one of several paths chosen at its start, such as by the note's type, and the modes truly share little, so each run loads only its own mode. Each mode becomes its own command. A step more than one mode truly needs becomes a step in each of them, with its procedure in a shared-rule skill they all name. To judge how much the modes share, ask of each step that looks shared whether every mode needs it as written, or whether one mode was fitted into steps written for another. A skill full of mode branches makes every run read past the steps it doesn't take, while a new command costs the user little, since the Roadmap says what to run on each story.
+Split a skill by mode when a run takes one of several paths chosen at its start, such as by the note's type, and the modes truly share little, so each run loads only its own mode. Each mode becomes its own command. A step more than one mode truly needs becomes a step in each of them, with its procedure placed as the `rule-placement` skill describes for a rule several skills share. To judge how much the modes share, ask of each step that looks shared whether every mode needs it as written, or whether one mode was fitted into steps written for another. A skill full of mode branches makes every run read past the steps it doesn't take, while a new command costs the user little, since the Roadmap says what to run on each story.
 
 A SKILL.md over about 5,000 tokens, or a variant woven through many of a skill's steps, is a sign to check the skill against this section, but isn't a reason to split on its own: a long skill can do one job and a short one several, so what decides a split is how much the modes share.
