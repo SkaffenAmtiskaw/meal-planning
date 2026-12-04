@@ -5,14 +5,13 @@ import type { ReactElement, RefObject } from 'react';
 import { Button } from '@mantine/core';
 import { IconPencil } from '@tabler/icons-react';
 
+import { useMealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
+import { DuplicateMealPicker } from '#calendar/_components/DuplicateMealPicker/DuplicateMealPicker';
 import { MoveMealPicker } from '#calendar/_components/MoveMealPicker/MoveMealPicker';
 import type { MealPickerProps } from '#calendar/_components/types';
 import { ActionBar, BusyButton } from '@/_components';
 import { useCanWrite } from '@/app/[planner]/_components';
-
-import { DuplicateMealPicker } from './_components/DuplicateMealPicker/DuplicateMealPicker';
-import { useMealFocusReturn } from './_hooks/useMealFocusReturn/useMealFocusReturn';
 
 type Props = {
 	meal: CalendarMeal;

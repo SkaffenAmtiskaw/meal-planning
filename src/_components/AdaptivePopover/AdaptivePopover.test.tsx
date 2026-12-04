@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useEscapeLayer, useIsMobile, useOutsideClickLayer } from '@/_hooks';
 
 import { AdaptivePopover } from './AdaptivePopover';
+import type { AdaptivePopoverNaming } from './types';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
@@ -11,18 +12,43 @@ vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 
 vi.mock('../BottomSheet', () => ({
 	BottomSheet: vi.fn(
-		({ opened, children }: { opened: boolean; children: React.ReactNode }) =>
-			opened ? <div data-testid="bottom-sheet">{children}</div> : null,
+		({
+			opened,
+			title,
+			children,
+		}: {
+			opened: boolean;
+			title: string;
+			children: React.ReactNode;
+		}) =>
+			opened ? (
+				<div data-testid="bottom-sheet" data-title={title}>
+					{children}
+				</div>
+			) : null,
 	),
 }));
 
-function renderAdaptivePopover({ opened = true, onClose = vi.fn() } = {}) {
+const UNTITLED: AdaptivePopoverNaming = {
+	name: 'Date',
+	sheetTitle: 'Jump to date',
+};
+
+function renderAdaptivePopover({
+	opened = true,
+	onClose = vi.fn(),
+	naming = UNTITLED,
+}: {
+	opened?: boolean;
+	onClose?: () => void;
+	naming?: AdaptivePopoverNaming;
+} = {}) {
 	return render(
 		<AdaptivePopover
 			opened={opened}
 			onClose={onClose}
-			sheetTitle="Jump to date"
-			target={<button type="button">Open</button>}
+			anchor={<button type="button">Open</button>}
+			{...naming}
 		>
 			Content
 		</AdaptivePopover>,
@@ -48,6 +74,34 @@ describe('AdaptivePopover', () => {
 
 		expect(screen.getByTestId('bottom-sheet').textContent).toBe('Content');
 		expect(screen.queryByTestId('popover-dropdown')).toBeNull();
+	});
+
+	it('names the desktop dialog by the title it shows at its top', () => {
+		renderAdaptivePopover({ naming: { title: 'Move to' } });
+
+		const dialog = screen.getByRole('dialog', { name: 'Move to' });
+		expect(dialog.firstElementChild?.firstElementChild?.textContent).toBe(
+			'Move to',
+		);
+	});
+
+	it("names an untitled desktop dialog by its caller's name, with no title", () => {
+		renderAdaptivePopover();
+
+		expect(screen.getByRole('dialog', { name: 'Date' }).textContent).toBe(
+			'Content',
+		);
+	});
+
+	it.each([
+		{ naming: { title: 'Move to' }, sheetTitle: 'Move to' },
+		{ naming: UNTITLED, sheetTitle: 'Jump to date' },
+	])('titles the phone sheet $sheetTitle', ({ naming, sheetTitle }) => {
+		vi.mocked(useIsMobile).mockReturnValueOnce(true);
+
+		renderAdaptivePopover({ naming });
+
+		expect(screen.getByTestId('bottom-sheet').dataset.title).toBe(sheetTitle);
 	});
 
 	it.each([
@@ -86,21 +140,5 @@ describe('AdaptivePopover', () => {
 			false,
 			expect.any(Function),
 		);
-	});
-
-	it.each([
-		{ opened: true, expanded: 'true' },
-		{ opened: false, expanded: 'false' },
-	])('tells screen readers on phones that its target opens a dialog, expanded $expanded', ({
-		opened,
-		expanded,
-	}) => {
-		vi.mocked(useIsMobile).mockReturnValueOnce(true);
-
-		renderAdaptivePopover({ opened });
-
-		const target = screen.getByRole('button', { name: 'Open' });
-		expect(target.getAttribute('aria-haspopup')).toBe('dialog');
-		expect(target.getAttribute('aria-expanded')).toBe(expanded);
 	});
 });

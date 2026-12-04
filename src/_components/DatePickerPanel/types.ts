@@ -10,8 +10,6 @@ export type DatePickerPanelProps = {
 	markedDates?: string[];
 	// Said after a marked day's date, such as "has meals".
 	markedDateLabel?: string;
-	// What a pick does, such as "Move to", shown above the cards on desktop.
-	label?: string;
 	// Cards above the grid that each pick their date. The caller works them out.
 	shortcuts?: DateShortcut[];
 	// One line of help under the grid.

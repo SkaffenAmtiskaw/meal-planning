@@ -20,8 +20,8 @@ describe('useMealFocusReturn', () => {
 		vi.mocked(useCalendarFocus).mockReturnValue({ focusMeal });
 	});
 
-	// The button's ref is set only while the modal draws it.
-	it('sends focus back to the button while the modal is open', () => {
+	// The button's ref is set only while the button is drawn.
+	it('sends focus back to the button while it is on screen', () => {
 		const { result } = renderHook(() => useMealFocusReturn('dinner'));
 		const button = document.createElement('button');
 		document.body.append(button);
@@ -34,7 +34,7 @@ describe('useMealFocusReturn', () => {
 		button.remove();
 	});
 
-	it("sends focus to the meal's card on the calendar once the modal has closed", () => {
+	it("sends focus to the meal's card on the calendar once the button is gone", () => {
 		const { result } = renderHook(() => useMealFocusReturn('dinner'));
 
 		result.current.returnFocus(days);

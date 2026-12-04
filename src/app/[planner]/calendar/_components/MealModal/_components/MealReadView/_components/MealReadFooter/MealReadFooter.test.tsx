@@ -3,6 +3,8 @@ import { beforeEach, describe, vi } from 'vitest';
 
 import { createRef, type ReactElement } from 'react';
 
+import { useMealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn';
+import { DuplicateMealPicker } from '#calendar/_components/DuplicateMealPicker/DuplicateMealPicker';
 import { MoveMealPicker } from '#calendar/_components/MoveMealPicker/MoveMealPicker';
 import type { MealPickerProps } from '#calendar/_components/types';
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
@@ -10,9 +12,6 @@ import { it } from '#test';
 import { useCanWrite } from '@/app/[planner]/_components';
 
 import { MealReadFooter } from './MealReadFooter';
-
-import { DuplicateMealPicker } from './_components/DuplicateMealPicker/DuplicateMealPicker';
-import { useMealFocusReturn } from './_hooks/useMealFocusReturn/useMealFocusReturn';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock(
@@ -27,14 +26,21 @@ vi.mock(
 		),
 );
 // Draws the button its caller gives it, closed and idle, so a test can read the trigger's props.
-vi.mock('./_components/DuplicateMealPicker/DuplicateMealPicker', () => ({
-	DuplicateMealPicker: vi.fn(({ renderTrigger }: MealPickerProps) =>
-		renderTrigger({ opened: false, onClick: () => {}, busy: false }),
-	),
-}));
-vi.mock('./_hooks/useMealFocusReturn/useMealFocusReturn', () => ({
-	useMealFocusReturn: vi.fn(),
-}));
+vi.mock(
+	'#calendar/_components/DuplicateMealPicker/DuplicateMealPicker',
+	() => ({
+		DuplicateMealPicker: vi.fn(({ renderTrigger }: MealPickerProps) =>
+			renderTrigger({ opened: false, onClick: () => {}, busy: false }),
+		),
+	}),
+);
+vi.mock(
+	'#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn',
+	async () =>
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn'
+		),
+);
 
 const props = {
 	meal: makeCalendarMeal({ date: '2026-11-29' }),

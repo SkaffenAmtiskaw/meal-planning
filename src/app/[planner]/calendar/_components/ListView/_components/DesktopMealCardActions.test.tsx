@@ -3,7 +3,7 @@ import { beforeEach, describe, vi } from 'vitest';
 
 import type { ReactElement } from 'react';
 
-import { useMealCardFocusReturn } from '#calendar/_components/_hooks/useMealCardFocusReturn/useMealCardFocusReturn';
+import { useMealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn';
 import { MoveMealPicker } from '#calendar/_components/MoveMealPicker/MoveMealPicker';
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { it } from '#test';
@@ -32,9 +32,18 @@ vi.mock(
 );
 
 vi.mock(
-	'#calendar/_components/_hooks/useMealCardFocusReturn/useMealCardFocusReturn',
-	() => ({ useMealCardFocusReturn: vi.fn() }),
+	'#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn',
+	async () =>
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn'
+		),
 );
+
+vi.mock('./MealCardMoreMenu/MealCardMoreMenu', () => ({
+	MealCardMoreMenu: vi.fn(({ meal }: { meal: { name: string } }) => (
+		<button type="button" aria-label={`More actions for ${meal.name}`} />
+	)),
+}));
 
 const meal = makeCalendarMeal({ name: 'Dinner - Meatless' });
 const returnFocus = vi.fn();
@@ -42,11 +51,14 @@ const returnFocus = vi.fn();
 describe('DesktopMealCardActions', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		vi.mocked(useMealCardFocusReturn).mockReturnValue({ returnFocus });
+		vi.mocked(useMealFocusReturn).mockReturnValue({
+			buttonRef: { current: null },
+			returnFocus,
+		});
 	});
 
 	it.byAccessLevels(
-		'offers Edit and Move to… to members who can write',
+		'offers Edit, Move to… and ⋯ to members who can write',
 		({ accessLevel, expect }) => {
 			vi.mocked(useCanWrite).mockReturnValue(accessLevel !== 'read');
 
@@ -57,6 +69,13 @@ describe('DesktopMealCardActions', () => {
 				.toBeTruthy();
 			expect(
 				screen.queryByRole('button', { name: 'Move to…, Dinner - Meatless' }),
+			)
+				.atMinLevel('write')
+				.toBeTruthy();
+			expect(
+				screen.queryByRole('button', {
+					name: 'More actions for Dinner - Meatless',
+				}),
 			)
 				.atMinLevel('write')
 				.toBeTruthy();
@@ -104,7 +123,7 @@ describe('DesktopMealCardActions', () => {
 
 		render(<DesktopMealCardActions meal={meal} plannerId="planner-1" />);
 
-		expect(useMealCardFocusReturn).toHaveBeenCalledWith(meal.id);
+		expect(useMealFocusReturn).toHaveBeenCalledWith(meal.id);
 		expect(vi.mocked(MoveMealPicker).mock.lastCall?.[0]).toMatchObject({
 			meal,
 			plannerId: 'planner-1',
