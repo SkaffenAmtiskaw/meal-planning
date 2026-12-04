@@ -11,7 +11,6 @@ import type { ActionResult } from '@/_utils/actionResult';
 interface ConfirmButtonProps {
 	onConfirm: () => Promise<ActionResult>;
 	onSuccess?: () => void;
-	onError?: (error: string) => void;
 	title: string;
 	message: React.ReactNode;
 	confirmButtonText?: string;
@@ -21,7 +20,6 @@ interface ConfirmButtonProps {
 export const ConfirmButton = ({
 	onConfirm,
 	onSuccess,
-	onError,
 	title,
 	message,
 	confirmButtonText = 'Confirm',
@@ -31,15 +29,11 @@ export const ConfirmButton = ({
 	const { status, error, run, reset } = useAsyncStatus();
 
 	const handleConfirm = useCallback(async () => {
-		const result = await run(onConfirm, () => {
+		await run(onConfirm, () => {
 			onSuccess?.();
 			close();
 		});
-
-		if (result && !result.ok) {
-			onError?.(result.error);
-		}
-	}, [onConfirm, onSuccess, onError, run, close]);
+	}, [onConfirm, onSuccess, run, close]);
 
 	const handleClose = useCallback(() => {
 		close();
