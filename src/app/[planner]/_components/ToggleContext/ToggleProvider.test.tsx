@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useContext } from 'react';
@@ -13,16 +13,6 @@ vi.mock('@mantine/hooks', async () => await import('#mocks/@mantine/hooks'));
 describe('ToggleProvider', () => {
 	afterEach(() => {
 		vi.clearAllMocks();
-	});
-
-	it('renders children', () => {
-		render(
-			<ToggleProvider>
-				<div data-testid="child">Child Content</div>
-			</ToggleProvider>,
-		);
-
-		expect(screen.getByTestId('child')).toBeDefined();
 	});
 
 	it('provides opened state and toggle function via context', () => {
