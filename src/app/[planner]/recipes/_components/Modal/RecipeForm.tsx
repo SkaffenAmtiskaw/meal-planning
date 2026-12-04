@@ -120,7 +120,7 @@ export const RecipeForm = ({
 				value={plannerId}
 				readOnly
 			/>
-			<FormFeedbackAlert status={status} errorMessage={errorMessage} />
+			<FormFeedbackAlert errorMessage={errorMessage} />
 			<Grid>
 				<Grid.Col span={12}>
 					<TextInput

@@ -65,7 +65,7 @@ export const BookmarkForm = ({
 	return (
 		<form onSubmit={handleSubmit} data-testid="bookmark-form">
 			<Stack>
-				<FormFeedbackAlert status={status} errorMessage={errorMessage} />
+				<FormFeedbackAlert errorMessage={errorMessage} />
 				<TextInput
 					label="Name"
 					key={form.key('name')}

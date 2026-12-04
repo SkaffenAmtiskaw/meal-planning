@@ -5,18 +5,10 @@ import { InviteForm } from './InviteForm';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
-vi.mock('@/_components', () => ({
-	FormFeedbackAlert: ({
-		status,
-		errorMessage,
-	}: {
-		status: string;
-		errorMessage?: string | null;
-	}) =>
-		status === 'error' ? (
-			<div data-testid="form-feedback-alert">{errorMessage}</div>
-		) : null,
-}));
+vi.mock(
+	'@/_components',
+	async () => await import('#mocks/@/_components/FormFeedbackAlert'),
+);
 
 describe('InviteForm', () => {
 	const defaultProps = {

@@ -81,10 +81,7 @@ export const ConfirmModal = ({
 			centered
 		>
 			<Text size="sm">{message}</Text>
-			<FormFeedbackAlert
-				status={errorMessage ? 'error' : 'idle'}
-				errorMessage={errorMessage}
-			/>
+			<FormFeedbackAlert errorMessage={errorMessage} />
 			{isMobile ? (
 				// A phone stacks full-width buttons a thumb can reach, with the action on top.
 				<Stack gap="xs" mt="md">

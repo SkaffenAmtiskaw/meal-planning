@@ -47,10 +47,7 @@ export const InviteForm: React.FC<InviteFormProps> = ({
 
 	return (
 		<Stack>
-			<FormFeedbackAlert
-				status={status === 'error' ? 'error' : 'idle'}
-				errorMessage={error ?? undefined}
-			/>
+			<FormFeedbackAlert errorMessage={error ?? undefined} />
 			{status === 'success' && (
 				<Alert color="green" data-testid="success-alert">
 					Invitation sent successfully
