@@ -12,6 +12,8 @@ import { MoveMealPicker } from '#calendar/_components/MoveMealPicker/MoveMealPic
 import { BusyButton } from '@/_components';
 import { useCanWrite } from '@/app/[planner]/_components';
 
+import { MealCardMoreMenu } from './MealCardMoreMenu/MealCardMoreMenu';
+
 interface DesktopMealCardActionsProps {
 	meal: CalendarMeal;
 	plannerId: string;
@@ -62,6 +64,7 @@ export function DesktopMealCardActions({
 					</BusyButton>
 				)}
 			/>
+			<MealCardMoreMenu meal={meal} plannerId={plannerId} />
 		</Group>
 	);
 }

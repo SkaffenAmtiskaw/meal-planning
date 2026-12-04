@@ -39,6 +39,12 @@ vi.mock(
 		),
 );
 
+vi.mock('./MealCardMoreMenu/MealCardMoreMenu', () => ({
+	MealCardMoreMenu: vi.fn(({ meal }: { meal: { name: string } }) => (
+		<button type="button" aria-label={`More actions for ${meal.name}`} />
+	)),
+}));
+
 const meal = makeCalendarMeal({ name: 'Dinner - Meatless' });
 const returnFocus = vi.fn();
 
@@ -52,7 +58,7 @@ describe('DesktopMealCardActions', () => {
 	});
 
 	it.byAccessLevels(
-		'offers Edit and Move to… to members who can write',
+		'offers Edit, Move to… and ⋯ to members who can write',
 		({ accessLevel, expect }) => {
 			vi.mocked(useCanWrite).mockReturnValue(accessLevel !== 'read');
 
@@ -63,6 +69,13 @@ describe('DesktopMealCardActions', () => {
 				.toBeTruthy();
 			expect(
 				screen.queryByRole('button', { name: 'Move to…, Dinner - Meatless' }),
+			)
+				.atMinLevel('write')
+				.toBeTruthy();
+			expect(
+				screen.queryByRole('button', {
+					name: 'More actions for Dinner - Meatless',
+				}),
 			)
 				.atMinLevel('write')
 				.toBeTruthy();
