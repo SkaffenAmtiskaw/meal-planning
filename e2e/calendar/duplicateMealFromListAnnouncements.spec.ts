@@ -31,7 +31,8 @@ test('a screen reader hears ⋯ on a desktop list card open its menu, and Duplic
 	// Enter opens the menu with focus on the menu itself, which says nothing until Down reaches its item.
 	await screenReader.clearSpokenPhrases();
 	await page.keyboard.press('Enter');
-	await expect(page.getByRole('menu')).toBeVisible();
+	// The menu takes focus a moment after it shows, so a Down pressed before then loses its item to the menu.
+	await expect(page.locator('[role="menu"]:focus-within')).toBeVisible();
 	await page.keyboard.press('ArrowDown');
 	await expect
 		.poll(() => screenReader.spokenPhrases())
