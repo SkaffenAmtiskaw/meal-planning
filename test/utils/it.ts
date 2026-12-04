@@ -1,9 +1,9 @@
 import { it as baseIt } from 'vitest';
 import type { Assertion, TestContext } from 'vitest';
 
-import type { AccessLevel as Level } from '@/_models/user';
+import { ACCESS_LEVELS, type AccessLevel as Level } from '@/_models/user';
 
-const ACCESS_LEVELS = ['read', 'write', 'admin', 'owner'] as const;
+const LEVELS_ASCENDING = [...ACCESS_LEVELS].reverse();
 
 type EnhancedAssertion<T> = Assertion<T> & {
 	onlyAtLevel: (assertionLevel: Level) => EnhancedAssertion<T>;
@@ -22,7 +22,7 @@ const byAccessLevels = (
 	name: string,
 	fn: (context: AccessLevelTestContext) => void | Promise<void>,
 ) => {
-	for (const testLevel of ACCESS_LEVELS) {
+	for (const testLevel of LEVELS_ASCENDING) {
 		baseIt(`${name} - ${testLevel}`, async ({ expect, ...context }) => {
 			const extendedExpect: CustomExpect = <T>(
 				value: T,
@@ -33,13 +33,13 @@ const byAccessLevels = (
 					onlyAtLevel: (assertionLevel: Level) =>
 						assertionLevel === testLevel ? assertion : assertion.not,
 					atMinLevel: (assertionLevel: Level) =>
-						ACCESS_LEVELS.indexOf(testLevel) >=
-						ACCESS_LEVELS.indexOf(assertionLevel)
+						LEVELS_ASCENDING.indexOf(testLevel) >=
+						LEVELS_ASCENDING.indexOf(assertionLevel)
 							? assertion
 							: assertion.not,
 					atMaxLevel: (assertionLevel: Level) =>
-						ACCESS_LEVELS.indexOf(testLevel) <=
-						ACCESS_LEVELS.indexOf(assertionLevel)
+						LEVELS_ASCENDING.indexOf(testLevel) <=
+						LEVELS_ASCENDING.indexOf(assertionLevel)
 							? assertion
 							: assertion.not,
 				}) as unknown as EnhancedAssertion<T>;
