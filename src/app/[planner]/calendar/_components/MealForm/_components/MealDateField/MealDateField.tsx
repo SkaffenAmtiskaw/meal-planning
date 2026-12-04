@@ -32,6 +32,7 @@ export function MealDateField({
 			onChange={onChange}
 			{...mealDayMarks}
 			withTodayFooter
+			name="Date"
 			sheetTitle="Choose day"
 			renderTrigger={({ onClick }) => (
 				<DateFieldTrigger

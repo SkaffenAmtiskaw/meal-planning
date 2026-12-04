@@ -32,7 +32,7 @@ test('Move to… moves a meal after the meals on its new day, and Undo puts it b
 	await mealsIn(page, monday, 3).getByText('Dinner').click();
 	const modal = mealModal(page, 'Dinner');
 	await modal.getByRole('button', { name: 'Move to…' }).click();
-	await pickerFor(page, 'Move to…')
+	await pickerFor(page, 'Move to')
 		.getByRole('button', { name: `Next day, ${shortDateLabel(tuesday)}` })
 		.click();
 
@@ -59,7 +59,7 @@ test('Move to… moves a meal after the meals on its new day, and Undo puts it b
 	await expect(mealsIn(page, tuesday, 1)).toHaveText(['Lunch']);
 
 	await modal.getByRole('button', { name: 'Move to…' }).click();
-	await pickerFor(page, 'Move to…')
+	await pickerFor(page, 'Move to')
 		.getByRole('button', { name: `Next day, ${shortDateLabel(tuesday)}` })
 		.click();
 	await expect(mealsIn(page, tuesday, 2)).toHaveText(['Lunch', 'Dinner']);

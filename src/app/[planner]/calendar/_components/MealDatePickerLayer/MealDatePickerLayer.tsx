@@ -9,7 +9,7 @@ import { useToday } from '@/_hooks';
 import { mealDateShortcuts } from './_utils/mealDateShortcuts';
 
 type Props = Pick<DatePickerPopoverProps, 'renderTrigger' | 'position'> & {
-	// What a pick does, such as "Move to": the picker's label, and the sheet's title on phones.
+	// What a pick does, such as "Move to": the picker's title, which names it.
 	label: string;
 	// The meal's ISO date, selected in the grid and the base for the shortcut cards.
 	mealDate: string;
@@ -37,8 +37,7 @@ export function MealDatePickerLayer({
 			value={mealDate}
 			onChange={onPick}
 			{...mealDayMarks}
-			label={label}
-			sheetTitle={label}
+			title={label}
 			shortcuts={today ? mealDateShortcuts(mealDate, today) : []}
 			hint="Dots mark days that already have meals. This one will be added alongside them."
 			position={position}

@@ -6,6 +6,7 @@ export * from './ConfirmButton';
 export * from './ConfirmModal';
 export * from './DateFieldTrigger';
 export * from './DatePickerGrid';
+export * from './DatePickerLayer';
 export * from './DatePickerPanel';
 export * from './DatePickerPopover';
 export * from './FormFeedbackAlert';

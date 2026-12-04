@@ -17,7 +17,7 @@ const MEAL = 'Baba Yaga Borscht';
 // Read out each time focus comes into the meal modal from outside it, such as back from the picker.
 const MODAL = `dialog, ${MEAL}, modal`;
 const TRIGGER = 'button, Move to…, not expanded, has popup dialog';
-const PICKER = 'dialog, Move to…';
+const PICKER = 'dialog, Move to';
 
 test('a screen reader hears Move to… open its picker on the first card, and Esc close only the picker', {
 	tag: '@desktop-only',
@@ -107,7 +107,7 @@ test('a screen reader hears focus land on the moved meal’s card once the modal
 	});
 	const moveTo = await openMealAction(page, lastDay, MEAL, 'Move to…');
 	await moveTo.click();
-	await pickerFor(page, 'Move to…')
+	await pickerFor(page, 'Move to')
 		.getByRole('button', { name: new RegExp(`, ${shortDateLabel(nextDay)}$`) })
 		.click();
 	await expect(
@@ -137,7 +137,7 @@ test('a screen reader hears focus land on the meal’s old day once the modal cl
 	});
 	const moveTo = await openMealAction(page, lastDay, MEAL, 'Move to…');
 	await moveTo.click();
-	const picker = pickerFor(page, 'Move to…');
+	const picker = pickerFor(page, 'Move to');
 	await picker.getByRole('button', { name: 'Next month' }).click();
 	await pickerDay(picker, offScreen).click();
 	await expect(
@@ -183,7 +183,7 @@ test('a screen reader hears a past meal’s picker open on its day with meals, a
 		]);
 
 	await screenReader.clearSpokenPhrases();
-	await pickerDay(pickerFor(page, 'Move to…'), tenDaysAgo).click();
+	await pickerDay(pickerFor(page, 'Move to'), tenDaysAgo).click();
 	await expect
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([MODAL, TRIGGER]);

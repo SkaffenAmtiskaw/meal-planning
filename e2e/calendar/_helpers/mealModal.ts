@@ -8,9 +8,9 @@ import type { Page } from '../../_fixtures';
 export const mealModal = (page: Page, name: string) =>
 	page.getByRole('dialog', { name });
 
-// The date picker a footer button opens, which a screen reader names after that button, such as "Move to…".
-export const pickerFor = (page: Page, triggerName: string) =>
-	page.getByRole('dialog', { name: triggerName });
+// The date picker a footer button opens, found by the title at its top, which names it, such as "Move to".
+export const pickerFor = (page: Page, title: string) =>
+	page.getByRole('dialog', { name: title, exact: true });
 
 // Opens a meal's modal from its month cell, where it's the day's only meal, and returns one of its footer buttons.
 export const openMealAction = async (
