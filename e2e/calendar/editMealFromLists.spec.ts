@@ -4,7 +4,7 @@ import { newId } from '#factories/id';
 
 import { expect, type Page, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
-import { dayFullName } from './_helpers/calendarLabels';
+import { listDay } from './_helpers/listDay';
 import { fillMealForm, saveMealForm } from './_helpers/mealForm';
 import { mealOn } from './_helpers/mealOn';
 import { openList } from './_helpers/openList';
@@ -13,10 +13,6 @@ const MEAL = 'Dinner - Meatless';
 const RENAMED = 'Taco Night';
 
 const dish = (name: string) => ({ _id: newId(), name });
-
-// A day in either list, found by its full date.
-const listDay = (page: Page, date: DateTime) =>
-	page.getByRole('listitem', { name: dayFullName(date) });
 
 const editButton = (page: Page, name: string) =>
 	page.getByRole('button', { name: `Edit ${name}` });

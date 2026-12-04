@@ -1,7 +1,12 @@
 import { render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, vi } from 'vitest';
 
+import type { ReactElement } from 'react';
+
+import { useMealCardFocusReturn } from '#calendar/_components/_hooks/useMealCardFocusReturn/useMealCardFocusReturn';
+import { MoveMealPicker } from '#calendar/_components/MoveMealPicker/MoveMealPicker';
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
+import { it } from '#test';
 import { useCanWrite } from '@/app/[planner]/_components';
 
 import { DesktopMealCardActions } from './DesktopMealCardActions';
@@ -18,24 +23,74 @@ vi.mock(
 	() => ({ useEditMealButtonProps: vi.fn(() => ({})) }),
 );
 
+vi.mock(
+	'#calendar/_components/MoveMealPicker/MoveMealPicker',
+	async () =>
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/MoveMealPicker/MoveMealPicker'
+		),
+);
+
+vi.mock(
+	'#calendar/_components/_hooks/useMealCardFocusReturn/useMealCardFocusReturn',
+	() => ({ useMealCardFocusReturn: vi.fn() }),
+);
+
 const meal = makeCalendarMeal({ name: 'Dinner - Meatless' });
+const returnFocus = vi.fn();
 
 describe('DesktopMealCardActions', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
+		vi.mocked(useMealCardFocusReturn).mockReturnValue({ returnFocus });
 	});
 
-	it('shows the actions to members who can write', () => {
-		render(<DesktopMealCardActions meal={meal} />);
+	it.byAccessLevels(
+		'offers Edit and Move to… to members who can write',
+		({ accessLevel, expect }) => {
+			vi.mocked(useCanWrite).mockReturnValue(accessLevel !== 'read');
 
-		expect(screen.getByRole('button', { name: 'Edit' })).toBeDefined();
+			render(<DesktopMealCardActions meal={meal} plannerId="planner-1" />);
+
+			expect(screen.queryByRole('button', { name: 'Edit' }))
+				.atMinLevel('write')
+				.toBeTruthy();
+			expect(
+				screen.queryByRole('button', { name: 'Move to…, Dinner - Meatless' }),
+			)
+				.atMinLevel('write')
+				.toBeTruthy();
+		},
+	);
+
+	it('keeps Move to… highlighted while its picker is open', ({ expect }) => {
+		vi.mocked(useCanWrite).mockReturnValue(true);
+		render(<DesktopMealCardActions meal={meal} plannerId="planner-1" />);
+		const renderTrigger =
+			vi.mocked(MoveMealPicker).mock.lastCall?.[0].renderTrigger;
+		const variant = (opened: boolean) =>
+			(
+				renderTrigger?.({
+					opened,
+					onClick: vi.fn(),
+					busy: false,
+				}) as ReactElement<{ variant: string }>
+			).props.variant;
+
+		expect(variant(true)).toBe('light');
+		expect(variant(false)).toBe('subtle');
 	});
 
-	it('shows nothing to read-only members', () => {
-		vi.mocked(useCanWrite).mockReturnValueOnce(false);
+	it('moves the meal and sends focus back to its card', ({ expect }) => {
+		vi.mocked(useCanWrite).mockReturnValue(true);
 
-		render(<DesktopMealCardActions meal={meal} />);
+		render(<DesktopMealCardActions meal={meal} plannerId="planner-1" />);
 
-		expect(screen.queryByRole('button')).toBeNull();
+		expect(useMealCardFocusReturn).toHaveBeenCalledWith(meal.id);
+		expect(vi.mocked(MoveMealPicker).mock.lastCall?.[0]).toMatchObject({
+			meal,
+			plannerId: 'planner-1',
+			returnFocus,
+		});
 	});
 });

@@ -5,8 +5,10 @@ import { newId } from '#factories/id';
 import { expect, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { monthCellName, weekCellName } from './_helpers/calendarLabels';
+import { listDay } from './_helpers/listDay';
 import { mealModal } from './_helpers/mealModal';
 import { mealOn } from './_helpers/mealOn';
+import { openList } from './_helpers/openList';
 
 const MEAL_NAME = "Cinderella's Pumpkin Soup";
 const DISH_NAME = 'Roasted Pumpkin';
@@ -65,17 +67,16 @@ test('read-only member sees meals and no write controls on desktop', {
 test('read-only member sees meals and no write controls on phone', {
 	tag: '@phone-only',
 }, async ({ context, page }) => {
+	const now = DateTime.now();
 	await openPlannerCalendar(page, context, {
 		accessLevel: 'read',
-		calendar: mealOn(DateTime.now(), MEAL_NAME),
+		calendar: mealOn(now, MEAL_NAME),
 	});
-
-	await expect(page.getByText(MEAL_NAME)).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Add Meal' })).toHaveCount(0);
-	await expect(
-		page.getByRole('button', { name: `Edit ${MEAL_NAME}` }),
-	).toHaveCount(0);
-	await expect(
-		page.getByRole('button', { name: `More actions for ${MEAL_NAME}` }),
-	).toHaveCount(0);
+
+	// The phone calendar opens on the month view, which draws no meal cards.
+	await openList(page);
+	const today = listDay(page, now);
+	await expect(today).toContainText(MEAL_NAME);
+	await expect(today.getByRole('button')).toHaveCount(0);
 });

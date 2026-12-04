@@ -1,7 +1,12 @@
 import { render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, vi } from 'vitest';
 
+import type { ButtonHTMLAttributes } from 'react';
+
+import { useMealCardFocusReturn } from '#calendar/_components/_hooks/useMealCardFocusReturn/useMealCardFocusReturn';
+import { MoveMealPicker } from '#calendar/_components/MoveMealPicker/MoveMealPicker';
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
+import { it } from '#test';
 import { useCanWrite } from '@/app/[planner]/_components';
 
 import { PhoneMealCardActions } from './PhoneMealCardActions';
@@ -19,34 +24,75 @@ vi.mock(
 );
 
 vi.mock('@/_components/PillButton', () => ({
-	PillButton: vi.fn(({ children }) => (
-		<button type="button">{children}</button>
-	)),
+	PillButton: vi.fn(
+		({
+			children,
+			'aria-label': ariaLabel,
+		}: ButtonHTMLAttributes<HTMLButtonElement>) => (
+			<button type="button" aria-label={ariaLabel}>
+				{children}
+			</button>
+		),
+	),
 }));
 
 vi.mock('./_components/PhoneMealMoreButton/PhoneMealMoreButton', () => ({
 	PhoneMealMoreButton: vi.fn(() => <button type="button">More</button>),
 }));
 
+vi.mock(
+	'#calendar/_components/MoveMealPicker/MoveMealPicker',
+	async () =>
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/MoveMealPicker/MoveMealPicker'
+		),
+);
+
+vi.mock(
+	'#calendar/_components/_hooks/useMealCardFocusReturn/useMealCardFocusReturn',
+	() => ({ useMealCardFocusReturn: vi.fn() }),
+);
+
 const meal = makeCalendarMeal({ name: 'Dinner - Meatless' });
+const returnFocus = vi.fn();
 
 describe('PhoneMealCardActions', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
+		vi.mocked(useMealCardFocusReturn).mockReturnValue({ returnFocus });
 	});
 
-	it('shows the actions to members who can write', () => {
-		render(<PhoneMealCardActions meal={meal} />);
+	it.byAccessLevels(
+		'offers Edit, Move to… and the more button to members who can write',
+		({ accessLevel, expect }) => {
+			vi.mocked(useCanWrite).mockReturnValue(accessLevel !== 'read');
 
-		expect(screen.getByRole('button', { name: 'Edit' })).toBeDefined();
-		expect(screen.getByRole('button', { name: 'More' })).toBeDefined();
-	});
+			render(<PhoneMealCardActions meal={meal} plannerId="planner-1" />);
 
-	it('shows nothing to read-only members, including the more button', () => {
-		vi.mocked(useCanWrite).mockReturnValueOnce(false);
+			expect(screen.queryByRole('button', { name: 'Edit' }))
+				.atMinLevel('write')
+				.toBeTruthy();
+			expect(
+				screen.queryByRole('button', { name: 'Move to…, Dinner - Meatless' }),
+			)
+				.atMinLevel('write')
+				.toBeTruthy();
+			expect(screen.queryByRole('button', { name: 'More' }))
+				.atMinLevel('write')
+				.toBeTruthy();
+		},
+	);
 
-		render(<PhoneMealCardActions meal={meal} />);
+	it('moves the meal and sends focus back to its card', ({ expect }) => {
+		vi.mocked(useCanWrite).mockReturnValue(true);
 
-		expect(screen.queryByRole('button')).toBeNull();
+		render(<PhoneMealCardActions meal={meal} plannerId="planner-1" />);
+
+		expect(useMealCardFocusReturn).toHaveBeenCalledWith(meal.id);
+		expect(vi.mocked(MoveMealPicker).mock.lastCall?.[0]).toMatchObject({
+			meal,
+			plannerId: 'planner-1',
+			returnFocus,
+		});
 	});
 });

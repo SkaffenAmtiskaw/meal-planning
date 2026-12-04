@@ -19,16 +19,18 @@ vi.mock(
 	'@/app/[planner]/_components',
 	async () => await import('#mocks/@/app/[planner]/_components'),
 );
-// Each picker draws the button its caller gives it, closed and idle.
-const { drawClosedTrigger } = vi.hoisted(() => ({
-	drawClosedTrigger: ({ renderTrigger }: MealPickerProps) =>
-		renderTrigger({ opened: false, onClick: () => {}, busy: false }),
-}));
-vi.mock('#calendar/_components/MoveMealPicker/MoveMealPicker', () => ({
-	MoveMealPicker: vi.fn(drawClosedTrigger),
-}));
+vi.mock(
+	'#calendar/_components/MoveMealPicker/MoveMealPicker',
+	async () =>
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/MoveMealPicker/MoveMealPicker'
+		),
+);
+// Draws the button its caller gives it, closed and idle, as Move to…'s shared mock does.
 vi.mock('./_components/DuplicateMealPicker/DuplicateMealPicker', () => ({
-	DuplicateMealPicker: vi.fn(drawClosedTrigger),
+	DuplicateMealPicker: vi.fn(({ renderTrigger }: MealPickerProps) =>
+		renderTrigger({ opened: false, onClick: () => {}, busy: false }),
+	),
 }));
 vi.mock('./_hooks/useMealFocusReturn/useMealFocusReturn', () => ({
 	useMealFocusReturn: vi.fn(),
