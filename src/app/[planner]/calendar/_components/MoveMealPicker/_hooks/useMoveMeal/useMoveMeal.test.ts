@@ -56,6 +56,25 @@ describe('useMoveMeal', () => {
 		});
 	});
 
+	it("saves nothing when the meal's own day is picked", async () => {
+		const { result } = renderMove();
+
+		await act(() => result.current.moveTo('2026-09-24'));
+
+		expect(moveMeal).not.toHaveBeenCalled();
+		expect(returnFocus).not.toHaveBeenCalled();
+		expect(show).not.toHaveBeenCalled();
+	});
+
+	it('sends focus to the meal on its new day once it has moved, falling back to the day it left', async () => {
+		await moveToFriday();
+
+		expect(returnFocus).toHaveBeenCalledExactlyOnceWith({
+			date: '2026-09-25',
+			fallbackDate: '2026-09-24',
+		});
+	});
+
 	it('shows the move with Undo once it has saved', async () => {
 		await moveToFriday();
 

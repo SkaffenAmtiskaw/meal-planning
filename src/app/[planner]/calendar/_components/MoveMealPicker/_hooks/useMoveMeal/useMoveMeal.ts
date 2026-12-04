@@ -10,14 +10,14 @@ type Options = {
 	plannerId: string;
 	// The meal as the screen shows it.
 	meal: CalendarMeal;
-	// Where focus goes when the bar's button goes away: the meal's day, and the day it just left.
+	// Where focus goes once the meal moves and when the bar's button goes away: the meal's day, and the day it just left.
 	returnFocus: (days: Pick<MealFocusRequest, 'date' | 'fallbackDate'>) => void;
 };
 
 /**
  * Moves a meal to another day and puts the outcome on the bar: "Moved to …"
  * with Undo, which puts the meal back where it was, or a red bar if the move
- * fails.
+ * fails. Picking the meal's own day does nothing.
  */
 export const useMoveMeal = ({ plannerId, meal, returnFocus }: Options) => {
 	const move = useAsyncStatus();
@@ -25,13 +25,16 @@ export const useMoveMeal = ({ plannerId, meal, returnFocus }: Options) => {
 	const showUndoBar = useUndoBar();
 	const { show } = useSnackbar();
 	const mealId = meal.id;
-	// For focus if the move fails. Undo goes back to the day the server moved the meal from, which the screen may not have shown yet.
+	// For the own-day check and focus if the move fails. Undo goes back to the day the server moved the meal from, which the screen may not have shown yet.
 	const shownDate = meal.date;
 
 	const moveTo = async (toDate: string) => {
+		if (toDate === shownDate) return;
+
 		const result = await move.run(
 			() => moveMeal({ plannerId, mealId, toDate }),
-			({ fromDate, fromIndex }) =>
+			({ fromDate, fromIndex }) => {
+				returnFocus({ date: toDate, fallbackDate: fromDate });
 				showUndoBar({
 					message: `Moved to ${formatDate(toDate, 'shortWeekdayMonthDay')}`,
 					undo: async (onUndone) => {
@@ -55,7 +58,8 @@ export const useMoveMeal = ({ plannerId, meal, returnFocus }: Options) => {
 								? { date: fromDate, fallbackDate: toDate }
 								: { date: toDate, fallbackDate: fromDate },
 						),
-				}),
+				});
+			},
 		);
 		if (!result?.ok) {
 			show({

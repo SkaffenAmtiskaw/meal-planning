@@ -49,7 +49,9 @@ export function PhoneDaySection({
 						key={meal.id}
 						meal={meal}
 						plannerId={plannerId}
-						footerActions={<PhoneMealCardActions meal={meal} />}
+						footerActions={
+							<PhoneMealCardActions meal={meal} plannerId={plannerId} />
+						}
 					/>
 				))
 			) : (
