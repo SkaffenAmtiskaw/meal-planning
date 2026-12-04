@@ -88,7 +88,7 @@ export const DishRow = ({ canDelete }: Props) => {
 				</div>
 				{!showList && (
 					<>
-						<Group gap="xs" wrap="nowrap" className={classes.chips}>
+						<Group gap="xs" wrap="nowrap" miw={0} className={classes.chips}>
 							<RecipeChip onTogglePanel={togglePanel} />
 							<NoteChip
 								hasNote={dish.note !== ''}
