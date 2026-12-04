@@ -1,0 +1,4 @@
+/* The label stays whole on one line when the row is short of room. PillButton has no prop that stops it shrinking. */
+.root {
+	flex-shrink: 0;
+}

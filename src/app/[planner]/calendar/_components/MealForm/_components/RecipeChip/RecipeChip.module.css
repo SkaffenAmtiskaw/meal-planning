@@ -1,10 +1,6 @@
 .root {
-	/*
-	 * Caps the chip so a long reference is cut off before it squeezes the dish name
-	 * field. 50cqi is half the dish row's line, its nearest size container. A
-	 * percentage would be half of the chips' own group, which sizes to the chip.
-	 */
-	max-width: min(240px, 50cqi);
+	/* The chip's own limit, so a long label is cut off even with room to spare. PillButton has no prop for a maximum width. */
+	max-width: 240px;
 	/* PillButton has no prop for the space between the mark and the label. */
 	gap: 8px;
 }

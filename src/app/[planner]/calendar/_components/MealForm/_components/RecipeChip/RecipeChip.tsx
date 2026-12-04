@@ -28,14 +28,16 @@ export const RecipeChip = ({ onTogglePanel }: Props) => {
 	const savedItems = usePlannerSavedItems();
 
 	if (!source) {
+		const label = 'Link recipe';
 		return (
 			<PillButton
 				variant="dashed"
 				className={classes.root}
+				title={label}
 				onClick={() => startLinking(dish.key)}
 			>
 				<DishSourceMark kind="none" />
-				<span className={classes.label}>Link recipe</span>
+				<span className={classes.label}>{label}</span>
 			</PillButton>
 		);
 	}
