@@ -34,8 +34,6 @@ If something about the work makes its usual spot look wrong, such as when the us
 Next and Planning are ordered queues, so ask the user where a line goes. If the notes or the Roadmap make the spot clear, suggest it and say why. Otherwise, ask without a suggestion.
 
 ## Starting on a Story in the Backlog
-The user running a skill on a story means they want it worked, whether it's a problem to fix or an idea to weigh. So don't set out to check whether it's still needed, and don't recommend dropping it out of hand.
+The user running a skill on a story means they want it worked on, as a problem to fix or an idea to weigh, not that they want it built soon. So don't set out to check whether it's still needed, and don't recommend dropping it out of hand.
 
-If the story's line is in Later or Uncommitted when a skill starts on it, check its goals, as "Checking the Goals" describes, and move it as "Moving an Existing Line" describes. Give it a 🎯 link for each goal it serves, other than the one whose heading it sits under. If it's still in Later or Uncommitted, ask the user whether to give it 📌, and if so, for which release and with what reason. The releases it can join, and what to do for each:
-- **This release:** ask where in Next it goes, as "Placing a Line in Next or Planning" describes. If it leaves a goal's heading, give it that goal's 🎯 link.
-- **The next release:** leave the line where it is, because a 📌 line joins the next release from wherever it sits.
+If the story's line is in Later or Uncommitted when a skill starts on it, check its goals, as "Checking the Goals" describes, and move it as "Moving an Existing Line" describes. Give it a 🎯 link for each goal it serves, other than the one whose heading it sits under.
