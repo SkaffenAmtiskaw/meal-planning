@@ -12,9 +12,12 @@ import {
 } from '@mantine/core';
 import { IconClock, IconX } from '@tabler/icons-react';
 
-import type { PendingInvite } from '@/_actions/sharing';
+import {
+	isInviteExpired,
+	isInviteExpiringSoon,
+	type PendingInvite,
+} from '@/_actions/sharing';
 import { useViewerZoneFormat } from '@/_hooks';
-import { isPastDate, isWithinHours } from '@/_utils/date';
 
 import type { InviteStatus } from '../_hooks/types';
 import { getAccessLevelColor } from '../_utils/getAccessLevelColor';
@@ -51,57 +54,64 @@ export const PendingInvitesList = ({
 
 	return (
 		<Stack gap="md">
-			{invites.map((invite) => (
-				<Group key={invite.id} justify="space-between" align="center">
-					<Stack gap={0}>
-						<Text fw={500}>{invite.email}</Text>
-						<Group gap="xs" mt={4}>
-							<Badge size="sm" color={getAccessLevelColor(invite.accessLevel)}>
-								{invite.accessLevel}
-							</Badge>
-							<Skeleton
-								visible={!isKnown}
-								width="auto"
-								data-testid="invited-date-skeleton"
-							>
-								<Text size="xs" c="dimmed">
-									Invited {format(invite.invitedAt, 'shortMonthDayYear')}
-								</Text>
-							</Skeleton>
-							<Group gap={4}>
-								{(isWithinHours(invite.expiresAt) ||
-									isPastDate(invite.expiresAt)) && <IconClock size={12} />}
-								{isPastDate(invite.expiresAt) ? (
-									<Text size="xs" component="span" c="red">
-										Expired
+			{invites.map((invite) => {
+				const isExpiringSoon = isInviteExpiringSoon(invite.expiresAt);
+				const isExpired = isInviteExpired(invite.expiresAt);
+
+				return (
+					<Group key={invite.id} justify="space-between" align="center">
+						<Stack gap={0}>
+							<Text fw={500}>{invite.email}</Text>
+							<Group gap="xs" mt={4}>
+								<Badge
+									size="sm"
+									color={getAccessLevelColor(invite.accessLevel)}
+								>
+									{invite.accessLevel}
+								</Badge>
+								<Skeleton
+									visible={!isKnown}
+									width="auto"
+									data-testid="invited-date-skeleton"
+								>
+									<Text size="xs" c="dimmed">
+										Invited {format(invite.invitedAt, 'shortMonthDayYear')}
 									</Text>
-								) : (
-									<Skeleton
-										visible={!isKnown}
-										width="auto"
-										data-testid="expires-date-skeleton"
-									>
-										<Text size="xs" component="span" c="dimmed">
-											Expires {format(invite.expiresAt, 'shortMonthDayYear')}
+								</Skeleton>
+								<Group gap={4}>
+									{(isExpiringSoon || isExpired) && <IconClock size={12} />}
+									{isExpired ? (
+										<Text size="xs" component="span" c="red">
+											Expired
 										</Text>
-									</Skeleton>
-								)}
+									) : (
+										<Skeleton
+											visible={!isKnown}
+											width="auto"
+											data-testid="expires-date-skeleton"
+										>
+											<Text size="xs" component="span" c="dimmed">
+												Expires {format(invite.expiresAt, 'shortMonthDayYear')}
+											</Text>
+										</Skeleton>
+									)}
+								</Group>
 							</Group>
-						</Group>
-					</Stack>
-					<Button
-						variant="subtle"
-						size="compact"
-						color="red"
-						disabled={cancelStatus === 'loading'}
-						onClick={() => onCancel(invite.id)}
-						data-testid={`cancel-button-${invite.id}`}
-						aria-label={`Cancel invite to ${invite.email}`}
-					>
-						<IconX size={16} />
-					</Button>
-				</Group>
-			))}
+						</Stack>
+						<Button
+							variant="subtle"
+							size="compact"
+							color="red"
+							disabled={cancelStatus === 'loading'}
+							onClick={() => onCancel(invite.id)}
+							data-testid={`cancel-button-${invite.id}`}
+							aria-label={`Cancel invite to ${invite.email}`}
+						>
+							<IconX size={16} />
+						</Button>
+					</Group>
+				);
+			})}
 			{cancelStatus === 'error' && cancelError && (
 				<Alert color="red" mt="sm">
 					{cancelError}

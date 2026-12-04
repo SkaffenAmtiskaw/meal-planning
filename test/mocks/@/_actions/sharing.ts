@@ -43,6 +43,14 @@ export const inviteUser = vi.fn<typeof Sharing.inviteUser>(async () => ({
 	data: { inviteId: '507f1f77bcf86cd799439012' },
 }));
 
+export const isInviteExpired = vi.fn<typeof Sharing.isInviteExpired>(
+	() => false,
+);
+
+export const isInviteExpiringSoon = vi.fn<typeof Sharing.isInviteExpiringSoon>(
+	() => false,
+);
+
 export const leavePlanner = vi.fn<typeof Sharing.leavePlanner>(async () => ({
 	ok: true,
 	data: undefined,
