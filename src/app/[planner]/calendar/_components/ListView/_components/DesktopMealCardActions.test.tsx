@@ -81,6 +81,24 @@ describe('DesktopMealCardActions', () => {
 		expect(variant(false)).toBe('subtle');
 	});
 
+	it('shows Move to… is working while a move saves', ({ expect }) => {
+		vi.mocked(useCanWrite).mockReturnValue(true);
+		render(<DesktopMealCardActions meal={meal} plannerId="planner-1" />);
+		const renderTrigger =
+			vi.mocked(MoveMealPicker).mock.lastCall?.[0].renderTrigger;
+		const busy = (saving: boolean) =>
+			(
+				renderTrigger?.({
+					opened: false,
+					onClick: vi.fn(),
+					busy: saving,
+				}) as ReactElement<{ busy: boolean }>
+			).props.busy;
+
+		expect(busy(true)).toBe(true);
+		expect(busy(false)).toBe(false);
+	});
+
 	it('moves the meal and sends focus back to its card', ({ expect }) => {
 		vi.mocked(useCanWrite).mockReturnValue(true);
 

@@ -8,6 +8,7 @@ import { listDay } from './_helpers/listDay';
 import { fillMealForm, saveMealForm } from './_helpers/mealForm';
 import { mealOn } from './_helpers/mealOn';
 import { openList } from './_helpers/openList';
+import { pastTheList } from './_helpers/pastTheList';
 
 const MEAL = 'Dinner - Meatless';
 const RENAMED = 'Taco Night';
@@ -48,15 +49,13 @@ test('a save that moves a meal past the end of the desktop list takes its card o
 	tag: '@desktop-only',
 }, async ({ context, page }) => {
 	const tomorrow = DateTime.now().plus({ days: 1 });
-	// The list ends on the twentieth day after today.
-	const pastTheList = DateTime.now().plus({ days: 25 });
 	await openPlannerCalendar(page, context, {
 		calendar: mealOn(tomorrow, MEAL),
 	});
 	await openList(page);
 
 	await editButton(page, MEAL).click();
-	await fillMealForm(page, { date: pastTheList.toISODate() }, 'Edit Meal');
+	await fillMealForm(page, { date: pastTheList().toISODate() }, 'Edit Meal');
 	await saveMealForm(page, 'Edit Meal');
 
 	await expect(page.getByText('Changes saved.', { exact: true })).toBeVisible();

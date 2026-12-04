@@ -6,17 +6,12 @@ import { expect, type Page, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { dayFullName, shortDateLabel } from './_helpers/calendarLabels';
 import { listDay } from './_helpers/listDay';
+import { movePickerDay, moveToButton } from './_helpers/listMoveTo';
 import { mealOn } from './_helpers/mealOn';
 import { openList } from './_helpers/openList';
-import { pickerDay } from './_helpers/pickerDay';
+import { pastTheList } from './_helpers/pastTheList';
 
 const MEAL = 'Baba Yaga Borscht';
-
-const moveTo = (page: Page) =>
-	page.getByRole('button', { name: `Move to…, ${MEAL}` });
-
-const movePicker = (page: Page) =>
-	page.getByRole('dialog', { name: /^Move to/ });
 
 /**
  * What's heard after a pick, without Move to… itself. The picker hands focus
@@ -44,7 +39,7 @@ test('a screen reader hears Move to… on a desktop list card by its visible tex
 	await openList(page);
 	const screenReader = await startScreenReader(page);
 
-	await moveTo(page).focus();
+	await moveToButton(page, MEAL).focus();
 
 	await expect
 		.poll(() => screenReader.spokenPhrases())
@@ -60,9 +55,8 @@ test('a screen reader hears a move from a desktop list card confirmed, with focu
 		calendar: mealOn(tomorrow, MEAL),
 	});
 	await openList(page);
-	await moveTo(page).click();
-	const day = pickerDay(movePicker(page), later);
-	await day.focus();
+	await moveToButton(page, MEAL).click();
+	await (await movePickerDay(page, tomorrow, later)).focus();
 	const screenReader = await startScreenReader(page);
 
 	await page.keyboard.press('Enter');
@@ -85,18 +79,13 @@ test('a screen reader hears focus land on the meal’s old day after a move past
 	tag: '@desktop-only',
 }, async ({ context, page }) => {
 	const tomorrow = DateTime.now().plus({ days: 1 });
-	// The list ends on the twentieth day after today.
-	const pastTheList = DateTime.now().plus({ days: 25 });
+	const offTheList = pastTheList();
 	await openPlannerCalendar(page, context, {
 		calendar: mealOn(tomorrow, MEAL),
 	});
 	await openList(page);
-	await moveTo(page).click();
-	const picker = movePicker(page);
-	if (!pastTheList.hasSame(tomorrow, 'month')) {
-		await picker.getByRole('button', { name: 'Next month' }).click();
-	}
-	await pickerDay(picker, pastTheList).focus();
+	await moveToButton(page, MEAL).click();
+	await (await movePickerDay(page, tomorrow, offTheList)).focus();
 	const screenReader = await startScreenReader(page);
 
 	await page.keyboard.press('Enter');
@@ -105,7 +94,7 @@ test('a screen reader hears focus land on the meal’s old day after a move past
 		.toEqual([
 			// The list holds the 14 days before today, today, then 20 days after it, so tomorrow is 16th of 35.
 			`listitem, ${dayFullName(tomorrow)}, level 1, position 16, set size 35`,
-			`polite: Moved to ${shortDateLabel(pastTheList)}Undo`,
+			`polite: Moved to ${shortDateLabel(offTheList)}Undo`,
 		]);
 	await expect(listDay(page, tomorrow)).toBeFocused();
 });

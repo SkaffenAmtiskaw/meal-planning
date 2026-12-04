@@ -4,7 +4,7 @@ import type { DatePickerPopoverProps } from '@/_components';
 
 type PickerTrigger = Parameters<DatePickerPopoverProps['renderTrigger']>[0];
 
-// What a meal's date picker, such as Move to… or Duplicate…, takes from the place that shows it.
+// What a meal's date picker takes from the place that shows it. Every picker takes the same props, so any card or footer can draw any of them.
 export type MealPickerProps = {
 	meal: CalendarMeal;
 	plannerId: string;

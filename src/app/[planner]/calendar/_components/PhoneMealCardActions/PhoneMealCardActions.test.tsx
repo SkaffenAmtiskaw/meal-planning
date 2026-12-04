@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, vi } from 'vitest';
 
-import type { ButtonHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes, MouseEvent, ReactElement } from 'react';
 
 import { useMealCardFocusReturn } from '#calendar/_components/_hooks/useMealCardFocusReturn/useMealCardFocusReturn';
 import { MoveMealPicker } from '#calendar/_components/MoveMealPicker/MoveMealPicker';
@@ -23,7 +23,7 @@ vi.mock(
 	() => ({ useEditMealButtonProps: vi.fn(() => ({})) }),
 );
 
-vi.mock('@/_components/PillButton', () => ({
+vi.mock('@/_components', () => ({
 	PillButton: vi.fn(
 		({
 			children,
@@ -82,6 +82,27 @@ describe('PhoneMealCardActions', () => {
 				.toBeTruthy();
 		},
 	);
+
+	it('ignores taps on Move to… while a move is saving', ({ expect }) => {
+		vi.mocked(useCanWrite).mockReturnValue(true);
+		render(<PhoneMealCardActions meal={meal} plannerId="planner-1" />);
+		const renderTrigger =
+			vi.mocked(MoveMealPicker).mock.lastCall?.[0].renderTrigger;
+		const onClick = vi.fn();
+		const pill = (busy: boolean) =>
+			(
+				renderTrigger?.({ opened: false, onClick, busy }) as ReactElement<
+					ButtonHTMLAttributes<HTMLButtonElement>
+				>
+			).props;
+
+		pill(true).onClick?.({} as MouseEvent<HTMLButtonElement>);
+
+		expect(onClick).not.toHaveBeenCalled();
+		expect(pill(true)['aria-disabled']).toBe(true);
+		expect(pill(false).onClick).toBe(onClick);
+		expect(pill(false)['aria-disabled']).toBeUndefined();
+	});
 
 	it('moves the meal and sends focus back to its card', ({ expect }) => {
 		vi.mocked(useCanWrite).mockReturnValue(true);

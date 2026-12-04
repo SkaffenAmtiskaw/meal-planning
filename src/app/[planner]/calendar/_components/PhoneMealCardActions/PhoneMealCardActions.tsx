@@ -8,7 +8,7 @@ import { useEditMealButtonProps } from '#calendar/_components/_hooks/useEditMeal
 import { useMealCardFocusReturn } from '#calendar/_components/_hooks/useMealCardFocusReturn/useMealCardFocusReturn';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { MoveMealPicker } from '#calendar/_components/MoveMealPicker/MoveMealPicker';
-import { PillButton } from '@/_components/PillButton';
+import { PillButton } from '@/_components';
 import { useCanWrite } from '@/app/[planner]/_components';
 
 import { PhoneMealMoreButton } from './_components/PhoneMealMoreButton/PhoneMealMoreButton';
@@ -44,13 +44,14 @@ export function PhoneMealCardActions({
 				meal={meal}
 				plannerId={plannerId}
 				returnFocus={returnFocus}
-				// A pill can't show a spinner, since it isn't a Mantine Button.
-				renderTrigger={({ onClick }) => (
+				// A pill can't show a spinner, since it isn't a Mantine Button, but it still ignores taps while the move saves, so a second move can't start.
+				renderTrigger={({ onClick, busy }) => (
 					<PillButton
 						size="md"
 						// Starts with the visible text, so voice control reaches it by "Move to".
 						aria-label={`Move to…, ${meal.name}`}
-						onClick={onClick}
+						aria-disabled={busy || undefined}
+						onClick={busy ? undefined : onClick}
 					>
 						Move to…
 					</PillButton>

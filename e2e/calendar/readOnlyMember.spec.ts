@@ -56,8 +56,8 @@ test('read-only member sees meals and no write controls on desktop', {
 	await expect(weekToday).toContainText(MEAL_NAME);
 
 	await page.getByText('List', { exact: true }).click();
-	const todayRow = page.getByRole('listitem').filter({ hasText: MEAL_NAME });
-	await expect(todayRow).toBeVisible();
+	const todayRow = listDay(page, now);
+	await expect(todayRow).toContainText(MEAL_NAME);
 	// The row's add control has no accessible name and shows only on hover, so a count of all buttons is what catches it.
 	await expect(todayRow.getByRole('button')).toHaveCount(0);
 	// A day with no meals offers an "Add meal" button instead.

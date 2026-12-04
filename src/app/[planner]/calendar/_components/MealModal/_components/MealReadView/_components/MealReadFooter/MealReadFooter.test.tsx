@@ -26,7 +26,7 @@ vi.mock(
 			'#mocks/@app/[planner]/calendar/_components/MoveMealPicker/MoveMealPicker'
 		),
 );
-// Draws the button its caller gives it, closed and idle, as Move to…'s shared mock does.
+// Draws the button its caller gives it, closed and idle, so a test can read the trigger's props.
 vi.mock('./_components/DuplicateMealPicker/DuplicateMealPicker', () => ({
 	DuplicateMealPicker: vi.fn(({ renderTrigger }: MealPickerProps) =>
 		renderTrigger({ opened: false, onClick: () => {}, busy: false }),

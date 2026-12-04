@@ -52,6 +52,27 @@ describe('MoveMealPicker', () => {
 		});
 	});
 
+	it("opens the Move to picker on the meal's day, where the caller puts it, and moves the meal to the day picked", () => {
+		render(
+			<MoveMealPicker
+				meal={meal}
+				plannerId="planner-1"
+				returnFocus={returnFocus}
+				renderTrigger={renderTrigger}
+				position="top-start"
+			/>,
+		);
+
+		layerProps().onPick('2026-09-25');
+
+		expect(layerProps()).toMatchObject({
+			label: 'Move to',
+			mealDate: '2026-09-24',
+			position: 'top-start',
+		});
+		expect(moveTo).toHaveBeenCalledWith('2026-09-25');
+	});
+
 	it.for([
 		true,
 		false,
