@@ -41,7 +41,7 @@ describe('SettingsPage', () => {
 	it('redirects to home when no session', async () => {
 		mockGetSession.mockResolvedValueOnce(null);
 
-		await SettingsPage();
+		await expect(SettingsPage()).rejects.toThrow();
 
 		expect(vi.mocked(redirect)).toHaveBeenCalledWith('/');
 	});

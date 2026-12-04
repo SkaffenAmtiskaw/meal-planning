@@ -94,7 +94,7 @@ describe('RecipePage', () => {
 	it('calls notFound when item is not in saved', async () => {
 		vi.mocked(getPlanner).mockResolvedValueOnce(makePlanner([]) as never);
 
-		await RecipePage({ params, searchParams });
+		await expect(RecipePage({ params, searchParams })).rejects.toThrow();
 
 		expect(vi.mocked(notFound)).toHaveBeenCalled();
 	});
@@ -109,7 +109,7 @@ describe('RecipePage', () => {
 			makePlanner([bookmark]) as never,
 		);
 
-		await RecipePage({ params, searchParams });
+		await expect(RecipePage({ params, searchParams })).rejects.toThrow();
 
 		expect(vi.mocked(notFound)).toHaveBeenCalled();
 	});
@@ -153,10 +153,12 @@ describe('RecipePage', () => {
 		);
 		vi.mocked(checkAuth).mockResolvedValueOnce({ type: 'unauthorized' });
 
-		await RecipePage({
-			params,
-			searchParams: Promise.resolve({ status: 'edit' }),
-		});
+		await expect(
+			RecipePage({
+				params,
+				searchParams: Promise.resolve({ status: 'edit' }),
+			}),
+		).rejects.toThrow();
 
 		expect(vi.mocked(checkAuth)).toHaveBeenCalledWith(plannerId, 'write');
 		expect(vi.mocked(redirect)).toHaveBeenCalledWith(

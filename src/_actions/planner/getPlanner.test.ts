@@ -44,7 +44,7 @@ describe('getPlanner', () => {
 	test('should not find the planner for a non-member', async () => {
 		vi.mocked(checkAuth).mockResolvedValueOnce({ type: 'unauthorized' });
 
-		await getPlanner(mockId);
+		await expect(getPlanner(mockId)).rejects.toThrow();
 
 		expect(notFound).toHaveBeenCalled();
 		expect(planners.findOne).not.toHaveBeenCalled();
@@ -53,7 +53,7 @@ describe('getPlanner', () => {
 	test('should not find the planner for a signed-out caller', async () => {
 		vi.mocked(checkAuth).mockResolvedValueOnce({ type: 'unauthenticated' });
 
-		await getPlanner(mockId);
+		await expect(getPlanner(mockId)).rejects.toThrow();
 
 		expect(notFound).toHaveBeenCalled();
 		expect(planners.findOne).not.toHaveBeenCalled();

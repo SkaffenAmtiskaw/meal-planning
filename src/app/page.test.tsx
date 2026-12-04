@@ -68,7 +68,7 @@ describe('page', () => {
 	});
 
 	it("redirects the user to the planner chosen from the user's planners", async () => {
-		await Page();
+		await expect(Page()).rejects.toThrow();
 
 		expect(getOrCreateUser).toHaveBeenCalledWith('ariel@sea.com', 'Ariel');
 		expect(getLastOpenedPlannerId).toHaveBeenCalledWith([membership]);

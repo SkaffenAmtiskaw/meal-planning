@@ -47,7 +47,7 @@ describe('planner layout', () => {
 	test('redirects to / when unauthenticated', async () => {
 		mockCheckAuth.mockResolvedValue({ type: 'unauthenticated' });
 
-		await Layout({ children: null, params });
+		await expect(Layout({ children: null, params })).rejects.toThrow();
 
 		expect(vi.mocked(redirect)).toHaveBeenCalledWith('/');
 	});
@@ -55,7 +55,7 @@ describe('planner layout', () => {
 	test('calls notFound when unauthorized', async () => {
 		mockCheckAuth.mockResolvedValue({ type: 'unauthorized' });
 
-		await Layout({ children: null, params });
+		await expect(Layout({ children: null, params })).rejects.toThrow();
 
 		expect(vi.mocked(notFound)).toHaveBeenCalled();
 	});

@@ -19,7 +19,10 @@ describe('VerifyEmailPage', () => {
 	});
 
 	it('redirects to home when no error param', async () => {
-		render(await VerifyEmailPage({ searchParams: Promise.resolve({}) }));
+		await expect(
+			VerifyEmailPage({ searchParams: Promise.resolve({}) }),
+		).rejects.toThrow();
+
 		expect(vi.mocked(redirect)).toHaveBeenCalledWith('/');
 	});
 

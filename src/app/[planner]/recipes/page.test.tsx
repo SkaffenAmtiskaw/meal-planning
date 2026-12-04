@@ -96,13 +96,15 @@ describe('recipes page', () => {
 		vi.mocked(getPlanner).mockResolvedValueOnce(makePlanner() as never);
 		vi.mocked(checkAuth).mockResolvedValueOnce({ type: 'unauthorized' });
 
-		await RecipesPage({
-			params,
-			searchParams: Promise.resolve({
-				status: 'add' as const,
-				type: 'bookmark' as const,
+		await expect(
+			RecipesPage({
+				params,
+				searchParams: Promise.resolve({
+					status: 'add' as const,
+					type: 'bookmark' as const,
+				}),
 			}),
-		});
+		).rejects.toThrow();
 
 		expect(vi.mocked(checkAuth)).toHaveBeenCalledWith(plannerId, 'write');
 		expect(vi.mocked(redirect)).toHaveBeenCalledWith(`/${plannerId}/recipes`);
