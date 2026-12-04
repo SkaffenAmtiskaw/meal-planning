@@ -24,6 +24,7 @@ export function JumpToDate({
 		<DatePickerPopover
 			value={selectedDate.toISODate()}
 			{...mealDayMarks}
+			name="Date"
 			sheetTitle="Jump to date"
 			onChange={(date) => navigateToDate(DateTime.fromISO(date))}
 			renderTrigger={renderTrigger}

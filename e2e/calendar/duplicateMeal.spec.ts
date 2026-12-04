@@ -29,7 +29,7 @@ test('Duplicate… copies a meal after the meals on the day picked, and leaves t
 	await mealsIn(page, monday, 2).getByText('Dinner').click();
 	const modal = mealModal(page, 'Dinner');
 	await modal.getByRole('button', { name: 'Duplicate…' }).click();
-	await pickerFor(page, 'Duplicate…')
+	await pickerFor(page, 'Duplicate to')
 		.getByRole('button', { name: `Next day, ${shortDateLabel(tuesday)}` })
 		.click();
 

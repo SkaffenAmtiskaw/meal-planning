@@ -16,7 +16,7 @@ const TRIGGER = 'button, Duplicate…, not expanded, has popup dialog';
 const BUSY_TRIGGER = expect.stringMatching(
 	/^button, Duplicate…, (disabled, )?not expanded, has popup dialog$/,
 );
-const PICKER = 'dialog, Duplicate…';
+const PICKER = 'dialog, Duplicate to';
 
 test('a screen reader hears Duplicate… open its picker on the first card, and Esc close only the picker', {
 	tag: '@desktop-only',
@@ -106,7 +106,7 @@ test('a screen reader hears a past meal’s picker open on its day with meals, a
 		]);
 
 	await screenReader.clearSpokenPhrases();
-	await pickerDay(pickerFor(page, 'Duplicate…'), tenDaysAgo).click();
+	await pickerDay(pickerFor(page, 'Duplicate to'), tenDaysAgo).click();
 	await expect
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([

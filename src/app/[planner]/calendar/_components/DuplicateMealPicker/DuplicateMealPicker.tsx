@@ -2,10 +2,10 @@
 
 import type { ReactElement } from 'react';
 
-import { MealDatePickerLayer } from '#calendar/_components/MealDatePickerLayer/MealDatePickerLayer';
+import { useDuplicateMeal } from '#calendar/_components/_hooks/useDuplicateMeal/useDuplicateMeal';
+import { useMealDatePickerProps } from '#calendar/_components/_hooks/useMealDatePickerProps/useMealDatePickerProps';
 import type { MealPickerProps } from '#calendar/_components/types';
-
-import { useDuplicateMeal } from './_hooks/useDuplicateMeal/useDuplicateMeal';
+import { DatePickerPopover } from '@/_components';
 
 /**
  * Duplicate…: picking a day copies the meal there, after that day's meals,
@@ -19,6 +19,7 @@ export function DuplicateMealPicker({
 	renderTrigger,
 	position,
 }: MealPickerProps): ReactElement {
+	const pickerProps = useMealDatePickerProps('Duplicate to', meal.date);
 	const { duplicateTo, duplicating } = useDuplicateMeal({
 		plannerId,
 		meal,
@@ -26,10 +27,9 @@ export function DuplicateMealPicker({
 	});
 
 	return (
-		<MealDatePickerLayer
-			label="Duplicate to"
-			mealDate={meal.date}
-			onPick={duplicateTo}
+		<DatePickerPopover
+			{...pickerProps}
+			onChange={duplicateTo}
 			position={position}
 			renderTrigger={(trigger) =>
 				renderTrigger({ ...trigger, busy: duplicating })

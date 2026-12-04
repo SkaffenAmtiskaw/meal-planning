@@ -1,13 +1,10 @@
 import { render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-import { useIsMobile } from '@/_hooks';
+import { describe, expect, it, vi } from 'vitest';
 
 import { DatePickerPanel } from './DatePickerPanel';
 
 import { DatePickerGrid } from '../DatePickerGrid';
 
-vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('../DatePickerGrid', () => ({
 	DatePickerGrid: vi.fn(() => <div data-testid="grid" />),
@@ -26,16 +23,11 @@ const gridFocusesSelected = () =>
 	vi.mocked(DatePickerGrid).mock.lastCall?.[0].autoFocusSelected;
 
 describe('DatePickerPanel', () => {
-	beforeEach(() => {
-		vi.mocked(useIsMobile).mockReturnValue(false);
-	});
-
-	it('lays out the label, cards, divider, grid, hint and Today footer in that order', () => {
+	it('lays out the cards, divider, grid, hint and Today footer in that order', () => {
 		const { container } = render(
 			<DatePickerPanel
 				value={null}
 				onChange={vi.fn()}
-				label="Move to"
 				shortcuts={SHORTCUTS}
 				hint="Dots mark days that already have meals."
 				withTodayFooter
@@ -43,7 +35,6 @@ describe('DatePickerPanel', () => {
 		);
 
 		const parts = [
-			screen.getByText('Move to'),
 			screen.getByTestId('shortcut-cards'),
 			screen.getByRole('separator'),
 			screen.getByTestId('grid'),
@@ -61,14 +52,6 @@ describe('DatePickerPanel', () => {
 		expect(screen.queryByTestId('shortcut-cards')).toBeNull();
 		expect(screen.queryByRole('separator')).toBeNull();
 		expect(screen.queryByTestId('today-footer')).toBeNull();
-	});
-
-	it('leaves the label to the sheet on phones', () => {
-		vi.mocked(useIsMobile).mockReturnValue(true);
-
-		render(<DatePickerPanel value={null} onChange={vi.fn()} label="Move to" />);
-
-		expect(screen.queryByText('Move to')).toBeNull();
 	});
 
 	it('focuses the selected day first when there are no cards', () => {
