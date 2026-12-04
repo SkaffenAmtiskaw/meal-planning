@@ -1,5 +1,7 @@
-import { render } from '@testing-library/react';
+import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+
+import type { ReactNode } from 'react';
 
 import { CalendarModalContext } from './CalendarModalContext';
 import { useCalendarModal } from './useCalendarModal';
@@ -7,12 +9,7 @@ import type { CalendarModalContextValue } from './types';
 
 describe('useCalendarModal', () => {
 	it('throws when used outside provider', () => {
-		const TestComponent = () => {
-			useCalendarModal();
-			return null;
-		};
-
-		expect(() => render(<TestComponent />)).toThrow(
+		expect(() => renderHook(() => useCalendarModal())).toThrow(
 			'useCalendarModal must be used within a CalendarModalProvider',
 		);
 	});
@@ -23,20 +20,14 @@ describe('useCalendarModal', () => {
 			open: vi.fn(),
 			close: vi.fn(),
 		};
-
-		let capturedValue: CalendarModalContextValue | null = null;
-
-		const TestComponent = () => {
-			capturedValue = useCalendarModal();
-			return null;
-		};
-
-		render(
+		const wrapper = ({ children }: { children: ReactNode }) => (
 			<CalendarModalContext.Provider value={mockValue}>
-				<TestComponent />
-			</CalendarModalContext.Provider>,
+				{children}
+			</CalendarModalContext.Provider>
 		);
 
-		expect(capturedValue).toBe(mockValue);
+		const { result } = renderHook(() => useCalendarModal(), { wrapper });
+
+		expect(result.current).toBe(mockValue);
 	});
 });

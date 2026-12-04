@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useContext } from 'react';
@@ -22,18 +22,10 @@ describe('ToggleProvider', () => {
 			{ open: vi.fn(), close: vi.fn(), toggle: mockToggle, set: vi.fn() },
 		]);
 
-		let contextValue: { opened: boolean; toggle: () => void } | null = null;
-		const ContextReader = () => {
-			contextValue = useContext(ToggleContext);
-			return null;
-		};
+		const { result } = renderHook(() => useContext(ToggleContext), {
+			wrapper: ToggleProvider,
+		});
 
-		render(
-			<ToggleProvider>
-				<ContextReader />
-			</ToggleProvider>,
-		);
-
-		expect(contextValue).toEqual({ opened: true, toggle: mockToggle });
+		expect(result.current).toEqual({ opened: true, toggle: mockToggle });
 	});
 });
