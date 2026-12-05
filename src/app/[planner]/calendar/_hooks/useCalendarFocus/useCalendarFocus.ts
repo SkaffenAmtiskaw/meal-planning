@@ -6,7 +6,7 @@ import { CalendarFocusContext } from './CalendarFocusContext';
 import type { CalendarFocusValue } from './types';
 
 /**
- * Sends focus to a meal's card or Edit button on the calendar, or to its day
+ * Sends focus to a meal's card or one of its buttons on the calendar, or to its day
  * if that isn't drawn. Must be used within a CalendarFocusProvider.
  * @throws Error if used outside of CalendarFocusProvider
  */

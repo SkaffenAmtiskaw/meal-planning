@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ReactNode } from 'react';
 
-import { makeCalendarMeal } from '#fixtures/calendarMeal';
+import { makeCalendarMeal } from '#builders/calendarMeal';
 
 import { ReorderMealMenuItems } from './ReorderMealMenuItems';
 

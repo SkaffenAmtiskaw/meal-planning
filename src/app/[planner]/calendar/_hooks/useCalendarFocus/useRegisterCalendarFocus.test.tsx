@@ -20,8 +20,7 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 );
 
 const makeView = (found: boolean): CalendarFocusView => ({
-	focusMealCard: vi.fn(() => found),
-	focusEditButton: vi.fn(() => found),
+	focusMealTarget: vi.fn(() => found),
 	focusDay: vi.fn(() => found),
 });
 
@@ -38,15 +37,13 @@ describe('useRegisterCalendarFocus', () => {
 		vi.clearAllMocks();
 	});
 
-	it("asks the view it's given for the card, Edit button or day", () => {
+	it("asks the view it's given for a meal's target or a day", () => {
 		const view = makeView(true);
 		renderHook(() => useRegisterCalendarFocus(view), { wrapper });
 
-		expect(registered().focusMealCard('dinner')).toBe(true);
-		expect(registered().focusEditButton('lunch')).toBe(true);
+		expect(registered().focusMealTarget('moreButton', 'dinner')).toBe(true);
 		expect(registered().focusDay('2026-09-24')).toBe(true);
-		expect(view.focusMealCard).toHaveBeenCalledWith('dinner');
-		expect(view.focusEditButton).toHaveBeenCalledWith('lunch');
+		expect(view.focusMealTarget).toHaveBeenCalledWith('moreButton', 'dinner');
 		expect(view.focusDay).toHaveBeenCalledWith('2026-09-24');
 	});
 
@@ -60,7 +57,7 @@ describe('useRegisterCalendarFocus', () => {
 		rerender({ view: latest });
 
 		expect(value.register).toHaveBeenCalledTimes(1);
-		expect(registered().focusMealCard('dinner')).toBe(true);
+		expect(registered().focusMealTarget('card', 'dinner')).toBe(true);
 	});
 
 	it('removes the view once it leaves the screen', () => {

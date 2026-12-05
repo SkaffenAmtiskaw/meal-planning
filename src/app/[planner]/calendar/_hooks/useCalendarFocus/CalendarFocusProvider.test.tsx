@@ -18,11 +18,14 @@ const request = (target: MealFocusTargetKind = 'card') => ({
 	fallbackDate: '2026-09-24',
 });
 
+// A view that draws the target kinds in `targets` and the days in `days`.
 const makeView = (
-	found: { card?: boolean; editButton?: boolean; days?: string[] } = {},
+	found: { targets?: MealFocusTargetKind[]; days?: string[] } = {},
 ) => ({
-	focusMealCard: vi.fn((_mealId: string) => found.card ?? false),
-	focusEditButton: vi.fn((_mealId: string) => found.editButton ?? false),
+	focusMealTarget: vi.fn(
+		(kind: MealFocusTargetKind, _mealId: string) =>
+			found.targets?.includes(kind) ?? false,
+	),
 	focusDay: vi.fn((date: string) => found.days?.includes(date) ?? false),
 });
 
@@ -50,27 +53,19 @@ const focus = (
 	});
 
 describe('CalendarFocusProvider', () => {
-	it("focuses the meal's card when the view draws it", () => {
+	it.each([
+		'card',
+		'editButton',
+		'moreButton',
+	] as const)("focuses the meal's %s when the view draws it", (target) => {
 		const value = renderProvider();
-		const view = makeView({ card: true });
+		const view = makeView({ targets: ['card', 'editButton', 'moreButton'] });
 		value.register(view);
 
-		focus(value);
+		focus(value, target);
 
-		expect(view.focusMealCard).toHaveBeenCalledWith('dinner');
-		expect(view.focusEditButton).not.toHaveBeenCalled();
-		expect(view.focusDay).not.toHaveBeenCalled();
-	});
-
-	it("focuses the meal's Edit button when that's the target", () => {
-		const value = renderProvider();
-		const view = makeView({ card: true, editButton: true });
-		value.register(view);
-
-		focus(value, 'editButton');
-
-		expect(view.focusEditButton).toHaveBeenCalledWith('dinner');
-		expect(view.focusMealCard).not.toHaveBeenCalled();
+		expect(view.focusMealTarget).toHaveBeenCalledTimes(1);
+		expect(view.focusMealTarget).toHaveBeenCalledWith(target, 'dinner');
 		expect(view.focusDay).not.toHaveBeenCalled();
 	});
 
@@ -87,7 +82,7 @@ describe('CalendarFocusProvider', () => {
 
 	it("falls back to the meal's day when its Edit button isn't drawn", () => {
 		const value = renderProvider();
-		const view = makeView({ card: true, days: ['2026-09-25'] });
+		const view = makeView({ targets: ['card'], days: ['2026-09-25'] });
 		value.register(view);
 
 		focus(value, 'editButton');
@@ -112,29 +107,29 @@ describe('CalendarFocusProvider', () => {
 
 		focus(value);
 
-		expect(view.focusMealCard).not.toHaveBeenCalled();
+		expect(view.focusMealTarget).not.toHaveBeenCalled();
 	});
 
 	it('keeps a view that replaced the one whose registration is removed', () => {
 		const value = renderProvider();
 		const removeOld = value.register(makeView());
-		const view: CalendarFocusView = makeView({ card: true });
+		const view: CalendarFocusView = makeView({ targets: ['card'] });
 		value.register(view);
 
 		removeOld();
 		focus(value);
 
-		expect(view.focusMealCard).toHaveBeenCalledWith('dinner');
+		expect(view.focusMealTarget).toHaveBeenCalledWith('card', 'dinner');
 	});
 
 	it('sends focus once for each request', () => {
 		const value = renderProvider();
-		const view = makeView({ card: true });
+		const view = makeView({ targets: ['card'] });
 		value.register(view);
 
 		focus(value);
 		focus(value);
 
-		expect(view.focusMealCard).toHaveBeenCalledTimes(2);
+		expect(view.focusMealTarget).toHaveBeenCalledTimes(2);
 	});
 });

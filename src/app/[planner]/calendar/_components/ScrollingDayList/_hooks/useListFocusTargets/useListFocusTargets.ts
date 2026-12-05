@@ -2,8 +2,19 @@
 
 import type { RefObject } from 'react';
 
-import { markerSelector } from '#calendar/_components/_utils/focusMarkers';
-import { useRegisterCalendarFocus } from '#calendar/_hooks/useCalendarFocus';
+import type { FocusMarker } from '#calendar/_components/_utils/focusMarkers';
+import { markerSelector } from '#calendar/_components/_utils/markerSelector';
+import {
+	type MealFocusTargetKind,
+	useRegisterCalendarFocus,
+} from '#calendar/_hooks/useCalendarFocus';
+
+// The marker each kind of meal target carries in a list.
+const TARGET_MARKERS: Record<MealFocusTargetKind, FocusMarker> = {
+	card: 'mealCard',
+	editButton: 'editMealButton',
+	moreButton: 'moreMealButton',
+};
 
 // Focuses the first element in the region that the selector matches, and reports whether there was one.
 const focusIn = (region: HTMLElement | null, selector: string): boolean => {
@@ -13,18 +24,16 @@ const focusIn = (region: HTMLElement | null, selector: string): boolean => {
 };
 
 /**
- * Lets code outside a calendar list send focus to a meal's card, its Edit
- * button or a day in that list. Each is found by its marker on the page, so a
- * meal a save has just moved is found under its new day.
+ * Lets code outside a calendar list send focus to a meal's card, one of its
+ * card's buttons or a day in that list. Each is found by its marker on the
+ * page, so a meal a save has just moved is found under its new day.
  */
 export const useListFocusTargets = (
 	regionRef: RefObject<HTMLElement | null>,
 ): void => {
 	useRegisterCalendarFocus({
-		focusMealCard: (mealId) =>
-			focusIn(regionRef.current, markerSelector('mealCard', mealId)),
-		focusEditButton: (mealId) =>
-			focusIn(regionRef.current, markerSelector('editMealButton', mealId)),
+		focusMealTarget: (kind, mealId) =>
+			focusIn(regionRef.current, markerSelector(TARGET_MARKERS[kind], mealId)),
 		focusDay: (date) => focusIn(regionRef.current, markerSelector('day', date)),
 	});
 };

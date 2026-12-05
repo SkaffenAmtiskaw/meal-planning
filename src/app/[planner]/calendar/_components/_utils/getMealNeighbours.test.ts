@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { makeCalendarMeal } from '#fixtures/calendarMeal';
+import { makeCalendarMeal } from '#builders/calendarMeal';
 
 import { getMealNeighbours } from './getMealNeighbours';
 
