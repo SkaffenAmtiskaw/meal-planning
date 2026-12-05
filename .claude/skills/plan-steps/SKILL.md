@@ -38,11 +38,13 @@ The cases for `hidden-story-checker`, and what to do in each:
 - **If the note is a sweep:** skip it. A sweep's items are separate by design, so it would report each one as a hidden story.
 - **If the draft holds the same steps the note's `# From the Split` section handed over:** skip it. Those steps were checked for hidden stories when the story was split.
 - **If the user's scope decisions under Open Decisions cover all the story's work:** skip it. A scope decision records that the user kept the story whole, or kept a piece of work in it. Steps drafted from work those decisions cover don't change the answer.
-- **Otherwise:** send it the notes repo's path, the note path, the draft path as the **Plan** checkpoint and, if Open Decisions records any scope decisions, the steps for the work none of them covers. If it finds one story, say so in one line. Otherwise:
-  1. Put each hidden story whose Shared design is "none" on the out-of-scope list with its steps, and triage it right away. The outline the user reviews next depends on whether those steps stay. When you put one to the user, its case for leaving this story is that a smaller story is easier to review and test properly. If the user doesn't pull it in, take its steps out of the draft.
-  2. If any hidden story shares design, those stories need a hub to keep the shared design whole. Send `split-checker` the notes repo's path, the note path, the draft path as the **Plan** checkpoint, the path of `hidden-story-checker`'s report and the hidden stories that share design. Then go through the split with the user as the `splitting-a-story` skill describes. If the user splits the story, copy each child's share of the draft steps, in full, into its `# From the Split` section, route the out-of-scope list, and stop, giving `/plan-steps <child name>` for each child.
+- **Otherwise:** send it the notes repo's path, the note path, the draft path as the **Plan** checkpoint and, if Open Decisions records any scope decisions, the steps for the work none of them covers. Then, depending on its verdict:
+  - **One story:** say so in one line.
+  - **Hidden stories:** go through them with the user as the `splitting-a-story` skill describes, at the **Plan** checkpoint, with the draft path. Then, depending on how the split went:
+    - **If the original became a hub:** route the out-of-scope list, and stop, giving `/plan-steps <story name>` for each new story.
+    - **Otherwise:** take out of the draft the steps of each story the user split off.
 
-Then send `plan-checker` the notes repo's path, the note path, the draft path, where the approach and source material are, and what to leave out: anything a ⚠️ Check Drift callout drops, anything the ✅ Complete steps already cover, and the hidden stories the user didn't pull in. If you agree with any findings, fix them and run it once more.
+Then send `plan-checker` the notes repo's path, the note path, the draft path, where the approach and source material are, and what to leave out: anything a ⚠️ Check Drift callout drops, anything the ✅ Complete steps already cover, and the hidden stories the user split off. If you agree with any findings, fix them and run it once more.
 
 ## 4. Review with the user
 The user approves the plan as a whole, from its outline. The note has already settled the approach, so most of a plan holds no choice for them.
@@ -54,4 +56,10 @@ Show these in one message, ending with the approval:
 4. **The approval.** Ask whether the user approves the plan. If they change a step, update any other step the change affects.
 
 ## 5. Write it to the note
-Once the user approves the plan, write the plan under `# Implementation`, delete any `# From the Split` section, set `status` to `ready` and the `^status` line to something like "Ready. Next: /implement Step 1", and route the out-of-scope list.
+Once the user approves the plan, write the plan under `# Implementation`, delete any `# From the Split` section, set `status` to `ready` and the `^status` line to something like "Ready. Next: /implement Step 1", or, if its building waits on a story in `blocked-by`, "Ready. Blocked by [[A]]; then /implement Step 1".
+
+<!-- copy: lift-waits-on-a-plan -->
+Then lift the waits on this plan. Run `sh scripts/note-refs.sh "<note name>"`. In each story whose `^status` line waits on this story's plan, rewrite the line to name its next step and say its building waits on this story, as in "Next: /assess. Building waits on [[<note name>]]". The Roadmap then shows that the waiting story's planning can go ahead. Leave this story in the waiting story's `blocked-by`, because that story's building still waits until this one closes.
+<!-- /copy -->
+
+Last, route the out-of-scope list.
