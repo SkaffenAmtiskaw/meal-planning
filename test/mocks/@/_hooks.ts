@@ -168,8 +168,8 @@ export const ModalLayersProvider = vi.fn(
 	({ children }: { children: ReactNode; value: unknown }) => children,
 );
 
-export const MobileGuessProvider = vi.fn(
-	({ children }: { children: ReactNode }) => children,
+export const IsMobileProvider = vi.fn(
+	({ children }: { children: ReactNode; guess: boolean }) => children,
 );
 
 export const useIsMobile = vi.fn(() => false);

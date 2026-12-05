@@ -4,7 +4,7 @@ import { userAgent } from 'next/server';
 
 import { renderToStaticMarkup } from 'react-dom/server';
 
-import { MobileGuessProvider } from '@/_hooks';
+import { IsMobileProvider } from '@/_hooks';
 
 import RootLayout, { metadata } from './layout';
 
@@ -56,7 +56,7 @@ const guessFor = async (deviceType: string | undefined) => {
 
 	renderToStaticMarkup(await RootLayout({ children: null }));
 
-	return vi.mocked(MobileGuessProvider).mock.lastCall?.[0].isMobile;
+	return vi.mocked(IsMobileProvider).mock.lastCall?.[0].guess;
 };
 
 describe('root layout', () => {
