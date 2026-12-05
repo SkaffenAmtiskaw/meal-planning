@@ -74,6 +74,12 @@ describe('DuplicateMealLayer', () => {
 		});
 	});
 
+	it('leaves placing focus to its opener when it closes, since the menu item that opened it is gone', () => {
+		renderLayer();
+
+		expect(layerProps().restoreFocus).toBe(false);
+	});
+
 	it("copies the meal onto its own day when that's the day picked", () => {
 		renderLayer();
 

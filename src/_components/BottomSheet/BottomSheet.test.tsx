@@ -48,6 +48,16 @@ describe('BottomSheet', () => {
 		expect(onClose).not.toHaveBeenCalled();
 	});
 
+	it('names a sheet with a title by its title from the moment it opens', () => {
+		render(
+			<BottomSheet opened onClose={vi.fn()} title="Duplicate to">
+				Content
+			</BottomSheet>,
+		);
+
+		expect(screen.getByRole('dialog', { name: 'Duplicate to' })).toBeTruthy();
+	});
+
 	it('names a sheet with a header of its own by its label', () => {
 		render(
 			<BottomSheet

@@ -12,3 +12,19 @@ export const pickerDay = (picker: Locator, date: DateTime) =>
 	picker.getByRole('button', {
 		name: new RegExp(`^${pickerDayName(date)}(, has meals)?$`),
 	});
+
+/**
+ * A day in a meal's open date picker, after turning to the next month if the
+ * day isn't in the month the picker opened on, which is the meal's. The days
+ * the specs pick are less than a month after the meal's.
+ */
+export const mealPickerDay = async (
+	picker: Locator,
+	mealDate: DateTime,
+	date: DateTime,
+) => {
+	if (!date.hasSame(mealDate, 'month')) {
+		await picker.getByRole('button', { name: 'Next month' }).click();
+	}
+	return pickerDay(picker, date);
+};

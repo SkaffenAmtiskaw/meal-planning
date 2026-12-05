@@ -16,6 +16,10 @@ export type AdaptiveMenuProps = {
 	 * since the menu marks it as opening a popup.
 	 */
 	renderTrigger: (trigger: AdaptiveMenuTrigger) => ReactElement<AriaAttributes>;
+	// What a screen reader calls the phone sheet, such as "Actions for Dinner".
+	sheetLabel: string;
+	// What the phone sheet shows above its items, such as what the actions act on.
+	sheetHeader: ReactNode;
 	// Where the desktop dropdown opens against its trigger, such as "bottom-end". Mantine's default is below.
 	position?: MenuProps['position'];
 	// The desktop dropdown's width. Mantine's default is the trigger's width.

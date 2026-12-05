@@ -61,8 +61,8 @@ export function BottomSheet({
 			}}
 		>
 			<Drawer.Overlay />
-			{/* With a title, Drawer.Title names the dialog. A header of the caller's own has no title, so the label does. */}
-			<Drawer.Content aria-label={naming.label}>
+			{/* Mantine links Drawer.Title as the dialog's name only after the title mounts, which is after a screen reader has announced the dialog, so the sheet names itself from the start. */}
+			<Drawer.Content aria-label={naming.title ?? naming.label}>
 				<div ref={swipeRef} className={classes.handle} aria-hidden="true" />
 				{naming.title === undefined ? (
 					<div ref={swipeRef} className={classes.header}>

@@ -18,6 +18,8 @@ import {
 	type AdaptiveMenuTrigger,
 } from '@/_components';
 
+import { MealSheetHeader } from './_components/MealSheetHeader/MealSheetHeader';
+
 // What the menu gives the ⋯ its caller draws. The ref lets every way a picker closes put focus back on ⋯.
 export type MealCardMoreMenuTrigger = AdaptiveMenuTrigger & {
 	ref: Ref<HTMLButtonElement>;
@@ -76,6 +78,8 @@ export function MealCardMoreMenu({
 					<AdaptiveMenu
 						position="bottom-end"
 						width={200}
+						sheetLabel={`Actions for ${meal.name}`}
+						sheetHeader={<MealSheetHeader meal={meal} />}
 						renderTrigger={({ opened, onClick }) =>
 							renderTrigger({
 								opened: opened || openLayer !== null,
