@@ -4,7 +4,7 @@ import { beforeEach, describe, vi } from 'vitest';
 import type { ButtonHTMLAttributes, MouseEvent, ReactElement } from 'react';
 
 import { useMealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn';
-import type { MealCardMoreMenuTrigger } from '#calendar/_components/MealCardMoreMenu/MealCardMoreMenu';
+import type { MealCardMoreMenuTrigger } from '#calendar/_components/MealCardMoreMenu/types';
 import { MoveMealPicker } from '#calendar/_components/MoveMealPicker/MoveMealPicker';
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { it } from '#test';

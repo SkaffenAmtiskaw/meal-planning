@@ -1,29 +1,17 @@
 'use client';
 
-import {
-	type AriaAttributes,
-	type ReactElement,
-	type Ref,
-	useState,
-} from 'react';
+import { type AriaAttributes, type ReactElement, useState } from 'react';
 
 import { IconCopy } from '@tabler/icons-react';
 
 import { useMealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { DuplicateMealLayer } from '#calendar/_components/DuplicateMealLayer/DuplicateMealLayer';
-import {
-	AdaptiveMenu,
-	AdaptiveMenuItem,
-	type AdaptiveMenuTrigger,
-} from '@/_components';
+import { AdaptiveMenu, AdaptiveMenuItem } from '@/_components';
+
+import type { MealCardMoreMenuTrigger } from './types';
 
 import { MealSheetHeader } from './_components/MealSheetHeader/MealSheetHeader';
-
-// What the menu gives the ⋯ its caller draws. The ref lets every way a picker closes put focus back on ⋯.
-export type MealCardMoreMenuTrigger = AdaptiveMenuTrigger & {
-	ref: Ref<HTMLButtonElement>;
-};
 
 interface MealCardMoreMenuProps {
 	meal: CalendarMeal;

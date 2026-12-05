@@ -8,10 +8,8 @@ import { DuplicateMealLayer } from '#calendar/_components/DuplicateMealLayer/Dup
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { AdaptiveMenu, type AdaptiveMenuProps } from '@/_components';
 
-import {
-	MealCardMoreMenu,
-	type MealCardMoreMenuTrigger,
-} from './MealCardMoreMenu';
+import { MealCardMoreMenu } from './MealCardMoreMenu';
+import type { MealCardMoreMenuTrigger } from './types';
 
 vi.mock('@/_components', () => ({
 	AdaptiveMenu: vi.fn(({ renderTrigger, children }: AdaptiveMenuProps) => (

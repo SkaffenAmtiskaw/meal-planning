@@ -4,7 +4,11 @@ import { expect, type Page, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { shortDateLabel } from './_helpers/calendarLabels';
 import { listDay } from './_helpers/listDay';
-import { moreButton, phoneMoreMenu } from './_helpers/listMoreMenu';
+import {
+	moreButton,
+	openPhoneDuplicate,
+	phoneMoreMenu,
+} from './_helpers/listMoreMenu';
 import { pickerFor } from './_helpers/mealModal';
 import { mealOn } from './_helpers/mealOn';
 import { openList } from './_helpers/openList';
@@ -145,11 +149,8 @@ test('a screen reader hears a copy from a phone list card confirmed, with focus 
 		calendar: mealOn(tomorrow, MEAL),
 	});
 	await openList(page);
-	await moreButton(page, MEAL).click();
-	await phoneMoreMenu(page, MEAL)
-		.getByRole('button', { name: 'Duplicate…' })
-		.click();
-	await pickerFor(page, 'Duplicate to')
+	const sheet = await openPhoneDuplicate(page, MEAL);
+	await sheet
 		.getByRole('button', { name: `Next day, ${shortDateLabel(nextDay)}` })
 		.focus();
 	const screenReader = await startScreenReader(page);
@@ -201,13 +202,7 @@ test('closing the Duplicate to sheet from a phone list card with ×, Esc or a ta
 	});
 	await openList(page);
 	const sheet = pickerFor(page, 'Duplicate to');
-	const openSheet = async () => {
-		await moreButton(page, MEAL).click();
-		await phoneMoreMenu(page, MEAL)
-			.getByRole('button', { name: 'Duplicate…' })
-			.click();
-		await expect(sheet).toBeVisible();
-	};
+	const openSheet = () => openPhoneDuplicate(page, MEAL);
 
 	await openSheet();
 	await sheet.getByRole('button', { name: 'Close' }).click();

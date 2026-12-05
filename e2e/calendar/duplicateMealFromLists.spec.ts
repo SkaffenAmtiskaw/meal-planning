@@ -1,10 +1,14 @@
 import { DateTime } from 'luxon';
 
-import { expect, type Page, test } from '../_fixtures';
+import { expect, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { shortDateLabel } from './_helpers/calendarLabels';
 import { listDay } from './_helpers/listDay';
-import { moreButton, phoneMoreMenu } from './_helpers/listMoreMenu';
+import {
+	moreButton,
+	openPhoneDuplicate,
+	phoneMoreMenu,
+} from './_helpers/listMoreMenu';
 import { pickerFor } from './_helpers/mealModal';
 import { mealsOnDay } from './_helpers/mealsOnDay';
 import { openList } from './_helpers/openList';
@@ -42,17 +46,6 @@ test('Duplicate… in a desktop list card’s ⋯ menu copies the meal after the
 	);
 });
 
-// Opens the Duplicate to sheet from the meal's ⋯ on a phone list card.
-const openPhoneDuplicate = async (page: Page) => {
-	await moreButton(page, MEAL).click();
-	await phoneMoreMenu(page, MEAL)
-		.getByRole('button', { name: 'Duplicate…' })
-		.click();
-	const sheet = pickerFor(page, 'Duplicate to');
-	await expect(sheet).toBeVisible();
-	return sheet;
-};
-
 test('Duplicate… in a phone list card’s ⋯ menu opens the Duplicate to sheet and copies the meal after the meals on the day picked', {
 	tag: '@phone-only',
 }, async ({ context, page }) => {
@@ -63,7 +56,7 @@ test('Duplicate… in a phone list card’s ⋯ menu opens the Duplicate to shee
 	});
 	await openList(page);
 
-	const sheet = await openPhoneDuplicate(page);
+	const sheet = await openPhoneDuplicate(page, MEAL);
 	await expect(phoneMoreMenu(page, MEAL)).toBeHidden();
 	await (await mealPickerDay(sheet, tomorrow, later)).click();
 
@@ -89,7 +82,7 @@ test('Duplicate… from a phone list card onto the meal’s own day adds the cop
 	});
 	await openList(page);
 
-	const sheet = await openPhoneDuplicate(page);
+	const sheet = await openPhoneDuplicate(page, MEAL);
 	await pickerDay(sheet, tomorrow).click();
 
 	await expect(
@@ -110,7 +103,7 @@ test('Duplicate… from a phone list card to a day past the end of the list stil
 	});
 	await openList(page);
 
-	const sheet = await openPhoneDuplicate(page);
+	const sheet = await openPhoneDuplicate(page, MEAL);
 	await (await mealPickerDay(sheet, tomorrow, offTheList)).click();
 
 	await expect(
