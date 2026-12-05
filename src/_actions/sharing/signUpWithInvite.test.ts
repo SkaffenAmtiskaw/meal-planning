@@ -4,6 +4,7 @@ import { APIError } from 'better-auth/api';
 
 import { addUser } from '@/_actions/user/addUser';
 import { auth } from '@/_auth';
+import { deleteAuthUser } from '@/_auth/users';
 import { pendingInvites } from '@/_models/database/pendingInvites';
 import { reportError } from '@/_reporting/reportError';
 
@@ -24,10 +25,10 @@ vi.mock('@/_auth', () => ({
 	auth: {
 		api: {
 			createUser: vi.fn(),
-			removeUser: vi.fn(),
 		},
 	},
 }));
+vi.mock('@/_auth/users', async () => await import('#mocks/@/_auth/users'));
 
 vi.mock('./_utils/findInvite', () => ({ findInvite: vi.fn() }));
 
@@ -175,7 +176,7 @@ describe('signUpWithInvite', () => {
 
 		expect(result.success).toBe(false);
 		expect(result.error).toBe('Better Auth creation failed');
-		expect(auth.api.removeUser).not.toHaveBeenCalled();
+		expect(deleteAuthUser).not.toHaveBeenCalled();
 		expect(pendingInvites.deleteOne).not.toHaveBeenCalled();
 		expect(reportError).toHaveBeenCalledWith(error);
 	});
@@ -210,7 +211,7 @@ describe('signUpWithInvite', () => {
 
 		expect(result.success).toBe(false);
 		expect(result.error).toBe('Failed to create user');
-		expect(auth.api.removeUser).not.toHaveBeenCalled();
+		expect(deleteAuthUser).not.toHaveBeenCalled();
 	});
 
 	it('should rollback Better Auth user and report when adding user to planner fails', async () => {
@@ -221,9 +222,7 @@ describe('signUpWithInvite', () => {
 
 		expect(result.success).toBe(false);
 		expect(result.error).toBe('Database error');
-		expect(auth.api.removeUser).toHaveBeenCalledWith({
-			body: { userId: mockBetterAuthUser.user.id },
-		});
+		expect(deleteAuthUser).toHaveBeenCalledWith(auth, email);
 		expect(pendingInvites.deleteOne).not.toHaveBeenCalled();
 		expect(reportError).toHaveBeenCalledWith(error);
 	});
@@ -231,7 +230,7 @@ describe('signUpWithInvite', () => {
 	it('should report when the rollback fails too', async () => {
 		const rollbackError = new Error('Remove failed');
 		vi.mocked(addUser).mockRejectedValueOnce(new Error('Database error'));
-		vi.mocked(auth.api.removeUser).mockRejectedValueOnce(rollbackError);
+		vi.mocked(deleteAuthUser).mockRejectedValueOnce(rollbackError);
 
 		const result = await signUpWithInvite({ token, password, name });
 
@@ -246,8 +245,6 @@ describe('signUpWithInvite', () => {
 
 		expect(result.success).toBe(false);
 		expect(result.error).toBe('Failed to add user to planner');
-		expect(auth.api.removeUser).toHaveBeenCalledWith({
-			body: { userId: mockBetterAuthUser.user.id },
-		});
+		expect(deleteAuthUser).toHaveBeenCalledWith(auth, email);
 	});
 });
