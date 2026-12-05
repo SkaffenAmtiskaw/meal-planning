@@ -8,7 +8,8 @@ import { pendingInvites } from '@/_models/database/pendingInvites';
 import { reportError } from '@/_reporting/reportError';
 
 import { signUpWithInvite } from './signUpWithInvite';
-import { validateInviteToken } from './validateInviteToken';
+
+import { findInvite } from './_utils/findInvite';
 
 vi.mock(
 	'@/_actions/user/addUser',
@@ -28,10 +29,7 @@ vi.mock('@/_auth', () => ({
 	},
 }));
 
-vi.mock(
-	'./validateInviteToken',
-	async () => await import('#mocks/@/_actions/sharing'),
-);
+vi.mock('./_utils/findInvite', () => ({ findInvite: vi.fn() }));
 
 vi.mock(
 	'@/_models/database/pendingInvites',
@@ -64,12 +62,10 @@ describe('signUpWithInvite', () => {
 	};
 
 	beforeAll(() => {
-		vi.mocked(validateInviteToken).mockResolvedValue({
-			valid: true,
-			email,
-			plannerName: 'Test Planner',
+		vi.mocked(findInvite).mockResolvedValue({
+			status: 'valid',
+			invite: mockInvite as never,
 		});
-		vi.mocked(pendingInvites.findOne).mockResolvedValue(mockInvite as never);
 		vi.mocked(auth.api.createUser).mockResolvedValue(
 			mockBetterAuthUser as never,
 		);
@@ -79,10 +75,22 @@ describe('signUpWithInvite', () => {
 		vi.clearAllMocks();
 	});
 
-	it('should return error when invite token is invalid or expired', async () => {
-		vi.mocked(validateInviteToken).mockResolvedValueOnce({
-			valid: false,
-			reason: 'invalid',
+	it('should return error when the invite is invalid', async () => {
+		vi.mocked(findInvite).mockResolvedValueOnce({ status: 'invalid' });
+
+		const result = await signUpWithInvite({ token, password, name });
+
+		expect(result).toEqual({
+			success: false,
+			error: 'Invalid or expired invite',
+		});
+		expect(auth.api.createUser).not.toHaveBeenCalled();
+	});
+
+	it('should return error when the invite has expired', async () => {
+		vi.mocked(findInvite).mockResolvedValueOnce({
+			status: 'expired',
+			invite: mockInvite as never,
 		});
 
 		const result = await signUpWithInvite({ token, password, name });
@@ -91,50 +99,7 @@ describe('signUpWithInvite', () => {
 			success: false,
 			error: 'Invalid or expired invite',
 		});
-		expect(pendingInvites.findOne).not.toHaveBeenCalled();
 		expect(auth.api.createUser).not.toHaveBeenCalled();
-	});
-
-	it('should return error without a query when the token is not a string', async () => {
-		const result = await signUpWithInvite({
-			token: { $ne: null } as unknown as string,
-			password,
-			name,
-		});
-
-		expect(result).toEqual({
-			success: false,
-			error: 'Invalid or expired invite',
-		});
-		expect(validateInviteToken).not.toHaveBeenCalled();
-		expect(pendingInvites.findOne).not.toHaveBeenCalled();
-		expect(auth.api.createUser).not.toHaveBeenCalled();
-	});
-
-	it('should return error when invite is not found', async () => {
-		vi.mocked(pendingInvites.findOne).mockResolvedValueOnce(null);
-
-		const result = await signUpWithInvite({ token, password, name });
-
-		expect(result).toEqual({
-			success: false,
-			error: 'Invite not found',
-		});
-		expect(auth.api.createUser).not.toHaveBeenCalled();
-	});
-
-	it('should return error and report when database lookup fails', async () => {
-		const error = new Error('Connection failed');
-		vi.mocked(pendingInvites.findOne).mockRejectedValueOnce(error);
-
-		const result = await signUpWithInvite({ token, password, name });
-
-		expect(result).toEqual({
-			success: false,
-			error: 'Invite not found',
-		});
-		expect(auth.api.createUser).not.toHaveBeenCalled();
-		expect(reportError).toHaveBeenCalledWith(error);
 	});
 
 	it('should report nothing when the sign-up succeeds', async () => {
@@ -164,8 +129,7 @@ describe('signUpWithInvite', () => {
 		expect(result.redirectUrl).toBe(
 			`/?invite_success=true&planner=${plannerId}`,
 		);
-		expect(validateInviteToken).toHaveBeenCalledWith(token);
-		expect(pendingInvites.findOne).toHaveBeenCalledWith({ token });
+		expect(findInvite).toHaveBeenCalledWith(token);
 		expect(auth.api.createUser).toHaveBeenCalledWith({
 			body: {
 				email,
