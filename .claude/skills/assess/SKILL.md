@@ -35,7 +35,8 @@ Write the story's footprint to a scratch file:
 Send the `note-drift-checker` subagent the notes repo's path, the note path, its `confirmed` date, the footprint file and "the whole design and behaviors" as the remaining work.
 
 If it found nothing, tell the user in one line and go on. Otherwise, settle each finding before step 2:
-- **If it blocks the story** until another story lands, tell the user and ask whether to go on anyway. If they say no, add that story to `blocked-by` and stop.
+- **If the assessment needs something another story hasn't produced yet,** such as its design, its decisions or, if this story builds on code that story changes, its approved plan: tell the user and ask whether to go on anyway. If they say no, add that story to `blocked-by` and stop.
+- **If another story only has to be built before this one,** such as one whose approved plan changes code this story builds on: add it to `blocked-by` if it isn't there, tell the user in one line, and go on, working from its approved plan.
 - **If it changes what the design or behaviors say,** beyond a name or path, such as a conflict between two designs, **or another story plans to build something this one needs:** show the user the finding, the other note and what conflicts, and ask what they want. If they want to decide it later, stop.
 - **Otherwise,** such as another story having built or changed a module this one will use: tell the user in one line, and keep it for step 4.
 
@@ -55,14 +56,12 @@ If the user's scope decisions under Open Decisions cover all the story's work, s
 
 Otherwise, send the `hidden-story-checker` subagent the notes repo's path, the note path, the confirmed behaviors as the **Behaviors** checkpoint and, if Open Decisions records any scope decisions, the behaviors for the work none of them covers. Then, depending on its verdict:
 - **One story:** tell the user in one line, and go on to step 3.
-- **Hidden stories:**
-  1. Put each one whose Shared design is "none" on the out-of-scope list with its behaviors, and triage it right away. The rest of this run works from the behavior list. When you put one to the user, its case for leaving this story is that a smaller story is easier to review and test properly. If the user doesn't pull it in, take its behaviors out of the list.
-  2. If no hidden story shares design, go on to step 3. Otherwise, they need a hub to keep the shared design whole, so send `split-checker` the notes repo's path, the note path, the confirmed behaviors as the **Behaviors** checkpoint, the path of `hidden-story-checker`'s report and the hidden stories that share design. Then go through the split with the user as the `splitting-a-story` skill describes.
-  3. If they don't split the story, go on to step 3. If they split it:
-     1. Triage the out-of-scope list. An item the user pulls in becomes one or more behaviors in the `# From the Split` section of each child they belong to.
-     2. Check that each child's `# From the Split` section holds its full share of the confirmed behaviors, including any changes the user made while approving the children, since the child's own `/assess` starts from it.
-     3. Route the out-of-scope list.
-     4. Stop, and tell the user the split is done. Give `/assess <child name>` for each child, to run in a new session, since this one has read the whole design and the split report, and carrying them into a child's assessment bloats it.
+- **Hidden stories:** go through them with the user as the `splitting-a-story` skill describes, at the **Behaviors** checkpoint. Then, depending on how the split went:
+  - **If the original became a hub:** finish the run with these steps, in order:
+    1. Triage the out-of-scope list. An item the user pulls in becomes one or more behaviors in the `# From the Split` section of each new story it belongs to.
+    2. Route the out-of-scope list.
+    3. Stop, and tell the user the split is done. Give `/assess <story name>` for each new story, to run in a new session. This session has read the whole design and the split report, and carrying them into another story's assessment would bloat it.
+  - **Otherwise:** take out of the behavior list the behaviors of each story the user split off, and go on to step 3.
 
 ## 3. Design the target
 Send the `target-designer` subagent the confirmed behaviors, numbered, the notes repo's path and the paths to the note's Meta-Instructions, its Design Handoff sections, its images and its artboards. If the story builds less than its behaviors depend on, such as only E2E tests for app code outside its scope, also tell it what kind of code the story builds, as the note's Purpose says. Without it, the designer designs everything the behaviors depend on, because a behavior doesn't show whether a story builds the feature or only tests it.
@@ -127,6 +126,6 @@ If the note has a `# From the Split` section, delete it, since the approved beha
 Then:
 - Leave `status` at `spec`, since the note isn't ready until it has implementation steps.
 - Set `confirmed` to today. `code-critic` just reviewed the code and `note-drift-checker` the notes, so the note matches both as of now.
-- Update the `^status` line, for example to "Approach approved. Next: /plan-steps".
+- Update the `^status` line, for example to "Approach approved. Next: /plan-steps", ending it with "Building waits on [[Story]]" for each story in `blocked-by` that hasn't closed.
 
 Last, route the out-of-scope list.

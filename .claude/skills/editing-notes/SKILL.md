@@ -14,7 +14,7 @@ What to do once your skill has read the note and hasn't stopped, or when you sta
 1. **Whether the note fits:**
    - **If its type doesn't fit its work:** tell the user which type fits and why, and ask how they want to handle it, since retypes are rare and each one is different.
    - **If the type fits but your skill doesn't take it:** tell them which skill the note needs, and stop, because a skill's steps are written for the types it takes.
-2. **The Inbox:** decide which items are your step's to act on, and act on each one where it fits in your work. Once you have, if it's one of the user's lines, handle it as "The User's Lines" describes. Otherwise, delete it. Leave items that belong to a later step.
+2. **The Inbox:** decide which items are your step's to act on, and act on each one where it fits in your work. An item that asks only for a notes-repo change, such as moving a design file into `assets/` or fixing an embed, is yours to make now, with this session's other note edits, whatever story it names, because a story's approach and steps hold only work in the code repo. Once you have, if it's one of the user's lines, handle it as "The User's Lines" describes. Otherwise, delete it. Leave items that belong to a later step.
 3. **A note behind the current conventions:** add a missing Inbox. If Where It Stands holds anything other than its `^status` line and summary, move it: a question or finding for a later step to the top of the section that step writes, and anything else to the Inbox.
 4. **The story's Roadmap line:** if your skill moves the line into Now, leaves it or removes it, follow your skill. Otherwise, if the line is in Later or Uncommitted, follow the `roadmap-placement` skill.
 
@@ -45,9 +45,9 @@ This is the first section of every note except a goal or standing goal, right af
 Its `^status` line says what the story needs next, so the user can tell from the Roadmap without opening the note. It names the next skill as a command, or links what blocks the story and then names the skill. It may start with a state word or two, and it never describes the story. Examples:
 - `Design approved. Next: /plan-steps`
 - `Next: /plan-steps. Building waits on [[A]] and [[B]]`, which tells the user what they can do now and what has to wait.
-- `Blocked by [[A]]; then /plan-steps`
+- `Blocked by [[A]]'s plan (/plan-steps); then /assess. Building waits on [[A]]`
 
-If the story waits on one step of another note rather than the whole note, such as a hub's design, name that step, as in `Blocked by [[Hub]]'s design (/design-feature); then /assess`, because a bare link reads as waiting until everything in that note is done.
+A story waits on another only for the steps that need something the other story hasn't produced yet. Planning waits for a design or decision it needs, or, if it builds on code the other story changes, for that story's approved plan. Once the plan exists, planning works from it, and `/check-drift` catches a build that departs from it. Building waits until the other story closes. So if the story's next step waits, the line names the step of the other note it waits for, such as a hub's design or a story's plan, because a bare link reads as waiting until everything in that note is done.
 
 If the next step needs a skill or agent that isn't built, mark the note blocked on building it, and offer no manual stopgap, because a blocker is how the user sees which skill to build next.
 
