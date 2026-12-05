@@ -11,7 +11,7 @@ type Props = {
 	href: string;
 };
 
-const EditRecipeButton = ({ href }: Props) => {
+const EditItemButton = ({ href }: Props) => {
 	const canWrite = useCanWrite();
 	const router = useRouter();
 
@@ -30,4 +30,4 @@ const EditRecipeButton = ({ href }: Props) => {
 	);
 };
 
-export { EditRecipeButton };
+export { EditItemButton };

@@ -13,7 +13,7 @@ import { Tag } from '@/app/[planner]/_components/Tag/Tag';
 
 import { DeleteBookmarkButton } from './DeleteBookmarkButton';
 import { DeleteRecipeButton } from './DeleteRecipeButton';
-import { EditRecipeButton } from './EditRecipeButton';
+import { EditItemButton } from './EditItemButton';
 import classes from './SavedList.module.css';
 
 type Props = {
@@ -56,7 +56,7 @@ const SavedList = ({ items, plannerId, tags }: Props) => (
 							)}
 						</div>
 						<Group gap="xs">
-							<EditRecipeButton
+							<EditItemButton
 								href={`?item=${item._id}&status=edit&type=${isBookmark(item) ? 'bookmark' : 'recipe'}`}
 							/>
 							{isBookmark(item) ? (
