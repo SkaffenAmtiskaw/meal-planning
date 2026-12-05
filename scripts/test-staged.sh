@@ -6,7 +6,7 @@ set -e
 # files passed here are silently dropped from the coverage report.
 include_args=()
 for f in "$@"; do
-  include_args+=("--coverage.include=$f")
+  include_args+=("--coverage.include=$(sh scripts/glob-escape.sh "$f")")
 done
 
 pnpm vitest related --run --coverage "${include_args[@]}" --reporter=dot "$@"
