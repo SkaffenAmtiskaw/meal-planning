@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { addPlanner } from '@/_actions/_utils/addPlanner';
 import { users } from '@/_models/database/users';
-import { reportError } from '@/_reporting/reportError';
+import { reportUnexpectedError } from '@/_reporting/reportUnexpectedError';
 import { catchify } from '@/_utils/catchify';
 
 import { createPlanner } from './createPlanner';
@@ -26,8 +26,8 @@ vi.mock('@/_utils/catchify', async () => ({
 	catchify: vi.fn(),
 }));
 vi.mock(
-	'@/_reporting/reportError',
-	async () => await import('#mocks/@/_reporting/reportError'),
+	'@/_reporting/reportUnexpectedError',
+	async () => await import('#mocks/@/_reporting/reportUnexpectedError'),
 );
 vi.mock('@/_utils/zNonEmptyString', async () => ({
 	zNonEmptyString: { safeParse: mockSafeParse },
@@ -70,7 +70,6 @@ describe('createPlanner', () => {
 		const result = await createPlanner('My Planner');
 
 		expect(result).toEqual({ ok: false, error: 'Not authenticated.' });
-		expect(reportError).not.toHaveBeenCalled();
 	});
 
 	it('returns the same error, and reports, when getting the user fails', async () => {
@@ -84,7 +83,7 @@ describe('createPlanner', () => {
 		const result = await createPlanner('My Planner');
 
 		expect(result).toEqual({ ok: false, error: 'Not authenticated.' });
-		expect(reportError).toHaveBeenCalledWith(error);
+		expect(reportUnexpectedError).toHaveBeenCalledWith(error);
 	});
 
 	it('creates a planner and links it to the user by their id, with a new id on the membership', async () => {

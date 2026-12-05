@@ -3,7 +3,7 @@ import { cache } from 'react';
 import { getUser } from '@/_actions/user';
 import { isNoSessionError } from '@/_actions/user/noSessionError';
 import type { AccessLevel } from '@/_models/user';
-import { reportError } from '@/_reporting/reportError';
+import { reportUnexpectedError } from '@/_reporting/reportUnexpectedError';
 import { catchify } from '@/_utils/catchify';
 
 type UserDocument = Awaited<ReturnType<typeof getUser>>;
@@ -30,9 +30,10 @@ export const checkAuth = cache(
 		const [user, error] = await catchify(getUser);
 
 		if (error) {
-			if (isNoSessionError(error)) return { type: 'unauthenticated' };
-			await reportError(error);
-			return { type: 'error', error };
+			await reportUnexpectedError(error);
+			return isNoSessionError(error)
+				? { type: 'unauthenticated' }
+				: { type: 'error', error };
 		}
 
 		if (!user) return { type: 'unauthenticated' };

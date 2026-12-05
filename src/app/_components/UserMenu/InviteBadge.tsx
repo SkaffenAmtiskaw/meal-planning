@@ -4,8 +4,7 @@ import { Suspense } from 'react';
 
 import { getUserInvites } from '@/_actions/sharing/getUserInvites';
 import { getUser } from '@/_actions/user';
-import { isNoSessionError } from '@/_actions/user/noSessionError';
-import { reportError } from '@/_reporting/reportError';
+import { reportUnexpectedError } from '@/_reporting/reportUnexpectedError';
 
 import { InviteCountBadge } from './InviteCountBadge';
 
@@ -31,7 +30,7 @@ export async function InviteBadgeWithData({ children }: InviteBadgeProps) {
 
 		return <InviteCountBadge count={count}>{children}</InviteCountBadge>;
 	} catch (error) {
-		if (!isNoSessionError(error)) await reportError(error);
+		await reportUnexpectedError(error);
 		return <>{children}</>;
 	}
 }

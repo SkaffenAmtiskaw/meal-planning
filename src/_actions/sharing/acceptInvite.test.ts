@@ -11,7 +11,7 @@ import {
 import { getUser } from '@/_actions/user';
 import { pendingInvites } from '@/_models/database/pendingInvites';
 import { users } from '@/_models/database/users';
-import { reportError } from '@/_reporting/reportError';
+import { reportUnexpectedError } from '@/_reporting/reportUnexpectedError';
 
 import { acceptInvite } from './acceptInvite';
 
@@ -21,8 +21,8 @@ vi.mock(
 	async () => await import('#mocks/@/_models/database/newId'),
 );
 vi.mock(
-	'@/_reporting/reportError',
-	async () => await import('#mocks/@/_reporting/reportError'),
+	'@/_reporting/reportUnexpectedError',
+	async () => await import('#mocks/@/_reporting/reportUnexpectedError'),
 );
 
 vi.mock(
@@ -155,13 +155,12 @@ describe('acceptInvite', () => {
 		});
 	});
 
-	it('should return the session error without reporting when there is no valid session', async () => {
+	it('should return the session error when there is no valid session', async () => {
 		vi.mocked(getUser).mockRejectedValueOnce(new Error('No Valid Session'));
 
 		const result = await acceptInvite({ token });
 
 		expect(result).toEqual({ ok: false, error: 'No Valid Session' });
-		expect(reportError).not.toHaveBeenCalled();
 	});
 
 	it('should handle database errors gracefully, and report them', async () => {
@@ -174,7 +173,7 @@ describe('acceptInvite', () => {
 		if (!result.ok) {
 			expect(result.error).toBe('Database connection failed');
 		}
-		expect(reportError).toHaveBeenCalledWith(error);
+		expect(reportUnexpectedError).toHaveBeenCalledWith(error);
 	});
 
 	it('should handle non-Error exceptions gracefully', async () => {

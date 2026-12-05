@@ -7,8 +7,8 @@ vi.mock(
 );
 vi.mock('@/_actions/user', async () => await import('#mocks/@/_actions/user'));
 vi.mock(
-	'@/_reporting/reportError',
-	async () => await import('#mocks/@/_reporting/reportError'),
+	'@/_reporting/reportUnexpectedError',
+	async () => await import('#mocks/@/_reporting/reportUnexpectedError'),
 );
 vi.mock('./InviteCountBadge', () => ({
 	InviteCountBadge: ({
@@ -27,7 +27,7 @@ vi.mock('./InviteCountBadge', () => ({
 import { getUserInvites } from '@/_actions/sharing/getUserInvites';
 import type { UserInvite } from '@/_actions/sharing/types';
 import { getUser } from '@/_actions/user';
-import { reportError } from '@/_reporting/reportError';
+import { reportUnexpectedError } from '@/_reporting/reportUnexpectedError';
 
 import { InviteBadge, InviteBadgeWithData } from './InviteBadge';
 
@@ -110,17 +110,16 @@ describe('InviteBadge', () => {
 
 			await renderWithData();
 
-			expect(reportError).toHaveBeenCalledWith(error);
+			expect(reportUnexpectedError).toHaveBeenCalledWith(error);
 			expect(screen.getByTestId('child')).toBeTruthy();
 			expect(screen.queryByTestId('invite-badge')).toBeNull();
 		});
 
-		it('renders children without reporting when there is no valid session', async () => {
+		it('renders children when there is no valid session', async () => {
 			mockGetUser.mockRejectedValue(new Error('No Valid Session'));
 
 			await renderWithData();
 
-			expect(reportError).not.toHaveBeenCalled();
 			expect(screen.getByTestId('child')).toBeTruthy();
 			expect(screen.queryByTestId('invite-badge')).toBeNull();
 		});
