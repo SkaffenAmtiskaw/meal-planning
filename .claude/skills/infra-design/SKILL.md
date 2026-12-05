@@ -108,9 +108,13 @@ Then ask whether the user approves the Build Order as a whole. They may first as
 
 Once they approve, write it under `## Build Order`, at the end of `# Design`.
 
-## 8. Update the Note's Status
+## 8. Update the Note's Status and Lift Waits on Its Plan
 - Set `status` to `ready`.
 - Set `confirmed` to today, since the user approving the Design confirms the note.
+
+<!-- copy: lift-waits-on-a-plan -->
+Then lift the waits on this plan. Run `sh scripts/note-refs.sh "<note name>"`. In each story whose `^status` line waits on this story's plan, rewrite the line to name its next step and say its building waits on this story, as in "Next: /assess. Building waits on [[<note name>]]". The Roadmap then shows that the waiting story's planning can go ahead. Leave this story in the waiting story's `blocked-by`, because that story's building still waits until this one closes.
+<!-- /copy -->
 
 ## 9. Route Out-of-Scope Items and Stop
 Route the out-of-scope list. Then tell the user the next step is `/infra-build <note name>` in a new session, and stop.

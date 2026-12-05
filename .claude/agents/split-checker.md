@@ -42,7 +42,9 @@ Propose these, each as exact note changes:
 - **Type and status:** the template for its type. `status: spec`, since its behaviors or approach are already settled.
 - **`confirmed`:** today. The run that splits the story has just checked it for drift, so the new story's next drift check needs to cover only what changes after the split.
 - **`blocked-by`:** each other new story it waits on, the original if it waits on the work the original keeps, and any of the original's `blocked-by` entries that apply to it.
-- **Where It Stands:** its `^status` line is "Next: /assess" at the Behaviors checkpoint or "Next: /plan-steps" at the Plan checkpoint.
+- **Where It Stands:** Planning waits for a design or decision it needs, or, if it builds on code another of these stories changes, for that story's approved plan. Once the plan exists, planning works from it, and `/check-drift` catches a build that departs from it. Building waits until that story closes. Its `^status` line depends on whether its next step waits on another of these stories:
+  - **If it does:** name that story's step, then its own next skill, as in "Blocked by [[Other]]'s plan (/plan-steps); then /assess. Building waits on [[Other]]".
+  - **Otherwise:** "Next: /assess" at the Behaviors checkpoint or "Next: /plan-steps" at the Plan checkpoint, ending with "Building waits on [[Other]]" if its building waits on one.
 - **As the hub's child:** if there's a hub and the story builds any of its design, make it one of the hub's children, embedding the design sections it builds, as `.claude/skills/filing-work/content-from-another-note.md` describes. If more than one child builds a design section, such as anatomy or states, embed it in each of them.
 - **Purpose:** its one-line scope, expanded to a short paragraph, above the hub's Purpose embed if it's the hub's child.
 - **Requirements:** its share of the original's Requirements bullets.
