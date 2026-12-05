@@ -27,11 +27,7 @@ export function PhoneListMealCard({
 	plannerId,
 	neighbours,
 }: PhoneListMealCardProps): ReactElement {
-	const { reorder, reordering } = useReorderMeal({
-		plannerId,
-		meal,
-		neighbours,
-	});
+	const { reorder, reordering } = useReorderMeal({ plannerId, meal });
 
 	return (
 		<Box opacity={reordering ? 0.5 : 1} aria-busy={reordering || undefined}>

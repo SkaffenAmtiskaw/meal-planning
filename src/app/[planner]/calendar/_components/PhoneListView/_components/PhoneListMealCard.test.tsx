@@ -68,7 +68,6 @@ describe('PhoneListMealCard', () => {
 		expect(useReorderMeal).toHaveBeenCalledWith({
 			plannerId: 'planner-1',
 			meal,
-			neighbours,
 		});
 		expect(vi.mocked(ReorderMealMenuItems).mock.lastCall?.[0].onReorder).toBe(
 			reorder,

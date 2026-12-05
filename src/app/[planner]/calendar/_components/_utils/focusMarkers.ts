@@ -10,5 +10,3 @@ export const FOCUS_MARKERS = {
 	moreMealButton: 'data-more-meal-button',
 	day: 'data-day',
 } as const;
-
-export type FocusMarker = keyof typeof FOCUS_MARKERS;

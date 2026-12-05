@@ -5,6 +5,7 @@ import type { ReactElement } from 'react';
 
 import { makeCalendarMeal } from '#builders/calendarMeal';
 import { useMealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn';
+import { FOCUS_MARKERS } from '#calendar/_components/_utils/focusMarkers';
 import { MealCardMoreMenu } from '#calendar/_components/MealCardMoreMenu/MealCardMoreMenu';
 import type { MealCardMoreMenuTrigger } from '#calendar/_components/MealCardMoreMenu/types';
 import { MoveMealPicker } from '#calendar/_components/MoveMealPicker/MoveMealPicker';
@@ -47,7 +48,13 @@ vi.mock('#calendar/_components/MealCardMoreMenu/MealCardMoreMenu', () => ({
 			renderTrigger,
 		}: {
 			renderTrigger: (trigger: MealCardMoreMenuTrigger) => ReactElement;
-		}) => renderTrigger({ opened: false, onClick: vi.fn(), ref: null }),
+		}) =>
+			renderTrigger({
+				opened: false,
+				onClick: vi.fn(),
+				ref: null,
+				focusMarker: { 'data-more-meal-button': 'marked-by-menu' },
+			}),
 	),
 }));
 
@@ -106,6 +113,18 @@ describe('DesktopMealCardActions', () => {
 		expect(variant(false)).toBe('subtle');
 	});
 
+	it("puts the menu's focus marker on ⋯", ({ expect }) => {
+		vi.mocked(useCanWrite).mockReturnValue(true);
+
+		render(<DesktopMealCardActions meal={meal} plannerId="planner-1" />);
+
+		expect(
+			screen
+				.getByRole('button', { name: 'More actions for Dinner - Meatless' })
+				.getAttribute(FOCUS_MARKERS.moreMealButton),
+		).toBe('marked-by-menu');
+	});
+
 	it('keeps ⋯ highlighted while its menu or the picker it opened is open', ({
 		expect,
 	}) => {
@@ -119,6 +138,7 @@ describe('DesktopMealCardActions', () => {
 					opened,
 					onClick: vi.fn(),
 					ref: null,
+					focusMarker: { [FOCUS_MARKERS.moreMealButton]: meal.id },
 				}) as ReactElement<{ variant: string }>
 			).props.variant;
 

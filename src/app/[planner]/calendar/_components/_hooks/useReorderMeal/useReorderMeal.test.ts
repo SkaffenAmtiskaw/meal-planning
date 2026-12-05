@@ -20,17 +20,14 @@ vi.mock(
 );
 
 const plannerId = 'planner-1';
-const lunch = makeCalendarMeal({ id: 'lunch', name: 'Lunch' });
 const meal = makeCalendarMeal({
 	id: 'dinner',
 	name: 'Dinner - Meatless',
 	date: '2026-09-27',
 });
-const supper = makeCalendarMeal({ id: 'supper', name: 'Supper' });
-const neighbours = { before: lunch, after: supper };
 const show = vi.fn();
 const focusMeal = vi.fn();
-const announce = vi.fn();
+const announce = vi.mocked(useAnnounce)();
 
 const focusOnMoreButton = {
 	target: 'moreButton',
@@ -40,7 +37,7 @@ const focusOnMoreButton = {
 };
 
 const renderReorder = () =>
-	renderHook(() => useReorderMeal({ plannerId, meal, neighbours }));
+	renderHook(() => useReorderMeal({ plannerId, meal }));
 
 const moveDinner = async (direction: 'up' | 'down') => {
 	const { result } = renderReorder();
@@ -58,7 +55,6 @@ describe('useReorderMeal', () => {
 		vi.resetAllMocks();
 		vi.mocked(useSnackbar).mockReturnValue({ show });
 		vi.mocked(useCalendarFocus).mockReturnValue({ focusMeal });
-		vi.mocked(useAnnounce).mockReturnValue(announce);
 	});
 
 	it('saves the move in the direction chosen', async () => {
@@ -72,9 +68,14 @@ describe('useReorderMeal', () => {
 	});
 
 	it.each([
-		['up', 'Moved Dinner - Meatless before Lunch'],
-		['down', 'Moved Dinner - Meatless after Supper'],
-	] as const)('once a move %s saves, says where the meal went, with no bar', async (direction, spoken) => {
+		['up', 'Lunch', 'Moved Dinner - Meatless before Lunch'],
+		['down', 'Supper', 'Moved Dinner - Meatless after Supper'],
+	] as const)('once a move %s saves, names the meal the save passed, with no bar', async (direction, passedName, spoken) => {
+		vi.mocked(reorderMeal).mockResolvedValueOnce({
+			ok: true,
+			data: { passedName },
+		});
+
 		await moveDinner(direction);
 
 		expect(announce).toHaveBeenCalledWith(spoken);
@@ -104,7 +105,7 @@ describe('useReorderMeal', () => {
 		expect(result.current.reordering).toBe(true);
 
 		await act(async () => {
-			settle({ ok: true, data: undefined });
+			settle({ ok: true, data: { passedName: 'Lunch' } });
 			await moved;
 		});
 		expect(result.current.reordering).toBe(false);

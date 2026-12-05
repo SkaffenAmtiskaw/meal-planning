@@ -36,7 +36,7 @@ export const moveMeal = vi.fn(async () => ({
 
 export const reorderMeal = vi.fn(async () => ({
 	ok: true as const,
-	data: undefined,
+	data: { passedName: 'Lunch' },
 }));
 
 export const restoreMeal = vi.fn(async () => ({

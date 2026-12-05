@@ -1,6 +1,5 @@
 'use client';
 
-import type { MealNeighbours } from '#calendar/_components/_utils/types';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { useCalendarFocus } from '#calendar/_hooks/useCalendarFocus';
 import { reorderMeal } from '@/_actions/calendar';
@@ -11,8 +10,6 @@ type Options = {
 	plannerId: string;
 	// The meal as the screen shows it.
 	meal: CalendarMeal;
-	// The meals its menu offered to move it past.
-	neighbours: MealNeighbours;
 };
 
 /**
@@ -23,7 +20,7 @@ type Options = {
  * waits for the list to redraw, because a focused card moved in the page can
  * lose its focus.
  */
-export const useReorderMeal = ({ plannerId, meal, neighbours }: Options) => {
+export const useReorderMeal = ({ plannerId, meal }: Options) => {
 	const save = useAsyncStatus();
 	const { show } = useSnackbar();
 	const announce = useAnnounce();
@@ -37,18 +34,12 @@ export const useReorderMeal = ({ plannerId, meal, neighbours }: Options) => {
 		});
 
 	const reorder = async (direction: ReorderDirection) => {
-		/**
-		 * The neighbour the menu showed is the one the meal passed: if the day
-		 * had changed, the save would have refused the move.
-		 */
-		const passed =
-			direction === 'up'
-				? `before ${neighbours.before?.name}`
-				: `after ${neighbours.after?.name}`;
 		const result = await save.run(
 			() => reorderMeal({ plannerId, mealId: meal.id, direction }),
-			() => {
-				announce(`Moved ${meal.name} ${passed}`);
+			({ passedName }) => {
+				// The save names the meal it passed, since another member may have changed the day since the menu was drawn.
+				const where = direction === 'up' ? 'before' : 'after';
+				announce(`Moved ${meal.name} ${where} ${passedName}`);
 				focusMoreButton();
 			},
 		);

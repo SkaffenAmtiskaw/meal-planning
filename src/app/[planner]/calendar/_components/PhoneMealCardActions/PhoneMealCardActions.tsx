@@ -7,7 +7,6 @@ import { IconDots } from '@tabler/icons-react';
 
 import { useEditMealButtonProps } from '#calendar/_components/_hooks/useEditMealButtonProps/useEditMealButtonProps';
 import { useMealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn';
-import { FOCUS_MARKERS } from '#calendar/_components/_utils/focusMarkers';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { MealCardMoreMenu } from '#calendar/_components/MealCardMoreMenu/MealCardMoreMenu';
 import { MoveMealPicker } from '#calendar/_components/MoveMealPicker/MoveMealPicker';
@@ -22,7 +21,8 @@ interface PhoneMealCardActionsProps {
 	/**
 	 * Ignores taps on every button while the card saves a change of its own,
 	 * so a second tap can't repeat it. The buttons stay focusable, as a busy
-	 * button does, so a keyboard user keeps their place.
+	 * button does, so a keyboard user keeps their place. They don't look
+	 * disabled on their own, so the card shows it's busy.
 	 */
 	disabled?: boolean;
 }
@@ -77,16 +77,16 @@ export function PhoneMealCardActions({
 			<MealCardMoreMenu
 				meal={meal}
 				plannerId={plannerId}
-				renderTrigger={({ onClick, ref }) => (
+				renderTrigger={({ onClick, ref, focusMarker }) => (
 					<ActionIcon
 						ref={ref}
+						{...focusMarker}
 						variant="default"
 						size={44}
 						radius="xl"
 						aria-label={`More actions for ${meal.name}`}
 						aria-disabled={disabled || undefined}
 						onClick={disabled ? undefined : onClick}
-						{...{ [FOCUS_MARKERS.moreMealButton]: meal.id }}
 					>
 						<IconDots size={18} />
 					</ActionIcon>

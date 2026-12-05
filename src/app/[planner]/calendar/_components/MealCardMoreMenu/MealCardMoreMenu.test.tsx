@@ -5,6 +5,7 @@ import { act, createRef, type ReactNode } from 'react';
 
 import { makeCalendarMeal } from '#builders/calendarMeal';
 import { useMealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn';
+import { FOCUS_MARKERS } from '#calendar/_components/_utils/focusMarkers';
 import { DuplicateMealLayer } from '#calendar/_components/DuplicateMealLayer/DuplicateMealLayer';
 import { AdaptiveMenu, type AdaptiveMenuProps } from '@/_components';
 
@@ -155,6 +156,16 @@ describe('MealCardMoreMenu', () => {
 
 		expect(layerProps().opened).toBe(false);
 		await waitFor(() => expect(document.activeElement).toBe(moreButton()));
+	});
+
+	it('gives ⋯ the marker focus finds it by after the card moves', () => {
+		renderMenu();
+
+		expect(renderTrigger).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				focusMarker: { [FOCUS_MARKERS.moreMealButton]: meal.id },
+			}),
+		);
 	});
 
 	it('tells ⋯ it is open while its menu is open', () => {

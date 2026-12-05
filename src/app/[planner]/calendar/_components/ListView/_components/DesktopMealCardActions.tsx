@@ -66,9 +66,10 @@ export function DesktopMealCardActions({
 			<MealCardMoreMenu
 				meal={meal}
 				plannerId={plannerId}
-				renderTrigger={({ opened, onClick, ref }) => (
+				renderTrigger={({ opened, onClick, ref, focusMarker }) => (
 					<ActionIcon
 						ref={ref}
+						{...focusMarker}
 						variant={opened ? 'light' : 'subtle'}
 						size="input-xs"
 						aria-label={`More actions for ${meal.name}`}

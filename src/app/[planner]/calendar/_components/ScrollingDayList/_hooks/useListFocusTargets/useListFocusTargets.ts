@@ -2,8 +2,8 @@
 
 import type { RefObject } from 'react';
 
-import type { FocusMarker } from '#calendar/_components/_utils/focusMarkers';
 import { markerSelector } from '#calendar/_components/_utils/markerSelector';
+import type { FocusMarker } from '#calendar/_components/_utils/types';
 import {
 	type MealFocusTargetKind,
 	useRegisterCalendarFocus,

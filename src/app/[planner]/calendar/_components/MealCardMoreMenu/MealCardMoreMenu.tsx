@@ -10,6 +10,7 @@ import {
 import { IconCopy, IconTrash } from '@tabler/icons-react';
 
 import { useMealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn';
+import { FOCUS_MARKERS } from '#calendar/_components/_utils/focusMarkers';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { DuplicateMealLayer } from '#calendar/_components/DuplicateMealLayer/DuplicateMealLayer';
 import {
@@ -96,6 +97,7 @@ export function MealCardMoreMenu({
 								opened: opened || openLayer !== null,
 								onClick,
 								ref: buttonRef,
+								focusMarker: { [FOCUS_MARKERS.moreMealButton]: meal.id },
 							})
 						}
 					>

@@ -61,7 +61,7 @@ describe('reorderMeal', () => {
 		});
 
 		expect(writeMealSwap).toHaveBeenCalledWith(plannerId, foundDinner, 0);
-		expect(result).toEqual({ ok: true, data: undefined });
+		expect(result).toEqual({ ok: true, data: { passedName: 'lunch' } });
 	});
 
 	it('moves the meal down by trading places with the meal after it', async () => {
@@ -74,7 +74,26 @@ describe('reorderMeal', () => {
 		});
 
 		expect(writeMealSwap).toHaveBeenCalledWith(plannerId, foundLunch, 1);
-		expect(result).toEqual({ ok: true, data: undefined });
+		expect(result).toEqual({ ok: true, data: { passedName: 'dinner' } });
+	});
+
+	// A menu drawn before another member added a meal still shows the old neighbour, so the caller names the meal stored now.
+	it('names the meal stored beside it when the save runs', async () => {
+		const snack = meal('snack');
+		const changedSunday = { date: sunday.date, meals: [lunch, snack, dinner] };
+		vi.mocked(findMeal).mockResolvedValueOnce({
+			day: changedSunday,
+			index: 2,
+			meal: dinner,
+		});
+
+		const result = await reorderMeal({
+			plannerId,
+			mealId: 'dinner',
+			direction: 'up',
+		});
+
+		expect(result).toEqual({ ok: true, data: { passedName: 'snack' } });
 	});
 
 	it.each([

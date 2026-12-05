@@ -56,7 +56,12 @@ vi.mock('#calendar/_components/MealCardMoreMenu/MealCardMoreMenu', () => ({
 			children?: ReactNode;
 		}) => (
 			<>
-				{renderTrigger({ opened: false, onClick: vi.fn(), ref: null })}
+				{renderTrigger({
+					opened: false,
+					onClick: vi.fn(),
+					ref: null,
+					focusMarker: { 'data-more-meal-button': 'marked-by-menu' },
+				})}
 				{children}
 			</>
 		),
@@ -151,7 +156,7 @@ describe('PhoneMealCardActions', () => {
 		expect(pill(false)['aria-disabled']).toBeUndefined();
 	});
 
-	it('marks ⋯ so focus can find it after the card moves', ({ expect }) => {
+	it("puts the menu's focus marker on ⋯", ({ expect }) => {
 		vi.mocked(useCanWrite).mockReturnValue(true);
 
 		render(<PhoneMealCardActions meal={meal} plannerId="planner-1" />);
@@ -160,7 +165,7 @@ describe('PhoneMealCardActions', () => {
 			screen
 				.getByRole('button', { name: 'More actions for Dinner - Meatless' })
 				.getAttribute(FOCUS_MARKERS.moreMealButton),
-		).toBe(meal.id);
+		).toBe('marked-by-menu');
 	});
 
 	it('ignores taps on Edit, Move to… and ⋯ while disabled', ({ expect }) => {
@@ -178,6 +183,7 @@ describe('PhoneMealCardActions', () => {
 				opened: false,
 				onClick: openMenu,
 				ref: null,
+				focusMarker: { [FOCUS_MARKERS.moreMealButton]: meal.id },
 			}) as ReactElement<ButtonHTMLAttributes<HTMLButtonElement>>
 		).props;
 		const moveOnClick = vi.fn();

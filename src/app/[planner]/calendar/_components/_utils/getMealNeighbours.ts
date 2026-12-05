@@ -3,7 +3,7 @@ import { byId } from '@/_utils/byId';
 
 import type { MealNeighbours } from './types';
 
-// The meals on either side of a meal in its day's stored order. The first meal has none before it, and the last none after.
+// Read from the day's stored order, which is the order a reorder swaps in.
 export const getMealNeighbours = (
 	meals: CalendarMeal[],
 	mealId: string,
