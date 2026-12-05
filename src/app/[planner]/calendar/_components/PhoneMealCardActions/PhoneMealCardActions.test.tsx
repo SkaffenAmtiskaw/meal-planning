@@ -4,6 +4,7 @@ import { beforeEach, describe, vi } from 'vitest';
 import type { ButtonHTMLAttributes, MouseEvent, ReactElement } from 'react';
 
 import { useMealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn';
+import type { MealCardMoreMenuTrigger } from '#calendar/_components/MealCardMoreMenu/types';
 import { MoveMealPicker } from '#calendar/_components/MoveMealPicker/MoveMealPicker';
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { it } from '#test';
@@ -36,8 +37,14 @@ vi.mock('@/_components', () => ({
 	),
 }));
 
-vi.mock('./_components/PhoneMealMoreButton/PhoneMealMoreButton', () => ({
-	PhoneMealMoreButton: vi.fn(() => <button type="button">More</button>),
+vi.mock('#calendar/_components/MealCardMoreMenu/MealCardMoreMenu', () => ({
+	MealCardMoreMenu: vi.fn(
+		({
+			renderTrigger,
+		}: {
+			renderTrigger: (trigger: MealCardMoreMenuTrigger) => ReactElement;
+		}) => renderTrigger({ opened: false, onClick: vi.fn(), ref: null }),
+	),
 }));
 
 vi.mock(
@@ -69,7 +76,7 @@ describe('PhoneMealCardActions', () => {
 	});
 
 	it.byAccessLevels(
-		'offers Edit, Move to… and the more button to members who can write',
+		'offers Edit, Move to… and ⋯ to members who can write',
 		({ accessLevel, expect }) => {
 			vi.mocked(useCanWrite).mockReturnValue(accessLevel !== 'read');
 
@@ -83,7 +90,11 @@ describe('PhoneMealCardActions', () => {
 			)
 				.atMinLevel('write')
 				.toBeTruthy();
-			expect(screen.queryByRole('button', { name: 'More' }))
+			expect(
+				screen.queryByRole('button', {
+					name: 'More actions for Dinner - Meatless',
+				}),
+			)
 				.atMinLevel('write')
 				.toBeTruthy();
 		},

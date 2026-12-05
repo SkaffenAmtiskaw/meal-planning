@@ -42,11 +42,13 @@ const onClose = vi.fn();
 
 function renderLayer(
 	naming: AdaptivePopoverNaming = { name: 'Date', sheetTitle: 'Jump to date' },
+	restoreFocus?: boolean,
 ) {
 	return render(
 		<DatePickerLayer
 			opened
 			onClose={onClose}
+			restoreFocus={restoreFocus}
 			anchor={<button type="button">Open</button>}
 			value="2024-06-15"
 			onChange={onChange}
@@ -83,6 +85,12 @@ describe('DatePickerLayer', () => {
 
 		expect(onClose).toHaveBeenCalledTimes(1);
 		expect(onChange).not.toHaveBeenCalled();
+	});
+
+	it('leaves focus where it is on close when told to', () => {
+		renderLayer(undefined, false);
+
+		expect(popoverProps()).toMatchObject({ restoreFocus: false });
 	});
 
 	it('names the picker by its title', () => {

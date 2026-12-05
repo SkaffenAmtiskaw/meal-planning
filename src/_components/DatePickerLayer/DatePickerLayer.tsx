@@ -17,6 +17,7 @@ export function DatePickerLayer({
 	onClose,
 	anchor,
 	position,
+	restoreFocus,
 	onChange,
 	...props
 }: DatePickerLayerProps): ReactElement {
@@ -28,6 +29,7 @@ export function DatePickerLayer({
 			onClose={onClose}
 			anchor={anchor}
 			position={position}
+			restoreFocus={restoreFocus}
 			{...(title === undefined ? { name, sheetTitle } : { title })}
 		>
 			<DatePickerPanel

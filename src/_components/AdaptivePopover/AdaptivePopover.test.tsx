@@ -1,10 +1,14 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { Popover } from '@mantine/core';
+
 import { useEscapeLayer, useIsMobile, useOutsideClickLayer } from '@/_hooks';
 
 import { AdaptivePopover } from './AdaptivePopover';
 import type { AdaptivePopoverNaming } from './types';
+
+import { BottomSheet } from '../BottomSheet';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
@@ -38,15 +42,18 @@ function renderAdaptivePopover({
 	opened = true,
 	onClose = vi.fn(),
 	naming = UNTITLED,
+	restoreFocus,
 }: {
 	opened?: boolean;
 	onClose?: () => void;
 	naming?: AdaptivePopoverNaming;
+	restoreFocus?: boolean;
 } = {}) {
 	return render(
 		<AdaptivePopover
 			opened={opened}
 			onClose={onClose}
+			restoreFocus={restoreFocus}
 			anchor={<button type="button">Open</button>}
 			{...naming}
 		>
@@ -102,6 +109,34 @@ describe('AdaptivePopover', () => {
 		renderAdaptivePopover({ naming });
 
 		expect(screen.getByTestId('bottom-sheet').dataset.title).toBe(sheetTitle);
+	});
+
+	it.each([
+		{ restoreFocus: undefined, returnFocus: true },
+		{ restoreFocus: false, returnFocus: false },
+	])('returns focus on close on desktop unless told not to (restoreFocus: $restoreFocus)', ({
+		restoreFocus,
+		returnFocus,
+	}) => {
+		renderAdaptivePopover({ restoreFocus });
+
+		expect(vi.mocked(Popover).mock.lastCall?.[0].returnFocus).toBe(returnFocus);
+	});
+
+	it.each([
+		{ restoreFocus: undefined, sheetRestoreFocus: true },
+		{ restoreFocus: false, sheetRestoreFocus: false },
+	])('returns focus on close on phones unless told not to (restoreFocus: $restoreFocus)', ({
+		restoreFocus,
+		sheetRestoreFocus,
+	}) => {
+		vi.mocked(useIsMobile).mockReturnValueOnce(true);
+
+		renderAdaptivePopover({ restoreFocus });
+
+		expect(vi.mocked(BottomSheet).mock.lastCall?.[0].restoreFocus).toBe(
+			sheetRestoreFocus,
+		);
 	});
 
 	it.each([

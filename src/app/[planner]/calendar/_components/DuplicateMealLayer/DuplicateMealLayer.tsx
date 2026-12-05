@@ -36,6 +36,8 @@ export function DuplicateMealLayer({
 			opened={opened}
 			onClose={onClose}
 			anchor={anchor}
+			// It opens from a menu item, which is gone by the time it closes, so its opener places focus.
+			restoreFocus={false}
 			onChange={duplicateTo}
 		/>
 	);

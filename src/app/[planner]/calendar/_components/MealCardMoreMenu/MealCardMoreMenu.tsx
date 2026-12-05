@@ -1,32 +1,44 @@
 'use client';
 
-import { type ReactElement, useState } from 'react';
+import { type AriaAttributes, type ReactElement, useState } from 'react';
 
-import { ActionIcon, Menu } from '@mantine/core';
-import { IconCopy, IconDots } from '@tabler/icons-react';
+import { IconCopy } from '@tabler/icons-react';
 
 import { useMealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { DuplicateMealLayer } from '#calendar/_components/DuplicateMealLayer/DuplicateMealLayer';
+import { AdaptiveMenu, AdaptiveMenuItem } from '@/_components';
+
+import type { MealCardMoreMenuTrigger } from './types';
+
+import { MealSheetHeader } from './_components/MealSheetHeader/MealSheetHeader';
 
 interface MealCardMoreMenuProps {
 	meal: CalendarMeal;
 	plannerId: string;
+	/**
+	 * Draws ⋯, so each card gives it its own look. `opened` is true while the
+	 * menu or a picker it opened is open. The element has to pass ARIA props
+	 * on, since the menu marks it as opening a popup.
+	 */
+	renderTrigger: (
+		trigger: MealCardMoreMenuTrigger,
+	) => ReactElement<AriaAttributes>;
 }
 
 // Each menu item that opens a picker has a value here.
 type OpenLayer = 'duplicate' | null;
 
 /**
- * A meal card's ⋯ button and its menu of less common actions. The menu owns
- * which of its pickers is open, and every way a picker closes puts focus back
- * on ⋯. Its caller decides who may see it.
+ * A meal card's menu of less common actions, opened from the ⋯ its caller
+ * draws. The menu owns which of its pickers is open, and every way a picker
+ * closes puts focus back on ⋯. Its caller decides who may see it.
  */
 export function MealCardMoreMenu({
 	meal,
 	plannerId,
+	renderTrigger,
 }: MealCardMoreMenuProps): ReactElement {
-	const [menuOpened, setMenuOpened] = useState(false);
 	const [openLayer, setOpenLayer] = useState<OpenLayer>(null);
 	const { buttonRef, returnFocus } = useMealFocusReturn(meal.id);
 
@@ -51,31 +63,26 @@ export function MealCardMoreMenu({
 			// The picker opens against a wrapper, so ⋯ keeps the menu's ARIA as its own.
 			anchor={
 				<div>
-					<Menu
-						opened={menuOpened}
-						onChange={setMenuOpened}
+					<AdaptiveMenu
 						position="bottom-end"
 						width={200}
+						sheetLabel={`Actions for ${meal.name}`}
+						sheetHeader={<MealSheetHeader meal={meal} />}
+						renderTrigger={({ opened, onClick }) =>
+							renderTrigger({
+								opened: opened || openLayer !== null,
+								onClick,
+								ref: buttonRef,
+							})
+						}
 					>
-						<Menu.Target>
-							<ActionIcon
-								ref={buttonRef}
-								variant={menuOpened || openLayer ? 'light' : 'subtle'}
-								size="input-xs"
-								aria-label={`More actions for ${meal.name}`}
-							>
-								<IconDots size={16} />
-							</ActionIcon>
-						</Menu.Target>
-						<Menu.Dropdown>
-							<Menu.Item
-								leftSection={<IconCopy size={16} />}
-								onClick={() => setOpenLayer('duplicate')}
-							>
-								Duplicate…
-							</Menu.Item>
-						</Menu.Dropdown>
-					</Menu>
+						<AdaptiveMenuItem
+							icon={<IconCopy size={16} />}
+							onClick={() => setOpenLayer('duplicate')}
+						>
+							Duplicate…
+						</AdaptiveMenuItem>
+					</AdaptiveMenu>
 				</div>
 			}
 		/>

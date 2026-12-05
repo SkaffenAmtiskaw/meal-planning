@@ -3,12 +3,12 @@ import { describe, it, vi } from 'vitest';
 
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
 
-import { PhoneMealMoreButton } from './PhoneMealMoreButton';
+import { MealSheetHeader } from './MealSheetHeader';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
-describe('PhoneMealMoreButton', () => {
+describe('MealSheetHeader', () => {
 	it('renders (coverage only, no logic)', () => {
-		render(<PhoneMealMoreButton meal={makeCalendarMeal()} />);
+		render(<MealSheetHeader meal={makeCalendarMeal()} />);
 	});
 });

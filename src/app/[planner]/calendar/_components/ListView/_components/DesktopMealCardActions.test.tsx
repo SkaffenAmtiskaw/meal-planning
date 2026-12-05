@@ -4,6 +4,8 @@ import { beforeEach, describe, vi } from 'vitest';
 import type { ReactElement } from 'react';
 
 import { useMealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn';
+import { MealCardMoreMenu } from '#calendar/_components/MealCardMoreMenu/MealCardMoreMenu';
+import type { MealCardMoreMenuTrigger } from '#calendar/_components/MealCardMoreMenu/types';
 import { MoveMealPicker } from '#calendar/_components/MoveMealPicker/MoveMealPicker';
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { it } from '#test';
@@ -39,10 +41,14 @@ vi.mock(
 		),
 );
 
-vi.mock('./MealCardMoreMenu/MealCardMoreMenu', () => ({
-	MealCardMoreMenu: vi.fn(({ meal }: { meal: { name: string } }) => (
-		<button type="button" aria-label={`More actions for ${meal.name}`} />
-	)),
+vi.mock('#calendar/_components/MealCardMoreMenu/MealCardMoreMenu', () => ({
+	MealCardMoreMenu: vi.fn(
+		({
+			renderTrigger,
+		}: {
+			renderTrigger: (trigger: MealCardMoreMenuTrigger) => ReactElement;
+		}) => renderTrigger({ opened: false, onClick: vi.fn(), ref: null }),
+	),
 }));
 
 const meal = makeCalendarMeal({ name: 'Dinner - Meatless' });
@@ -93,6 +99,26 @@ describe('DesktopMealCardActions', () => {
 					opened,
 					onClick: vi.fn(),
 					busy: false,
+				}) as ReactElement<{ variant: string }>
+			).props.variant;
+
+		expect(variant(true)).toBe('light');
+		expect(variant(false)).toBe('subtle');
+	});
+
+	it('keeps ⋯ highlighted while its menu or the picker it opened is open', ({
+		expect,
+	}) => {
+		vi.mocked(useCanWrite).mockReturnValue(true);
+		render(<DesktopMealCardActions meal={meal} plannerId="planner-1" />);
+		const renderTrigger =
+			vi.mocked(MealCardMoreMenu).mock.lastCall?.[0].renderTrigger;
+		const variant = (opened: boolean) =>
+			(
+				renderTrigger?.({
+					opened,
+					onClick: vi.fn(),
+					ref: null,
 				}) as ReactElement<{ variant: string }>
 			).props.variant;
 
