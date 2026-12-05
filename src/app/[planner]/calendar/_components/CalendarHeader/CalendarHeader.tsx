@@ -27,11 +27,9 @@ import styles from './CalendarHeader.module.css';
 import { AddMealButton } from '../AddMealButton';
 import { type CalendarViewType, useCalendarContext } from '../Calendar';
 import { JumpToDate } from '../JumpToDate';
-import {
-	DEFAULT_VIEWS,
-	LABEL_FORMATTERS,
-	VIEW_LABELS,
-} from './_utils/formatCalendarLabel';
+import { DEFAULT_VIEWS } from './_utils/defaultViews';
+import { LABEL_FORMATTERS } from './_utils/labelFormatters';
+import { VIEW_LABELS } from './_utils/viewLabels';
 
 const MOBILE_VIEWS: CalendarViewType[] = ['month', 'list'];
 

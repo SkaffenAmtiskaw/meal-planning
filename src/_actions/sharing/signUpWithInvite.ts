@@ -1,7 +1,6 @@
 'use server';
 
 import { isAPIError } from 'better-auth/api';
-import { z } from 'zod';
 
 import { addUser } from '@/_actions/user/addUser';
 import { auth } from '@/_auth';
@@ -10,7 +9,7 @@ import { DEFAULT_USER_NAME } from '@/_models/user';
 import { reportError } from '@/_reporting/reportError';
 import { catchify } from '@/_utils/catchify';
 
-import { validateInviteToken } from './validateInviteToken';
+import { findInvite } from './_utils/findInvite';
 
 interface SignUpWithInviteInput {
 	token: string;
@@ -27,29 +26,16 @@ interface SignUpWithInviteResult {
 export const signUpWithInvite = async (
 	input: SignUpWithInviteInput,
 ): Promise<SignUpWithInviteResult> => {
-	// A client can send an object, which MongoDB would read as an operator
-	if (!z.string().safeParse(input.token).success)
-		return { success: false, error: 'Invalid or expired invite' };
-
-	// Step 1: Validate the token
-	const validation = await validateInviteToken(input.token);
-	if (!validation.valid) {
+	const found = await findInvite(input.token);
+	if (found.status !== 'valid') {
 		return { success: false, error: 'Invalid or expired invite' };
 	}
-
-	// Step 2: Get invite details
-	const [invite, inviteError] = await catchify(() =>
-		pendingInvites.findOne({ token: input.token }),
-	);
-	if (inviteError || !invite) {
-		if (inviteError) await reportError(inviteError);
-		return { success: false, error: 'Invite not found' };
-	}
+	const { invite } = found;
 
 	// Normalize name
 	const normalizedName = (input.name || DEFAULT_USER_NAME).trim();
 
-	// Step 3: Create Better Auth user using Admin API
+	// Step 1: Create Better Auth user using Admin API
 	const [betterAuthUser, createError] = await catchify(() =>
 		auth.api.createUser({
 			body: {
@@ -76,13 +62,12 @@ export const signUpWithInvite = async (
 		};
 	}
 
-	// Step 4: Create our app user
+	// Step 2: Create our app user
 	const [, addUserError] = await catchify(() =>
 		addUser({
 			email: invite.email,
 			plannerId: invite.planner,
 			name: normalizedName,
-			skipPlannerCreation: true,
 			accessLevel: invite.accessLevel,
 		}),
 	);
@@ -103,13 +88,13 @@ export const signUpWithInvite = async (
 		};
 	}
 
-	// Step 5: Delete the invite
+	// Step 3: Delete the invite
 	const [, deleteError] = await catchify(() =>
 		pendingInvites.deleteOne({ _id: invite._id }),
 	);
 	if (deleteError) await reportError(deleteError);
 
-	// Step 6: Return success
+	// Step 4: Return success
 	return {
 		success: true,
 		redirectUrl: `/?invite_success=true&planner=${invite.planner}`,

@@ -6,6 +6,7 @@ import { z } from 'zod';
 
 import { checkAuth } from '@/_actions/auth/checkAuth';
 import { getPlanner } from '@/_actions/planner/getPlanner';
+import { isBookmark } from '@/_models/library';
 import { byId } from '@/_utils/byId';
 import { zId } from '@/_utils/zId';
 
@@ -32,7 +33,7 @@ const RecipePage = async ({
 
 	const recipe = planner.saved.find(byId(recipeId));
 
-	if (!recipe || 'url' in recipe) {
+	if (!recipe || isBookmark(recipe)) {
 		return notFound();
 	}
 

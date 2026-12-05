@@ -9,7 +9,7 @@ import type {
 } from '@/_models/calendar';
 import { newId } from '@/_models/database/newId';
 import type { BookmarkInterface, RecipeInterface } from '@/_models/library';
-import { TAG_COLOR_NAMES } from '@/_theme/colors';
+import { nextTagColor } from '@/_theme/nextTagColor';
 
 import { closeDevDatabase, connectDevDatabase } from './devDatabase';
 import { resetSeed } from './reset';
@@ -22,14 +22,13 @@ const tagIds = {
 	familyFavorite: newId(),
 };
 
-// Colors in the order the app's addTag assigns them.
 const tags = [
-	{ _id: tagIds.quick, name: 'Quick', color: TAG_COLOR_NAMES[0] },
-	{ _id: tagIds.vegetarian, name: 'Vegetarian', color: TAG_COLOR_NAMES[1] },
+	{ _id: tagIds.quick, name: 'Quick', color: nextTagColor(0) },
+	{ _id: tagIds.vegetarian, name: 'Vegetarian', color: nextTagColor(1) },
 	{
 		_id: tagIds.familyFavorite,
 		name: 'Family Favorite',
-		color: TAG_COLOR_NAMES[2],
+		color: nextTagColor(2),
 	},
 ];
 

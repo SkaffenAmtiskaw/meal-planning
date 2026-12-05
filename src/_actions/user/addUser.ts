@@ -14,18 +14,11 @@ interface AddUserOptions {
 	email: string;
 	plannerId?: string;
 	name?: string;
-	skipPlannerCreation?: boolean;
 	accessLevel?: AccessLevel;
 }
 
 export async function addUser(options: AddUserOptions): Promise<NewUser> {
-	const {
-		email,
-		plannerId,
-		name,
-		skipPlannerCreation = false,
-		accessLevel,
-	} = options;
+	const { email, plannerId, name, accessLevel } = options;
 
 	// Determine planner to use
 	let id: string;
@@ -35,9 +28,6 @@ export async function addUser(options: AddUserOptions): Promise<NewUser> {
 		// Use provided planner
 		id = plannerId;
 		isNewPlanner = false;
-	} else if (skipPlannerCreation) {
-		// Error: must have plannerId if skipPlannerCreation is true
-		throw new Error('plannerId is required when skipPlannerCreation is true');
 	} else {
 		// The user's insert gives a missing name the schema's default, so the planner is named with that default too.
 		id = (await addPlanner(`${name || DEFAULT_USER_NAME}'s Planner`))._id;

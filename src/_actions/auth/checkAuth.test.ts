@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { getUser } from '@/_actions/user';
 import { newId } from '@/_models/database/newId';
-import { reportError } from '@/_reporting/reportError';
+import { reportUnexpectedError } from '@/_reporting/reportUnexpectedError';
 import { catchify } from '@/_utils/catchify';
 
 import { checkAuth } from './checkAuth';
@@ -10,8 +10,8 @@ import { checkAuth } from './checkAuth';
 vi.mock('@/_actions/user', () => ({ getUser: vi.fn() }));
 vi.mock('@/_utils/catchify', { spy: true });
 vi.mock(
-	'@/_reporting/reportError',
-	async () => await import('#mocks/@/_reporting/reportError'),
+	'@/_reporting/reportUnexpectedError',
+	async () => await import('#mocks/@/_reporting/reportUnexpectedError'),
 );
 
 const mockPlannerId = newId();
@@ -30,7 +30,6 @@ describe('check auth', () => {
 		expect(await checkAuth(mockPlannerId, 'read')).toEqual({
 			type: 'unauthenticated',
 		});
-		expect(reportError).not.toHaveBeenCalled();
 	});
 
 	test('should return error if there is a non-auth error getting the user', async () => {
@@ -41,7 +40,7 @@ describe('check auth', () => {
 			type: 'error',
 			error: dbError,
 		});
-		expect(reportError).toHaveBeenCalledWith(dbError);
+		expect(reportUnexpectedError).toHaveBeenCalledWith(dbError);
 	});
 
 	test('should return unauthenticated if there is no user', async () => {

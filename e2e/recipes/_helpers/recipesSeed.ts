@@ -1,6 +1,6 @@
 import { newId } from '#factories/id';
 import type { createPlanner } from '#factories/planner';
-import { TAG_COLOR_NAMES } from '@/_theme/colors';
+import { nextTagColor } from '@/_theme/nextTagColor';
 
 type PlannerOverrides = NonNullable<Parameters<typeof createPlanner>[0]>;
 type SavedItem = NonNullable<PlannerOverrides['saved']>[number];
@@ -8,10 +8,9 @@ type SeedTag = NonNullable<PlannerOverrides['tags']>[number];
 
 // Two tags, a recipe with every field set and a bookmark, with new IDs on every call, for the open helpers' saved and tags overrides.
 export const recipesSeed = () => {
-	// Coloured in the order addTag assigns colours.
 	const tags = [
-		{ _id: newId(), name: 'Enchanted Supper', color: TAG_COLOR_NAMES[0] },
-		{ _id: newId(), name: 'Royal Feast', color: TAG_COLOR_NAMES[1] },
+		{ _id: newId(), name: 'Enchanted Supper', color: nextTagColor(0) },
+		{ _id: newId(), name: 'Royal Feast', color: nextTagColor(1) },
 	] satisfies SeedTag[];
 
 	// No url, which is how the app tells a recipe from a bookmark.

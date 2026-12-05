@@ -26,14 +26,22 @@ import { reportError } from '@/_reporting/reportError';
 import { getUserInvites } from './getUserInvites';
 
 const mockPendingInviteFind = vi.mocked(pendingInvites.find);
-const mockPlannerFindOne = vi.mocked(planners.findOne);
-const mockUserFindOne = vi.mocked(users.findOne);
+const mockPlannerFind = vi.mocked(planners.find);
+const mockUserFind = vi.mocked(users.find);
 
 // The find's cursor, sorted, resolves its documents through `toArray`
 const findReturning = (toArray: () => Promise<unknown>) => {
 	const sort = vi.fn(() => ({ toArray }));
 	mockPendingInviteFind.mockReturnValue({ sort } as never);
 	return sort;
+};
+
+const plannersFound = (found: { _id: string; name: string }[]) => {
+	mockPlannerFind.mockReturnValue({ toArray: async () => found } as never);
+};
+
+const usersFound = (found: { _id: string; name: string }[]) => {
+	mockUserFind.mockReturnValue({ toArray: async () => found } as never);
 };
 
 const invite = (overrides: Record<string, unknown> = {}) => ({
@@ -64,7 +72,7 @@ describe('getUserInvites', () => {
 		expect(reportError).not.toHaveBeenCalled();
 	});
 
-	it('should return empty array when user has no pending invites', async () => {
+	it('should return empty array without looking up names when user has no pending invites', async () => {
 		findReturning(async () => []);
 
 		const result = await getUserInvites('user@example.com');
@@ -75,6 +83,8 @@ describe('getUserInvites', () => {
 		expect(mockPendingInviteFind).toHaveBeenCalledWith({
 			email: 'user@example.com',
 		});
+		expect(mockPlannerFind).not.toHaveBeenCalled();
+		expect(mockUserFind).not.toHaveBeenCalled();
 	});
 
 	it('should return invites for authenticated user', async () => {
@@ -86,76 +96,85 @@ describe('getUserInvites', () => {
 				token: 'secret-token',
 			}),
 		]);
-		mockPlannerFindOne.mockResolvedValue({
-			_id: 'planner123',
-			name: 'My Planner',
-		} as never);
-		mockUserFindOne.mockResolvedValue({
-			_id: 'inviter123',
-			name: 'John Doe',
-		} as never);
+		plannersFound([{ _id: 'planner123', name: 'My Planner' }]);
+		usersFound([{ _id: 'inviter123', name: 'John Doe' }]);
 
 		const result = await getUserInvites('user@example.com');
 
-		expect(result.invites).toHaveLength(1);
-		expect(result.invites[0]).toEqual({
-			id: 'invite123',
-			plannerId: 'planner123',
-			plannerName: 'My Planner',
-			invitedBy: 'John Doe',
-			accessLevel: 'write',
-			invitedAt: '2024-01-01T10:00:00.000Z',
-			expiresAt: '2024-02-01T10:00:00.000Z',
-			token: 'secret-token',
-		});
+		expect(result.invites).toEqual([
+			{
+				id: 'invite123',
+				plannerId: 'planner123',
+				plannerName: 'My Planner',
+				invitedBy: 'John Doe',
+				accessLevel: 'write',
+				invitedAt: '2024-01-01T10:00:00.000Z',
+				expiresAt: '2024-02-01T10:00:00.000Z',
+				token: 'secret-token',
+			},
+		]);
 	});
 
-	it('should populate planner name and inviter name', async () => {
-		findReturning(async () => [invite()]);
-		mockPlannerFindOne.mockResolvedValue({
-			_id: 'planner123',
-			name: 'Family Meal Plan',
-		} as never);
-		mockUserFindOne.mockResolvedValue({
-			_id: 'inviter123',
-			name: 'Jane Smith',
-		} as never);
+	it('should look up all planner and inviter names in one query each', async () => {
+		findReturning(async () => [
+			invite({ _id: 'invite1', planner: 'planner1', invitedBy: 'inviter1' }),
+			invite({ _id: 'invite2', planner: 'planner2', invitedBy: 'inviter1' }),
+			invite({ _id: 'invite3', planner: 'planner1', invitedBy: 'inviter2' }),
+		]);
+		plannersFound([
+			{ _id: 'planner2', name: 'Planner 2' },
+			{ _id: 'planner1', name: 'Planner 1' },
+		]);
+		usersFound([
+			{ _id: 'inviter2', name: 'Inviter 2' },
+			{ _id: 'inviter1', name: 'Inviter 1' },
+		]);
 
 		const result = await getUserInvites('user@example.com');
 
-		expect(mockPlannerFindOne).toHaveBeenCalledWith({ _id: 'planner123' });
-		expect(mockUserFindOne).toHaveBeenCalledWith({ _id: 'inviter123' });
-		expect(result.invites[0].plannerName).toBe('Family Meal Plan');
-		expect(result.invites[0].invitedBy).toBe('Jane Smith');
+		expect(mockPlannerFind).toHaveBeenCalledOnce();
+		expect(mockPlannerFind).toHaveBeenCalledWith({
+			_id: { $in: ['planner1', 'planner2'] },
+		});
+		expect(mockUserFind).toHaveBeenCalledOnce();
+		expect(mockUserFind).toHaveBeenCalledWith({
+			_id: { $in: ['inviter1', 'inviter2'] },
+		});
+		expect(
+			result.invites.map(({ plannerName, invitedBy }) => [
+				plannerName,
+				invitedBy,
+			]),
+		).toEqual([
+			['Planner 1', 'Inviter 1'],
+			['Planner 2', 'Inviter 1'],
+			['Planner 1', 'Inviter 2'],
+		]);
 	});
 
 	it('should handle missing planner gracefully', async () => {
 		findReturning(async () => [invite({ planner: 'deleted-planner' })]);
 		// Planner no longer exists
-		mockPlannerFindOne.mockResolvedValue(null as never);
-		mockUserFindOne.mockResolvedValue({
-			_id: 'inviter123',
-			name: 'Jane Smith',
-		} as never);
+		plannersFound([]);
+		usersFound([{ _id: 'inviter123', name: 'Jane Smith' }]);
 
 		const result = await getUserInvites('user@example.com');
 
 		expect(result.invites).toHaveLength(1);
 		expect(result.invites[0].plannerName).toBe('Unknown Planner');
+		expect(result.invites[0].invitedBy).toBe('Jane Smith');
 	});
 
 	it('should handle missing inviter gracefully', async () => {
 		findReturning(async () => [invite({ invitedBy: 'deleted-user' })]);
-		mockPlannerFindOne.mockResolvedValue({
-			_id: 'planner123',
-			name: 'My Planner',
-		} as never);
+		plannersFound([{ _id: 'planner123', name: 'My Planner' }]);
 		// Inviter no longer exists
-		mockUserFindOne.mockResolvedValue(null as never);
+		usersFound([]);
 
 		const result = await getUserInvites('user@example.com');
 
 		expect(result.invites).toHaveLength(1);
+		expect(result.invites[0].plannerName).toBe('My Planner');
 		expect(result.invites[0].invitedBy).toBe('Unknown User');
 	});
 
@@ -164,21 +183,13 @@ describe('getUserInvites', () => {
 			invite({ _id: 'invite1', planner: 'planner1', invitedBy: 'inviter1' }),
 			invite({ _id: 'invite2', planner: 'planner2', invitedBy: 'inviter2' }),
 		]);
-		mockPlannerFindOne.mockResolvedValue({
-			_id: 'planner1',
-			name: 'Planner 1',
-		} as never);
-		mockUserFindOne.mockResolvedValue({
-			_id: 'inviter1',
-			name: 'Inviter 1',
-		} as never);
+		plannersFound([]);
+		usersFound([]);
 
 		const result = await getUserInvites('user@example.com');
 
 		expect(sortMock).toHaveBeenCalledWith({ createdAt: -1 });
-		expect(result.invites).toHaveLength(2);
-		expect(result.invites[0].id).toBe('invite1');
-		expect(result.invites[1].id).toBe('invite2');
+		expect(result.invites.map(({ id }) => id)).toEqual(['invite1', 'invite2']);
 	});
 
 	it('should return error on database failure', async () => {
@@ -205,22 +216,8 @@ describe('getUserInvites', () => {
 				invitedBy: 'deleted-inviter',
 			}),
 		]);
-
-		// First planner exists, second is null
-		mockPlannerFindOne
-			.mockResolvedValueOnce({
-				_id: 'planner1',
-				name: 'Valid Planner',
-			} as never)
-			.mockResolvedValueOnce(null as never);
-
-		// First inviter exists, second is null
-		mockUserFindOne
-			.mockResolvedValueOnce({
-				_id: 'inviter1',
-				name: 'Valid Inviter',
-			} as never)
-			.mockResolvedValueOnce(null as never);
+		plannersFound([{ _id: 'planner1', name: 'Valid Planner' }]);
+		usersFound([{ _id: 'inviter1', name: 'Valid Inviter' }]);
 
 		const result = await getUserInvites('user@example.com');
 

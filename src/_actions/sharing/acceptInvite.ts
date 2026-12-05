@@ -1,12 +1,11 @@
 'use server';
 
 import { getUser } from '@/_actions/user';
-import { isNoSessionError } from '@/_actions/user/noSessionError';
 import { newId } from '@/_models/database/newId';
 import { pendingInvites } from '@/_models/database/pendingInvites';
 import { users } from '@/_models/database/users';
 import type { PlannerMembership } from '@/_models/user';
-import { reportError } from '@/_reporting/reportError';
+import { reportUnexpectedError } from '@/_reporting/reportUnexpectedError';
 import type { ActionResult } from '@/_utils/actionResult';
 
 import type { AcceptInviteInput, AcceptInviteResult } from './types';
@@ -77,7 +76,7 @@ export const acceptInvite = async (
 		// Return success
 		return { ok: true, data: { plannerId } };
 	} catch (error) {
-		if (!isNoSessionError(error)) await reportError(error);
+		await reportUnexpectedError(error);
 		return {
 			ok: false,
 			error: error instanceof Error ? error.message : 'An error occurred',

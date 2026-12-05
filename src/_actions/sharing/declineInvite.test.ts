@@ -2,15 +2,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getUser } from '@/_actions/user';
 import { pendingInvites } from '@/_models/database/pendingInvites';
-import { reportError } from '@/_reporting/reportError';
+import { reportUnexpectedError } from '@/_reporting/reportUnexpectedError';
 
 import { declineInvite } from './declineInvite';
 import type { DeclineInviteInput } from './types';
 
 vi.mock('@/_actions/user', async () => await import('#mocks/@/_actions/user'));
 vi.mock(
-	'@/_reporting/reportError',
-	async () => await import('#mocks/@/_reporting/reportError'),
+	'@/_reporting/reportUnexpectedError',
+	async () => await import('#mocks/@/_reporting/reportUnexpectedError'),
 );
 
 vi.mock(
@@ -70,13 +70,12 @@ describe('declineInvite', () => {
 		expect(result).toEqual({ ok: false, error: 'Unauthorized' });
 	});
 
-	it('returns the session error without reporting when there is no valid session', async () => {
+	it('returns the session error when there is no valid session', async () => {
 		vi.mocked(getUser).mockRejectedValueOnce(new Error('No Valid Session'));
 
 		const result = await declineInvite(input);
 
 		expect(result).toEqual({ ok: false, error: 'No Valid Session' });
-		expect(reportError).not.toHaveBeenCalled();
 	});
 
 	it('returns error and reports on database failure during find', async () => {
@@ -89,7 +88,7 @@ describe('declineInvite', () => {
 		if (!result.ok) {
 			expect(result.error).toContain('Database connection failed');
 		}
-		expect(reportError).toHaveBeenCalledWith(error);
+		expect(reportUnexpectedError).toHaveBeenCalledWith(error);
 	});
 
 	it('returns error and reports on database failure during delete', async () => {
@@ -105,7 +104,7 @@ describe('declineInvite', () => {
 		if (!result.ok) {
 			expect(result.error).toContain('Delete operation failed');
 		}
-		expect(reportError).toHaveBeenCalledWith(error);
+		expect(reportUnexpectedError).toHaveBeenCalledWith(error);
 	});
 
 	it('returns generic error when non-Error is thrown', async () => {

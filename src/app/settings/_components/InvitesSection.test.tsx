@@ -3,10 +3,13 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useRouter } from 'next/navigation';
 
-import type { UserInvite } from '@/_actions/sharing';
+import {
+	isInviteExpired,
+	isInviteExpiringSoon,
+	type UserInvite,
+} from '@/_actions/sharing';
 import { useViewerZoneFormat } from '@/_hooks';
 import type { AccessLevel } from '@/_models/user';
-import { isPastDate, isWithinHours } from '@/_utils/date';
 
 import { InvitesSection } from './InvitesSection';
 
@@ -18,10 +21,10 @@ vi.mock('next/navigation', async () => await import('#mocks/next/navigation'));
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
-vi.mock('@/_utils/date', async () => ({
-	isPastDate: vi.fn(),
-	isWithinHours: vi.fn(),
-}));
+vi.mock(
+	'@/_actions/sharing',
+	async () => await import('#mocks/@/_actions/sharing'),
+);
 
 vi.mock('../_utils/getAccessLevelColor', () => ({
 	getAccessLevelColor: vi.fn((level: AccessLevel) => {
@@ -38,9 +41,6 @@ vi.mock('../_utils/getAccessLevelColor', () => ({
 describe('InvitesSection', () => {
 	const mockOnAccept = vi.fn();
 	const mockOnDecline = vi.fn();
-
-	const mockIsPastDate = vi.mocked(isPastDate);
-	const mockIsWithinHours = vi.mocked(isWithinHours);
 
 	const createMockInvite = (
 		overrides: Partial<UserInvite> = {},
@@ -67,8 +67,6 @@ describe('InvitesSection', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		vi.mocked(useViewerZoneFormat).mockReset();
-		mockIsPastDate.mockReturnValue(false);
-		mockIsWithinHours.mockReturnValue(false);
 	});
 
 	it('should show empty message when no invites', () => {
@@ -147,7 +145,7 @@ describe('InvitesSection', () => {
 	});
 
 	it('should show expiration warning when near expiry', () => {
-		mockIsWithinHours.mockReturnValue(true);
+		vi.mocked(isInviteExpiringSoon).mockReturnValueOnce(true);
 
 		render(
 			<InvitesSection
@@ -161,7 +159,7 @@ describe('InvitesSection', () => {
 	});
 
 	it('should show expired message when expired', () => {
-		mockIsPastDate.mockReturnValue(true);
+		vi.mocked(isInviteExpired).mockReturnValueOnce(true);
 
 		render(
 			<InvitesSection

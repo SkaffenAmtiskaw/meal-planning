@@ -347,4 +347,16 @@ describe('CalendarProvider', () => {
 			expect(result.current.jump).toBeNull();
 		});
 	});
+
+	it('keeps the same context value across a re-render with no state change', () => {
+		vi.mocked(useToday).mockReturnValue(makeKnownDay(today));
+		const { result, rerender } = renderHook(() => useTestContext(), {
+			wrapper: createTestWrapper(),
+		});
+		const firstValue = result.current;
+
+		rerender();
+
+		expect(result.current).toBe(firstValue);
+	});
 });

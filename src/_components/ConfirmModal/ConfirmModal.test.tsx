@@ -11,17 +11,11 @@ import { ConfirmModal } from './ConfirmModal';
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 
-vi.mock('@/_components', () => ({
-	FormFeedbackAlert: ({
-		status,
-		errorMessage,
-	}: {
-		status: string;
-		errorMessage?: string;
-	}) =>
-		status === 'error' ? (
-			<div data-testid="form-feedback-alert">{errorMessage}</div>
-		) : null,
+vi.mock(
+	'../FormFeedbackAlert',
+	async () => await import('#mocks/@/_components/FormFeedbackAlert'),
+);
+vi.mock('../ModalShell', () => ({
 	modalTransition: { transition: 'fade', duration: 200 },
 }));
 

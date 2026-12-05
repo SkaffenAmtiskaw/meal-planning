@@ -50,8 +50,8 @@ vi.mock('./DeleteRecipeButton', () => ({
 	),
 }));
 
-vi.mock('./EditRecipeButton', () => ({
-	EditRecipeButton: ({ href }: { href: string }) => (
+vi.mock('./EditItemButton', () => ({
+	EditItemButton: ({ href }: { href: string }) => (
 		<a data-testid="edit-button" href={href}>
 			edit
 		</a>

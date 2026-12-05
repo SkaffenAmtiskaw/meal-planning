@@ -51,12 +51,7 @@ export const MealForm = ({
 		>
 			<DishLinkingProvider value={linking}>
 				<MealFormLayout
-					alert={
-						<FormFeedbackAlert
-							status={error ? 'error' : 'idle'}
-							errorMessage={error ?? undefined}
-						/>
-					}
+					alert={<FormFeedbackAlert errorMessage={error ?? undefined} />}
 					meal={<MealFields autoFocusDate={autoFocusDate} />}
 					dishes={<DishList onAddDish={linking.addDishWithList} />}
 					saved={

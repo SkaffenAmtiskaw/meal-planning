@@ -11,9 +11,10 @@ import { MealForm } from './MealForm';
 import { useMealFormContext } from '../_hooks/useMealForm';
 
 vi.mock('@mantine/form', async () => await import('#mocks/@mantine/form'));
-vi.mock('@/_components', () => ({
-	FormFeedbackAlert: vi.fn(() => null),
-}));
+vi.mock(
+	'@/_components',
+	async () => await import('#mocks/@/_components/FormFeedbackAlert'),
+);
 vi.mock(
 	'../_hooks/useMealForm',
 	async () =>
@@ -107,16 +108,13 @@ describe('MealForm', () => {
 	});
 
 	it.each([
-		{ error: 'Something went wrong', status: 'error' },
-		{ error: null, status: 'idle' },
-	])('shows the error alert only while it is given an error ($status)', ({
-		error,
-		status,
-	}) => {
+		{ error: 'Something went wrong' },
+		{ error: null },
+	])('passes the error to the alert ($error)', ({ error }) => {
 		renderForm({ error });
 
 		expect(vi.mocked(FormFeedbackAlert)).toHaveBeenLastCalledWith(
-			{ status, errorMessage: error ?? undefined },
+			{ errorMessage: error ?? undefined },
 			undefined,
 		);
 	});
