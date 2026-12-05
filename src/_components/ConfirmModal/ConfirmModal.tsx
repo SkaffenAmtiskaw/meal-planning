@@ -4,8 +4,10 @@ import type { ReactNode } from 'react';
 
 import { Button, Group, Modal, Stack, Text } from '@mantine/core';
 
-import { FormFeedbackAlert, modalTransition } from '@/_components';
 import { useEscapeLayer, useIsMobile } from '@/_hooks';
+
+import { FormFeedbackAlert } from '../FormFeedbackAlert';
+import { modalTransition } from '../ModalShell';
 
 type Props = {
 	opened: boolean;

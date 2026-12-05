@@ -3,14 +3,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useDisclosure } from '@mantine/hooks';
 
-import { ConfirmModal } from '@/_components';
 import { useAsyncStatus } from '@/_hooks';
 
 import { ConfirmButton } from './ConfirmButton';
 
+import { ConfirmModal } from '../ConfirmModal';
+
 vi.mock('@mantine/hooks', async () => await import('#mocks/@mantine/hooks'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
-vi.mock('@/_components', async () => ({
+vi.mock('../ConfirmModal', async () => ({
 	ConfirmModal: vi.fn(() => null),
 }));
 

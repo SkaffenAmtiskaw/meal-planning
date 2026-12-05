@@ -4,9 +4,10 @@ import { useCallback } from 'react';
 
 import { useDisclosure } from '@mantine/hooks';
 
-import { ConfirmModal } from '@/_components';
 import { useAsyncStatus } from '@/_hooks';
 import type { ActionResult } from '@/_utils/actionResult';
+
+import { ConfirmModal } from '../ConfirmModal';
 
 interface ConfirmButtonProps {
 	onConfirm: () => Promise<ActionResult>;
