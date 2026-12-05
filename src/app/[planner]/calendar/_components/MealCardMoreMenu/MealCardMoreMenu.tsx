@@ -1,6 +1,11 @@
 'use client';
 
-import { type AriaAttributes, type ReactElement, useState } from 'react';
+import {
+	type AriaAttributes,
+	type ReactElement,
+	type ReactNode,
+	useState,
+} from 'react';
 
 import { IconCopy, IconTrash } from '@tabler/icons-react';
 
@@ -29,6 +34,13 @@ interface MealCardMoreMenuProps {
 	renderTrigger: (
 		trigger: MealCardMoreMenuTrigger,
 	) => ReactElement<AriaAttributes>;
+	/**
+	 * Items only some cards offer, drawn after Duplicate… and before the line
+	 * above Delete meal. An action whose saving state shows on the card comes
+	 * in here from the card, which holds that state. An action that only shows
+	 * its result on the bar is run by the menu itself, as Delete meal is.
+	 */
+	children?: ReactNode;
 }
 
 // Each menu item that opens a picker has a value here.
@@ -43,6 +55,7 @@ export function MealCardMoreMenu({
 	meal,
 	plannerId,
 	renderTrigger,
+	children,
 }: MealCardMoreMenuProps): ReactElement {
 	const [openLayer, setOpenLayer] = useState<OpenLayer>(null);
 	const { buttonRef, returnFocus } = useMealFocusReturn(meal.id);
@@ -92,6 +105,7 @@ export function MealCardMoreMenu({
 						>
 							Duplicate…
 						</AdaptiveMenuItem>
+						{children}
 						<AdaptiveMenuDivider />
 						<AdaptiveMenuItem
 							icon={<IconTrash size={16} />}

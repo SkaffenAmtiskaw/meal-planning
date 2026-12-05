@@ -4,8 +4,7 @@ import { Text } from '@mantine/core';
 
 import type { DateTime } from 'luxon';
 
-import { MealCard } from '#calendar/_components/MealCard/MealCard';
-import { PhoneMealCardActions } from '#calendar/_components/PhoneMealCardActions/PhoneMealCardActions';
+import { getMealNeighbours } from '#calendar/_components/_utils/getMealNeighbours';
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
 import { formatDate } from '@/_utils/formatDate';
 
@@ -13,6 +12,7 @@ import { AddMealForDayButton } from './AddMealForDayButton';
 import { PhoneDayFrame } from './PhoneDayFrame';
 import { PhoneDayHeader } from './PhoneDayHeader';
 import { PhoneDayLabel } from './PhoneDayLabel';
+import { PhoneListMealCard } from './PhoneListMealCard';
 
 interface PhoneDaySectionProps {
 	ref?: Ref<HTMLDivElement>;
@@ -45,13 +45,11 @@ export function PhoneDaySection({
 		>
 			{meals.length > 0 ? (
 				meals.map((meal) => (
-					<MealCard
+					<PhoneListMealCard
 						key={meal.id}
 						meal={meal}
 						plannerId={plannerId}
-						footerActions={
-							<PhoneMealCardActions meal={meal} plannerId={plannerId} />
-						}
+						neighbours={getMealNeighbours(meals, meal.id)}
 					/>
 				))
 			) : (

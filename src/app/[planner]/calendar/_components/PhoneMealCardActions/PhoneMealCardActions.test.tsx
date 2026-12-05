@@ -1,7 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, vi } from 'vitest';
 
-import type { ButtonHTMLAttributes, MouseEvent, ReactElement } from 'react';
+import type {
+	ButtonHTMLAttributes,
+	MouseEvent,
+	ReactElement,
+	ReactNode,
+} from 'react';
 
 import { useMealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn';
 import type { MealCardMoreMenuTrigger } from '#calendar/_components/MealCardMoreMenu/types';
@@ -41,9 +46,16 @@ vi.mock('#calendar/_components/MealCardMoreMenu/MealCardMoreMenu', () => ({
 	MealCardMoreMenu: vi.fn(
 		({
 			renderTrigger,
+			children,
 		}: {
 			renderTrigger: (trigger: MealCardMoreMenuTrigger) => ReactElement;
-		}) => renderTrigger({ opened: false, onClick: vi.fn(), ref: null }),
+			children?: ReactNode;
+		}) => (
+			<>
+				{renderTrigger({ opened: false, onClick: vi.fn(), ref: null })}
+				{children}
+			</>
+		),
 	),
 }));
 
@@ -99,6 +111,20 @@ describe('PhoneMealCardActions', () => {
 				.toBeTruthy();
 		},
 	);
+
+	it("puts the card's own items in its ⋯ menu", ({ expect }) => {
+		vi.mocked(useCanWrite).mockReturnValue(true);
+
+		render(
+			<PhoneMealCardActions
+				meal={meal}
+				plannerId="planner-1"
+				menuItems={<button type="button">Move up</button>}
+			/>,
+		);
+
+		expect(screen.getByRole('button', { name: 'Move up' })).toBeTruthy();
+	});
 
 	it('ignores taps on Move to… while a move is saving', ({ expect }) => {
 		vi.mocked(useCanWrite).mockReturnValue(true);

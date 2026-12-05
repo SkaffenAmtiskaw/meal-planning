@@ -110,6 +110,23 @@ describe('MealCardMoreMenu', () => {
 		expect(layerProps().opened).toBe(false);
 	});
 
+	it("puts the card's own items after Duplicate… and before the line above Delete meal", () => {
+		render(
+			<MealCardMoreMenu
+				meal={meal}
+				plannerId="planner-1"
+				renderTrigger={renderTrigger}
+			>
+				<button type="button">Move up</button>
+			</MealCardMoreMenu>,
+		);
+
+		const menuParts = Array.from(
+			document.querySelectorAll('button:not([aria-label]), hr'),
+		).map((part) => part.textContent || part.tagName);
+		expect(menuParts).toEqual(['Duplicate…', 'Move up', 'HR', 'Delete meal']);
+	});
+
 	it('opens the Duplicate to picker from Duplicate…', () => {
 		renderMenu();
 		expect(layerProps().opened).toBe(false);

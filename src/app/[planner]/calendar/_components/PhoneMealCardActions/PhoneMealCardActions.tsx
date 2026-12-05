@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import { ActionIcon, Group } from '@mantine/core';
 import { IconDots } from '@tabler/icons-react';
@@ -16,6 +16,8 @@ import { useCanWrite } from '@/app/[planner]/_components';
 interface PhoneMealCardActionsProps {
 	meal: CalendarMeal;
 	plannerId: string;
+	// Items only this card offers in its ⋯ menu.
+	menuItems?: ReactNode;
 }
 
 /**
@@ -26,6 +28,7 @@ interface PhoneMealCardActionsProps {
 export function PhoneMealCardActions({
 	meal,
 	plannerId,
+	menuItems,
 }: PhoneMealCardActionsProps): ReactElement | null {
 	const canWrite = useCanWrite();
 	const editButtonProps = useEditMealButtonProps(meal);
@@ -73,7 +76,9 @@ export function PhoneMealCardActions({
 						<IconDots size={18} />
 					</ActionIcon>
 				)}
-			/>
+			>
+				{menuItems}
+			</MealCardMoreMenu>
 		</Group>
 	);
 }

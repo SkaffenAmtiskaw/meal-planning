@@ -1,3 +1,11 @@
+import type { CalendarMeal } from '#calendar/_components/Calendar';
+
+// The meals on either side of a meal in its day. A meal at either end of its day has no neighbour on that side.
+export type MealNeighbours = {
+	before?: CalendarMeal;
+	after?: CalendarMeal;
+};
+
 interface DishLinkTarget {
 	href: string;
 	// A link that leaves the app, which opens in a new tab.
