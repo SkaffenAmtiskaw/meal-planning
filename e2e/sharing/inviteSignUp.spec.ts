@@ -16,7 +16,7 @@ import { signUpFromInvite } from './_helpers/signUpFromInvite';
 const PASSWORD = 'e2e-password';
 
 // The owner of "Family Meals" invites a new address on Settings, then the invitee opens the emailed link
-// signed out. signUpWithInvite sets no session, so a leftover owner cookie would land on the owner's planner.
+// signed out. A signed-in visitor sees the signed-in card instead of the sign-up form.
 const openInviteFromEmail = async (context: BrowserContext, page: Page) => {
 	const inviteeEmail = uniqueEmail();
 	const { planner } = await signInToNewPlanner(context, {

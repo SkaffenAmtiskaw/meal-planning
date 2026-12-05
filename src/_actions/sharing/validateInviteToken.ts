@@ -28,11 +28,12 @@ export const validateInviteToken = async (
 		planners.findOne({ _id: invite.planner }),
 	);
 	if (plannerError) await reportError(plannerError);
+	if (!planner) return { type: 'invalid' };
 
 	return {
 		type: 'valid',
 		email: invite.email,
 		plannerId: invite.planner,
-		plannerName: planner?.name ?? 'Meal Planner',
+		plannerName: planner.name,
 	};
 };

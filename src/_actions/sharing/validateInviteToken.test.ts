@@ -75,31 +75,22 @@ describe('validateInviteToken', () => {
 			});
 		});
 
-		it('returns valid with default planner name when planner is not found', async () => {
+		it('returns invalid when the planner is not found', async () => {
 			vi.mocked(planners.findOne).mockResolvedValue(null as never);
 
 			const result = await validateInviteToken('valid-token');
 
-			expect(result).toEqual({
-				type: 'valid',
-				email: 'test@example.com',
-				plannerId: 'planner123',
-				plannerName: 'Meal Planner',
-			});
+			expect(result).toEqual({ type: 'invalid' });
+			expect(reportError).not.toHaveBeenCalled();
 		});
 
-		it('returns valid with default planner name, and reports, when planner lookup fails', async () => {
+		it('returns invalid, and reports, when the planner lookup fails', async () => {
 			const error = new Error('DB Error');
 			vi.mocked(planners.findOne).mockRejectedValue(error);
 
 			const result = await validateInviteToken('valid-token');
 
-			expect(result).toEqual({
-				type: 'valid',
-				email: 'test@example.com',
-				plannerId: 'planner123',
-				plannerName: 'Meal Planner',
-			});
+			expect(result).toEqual({ type: 'invalid' });
 			expect(reportError).toHaveBeenCalledWith(error);
 		});
 	});
