@@ -1,9 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { makeDishValues, makeMealDishes } from '#builders/dish';
 import { useMealDishes } from '#calendar/_components/_hooks/useMealForm';
 import { DishesHeading } from '#calendar/_components/DishesHeading/DishesHeading';
-import { makeDishValues, makeMealDishes } from '#fixtures/dish';
 import { useIsMobile } from '@/_hooks';
 
 import { DishList } from './DishList';

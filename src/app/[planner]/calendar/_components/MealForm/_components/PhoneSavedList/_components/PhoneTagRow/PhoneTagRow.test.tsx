@@ -1,8 +1,8 @@
 import { act, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { makeTagFilterOption as option } from '#builders/tagFilterOption';
 import { TagChips } from '#calendar/_components/MealForm/_components/TagChips/TagChips';
-import { makeTagFilterOption as option } from '#fixtures/tagFilterOption';
 
 import { PhoneTagRow } from './PhoneTagRow';
 

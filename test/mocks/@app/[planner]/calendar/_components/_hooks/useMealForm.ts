@@ -6,7 +6,7 @@
  *     await import('#mocks/@app/[planner]/calendar/_components/_hooks/useMealForm')
  *   );
  *
- * By default the form holds makeMealValues() from #fixtures/dish, and
+ * By default the form holds makeMealValues() from #builders/dish, and
  * useMealDishes returns makeMealDishes(). Override in specific tests with:
  *   vi.mocked(useMealFormContext).mockReturnValue(...)
  *   vi.mocked(useMealDishes).mockReturnValue(makeMealDishes({ ... }))
@@ -18,7 +18,7 @@ import { vi } from 'vitest';
 
 import type { ReactNode } from 'react';
 
-import { makeMealDishes, makeMealValues } from '#fixtures/dish';
+import { makeMealDishes, makeMealValues } from '#builders/dish';
 import { useForm } from '#mocks/@mantine/form';
 import type { MealForm } from '@/app/[planner]/calendar/_components/_hooks/useMealForm';
 

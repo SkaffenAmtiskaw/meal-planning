@@ -7,7 +7,7 @@ import { Button, type ButtonProps } from '@mantine/core';
 
 import { DateTime } from 'luxon';
 
-import { makeKnownDay, makeUnknownDay } from '#fixtures/viewerDay';
+import { makeKnownDay, makeUnknownDay } from '#builders/viewerDay';
 import { useToday } from '@/_hooks';
 
 import { TodayFooter } from './TodayFooter';

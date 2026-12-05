@@ -1,9 +1,9 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { makeCalendarMeal } from '#builders/calendarMeal';
 import { useDeleteMeal } from '#calendar/_components/_hooks/useDeleteMeal';
 import { useCalendarFocus } from '#calendar/_hooks/useCalendarFocus';
-import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { useSnackbar } from '@/_hooks';
 
 import { useDeleteMealFromMenu } from './useDeleteMealFromMenu';

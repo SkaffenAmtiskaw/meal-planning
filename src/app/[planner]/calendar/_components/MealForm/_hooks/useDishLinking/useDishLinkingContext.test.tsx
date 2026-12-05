@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { ReactNode } from 'react';
 
-import { makeDishLinking } from '#fixtures/dish';
+import { makeDishLinking } from '#builders/dish';
 
 import { DishLinkingProvider } from './DishLinkingProvider';
 import { useDishLinkingContext } from './useDishLinkingContext';

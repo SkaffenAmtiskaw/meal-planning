@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { schemaResolver, useForm } from '@mantine/form';
 
-import { makeMealValues } from '#fixtures/dish';
+import { makeMealValues } from '#builders/dish';
 
 import { useMealForm } from './useMealForm';
 import { zMealValues } from './zMealValues';

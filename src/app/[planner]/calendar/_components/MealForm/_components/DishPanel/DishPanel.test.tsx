@@ -1,8 +1,8 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { makeDish } from '#builders/dish';
 import { useMealFormContext } from '#calendar/_components/_hooks/useMealForm';
-import { makeDish } from '#fixtures/dish';
 
 import { DishPanel } from './DishPanel';
 

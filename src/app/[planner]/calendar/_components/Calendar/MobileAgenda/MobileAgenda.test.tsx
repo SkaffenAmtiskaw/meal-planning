@@ -3,9 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DateTime } from 'luxon';
 
+import { makeCalendarMeal } from '#builders/calendarMeal';
+import { makeKnownDay } from '#builders/viewerDay';
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
-import { makeCalendarMeal } from '#fixtures/calendarMeal';
-import { makeKnownDay } from '#fixtures/viewerDay';
 import { useToday } from '@/_hooks';
 
 import { MobileAgenda } from './MobileAgenda';

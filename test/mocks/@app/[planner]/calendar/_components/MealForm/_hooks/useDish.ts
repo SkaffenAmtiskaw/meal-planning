@@ -6,7 +6,7 @@
  *     await import('#mocks/@app/[planner]/calendar/_components/MealForm/_hooks/useDish')
  *   );
  *
- * By default useDish returns makeDish() from #fixtures/dish. Override in
+ * By default useDish returns makeDish() from #builders/dish. Override in
  * specific tests with:
  *   vi.mocked(useDish).mockReturnValue(makeDish({ ... }))
  *
@@ -17,7 +17,7 @@ import { vi } from 'vitest';
 
 import type { ReactNode } from 'react';
 
-import { makeDish } from '#fixtures/dish';
+import { makeDish } from '#builders/dish';
 import type {
 	Dish,
 	DishRowValue,

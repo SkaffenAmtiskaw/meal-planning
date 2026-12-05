@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { makeTagFilterOption as option } from '#fixtures/tagFilterOption';
+import { makeTagFilterOption as option } from '#builders/tagFilterOption';
 
 import { TagFilter } from './TagFilter';
 

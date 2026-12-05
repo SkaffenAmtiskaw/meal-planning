@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DateTime } from 'luxon';
 
-import { makeKnownDay, makeUnknownDay } from '#fixtures/viewerDay';
+import { makeKnownDay, makeUnknownDay } from '#builders/viewerDay';
 import { useToday } from '@/_hooks';
 
 import { MobileMonthGrid } from './MobileMonthGrid';

@@ -7,7 +7,7 @@
  *   );
  *
  * By default useDishLinking and useDishLinkingContext return makeDishLinking()
- * from #fixtures/dish. Override in specific tests with:
+ * from #builders/dish. Override in specific tests with:
  *   vi.mocked(useDishLinkingContext).mockReturnValue(makeDishLinking({ ... }))
  *
  * The provider only renders its children.
@@ -17,7 +17,7 @@ import { vi } from 'vitest';
 
 import type { ReactNode } from 'react';
 
-import { makeDishLinking } from '#fixtures/dish';
+import { makeDishLinking } from '#builders/dish';
 import type { DishLinking } from '@/app/[planner]/calendar/_components/MealForm/_hooks/useDishLinking';
 
 export const useDishLinking = vi.fn((): DishLinking => makeDishLinking());

@@ -3,9 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { act, createRef, type ReactNode } from 'react';
 
+import { makeCalendarMeal } from '#builders/calendarMeal';
 import { useMealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn';
 import { DuplicateMealLayer } from '#calendar/_components/DuplicateMealLayer/DuplicateMealLayer';
-import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { AdaptiveMenu, type AdaptiveMenuProps } from '@/_components';
 
 import { MealCardMoreMenu } from './MealCardMoreMenu';

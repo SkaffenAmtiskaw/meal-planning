@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { makeCalendarMeal } from '#fixtures/calendarMeal';
-import { makeDishValues } from '#fixtures/dish';
+import { makeCalendarMeal } from '#builders/calendarMeal';
+import { makeDishValues } from '#builders/dish';
 
 import { hasMealChanges } from './hasMealChanges';
 import { mealToFormValues } from './mealToFormValues';

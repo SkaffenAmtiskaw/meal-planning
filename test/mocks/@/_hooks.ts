@@ -14,7 +14,7 @@ import { type ReactNode, type RefObject, useState } from 'react';
 
 import { DateTime } from 'luxon';
 
-import { makeKnownDay } from '#fixtures/viewerDay';
+import { makeKnownDay } from '#builders/viewerDay';
 import type { AsyncStatus } from '@/_hooks/useAsyncStatus';
 import type { Status } from '@/_hooks/useFormFeedback';
 import type { ListHighlightHandlers } from '@/_hooks/useListHighlight';
@@ -252,7 +252,7 @@ export const useViewerZoneFormat = vi.fn(() => ({
 }));
 
 /**
- * A known day by default. A test sets another with the `#fixtures/viewerDay` builders:
+ * A known day by default. A test sets another with the `#builders/viewerDay` builders:
  *   vi.mocked(useToday).mockReturnValue(makeKnownDay(today));
  */
 export const useToday = vi.fn(

@@ -3,10 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ReactNode } from 'react';
 
+import { makeCalendarMeal } from '#builders/calendarMeal';
+import { makeMealValues } from '#builders/dish';
 import { mealToFormValues } from '#calendar/_components/_hooks/useMealForm';
 import { useCalendarMeal } from '#calendar/_hooks/useCalendarMeals';
-import { makeCalendarMeal } from '#fixtures/calendarMeal';
-import { makeMealValues } from '#fixtures/dish';
 import { ModalShell } from '@/_components';
 import { useSnackbar } from '@/_hooks';
 

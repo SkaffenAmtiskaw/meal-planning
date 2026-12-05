@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { Box } from '@mantine/core';
 
-import { makeCalendarMeal } from '#fixtures/calendarMeal';
+import { makeCalendarMeal } from '#builders/calendarMeal';
 import { TAG_COLORS } from '@/_theme/colors';
 
 import { MealModalHeader } from './MealModalHeader';

@@ -3,11 +3,11 @@ import { beforeEach, describe, vi } from 'vitest';
 
 import { createRef, type ReactElement } from 'react';
 
+import { makeCalendarMeal } from '#builders/calendarMeal';
 import { useMealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn';
 import { DuplicateMealPicker } from '#calendar/_components/DuplicateMealPicker/DuplicateMealPicker';
 import { MoveMealPicker } from '#calendar/_components/MoveMealPicker/MoveMealPicker';
 import type { MealPickerProps } from '#calendar/_components/types';
-import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { it } from '#test';
 import { useCanWrite } from '@/app/[planner]/_components';
 
