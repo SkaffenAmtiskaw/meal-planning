@@ -160,7 +160,7 @@ describe('useDeleteMeal', () => {
 		const { result } = renderDelete();
 		expect(result.current.deleting).toBe(false);
 
-		let deleted: Promise<void> = Promise.resolve();
+		let deleted: Promise<unknown> = Promise.resolve();
 		act(() => {
 			deleted = result.current.deleteMeal();
 		});
@@ -174,6 +174,21 @@ describe('useDeleteMeal', () => {
 			await deleted;
 		});
 		expect(result.current.deleting).toBe(false);
+	});
+
+	it("resolves to the delete's result, so its caller can tell a failure", async () => {
+		vi.mocked(deleteMeal).mockResolvedValueOnce({
+			ok: false,
+			error: 'Meal not found',
+		});
+		const { result } = renderDelete();
+
+		await act(async () => {
+			await expect(result.current.deleteMeal()).resolves.toEqual({
+				ok: false,
+				error: 'Meal not found',
+			});
+		});
 	});
 
 	it('hands a failed delete to its caller, with no bar and no report', async () => {

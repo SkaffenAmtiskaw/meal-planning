@@ -2,16 +2,21 @@
 
 import { type AriaAttributes, type ReactElement, useState } from 'react';
 
-import { IconCopy } from '@tabler/icons-react';
+import { IconCopy, IconTrash } from '@tabler/icons-react';
 
 import { useMealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { DuplicateMealLayer } from '#calendar/_components/DuplicateMealLayer/DuplicateMealLayer';
-import { AdaptiveMenu, AdaptiveMenuItem } from '@/_components';
+import {
+	AdaptiveMenu,
+	AdaptiveMenuDivider,
+	AdaptiveMenuItem,
+} from '@/_components';
 
 import type { MealCardMoreMenuTrigger } from './types';
 
 import { MealSheetHeader } from './_components/MealSheetHeader/MealSheetHeader';
+import { useDeleteMealFromMenu } from './_hooks/useDeleteMealFromMenu/useDeleteMealFromMenu';
 
 interface MealCardMoreMenuProps {
 	meal: CalendarMeal;
@@ -41,6 +46,11 @@ export function MealCardMoreMenu({
 }: MealCardMoreMenuProps): ReactElement {
 	const [openLayer, setOpenLayer] = useState<OpenLayer>(null);
 	const { buttonRef, returnFocus } = useMealFocusReturn(meal.id);
+	const { deleteMeal } = useDeleteMealFromMenu({
+		plannerId,
+		meal,
+		returnFocus,
+	});
 
 	/**
 	 * Mantine's menu and popover each return focus their own way, so the menu
@@ -81,6 +91,14 @@ export function MealCardMoreMenu({
 							onClick={() => setOpenLayer('duplicate')}
 						>
 							Duplicate…
+						</AdaptiveMenuItem>
+						<AdaptiveMenuDivider />
+						<AdaptiveMenuItem
+							icon={<IconTrash size={16} />}
+							color="red"
+							onClick={deleteMeal}
+						>
+							Delete meal
 						</AdaptiveMenuItem>
 					</AdaptiveMenu>
 				</div>

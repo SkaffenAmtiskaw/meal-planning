@@ -1,8 +1,8 @@
 'use client';
 
+import { useDeleteMeal } from '#calendar/_components/_hooks/useDeleteMeal';
 import { useMealFormSubmit } from '#calendar/_components/_hooks/useMealFormSubmit';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
-import { useDeleteMeal } from '#calendar/_hooks/useDeleteMeal';
 import { updateMeal } from '@/_actions/calendar';
 import type { MealInput } from '@/_actions/calendar/types';
 

@@ -24,6 +24,6 @@ export type AdaptiveMenuProps = {
 	position?: MenuProps['position'];
 	// The desktop dropdown's width. Mantine's default is the trigger's width.
 	width?: MenuProps['width'];
-	// The menu's items, each an AdaptiveMenuItem.
+	// The menu's items, and any dividers between them.
 	children: ReactNode;
 };

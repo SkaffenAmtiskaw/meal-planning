@@ -1,8 +1,8 @@
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useDeleteMeal } from '#calendar/_components/_hooks/useDeleteMeal';
 import { useMealFormSubmit } from '#calendar/_components/_hooks/useMealFormSubmit';
-import { useDeleteMeal } from '#calendar/_hooks/useDeleteMeal';
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { updateMeal } from '@/_actions/calendar';
 
@@ -16,9 +16,11 @@ vi.mock(
 		),
 );
 vi.mock(
-	'#calendar/_hooks/useDeleteMeal',
+	'#calendar/_components/_hooks/useDeleteMeal',
 	async () =>
-		await import('#mocks/@app/[planner]/calendar/_hooks/useDeleteMeal'),
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useDeleteMeal'
+		),
 );
 vi.mock(
 	'@/_actions/calendar',
@@ -41,7 +43,7 @@ const submit = {
 	reset: vi.fn(),
 };
 const removal = {
-	deleteMeal: vi.fn(async () => {}),
+	deleteMeal: vi.fn(async () => undefined),
 	deleting: false,
 	error: null,
 	reset: vi.fn(),

@@ -30,7 +30,7 @@ const renderTrigger = vi.fn(({ opened, onClick }: AdaptiveMenuTrigger) => (
 	</button>
 ));
 
-// An item that leaves the menu for its action, as AdaptiveMenuItem does on a phone.
+// An item that leaves the menu for its action, as AdaptiveMenuItem does.
 const LeavingItem = () => {
 	const menu = useContext(AdaptiveMenuContext);
 	return (
@@ -87,6 +87,38 @@ describe('AdaptiveMenu', () => {
 			setOpened(true);
 
 			expect(trigger().dataset.opened).toBe('true');
+		});
+
+		const returnsFocus = () => vi.mocked(Menu).mock.lastCall?.[0].returnFocus;
+
+		it('closes on Esc or a click outside with focus going back to the trigger', () => {
+			renderMenu();
+			setOpened(true);
+
+			setOpened(false);
+
+			expect(item()).toBeNull();
+			expect(returnsFocus()).toBe(true);
+		});
+
+		it("closes for an item without sending focus back, so the item's action can place it", () => {
+			renderMenu();
+			setOpened(true);
+
+			fireEvent.click(screen.getByRole('button', { name: 'Duplicate…' }));
+
+			expect(item()).toBeNull();
+			expect(returnsFocus()).toBe(false);
+		});
+
+		it('sends focus back again once reopened after an item', () => {
+			renderMenu();
+			setOpened(true);
+			fireEvent.click(screen.getByRole('button', { name: 'Duplicate…' }));
+
+			setOpened(true);
+
+			expect(returnsFocus()).toBe(true);
 		});
 
 		it("leaves opening to Mantine's target, so one click doesn't toggle the menu twice", () => {
