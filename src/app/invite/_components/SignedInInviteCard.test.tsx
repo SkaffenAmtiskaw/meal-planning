@@ -16,8 +16,11 @@ vi.mock('../../_components/AuthLayout', () => ({
 	AuthLayoutEmailDisplay: vi.fn(),
 	AuthLayoutFormSection: vi.fn(({ children }) => <div>{children}</div>),
 	AuthLayoutHeader: vi.fn(),
-	AuthLayoutSubmitButton: vi.fn(({ children }) => (
-		<button type="button">{children}</button>
+}));
+
+vi.mock('./JoinInviteForm', () => ({
+	JoinInviteForm: vi.fn(({ name }) => (
+		<button type="submit">Join as {name}</button>
 	)),
 }));
 

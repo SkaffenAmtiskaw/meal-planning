@@ -1,10 +1,10 @@
 import type { AccessLevel } from '@/_models/user';
 
-export interface AcceptInviteInput {
+export interface JoinWithInviteInput {
 	token: string;
 }
 
-export interface AcceptInviteResult {
+export interface JoinWithInviteResult {
 	plannerId: string;
 }
 
@@ -26,12 +26,11 @@ export interface PlannerMember {
 	accessLevel: AccessLevel;
 }
 
-// Return type for pending invites with populated data
 export interface UserInvite {
 	id: string;
 	plannerId: string;
 	plannerName: string;
-	invitedBy: string; // inviter's name
+	invitedBy: string;
 	accessLevel: AccessLevel;
 	invitedAt: string;
 	expiresAt: string;

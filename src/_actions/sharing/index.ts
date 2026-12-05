@@ -1,4 +1,3 @@
-export * from './acceptInvite';
 export * from './cancelInvite';
 export * from './declineInvite';
 export * from './getPendingInvites';
@@ -6,6 +5,7 @@ export * from './getPlannerMembers';
 export * from './inviteUser';
 export * from './isInviteExpired';
 export * from './isInviteExpiringSoon';
+export * from './joinWithInvite';
 export * from './leavePlanner';
 export * from './removeMember';
 export * from './signUpWithInvite';

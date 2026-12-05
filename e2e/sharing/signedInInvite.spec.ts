@@ -13,6 +13,24 @@ const expectSignUpFormFor = async (page: Page, email: string) => {
 	await expect(page.getByLabel('Create a password')).toBeVisible();
 };
 
+test("joining as the signed-in account opens the invite's planner", async ({
+	context,
+	page,
+}) => {
+	const {
+		invite: { token },
+		planner,
+	} = await inviteToNewPlanner();
+	await signInToNewPlanner(context, { user: { name: 'Adam Admin' } });
+
+	await page.goto(`/invite?token=${token}`);
+	await page.getByRole('button', { name: 'Join as Adam Admin' }).click();
+
+	await expect(page).toHaveURL(calendarPath(planner._id));
+	// A non-member gets a not-found page at the same URL, so the calendar showing proves the join.
+	await expect(page.getByRole('grid')).toBeVisible();
+});
+
 test('signing out from the invite card shows the sign-up form for the invited email', async ({
 	context,
 	page,

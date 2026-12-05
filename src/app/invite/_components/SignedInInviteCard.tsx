@@ -6,6 +6,7 @@ import { LinkButton } from '@/_components';
 import { findPlannerMembership, type UserInterface } from '@/_models/user';
 import { calendarPath } from '@/app/_utils/calendarPath';
 
+import { JoinInviteForm } from './JoinInviteForm';
 import { SignOutAndCreateButton } from './SignOutAndCreateButton';
 
 import {
@@ -13,7 +14,6 @@ import {
 	AuthLayoutEmailDisplay,
 	AuthLayoutFormSection,
 	AuthLayoutHeader,
-	AuthLayoutSubmitButton,
 } from '../../_components/AuthLayout';
 
 interface SignedInInviteCardProps {
@@ -56,9 +56,7 @@ export const SignedInInviteCard: React.FC<SignedInInviteCardProps> = ({
 						</LinkButton>
 					</>
 				) : (
-					<AuthLayoutSubmitButton type="button">
-						Join as {user.name}
-					</AuthLayoutSubmitButton>
+					<JoinInviteForm token={token} name={user.name} />
 				)}
 
 				<AuthLayoutDivider label="or" />
