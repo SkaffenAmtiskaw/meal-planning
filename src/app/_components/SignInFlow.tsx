@@ -1,7 +1,6 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { Button, PasswordInput, TextInput } from '@mantine/core';
 
@@ -44,20 +43,6 @@ export const SignInFlow: React.FC = () => {
 	const signInBtn = useAsyncButton();
 	const signUpBtn = useAsyncButton();
 	const forgotPasswordBtn = useAsyncButton();
-
-	const searchParams = useSearchParams();
-	const emailFromQuery = searchParams.get('email');
-
-	// Auto-trigger email check when email is provided in query params
-	useEffect(() => {
-		if (emailFromQuery && step.type === 'idle') {
-			setEmail(emailFromQuery);
-			continueBtn.run(async () => {
-				const status = await checkEmailStatus(emailFromQuery);
-				setStep({ type: status, email: emailFromQuery });
-			});
-		}
-	}, [emailFromQuery, step.type, continueBtn]);
 
 	const signInWithGoogle = () =>
 		googleBtn.run(async () => {

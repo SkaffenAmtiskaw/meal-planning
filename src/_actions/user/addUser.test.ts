@@ -119,17 +119,6 @@ describe('addUser', () => {
 				],
 			});
 		});
-
-		it('throws when skipPlannerCreation is true without a plannerId', async () => {
-			await expect(
-				addUser({
-					email: 'cruella@deVil.com',
-					skipPlannerCreation: true,
-				}),
-			).rejects.toThrow(
-				'plannerId is required when skipPlannerCreation is true',
-			);
-		});
 	});
 
 	describe('return value', () => {

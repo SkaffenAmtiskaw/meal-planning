@@ -1,0 +1,1 @@
+export { GoogleLogoSVG } from './GoogleLogoSVG';

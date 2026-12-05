@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 
 import { Alert, Button, Group, Stack, TextInput } from '@mantine/core';
 
+import { z } from 'zod';
+
 import { FormFeedbackAlert } from '@/_components';
 
 import type { InviteStatus } from '../_hooks/types';
@@ -28,7 +30,7 @@ export const InviteForm: React.FC<InviteFormProps> = ({
 		}
 	}, [status]);
 
-	const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+	const isEmailValid = z.email().safeParse(email).success;
 	const isButtonDisabled = !email || !isEmailValid || status === 'loading';
 
 	const handleSubmit = () => {
@@ -45,10 +47,7 @@ export const InviteForm: React.FC<InviteFormProps> = ({
 
 	return (
 		<Stack>
-			<FormFeedbackAlert
-				status={status === 'error' ? 'error' : 'idle'}
-				errorMessage={error ?? undefined}
-			/>
+			<FormFeedbackAlert errorMessage={error ?? undefined} />
 			{status === 'success' && (
 				<Alert color="green" data-testid="success-alert">
 					Invitation sent successfully

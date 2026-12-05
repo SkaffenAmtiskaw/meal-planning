@@ -114,13 +114,7 @@ export const RecipeForm = ({
 
 	return (
 		<form onSubmit={handleSubmit} data-testid="recipe-form">
-			<input
-				style={{ display: 'none' }}
-				name="plannerId"
-				value={plannerId}
-				readOnly
-			/>
-			<FormFeedbackAlert status={status} errorMessage={errorMessage} />
+			<FormFeedbackAlert errorMessage={errorMessage} />
 			<Grid>
 				<Grid.Col span={12}>
 					<TextInput

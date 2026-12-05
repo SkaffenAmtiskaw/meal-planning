@@ -14,15 +14,16 @@ import {
 } from '@mantine/core';
 import { IconCheck, IconClock, IconX } from '@tabler/icons-react';
 
-import type {
-	AcceptInviteInput,
-	AcceptInviteResult,
-	DeclineInviteInput,
-	UserInvite,
+import {
+	type AcceptInviteInput,
+	type AcceptInviteResult,
+	type DeclineInviteInput,
+	isInviteExpired,
+	isInviteExpiringSoon,
+	type UserInvite,
 } from '@/_actions/sharing';
 import { useAsyncStatus, useViewerZoneFormat } from '@/_hooks';
 import type { ActionResult } from '@/_utils/actionResult';
-import { isPastDate, isWithinHours } from '@/_utils/date';
 
 import { getAccessLevelColor } from '../_utils/getAccessLevelColor';
 
@@ -70,8 +71,8 @@ export const InvitesSection = ({
 			) : (
 				<Stack gap="md">
 					{invites.map((invite) => {
-						const isExpiringSoon = isWithinHours(invite.expiresAt, 24);
-						const isExpired = isPastDate(invite.expiresAt);
+						const isExpiringSoon = isInviteExpiringSoon(invite.expiresAt);
+						const isExpired = isInviteExpired(invite.expiresAt);
 						const showWarning = isExpiringSoon || isExpired;
 
 						return (

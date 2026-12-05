@@ -7,7 +7,6 @@ import {
 	type UserInvite,
 } from '@/_actions/sharing';
 import { getUserInvites } from '@/_actions/sharing/getUserInvites';
-import { getUser } from '@/_actions/user';
 
 import { InvitesSection } from './InvitesSection';
 import { InvitesSettings } from './InvitesSettings';
@@ -20,7 +19,6 @@ vi.mock(
 	'@/_actions/sharing/getUserInvites',
 	async () => await import('#mocks/@/_actions/sharing/getUserInvites'),
 );
-vi.mock('@/_actions/user', async () => await import('#mocks/@/_actions/user'));
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
 vi.mock('./InvitesSection', () => ({
@@ -28,7 +26,6 @@ vi.mock('./InvitesSection', () => ({
 }));
 
 const mockGetUserInvites = vi.mocked(getUserInvites);
-const mockGetUser = vi.mocked(getUser);
 
 describe('InvitesSettings', () => {
 	const mockInvite: UserInvite = {
@@ -46,10 +43,10 @@ describe('InvitesSettings', () => {
 		vi.clearAllMocks();
 	});
 
-	it('fetches and passes invites when user is authenticated', async () => {
+	it("fetches and passes the user's invites", async () => {
 		mockGetUserInvites.mockResolvedValueOnce({ invites: [mockInvite] });
 
-		const result = await InvitesSettings();
+		const result = await InvitesSettings({ email: 'user@example.com' });
 		render(result);
 
 		expect(mockGetUserInvites).toHaveBeenCalledTimes(1);
@@ -58,21 +55,6 @@ describe('InvitesSettings', () => {
 
 		const invitesSectionProps = vi.mocked(InvitesSection).mock.calls[0][0];
 		expect(invitesSectionProps.invites).toEqual([mockInvite]);
-		expect(invitesSectionProps.onAccept).toBe(acceptInvite);
-		expect(invitesSectionProps.onDecline).toBe(declineInvite);
-	});
-
-	it('passes empty invites when user is not authenticated', async () => {
-		mockGetUser.mockResolvedValueOnce(null);
-
-		const result = await InvitesSettings();
-		render(result);
-
-		expect(mockGetUserInvites).not.toHaveBeenCalled();
-		expect(screen.getByTestId('invites-section')).toBeDefined();
-
-		const invitesSectionProps = vi.mocked(InvitesSection).mock.calls[0][0];
-		expect(invitesSectionProps.invites).toEqual([]);
 		expect(invitesSectionProps.onAccept).toBe(acceptInvite);
 		expect(invitesSectionProps.onDecline).toBe(declineInvite);
 	});

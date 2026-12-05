@@ -1,9 +1,8 @@
 'use server';
 
 import { getUser } from '@/_actions/user';
-import { isNoSessionError } from '@/_actions/user/noSessionError';
 import { pendingInvites } from '@/_models/database/pendingInvites';
-import { reportError } from '@/_reporting/reportError';
+import { reportUnexpectedError } from '@/_reporting/reportUnexpectedError';
 import type { ActionResult } from '@/_utils/actionResult';
 import { zId } from '@/_utils/zId';
 
@@ -51,7 +50,7 @@ export const declineInvite = async (
 		// 8. Return success
 		return { ok: true, data: undefined };
 	} catch (error) {
-		if (!isNoSessionError(error)) await reportError(error);
+		await reportUnexpectedError(error);
 		return {
 			ok: false,
 			error: error instanceof Error ? error.message : 'An error occurred',

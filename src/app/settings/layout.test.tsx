@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { redirect } from 'next/navigation';
 
 import { getUser } from '@/_actions/user';
-import { reportError } from '@/_reporting/reportError';
+import { reportUnexpectedError } from '@/_reporting/reportUnexpectedError';
 import { getLastOpenedPlannerId } from '@/app/_utils/getLastOpenedPlannerId';
 
 import Layout from './layout';
@@ -26,8 +26,8 @@ vi.mock('@/_utils/catchify', () => ({
 }));
 
 vi.mock(
-	'@/_reporting/reportError',
-	async () => await import('#mocks/@/_reporting/reportError'),
+	'@/_reporting/reportUnexpectedError',
+	async () => await import('#mocks/@/_reporting/reportUnexpectedError'),
 );
 
 vi.mock('@/app/_components/Header', () => ({
@@ -64,7 +64,6 @@ describe('settings layout', () => {
 		await expect(Layout({ children: null })).rejects.toThrow();
 
 		expect(vi.mocked(redirect)).toHaveBeenCalledWith('/');
-		expect(reportError).not.toHaveBeenCalled();
 	});
 
 	it('redirects to /, and reports, when getting the user fails', async () => {
@@ -74,7 +73,7 @@ describe('settings layout', () => {
 		await expect(Layout({ children: null })).rejects.toThrow();
 
 		expect(vi.mocked(redirect)).toHaveBeenCalledWith('/');
-		expect(reportError).toHaveBeenCalledWith(error);
+		expect(reportUnexpectedError).toHaveBeenCalledWith(error);
 	});
 
 	it('redirects to / when user has no planners', async () => {

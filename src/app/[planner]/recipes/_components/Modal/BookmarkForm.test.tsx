@@ -14,8 +14,8 @@ vi.mock(
 
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 
-vi.mock('@/_components', () => ({
-	FormFeedbackAlert: vi.fn(),
+vi.mock('@/_components', async () => ({
+	...(await import('#mocks/@/_components/FormFeedbackAlert')),
 	SubmitButton: vi.fn(() => null),
 }));
 

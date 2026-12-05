@@ -9,7 +9,7 @@ import { IconUser } from '@tabler/icons-react';
 
 import { InviteBadge } from './InviteBadge';
 import { SettingsMenuItem } from './SettingsMenuItem';
-import { SignOutButton } from './SignOutButton';
+import { SignOutMenuItem } from './SignOutMenuItem';
 
 export const UserMenu = () => (
 	<Menu>
@@ -29,7 +29,7 @@ export const UserMenu = () => (
 		<MenuDropdown>
 			<SettingsMenuItem />
 			<MenuDivider />
-			<SignOutButton />
+			<SignOutMenuItem />
 		</MenuDropdown>
 	</Menu>
 );

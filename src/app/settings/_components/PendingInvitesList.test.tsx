@@ -1,9 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { PendingInvite } from '@/_actions/sharing';
+import {
+	isInviteExpired,
+	isInviteExpiringSoon,
+	type PendingInvite,
+} from '@/_actions/sharing';
 import { useViewerZoneFormat } from '@/_hooks';
-import { isPastDate, isWithinHours } from '@/_utils/date';
 
 import { PendingInvitesList } from './PendingInvitesList';
 
@@ -15,10 +18,10 @@ vi.mock('../_utils/getAccessLevelColor', async () => ({
 	getAccessLevelColor: vi.fn(() => 'blue'),
 }));
 
-vi.mock('@/_utils/date', async () => ({
-	isPastDate: vi.fn(),
-	isWithinHours: vi.fn(),
-}));
+vi.mock(
+	'@/_actions/sharing',
+	async () => await import('#mocks/@/_actions/sharing'),
+);
 
 describe('PendingInvitesList', () => {
 	const mockInvite: PendingInvite = {
@@ -30,14 +33,10 @@ describe('PendingInvitesList', () => {
 	};
 
 	const mockOnCancel = vi.fn();
-	const mockIsPastDate = vi.mocked(isPastDate);
-	const mockIsWithinHours = vi.mocked(isWithinHours);
 
 	beforeEach(() => {
 		vi.clearAllMocks();
 		vi.mocked(useViewerZoneFormat).mockReset();
-		mockIsPastDate.mockReturnValue(false);
-		mockIsWithinHours.mockReturnValue(false);
 	});
 
 	describe('invite dates', () => {
@@ -104,7 +103,7 @@ describe('PendingInvitesList', () => {
 
 		it('shows an expired invite’s label right away, with no date to hold back', () => {
 			vi.mocked(useViewerZoneFormat).mockReturnValue(unknownZone);
-			mockIsPastDate.mockReturnValue(true);
+			vi.mocked(isInviteExpired).mockReturnValueOnce(true);
 
 			renderList();
 
@@ -174,8 +173,7 @@ describe('PendingInvitesList', () => {
 	});
 
 	it('shows expiration warning for invites expiring soon', () => {
-		mockIsWithinHours.mockReturnValue(true);
-		mockIsPastDate.mockReturnValue(false);
+		vi.mocked(isInviteExpiringSoon).mockReturnValueOnce(true);
 
 		const soonToExpireInvite: PendingInvite = {
 			...mockInvite,
@@ -197,7 +195,7 @@ describe('PendingInvitesList', () => {
 	});
 
 	it('shows expired message for expired invites', () => {
-		mockIsPastDate.mockReturnValue(true);
+		vi.mocked(isInviteExpired).mockReturnValueOnce(true);
 
 		const expiredInvite: PendingInvite = {
 			...mockInvite,

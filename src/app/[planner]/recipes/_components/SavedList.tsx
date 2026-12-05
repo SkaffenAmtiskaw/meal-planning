@@ -2,6 +2,7 @@ import { Anchor, Divider, Group, Stack } from '@mantine/core';
 
 import { resolveTags } from '@/_actions/library/resolveTags';
 import { LinkAnchor } from '@/_components';
+import { isBookmark } from '@/_models/library';
 import type {
 	BookmarkInterface,
 	RecipeInterface,
@@ -12,7 +13,7 @@ import { Tag } from '@/app/[planner]/_components/Tag/Tag';
 
 import { DeleteBookmarkButton } from './DeleteBookmarkButton';
 import { DeleteRecipeButton } from './DeleteRecipeButton';
-import { EditRecipeButton } from './EditRecipeButton';
+import { EditItemButton } from './EditItemButton';
 import classes from './SavedList.module.css';
 
 type Props = {
@@ -20,10 +21,6 @@ type Props = {
 	plannerId: string;
 	tags: TagInterface[];
 };
-
-const isBookmark = (
-	item: RecipeInterface | BookmarkInterface,
-): item is BookmarkInterface => !!(item as BookmarkInterface).url;
 
 const SavedList = ({ items, plannerId, tags }: Props) => (
 	<Stack gap={0}>
@@ -59,7 +56,7 @@ const SavedList = ({ items, plannerId, tags }: Props) => (
 							)}
 						</div>
 						<Group gap="xs">
-							<EditRecipeButton
+							<EditItemButton
 								href={`?item=${item._id}&status=edit&type=${isBookmark(item) ? 'bookmark' : 'recipe'}`}
 							/>
 							{isBookmark(item) ? (

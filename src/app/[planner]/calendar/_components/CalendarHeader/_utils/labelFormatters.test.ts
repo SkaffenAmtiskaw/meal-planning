@@ -2,30 +2,14 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { DateTime } from 'luxon';
 
-import {
-	DEFAULT_VIEWS,
-	LABEL_FORMATTERS,
-	VIEW_LABELS,
-} from './formatCalendarLabel';
 import { formatWeekRange } from './formatWeekRange';
+import { LABEL_FORMATTERS } from './labelFormatters';
 
 vi.mock('./formatWeekRange', () => ({
 	formatWeekRange: vi.fn(),
 }));
 
-describe('formatCalendarLabel', () => {
-	it('maps view types to labels', () => {
-		expect(VIEW_LABELS).toEqual({
-			list: 'List',
-			month: 'Month',
-			week: 'Week',
-		});
-	});
-
-	it('provides default views', () => {
-		expect(DEFAULT_VIEWS).toEqual(['month', 'week', 'list']);
-	});
-
+describe('LABEL_FORMATTERS', () => {
 	it('formats month label', () => {
 		const date = DateTime.local(2024, 6, 15);
 

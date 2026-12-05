@@ -3,21 +3,21 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useDisclosure } from '@mantine/hooks';
 
-import { ConfirmModal } from '@/_components';
 import { useAsyncStatus } from '@/_hooks';
 
 import { ConfirmButton } from './ConfirmButton';
 
+import { ConfirmModal } from '../ConfirmModal';
+
 vi.mock('@mantine/hooks', async () => await import('#mocks/@mantine/hooks'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
-vi.mock('@/_components', async () => ({
+vi.mock('../ConfirmModal', async () => ({
 	ConfirmModal: vi.fn(() => null),
 }));
 
 describe('ConfirmButton', () => {
 	const mockOnConfirm = vi.fn();
 	const mockOnSuccess = vi.fn();
-	const mockOnError = vi.fn();
 	const mockOpen = vi.fn();
 	const mockClose = vi.fn();
 
@@ -96,7 +96,7 @@ describe('ConfirmButton', () => {
 		expect(mockClose).toHaveBeenCalledOnce();
 	});
 
-	it('calls onError when run returns a failure result', async () => {
+	it('keeps the modal open when run returns a failure result', async () => {
 		vi.mocked(useAsyncStatus).mockReturnValueOnce({
 			status: 'idle',
 			error: null,
@@ -104,14 +104,13 @@ describe('ConfirmButton', () => {
 			reset: vi.fn(),
 		});
 
-		render(<ConfirmButton {...defaultProps} onError={mockOnError} />);
+		render(<ConfirmButton {...defaultProps} />);
 
 		const { onConfirm } = vi.mocked(ConfirmModal).mock.calls[0][0];
 		await act(async () => {
 			await onConfirm();
 		});
 
-		expect(mockOnError).toHaveBeenCalledWith('Failed');
 		expect(mockClose).not.toHaveBeenCalled();
 	});
 
@@ -123,13 +122,7 @@ describe('ConfirmButton', () => {
 			reset: vi.fn(),
 		});
 
-		render(
-			<ConfirmButton
-				{...defaultProps}
-				onSuccess={mockOnSuccess}
-				onError={mockOnError}
-			/>,
-		);
+		render(<ConfirmButton {...defaultProps} onSuccess={mockOnSuccess} />);
 
 		const { onConfirm } = vi.mocked(ConfirmModal).mock.calls[0][0];
 		await act(async () => {
@@ -137,7 +130,6 @@ describe('ConfirmButton', () => {
 		});
 
 		expect(mockOnSuccess).not.toHaveBeenCalled();
-		expect(mockOnError).not.toHaveBeenCalled();
 		expect(mockClose).not.toHaveBeenCalled();
 	});
 

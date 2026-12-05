@@ -13,17 +13,8 @@ vi.mock(
 
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 
-vi.mock('@/_components', () => ({
-	FormFeedbackAlert: ({
-		status,
-		errorMessage,
-	}: {
-		status: string;
-		errorMessage?: string;
-	}) =>
-		status === 'error' ? (
-			<div data-testid="form-feedback-alert">{errorMessage}</div>
-		) : null,
+vi.mock('@/_components', async () => ({
+	...(await import('#mocks/@/_components/FormFeedbackAlert')),
 	StringArrayInput: vi.fn(({ label }: { label?: string }) => (
 		<div data-testid={`string-array-${label}`}>{label}</div>
 	)),

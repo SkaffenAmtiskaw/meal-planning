@@ -1,8 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ReadonlyURLSearchParams, useSearchParams } from 'next/navigation';
-
 import { checkEmailStatus } from '@/_actions/auth';
 import { client } from '@/_auth/client';
 
@@ -46,8 +44,6 @@ vi.mock('./AuthLayout', () => ({
 		</div>
 	)),
 }));
-
-vi.mock('next/navigation', async () => await import('#mocks/next/navigation'));
 
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 
@@ -579,20 +575,6 @@ describe('SignInFlow', () => {
 				expect(
 					screen.getByTestId('forgot-password-error-alert').textContent,
 				).toContain('Could not send reset email. Please try again.');
-			});
-		});
-	});
-
-	describe('email from query params', () => {
-		it('reads email from query params and triggers check', async () => {
-			vi.mocked(useSearchParams).mockReturnValueOnce(
-				new ReadonlyURLSearchParams('email=query@example.com'),
-			);
-
-			render(<SignInFlow />);
-
-			await waitFor(() => {
-				expect(checkEmailStatus).toHaveBeenCalledWith('query@example.com');
 			});
 		});
 	});

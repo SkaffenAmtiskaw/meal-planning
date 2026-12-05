@@ -51,7 +51,7 @@ export const UserSettings = async ({ email }: { email: string }) => {
 			<Divider mt="xl" />
 			<Stack mt="lg">
 				<Title order={3}>Pending Invites</Title>
-				<InvitesSettings />
+				<InvitesSettings email={email} />
 			</Stack>
 
 			<Divider mt="xl" />

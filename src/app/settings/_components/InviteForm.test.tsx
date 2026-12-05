@@ -5,18 +5,10 @@ import { InviteForm } from './InviteForm';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
-vi.mock('@/_components', () => ({
-	FormFeedbackAlert: ({
-		status,
-		errorMessage,
-	}: {
-		status: string;
-		errorMessage?: string | null;
-	}) =>
-		status === 'error' ? (
-			<div data-testid="form-feedback-alert">{errorMessage}</div>
-		) : null,
-}));
+vi.mock(
+	'@/_components',
+	async () => await import('#mocks/@/_components/FormFeedbackAlert'),
+);
 
 describe('InviteForm', () => {
 	const defaultProps = {
@@ -55,6 +47,14 @@ describe('InviteForm', () => {
 		render(<InviteForm {...defaultProps} />);
 		const input = screen.getByTestId('email-input');
 		fireEvent.change(input, { target: { value: '@test.com' } });
+		const button = screen.getByTestId('invite-button');
+		expect(button).toHaveProperty('disabled', true);
+	});
+
+	it('disables invite button for an email the server would refuse', () => {
+		render(<InviteForm {...defaultProps} />);
+		const input = screen.getByTestId('email-input');
+		fireEvent.change(input, { target: { value: 'a..b@example.com' } });
 		const button = screen.getByTestId('invite-button');
 		expect(button).toHaveProperty('disabled', true);
 	});
