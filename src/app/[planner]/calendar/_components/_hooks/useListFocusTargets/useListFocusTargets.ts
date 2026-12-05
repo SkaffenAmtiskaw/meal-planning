@@ -24,9 +24,10 @@ const focusIn = (region: HTMLElement | null, selector: string): boolean => {
 };
 
 /**
- * Lets code outside a calendar list send focus to a meal's card, one of its
- * card's buttons or a day in that list. Each is found by its marker on the
- * page, so a meal a save has just moved is found under its new day.
+ * Lets code outside a calendar view send focus to a meal's card, one of its
+ * card's buttons or a day inside the view's region. Each is found by its
+ * marker on the page, so a meal a save has just moved is found under its new
+ * day.
  */
 export const useListFocusTargets = (
 	regionRef: RefObject<HTMLElement | null>,

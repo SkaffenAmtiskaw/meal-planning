@@ -30,11 +30,8 @@ export function MobileMonthGrid({
 			today ? days.findIndex((day) => day.hasSame(selectedDate, 'day')) : null,
 		[days, selectedDate, today],
 	);
-	// The agenda below takes focus sent from outside the view, so the grid doesn't register for it.
-	const { getDayProps } = useRovingGridFocus({
-		days,
-		initialFocusIndex,
-	});
+	// Focus sent from outside the phone month view lands below the grid, so the grid doesn't register for it.
+	const { getDayProps } = useRovingGridFocus({ days, initialFocusIndex });
 
 	const mealsByDate = useMemo(() => {
 		const map = new Map<string, MobileMonthGridMeal[]>();

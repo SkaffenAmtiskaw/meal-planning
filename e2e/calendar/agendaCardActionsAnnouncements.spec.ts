@@ -1,7 +1,5 @@
 import { DateTime } from 'luxon';
 
-import { FOCUS_MARKERS } from '@/app/[planner]/calendar/_components/_utils/focusMarkers';
-
 import { expect, type Page, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { dayFullName, shortDateLabel } from './_helpers/calendarLabels';
@@ -20,21 +18,24 @@ const RENAMED = 'Taco Night';
 // The phone month view opens with today selected, so these specs plan today's meals and never tap a day.
 const today = () => DateTime.now() as DateTime<true>;
 
-// The agenda's heading, which names the day on show. It's the only element on the page marked with that day.
+// The heading of today's agenda, which names the day on show.
 const agendaHeading = (page: Page, date: DateTime) =>
-	page.locator(`[${FOCUS_MARKERS.day}="${date.toISODate()}"]`);
+	page.getByRole('heading', {
+		level: 2,
+		name: `Today · ${dayFullName(date)}`,
+	});
 
 // What a screen reader hears when focus lands on the heading of today's agenda.
 const headingPhrase = (date: DateTime) =>
 	`heading, Today · ${dayFullName(date)}, level 2`;
 
 /**
- * The meal card focus is on. A meal card has no role or name, so a screen
+ * The meal's card on the agenda. A meal card has no role or name, so a screen
  * reader hears nothing when focus lands on one, and the spec finds the card by
- * its focus marker instead.
+ * its test id and checks focus on it instead.
  */
-const focusedCard = (page: Page) =>
-	page.locator(`[${FOCUS_MARKERS.mealCard}]:focus`);
+const mealCard = (page: Page) =>
+	page.getByTestId('meal-card').filter({ hasText: MEAL });
 
 /**
  * What's heard after a pick, without Move to… itself. The picker hands focus
@@ -72,7 +73,7 @@ test('a screen reader hears a move from an agenda card confirmed, with focus on 
 	await expect
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([`polite: Moved back to ${shortDateLabel(day)}`]);
-	await expect(focusedCard(page)).toContainText(MEAL);
+	await expect(mealCard(page)).toBeFocused();
 });
 
 test('a screen reader hears "Changes saved." once an agenda card’s edit sheet saves, with focus on the card’s Edit', {
@@ -189,5 +190,5 @@ test('a screen reader hears a delete of the day’s only meal from an agenda car
 	await expect
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([`polite: Restored ${MEAL}`]);
-	await expect(focusedCard(page)).toContainText(MEAL);
+	await expect(mealCard(page)).toBeFocused();
 });

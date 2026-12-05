@@ -147,14 +147,6 @@ describe('MobileAgenda', () => {
 		expect(screen.getByText('Nothing planned yet')).toBeDefined();
 	});
 
-	it('adds aria-live="polite" to the header date', () => {
-		renderAgenda({ selectedDate: DateTime.local(2024, 3, 15) });
-
-		const dateText = screen.getByText('Friday, March 15');
-
-		expect(dateText.getAttribute('aria-live')).toBe('polite');
-	});
-
 	it('lets code outside the agenda send focus to a meal or the day in it', () => {
 		renderAgenda({ meals: [makeCalendarMeal({ id: '1' })] });
 

@@ -70,6 +70,14 @@ describe('PhoneMealCard', () => {
 		);
 	});
 
+	it('offers Move up and Move down against the meals on either side of it', () => {
+		renderCard();
+
+		expect(vi.mocked(ReorderMealMenuItems).mock.lastCall?.[0].neighbours).toBe(
+			neighbours,
+		);
+	});
+
 	it('dims the card, marks it busy and turns its buttons off while the move saves', () => {
 		vi.mocked(useReorderMeal).mockReturnValue({
 			reorder: vi.fn(),

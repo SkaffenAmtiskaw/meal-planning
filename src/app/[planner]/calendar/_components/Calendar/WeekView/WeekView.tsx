@@ -16,6 +16,7 @@ import type { WeekViewMeal, WeekViewProps } from './types';
 import styles from './WeekView.module.css';
 
 import { useCalendarContext } from '../CalendarContext';
+import { useGridFocusTargets } from '../_hooks/useGridFocusTargets';
 import { getWeekDates } from '../_utils/getWeekDates';
 
 export function WeekView({
@@ -39,12 +40,13 @@ export function WeekView({
 		return grouped;
 	}, [meals]);
 
-	const { getDayProps, getMealProps } = useWeekViewKeyboard({
+	const { getDayProps, getMealProps, tabStop } = useWeekViewKeyboard({
 		days,
 		mealsByDate,
 		onMealClick,
 		selectedDate,
 	});
+	useGridFocusTargets(tabStop, days);
 
 	return (
 		<Flex direction="column" h="100%" p="md">

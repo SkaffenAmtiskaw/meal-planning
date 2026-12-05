@@ -11,6 +11,7 @@ import { useMonthGridKeyboard } from './useMonthGridKeyboard';
 import type { MonthGridMeal, MonthGridProps } from './types';
 
 import { useCalendarContext } from '../CalendarContext';
+import { useGridFocusTargets } from '../_hooks/useGridFocusTargets';
 import { getMonthGridDates } from '../_utils/getMonthGridDates';
 import { WEEKDAY_LABELS } from '../_utils/weekdays';
 
@@ -30,12 +31,13 @@ export function MonthGrid({ meals, renderMeal, onMealClick }: MonthGridProps) {
 		return map;
 	}, [meals]);
 
-	const { getDayProps, getMealProps } = useMonthGridKeyboard({
+	const { getDayProps, getMealProps, tabStop } = useMonthGridKeyboard({
 		days,
 		mealsByDate,
 		onMealClick,
 		selectedDate,
 	});
+	useGridFocusTargets(tabStop, days);
 
 	return (
 		<Box bg="gray.3">

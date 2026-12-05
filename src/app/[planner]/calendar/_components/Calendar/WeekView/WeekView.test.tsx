@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DateTime } from 'luxon';
 
 import { makeKnownDay, makeUnknownDay } from '#builders/viewerDay';
+import { useRegisterCalendarFocus } from '#calendar/_hooks/useCalendarFocus';
 import { useToday } from '@/_hooks';
 
 import { WeekView } from './WeekView';
@@ -26,6 +27,11 @@ vi.mock('./WeekDayLabel', () => ({
 vi.mock('../_utils/getWeekDates', () => ({
 	getWeekDates: vi.fn(),
 }));
+vi.mock(
+	'#calendar/_hooks/useCalendarFocus',
+	async () =>
+		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarFocus'),
+);
 
 function NextWeekButton() {
 	const { goToNext } = useCalendarContext();
@@ -56,6 +62,19 @@ describe('WeekView', () => {
 		);
 
 		expect(screen.getAllByTestId('week-day-column')).toHaveLength(7);
+	});
+
+	it('lets code outside the grid send focus to a meal or a day in it', () => {
+		const initialDate = DateTime.local(2024, 9, 18);
+		vi.mocked(getWeekDates).mockReturnValue([initialDate]);
+
+		render(
+			<CalendarProvider initialDate={initialDate} initialView="week">
+				<WeekView />
+			</CalendarProvider>,
+		);
+
+		expect(useRegisterCalendarFocus).toHaveBeenCalled();
 	});
 
 	it('renders correct day header labels', () => {
