@@ -7,6 +7,7 @@ import { IconDots } from '@tabler/icons-react';
 
 import { useEditMealButtonProps } from '#calendar/_components/_hooks/useEditMealButtonProps/useEditMealButtonProps';
 import { useMealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn';
+import { FOCUS_MARKERS } from '#calendar/_components/_utils/focusMarkers';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { MealCardMoreMenu } from '#calendar/_components/MealCardMoreMenu/MealCardMoreMenu';
 import { MoveMealPicker } from '#calendar/_components/MoveMealPicker/MoveMealPicker';
@@ -18,6 +19,12 @@ interface PhoneMealCardActionsProps {
 	plannerId: string;
 	// Items only this card offers in its ⋯ menu.
 	menuItems?: ReactNode;
+	/**
+	 * Ignores taps on every button while the card saves a change of its own,
+	 * so a second tap can't repeat it. The buttons stay focusable, as a busy
+	 * button does, so a keyboard user keeps their place.
+	 */
+	disabled?: boolean;
 }
 
 /**
@@ -29,6 +36,7 @@ export function PhoneMealCardActions({
 	meal,
 	plannerId,
 	menuItems,
+	disabled = false,
 }: PhoneMealCardActionsProps): ReactElement | null {
 	const canWrite = useCanWrite();
 	const editButtonProps = useEditMealButtonProps(meal);
@@ -41,7 +49,12 @@ export function PhoneMealCardActions({
 
 	return (
 		<Group gap="xs" mt="sm" wrap="nowrap">
-			<PillButton size="md" {...editButtonProps}>
+			<PillButton
+				size="md"
+				{...editButtonProps}
+				aria-disabled={disabled || undefined}
+				onClick={disabled ? undefined : editButtonProps.onClick}
+			>
 				Edit
 			</PillButton>
 			<MoveMealPicker
@@ -54,8 +67,8 @@ export function PhoneMealCardActions({
 						size="md"
 						// Starts with the visible text, so voice control reaches it by "Move to".
 						aria-label={`Move to…, ${meal.name}`}
-						aria-disabled={busy || undefined}
-						onClick={busy ? undefined : onClick}
+						aria-disabled={busy || disabled || undefined}
+						onClick={busy || disabled ? undefined : onClick}
 					>
 						Move to…
 					</PillButton>
@@ -71,7 +84,9 @@ export function PhoneMealCardActions({
 						size={44}
 						radius="xl"
 						aria-label={`More actions for ${meal.name}`}
-						onClick={onClick}
+						aria-disabled={disabled || undefined}
+						onClick={disabled ? undefined : onClick}
+						{...{ [FOCUS_MARKERS.moreMealButton]: meal.id }}
 					>
 						<IconDots size={18} />
 					</ActionIcon>

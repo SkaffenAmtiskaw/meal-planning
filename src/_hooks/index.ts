@@ -1,3 +1,4 @@
+export * from './useAnnounce';
 export * from './useAsyncButton';
 export * from './useAsyncStatus';
 export * from './useDiscardConfirm';

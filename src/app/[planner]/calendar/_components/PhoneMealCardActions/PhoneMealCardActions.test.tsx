@@ -9,10 +9,14 @@ import type {
 } from 'react';
 
 import { makeCalendarMeal } from '#builders/calendarMeal';
+import { useEditMealButtonProps } from '#calendar/_components/_hooks/useEditMealButtonProps/useEditMealButtonProps';
 import { useMealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn';
+import { FOCUS_MARKERS } from '#calendar/_components/_utils/focusMarkers';
+import { MealCardMoreMenu } from '#calendar/_components/MealCardMoreMenu/MealCardMoreMenu';
 import type { MealCardMoreMenuTrigger } from '#calendar/_components/MealCardMoreMenu/types';
 import { MoveMealPicker } from '#calendar/_components/MoveMealPicker/MoveMealPicker';
 import { it } from '#test';
+import { PillButton } from '@/_components';
 import { useCanWrite } from '@/app/[planner]/_components';
 
 import { PhoneMealCardActions } from './PhoneMealCardActions';
@@ -145,6 +149,55 @@ describe('PhoneMealCardActions', () => {
 		expect(pill(true)['aria-disabled']).toBe(true);
 		expect(pill(false).onClick).toBe(onClick);
 		expect(pill(false)['aria-disabled']).toBeUndefined();
+	});
+
+	it('marks ⋯ so focus can find it after the card moves', ({ expect }) => {
+		vi.mocked(useCanWrite).mockReturnValue(true);
+
+		render(<PhoneMealCardActions meal={meal} plannerId="planner-1" />);
+
+		expect(
+			screen
+				.getByRole('button', { name: 'More actions for Dinner - Meatless' })
+				.getAttribute(FOCUS_MARKERS.moreMealButton),
+		).toBe(meal.id);
+	});
+
+	it('ignores taps on Edit, Move to… and ⋯ while disabled', ({ expect }) => {
+		vi.mocked(useCanWrite).mockReturnValue(true);
+		const edit = vi.fn();
+		vi.mocked(useEditMealButtonProps).mockReturnValue({
+			onClick: edit,
+			'aria-label': 'Edit Dinner - Meatless',
+			[FOCUS_MARKERS.editMealButton]: meal.id,
+		});
+		render(<PhoneMealCardActions meal={meal} plannerId="planner-1" disabled />);
+		const openMenu = vi.fn();
+		const more = (
+			vi.mocked(MealCardMoreMenu).mock.lastCall?.[0].renderTrigger({
+				opened: false,
+				onClick: openMenu,
+				ref: null,
+			}) as ReactElement<ButtonHTMLAttributes<HTMLButtonElement>>
+		).props;
+		const moveOnClick = vi.fn();
+		const moveTo = (
+			vi.mocked(MoveMealPicker).mock.lastCall?.[0].renderTrigger({
+				opened: false,
+				onClick: moveOnClick,
+				busy: false,
+			}) as ReactElement<ButtonHTMLAttributes<HTMLButtonElement>>
+		).props;
+		const editButton = vi
+			.mocked(PillButton)
+			.mock.calls.find(([props]) => props.children === 'Edit')?.[0];
+
+		expect(editButton?.onClick).toBeUndefined();
+		expect(editButton?.['aria-disabled']).toBe(true);
+		expect(moveTo.onClick).toBeUndefined();
+		expect(moveTo['aria-disabled']).toBe(true);
+		expect(more.onClick).toBeUndefined();
+		expect(more['aria-disabled']).toBe(true);
 	});
 
 	it('moves the meal and sends focus back to its card', ({ expect }) => {

@@ -3,7 +3,7 @@
 import type { ReactElement } from 'react';
 
 import type { SavedItem } from '@/_actions/library/types';
-import { SnackbarProvider } from '@/_hooks';
+import { AnnounceProvider, SnackbarProvider } from '@/_hooks';
 import type { DayInterface } from '@/_models/types';
 
 import { CalendarViewContent } from './CalendarViewContent';
@@ -36,12 +36,14 @@ export function CalendarView({
 			<CalendarDaysProvider calendar={calendar}>
 				<CalendarProvider>
 					<SnackbarProvider>
-						<CalendarFocusProvider>
-							<CalendarModalProvider>
-								<CalendarViewContent plannerId={plannerId} />
-								<CalendarModals plannerId={plannerId} />
-							</CalendarModalProvider>
-						</CalendarFocusProvider>
+						<AnnounceProvider>
+							<CalendarFocusProvider>
+								<CalendarModalProvider>
+									<CalendarViewContent plannerId={plannerId} />
+									<CalendarModals plannerId={plannerId} />
+								</CalendarModalProvider>
+							</CalendarFocusProvider>
+						</AnnounceProvider>
 					</SnackbarProvider>
 				</CalendarProvider>
 			</CalendarDaysProvider>

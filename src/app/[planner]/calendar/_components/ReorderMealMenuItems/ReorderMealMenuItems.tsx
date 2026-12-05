@@ -5,11 +5,12 @@ import type { ReactElement } from 'react';
 import { IconArrowDown, IconArrowUp } from '@tabler/icons-react';
 
 import type { MealNeighbours } from '#calendar/_components/_utils/types';
+import type { ReorderDirection } from '@/_actions/calendar/types';
 import { AdaptiveMenuItem } from '@/_components';
 
 interface ReorderMealMenuItemsProps {
 	neighbours: MealNeighbours;
-	onReorder: (direction: 'up' | 'down') => void;
+	onReorder: (direction: ReorderDirection) => void;
 }
 
 /**

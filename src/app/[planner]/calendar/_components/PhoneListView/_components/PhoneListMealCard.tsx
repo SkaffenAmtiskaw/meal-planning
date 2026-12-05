@@ -2,6 +2,9 @@
 
 import type { ReactElement } from 'react';
 
+import { Box } from '@mantine/core';
+
+import { useReorderMeal } from '#calendar/_components/_hooks/useReorderMeal/useReorderMeal';
 import type { MealNeighbours } from '#calendar/_components/_utils/types';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { MealCard } from '#calendar/_components/MealCard/MealCard';
@@ -14,31 +17,41 @@ interface PhoneListMealCardProps {
 	neighbours: MealNeighbours;
 }
 
-// Choosing Move up or Move down closes the menu and doesn't save the move yet.
-const reorderNotSaved = () => {};
-
-// A meal on the phone list: the card with its pill buttons, and Move up and Move down in its ⋯ menu.
+/**
+ * A meal on the phone list: the card with its pill buttons, and Move up and
+ * Move down in its ⋯ menu. While a move saves, the card dims and its buttons
+ * ignore taps, so a slow save doesn't look like a missed tap.
+ */
 export function PhoneListMealCard({
 	meal,
 	plannerId,
 	neighbours,
 }: PhoneListMealCardProps): ReactElement {
+	const { reorder, reordering } = useReorderMeal({
+		plannerId,
+		meal,
+		neighbours,
+	});
+
 	return (
-		<MealCard
-			meal={meal}
-			plannerId={plannerId}
-			footerActions={
-				<PhoneMealCardActions
-					meal={meal}
-					plannerId={plannerId}
-					menuItems={
-						<ReorderMealMenuItems
-							neighbours={neighbours}
-							onReorder={reorderNotSaved}
-						/>
-					}
-				/>
-			}
-		/>
+		<Box opacity={reordering ? 0.5 : 1} aria-busy={reordering || undefined}>
+			<MealCard
+				meal={meal}
+				plannerId={plannerId}
+				footerActions={
+					<PhoneMealCardActions
+						meal={meal}
+						plannerId={plannerId}
+						disabled={reordering}
+						menuItems={
+							<ReorderMealMenuItems
+								neighbours={neighbours}
+								onReorder={reorder}
+							/>
+						}
+					/>
+				}
+			/>
+		</Box>
 	);
 }
