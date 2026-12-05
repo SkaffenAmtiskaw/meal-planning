@@ -5,17 +5,19 @@ import { DateTime } from 'luxon';
 
 import { makeCalendarMeal } from '#builders/calendarMeal';
 import { makeKnownDay } from '#builders/viewerDay';
+import {
+	type CalendarMeal,
+	useCalendarContext,
+} from '#calendar/_components/Calendar';
+import { PhoneMealCard } from '#calendar/_components/PhoneMealCard/PhoneMealCard';
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
 import { useToday } from '@/_hooks';
 
 import { MobileAgenda } from './MobileAgenda';
 
-import { useCalendarContext } from '../CalendarContext';
-import type { CalendarMeal } from '../types';
-
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
-vi.mock('../CalendarContext', async () => ({
+vi.mock('#calendar/_components/Calendar', async () => ({
 	useCalendarContext: vi.fn(),
 }));
 vi.mock(
@@ -23,8 +25,8 @@ vi.mock(
 	async () =>
 		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarMeals'),
 );
-vi.mock('#calendar/_components/MealCard/MealCard', () => ({
-	MealCard: vi.fn(() => <div data-testid="meal-card" />),
+vi.mock('#calendar/_components/PhoneMealCard/PhoneMealCard', () => ({
+	PhoneMealCard: vi.fn(() => <div data-testid="meal-card" />),
 }));
 
 interface RenderOptions {
@@ -104,15 +106,24 @@ describe('MobileAgenda', () => {
 		expect(screen.getByText('2 MEALS')).toBeDefined();
 	});
 
-	it('renders a MealCard for each meal on the selected date', () => {
-		const meals = [
-			makeCalendarMeal({ id: '1', date: '2024-03-15', name: 'Meal 1' }),
-			makeCalendarMeal({ id: '2', date: '2024-03-15', name: 'Meal 2' }),
-		];
+	it('renders a PhoneMealCard for each meal, with the meals on either side of it', () => {
+		const lunch = makeCalendarMeal({ id: '1', name: 'Lunch' });
+		const dinner = makeCalendarMeal({ id: '2', name: 'Dinner - Meatless' });
 
-		renderAgenda({ selectedDate: DateTime.local(2024, 3, 15), meals });
+		renderAgenda({ meals: [lunch, dinner] });
 
-		expect(screen.getAllByTestId('meal-card')).toHaveLength(2);
+		expect(
+			vi
+				.mocked(PhoneMealCard)
+				.mock.calls.map(([props]) => [
+					props.meal.id,
+					props.plannerId,
+					props.neighbours,
+				]),
+		).toEqual([
+			['1', 'planner-1', { before: undefined, after: dinner }],
+			['2', 'planner-1', { before: lunch, after: undefined }],
+		]);
 	});
 
 	it("reads the selected day's meals", () => {

@@ -8,13 +8,13 @@ import { makeUnknownDay } from '#builders/viewerDay';
 import { useToday } from '@/_hooks';
 import { TAG_COLORS } from '@/_theme/colors';
 
-import { MealMonthAgenda } from './MealMonthAgenda';
+import { PhoneMonthView } from './PhoneMonthView';
 
 import { useCalendarContext } from '../Calendar';
 import { useCalendarMeals } from '../../_hooks/useCalendarMeals';
-import { MobileAgenda } from '../Calendar/MobileAgenda/MobileAgenda';
 import { MobileMonthGrid } from '../Calendar/MobileMonthGrid/MobileMonthGrid';
 import type { MobileMonthGridMeal } from '../Calendar/MobileMonthGrid/types';
+import { MobileAgenda } from './_components/MobileAgenda/MobileAgenda';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
@@ -47,7 +47,7 @@ vi.mock('../Calendar/MobileMonthGrid/MobileMonthGrid', async () => ({
 	)),
 }));
 
-vi.mock('../Calendar/MobileAgenda/MobileAgenda', async () => ({
+vi.mock('./_components/MobileAgenda/MobileAgenda', async () => ({
 	MobileAgenda: vi.fn(() => <div data-testid="mobile-agenda" />),
 }));
 
@@ -96,10 +96,10 @@ function renderAgenda(
 		goToNext: vi.fn(),
 	});
 
-	return render(<MealMonthAgenda {...defaultProps} />);
+	return render(<PhoneMonthView {...defaultProps} />);
 }
 
-describe('MealMonthAgenda', () => {
+describe('PhoneMonthView', () => {
 	beforeEach(() => {
 		vi.resetAllMocks();
 		mockUseCalendarMeals.mockReturnValue(calendarMeals);
@@ -153,7 +153,7 @@ describe('MealMonthAgenda', () => {
 			goToNext: vi.fn(),
 		});
 
-		rerender(<MealMonthAgenda {...defaultProps} />);
+		rerender(<PhoneMonthView {...defaultProps} />);
 
 		expect(screen.getByTestId('mobile-agenda')).toBeDefined();
 		expect(mockMobileAgenda).toHaveBeenCalledTimes(2);
@@ -174,7 +174,7 @@ describe('MealMonthAgenda', () => {
 		});
 
 		expect(() =>
-			render(<MealMonthAgenda plannerId="planner-1" />),
+			render(<PhoneMonthView plannerId="planner-1" />),
 		).not.toThrow();
 
 		expect(screen.queryAllByTestId('mobile-month-grid-meal')).toHaveLength(0);

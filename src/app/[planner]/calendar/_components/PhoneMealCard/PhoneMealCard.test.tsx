@@ -10,7 +10,7 @@ import { useReorderMeal } from '#calendar/_components/_hooks/useReorderMeal/useR
 import { PhoneMealCardActions } from '#calendar/_components/PhoneMealCardActions/PhoneMealCardActions';
 import { ReorderMealMenuItems } from '#calendar/_components/ReorderMealMenuItems/ReorderMealMenuItems';
 
-import { PhoneListMealCard } from './PhoneListMealCard';
+import { PhoneMealCard } from './PhoneMealCard';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
@@ -43,14 +43,10 @@ const neighbours = { before: makeCalendarMeal({ name: 'Lunch' }) };
 
 const renderCard = () =>
 	render(
-		<PhoneListMealCard
-			meal={meal}
-			plannerId="planner-1"
-			neighbours={neighbours}
-		/>,
+		<PhoneMealCard meal={meal} plannerId="planner-1" neighbours={neighbours} />,
 	);
 
-describe('PhoneListMealCard', () => {
+describe('PhoneMealCard', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		vi.mocked(useReorderMeal).mockReturnValue({

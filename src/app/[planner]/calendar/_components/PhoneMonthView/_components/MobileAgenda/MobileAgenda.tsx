@@ -5,14 +5,14 @@ import type { ReactElement } from 'react';
 
 import { Group, Paper, ScrollArea, Stack, Text } from '@mantine/core';
 
-import { MealCard } from '#calendar/_components/MealCard/MealCard';
+import { getMealNeighbours } from '#calendar/_components/_utils/getMealNeighbours';
+import { useCalendarContext } from '#calendar/_components/Calendar';
+import { PhoneMealCard } from '#calendar/_components/PhoneMealCard/PhoneMealCard';
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
 import { useTodayOrThrow } from '@/_hooks';
 import { formatDate } from '@/_utils/formatDate';
 
 import styles from './MobileAgenda.module.css';
-
-import { useCalendarContext } from '../CalendarContext';
 
 interface MobileAgendaProps {
 	plannerId: string;
@@ -52,7 +52,12 @@ export function MobileAgenda({ plannerId }: MobileAgendaProps): ReactElement {
 
 					{dayMeals.length > 0 ? (
 						dayMeals.map((meal) => (
-							<MealCard key={meal.id} meal={meal} plannerId={plannerId} />
+							<PhoneMealCard
+								key={meal.id}
+								meal={meal}
+								plannerId={plannerId}
+								neighbours={getMealNeighbours(dayMeals, meal.id)}
+							/>
 						))
 					) : (
 						<Paper bg="white" radius="md" p="md" className={styles.emptyCard}>

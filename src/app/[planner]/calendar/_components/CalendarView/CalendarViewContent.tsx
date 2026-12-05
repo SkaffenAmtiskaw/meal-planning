@@ -13,8 +13,8 @@ import {
 } from '../CalendarHeader/CalendarHeader';
 import { MealCalendar } from '../MealCalendar/MealCalendar';
 import { MealListView } from '../MealListView/MealListView';
-import { MealMonthAgenda } from '../MealMonthAgenda/MealMonthAgenda';
 import { MealWeekView } from '../MealWeekView/MealWeekView';
+import { PhoneMonthView } from '../PhoneMonthView/PhoneMonthView';
 
 /** The calendar's header and the view it's set to, in the phone or desktop layout. */
 export function CalendarViewContent({
@@ -31,7 +31,7 @@ export function CalendarViewContent({
 			<Flex flex={1} mih={0} direction="column">
 				{viewType === 'month' &&
 					(isMobile ? (
-						<MealMonthAgenda plannerId={plannerId} />
+						<PhoneMonthView plannerId={plannerId} />
 					) : (
 						<MealCalendar />
 					))}
