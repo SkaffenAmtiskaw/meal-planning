@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { makeSavedItem } from '#fixtures/savedItem';
+import { makeSavedItem } from '#builders/savedItem';
 
 import { phoneListRows } from './phoneListRows';
 import { pickStartingSuggestions } from './pickStartingSuggestions';

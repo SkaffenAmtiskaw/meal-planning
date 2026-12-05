@@ -16,7 +16,7 @@ export default defineConfig({
     alias: {
         'server-only': new URL('./test/mocks/server-only.ts', import.meta.url).pathname,
         '#mocks': new URL('./test/mocks', import.meta.url).pathname,
-        '#fixtures': new URL('./test/fixtures', import.meta.url).pathname,
+        '#builders': new URL('./test/builders', import.meta.url).pathname,
     },
     include: ['**/*.test.{ts,tsx}'],
     // .claude/** holds worktrees, each with its own copy of the tests

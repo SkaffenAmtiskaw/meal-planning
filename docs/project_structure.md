@@ -50,10 +50,10 @@ error reporting setup for the server and the browser (see `docs/project_conventi
 test support code shared by unit tests, E2E tests and the seed
 ## auth.ts
 test-only better-auth instance, used by the E2E factories, `signIn` and the seed, imported through `#auth`
+## builders/
+unit-test data builders, imported through `#builders`
 ## factories/
 plain functions that create test data for E2E tests and the seed, writing through the data module, and the functions that open and close the module's database connection. All are imported through `#factories/<name>`
-## fixtures/
-unit-test data builders, imported through `#fixtures`
 ## mocks/
 reusable unit-test mocks, imported through `#mocks`
 ## setup.ts

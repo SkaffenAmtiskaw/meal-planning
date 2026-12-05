@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { makeSavedItem } from '#builders/savedItem';
 import { hasBeenUsed } from '#calendar/_components/MealForm/_utils/hasBeenUsed';
-import { makeSavedItem } from '#fixtures/savedItem';
 
 import { phoneListTitle } from './phoneListTitle';
 

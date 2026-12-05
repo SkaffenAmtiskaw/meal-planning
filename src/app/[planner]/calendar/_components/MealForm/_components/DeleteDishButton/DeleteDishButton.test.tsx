@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { makeDish, makeDishValues, makeMealDishes } from '#builders/dish';
 import { useMealDishes } from '#calendar/_components/_hooks/useMealForm';
-import { makeDish, makeDishValues, makeMealDishes } from '#fixtures/dish';
 
 import { DeleteDishButton } from './DeleteDishButton';
 

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Paper, Text } from '@mantine/core';
 
-import { makeCalendarMeal } from '#fixtures/calendarMeal';
+import { makeCalendarMeal } from '#builders/calendarMeal';
 import { TAG_COLORS } from '@/_theme/colors';
 
 import { MonthMealCard } from './MonthMealCard';

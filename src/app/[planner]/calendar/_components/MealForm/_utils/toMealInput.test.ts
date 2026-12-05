@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { makeDishValues, makeMealValues } from '#fixtures/dish';
+import { makeDishValues, makeMealValues } from '#builders/dish';
 
 import { toMealInput } from './toMealInput';
 

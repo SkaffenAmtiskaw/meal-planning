@@ -1,8 +1,8 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { makeDishValues } from '#builders/dish';
 import type { DishValues } from '#calendar/_components/_hooks/useMealForm';
-import { makeDishValues } from '#fixtures/dish';
 
 import { useSavedItemCriteria } from './useSavedItemCriteria';
 

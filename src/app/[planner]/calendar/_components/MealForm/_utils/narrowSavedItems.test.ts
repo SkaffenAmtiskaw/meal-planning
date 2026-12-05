@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { makeSavedItem } from '#fixtures/savedItem';
-import { makeTagFilterOption } from '#fixtures/tagFilterOption';
+import { makeSavedItem } from '#builders/savedItem';
+import { makeTagFilterOption } from '#builders/tagFilterOption';
 
 import { filterSavedItems } from './filterSavedItems';
 import { narrowSavedItems } from './narrowSavedItems';

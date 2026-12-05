@@ -5,9 +5,9 @@ import type { ReactNode } from 'react';
 
 import { DateTime } from 'luxon';
 
+import { makeCalendarMeal } from '#builders/calendarMeal';
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
 import { useCalendarModal } from '#calendar/_hooks/useCalendarModal';
-import { makeCalendarMeal } from '#fixtures/calendarMeal';
 
 import { DayRow } from './DayRow';
 

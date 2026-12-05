@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { makeSavedItem } from '#fixtures/savedItem';
+import { makeSavedItem } from '#builders/savedItem';
 
 import { orderByRecentUse } from './orderByRecentUse';
 

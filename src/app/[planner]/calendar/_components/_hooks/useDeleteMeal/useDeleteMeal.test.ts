@@ -1,8 +1,8 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { makeCalendarMeal } from '#builders/calendarMeal';
 import { useCalendarFocus } from '#calendar/_hooks/useCalendarFocus';
-import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { deleteMeal, restoreMeal } from '@/_actions/calendar';
 import { type UndoBar, useSnackbar, useUndoBar } from '@/_hooks';
 

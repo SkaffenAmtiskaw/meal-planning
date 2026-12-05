@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DateTime } from 'luxon';
 
-import { makeCalendarMeal } from '#fixtures/calendarMeal';
-import { makeUnknownDay } from '#fixtures/viewerDay';
+import { makeCalendarMeal } from '#builders/calendarMeal';
+import { makeUnknownDay } from '#builders/viewerDay';
 import { useToday } from '@/_hooks';
 import { TAG_COLORS } from '@/_theme/colors';
 

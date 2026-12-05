@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 
 import { DateTime } from 'luxon';
 
-import { makeCalendarMeal } from '#fixtures/calendarMeal';
+import { makeCalendarMeal } from '#builders/calendarMeal';
 import type { SavedItem } from '@/_actions/library/types';
 import type { DayInterface } from '@/_models/types';
 

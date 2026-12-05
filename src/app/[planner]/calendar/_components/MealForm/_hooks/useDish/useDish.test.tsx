@@ -3,11 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ReactNode } from 'react';
 
+import { makeDishValues } from '#builders/dish';
 import {
 	isNamelessDish,
 	useMealFormContext,
 } from '#calendar/_components/_hooks/useMealForm';
-import { makeDishValues } from '#fixtures/dish';
 
 import { DishProvider } from './DishProvider';
 import { useDish } from './useDish';

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useForm } from '@mantine/form';
 
-import { makeDishValues, makeMealValues } from '#fixtures/dish';
+import { makeDishValues, makeMealValues } from '#builders/dish';
 import { FormFeedbackAlert } from '@/_components';
 
 import { MealForm } from './MealForm';

@@ -13,7 +13,7 @@ import { DatePicker, type DatePickerProps } from '@mantine/dates';
 
 import { DateTime } from 'luxon';
 
-import { makeKnownDay, makeUnknownDay } from '#fixtures/viewerDay';
+import { makeKnownDay, makeUnknownDay } from '#builders/viewerDay';
 import { type SwipeDirection, useIsMobile, useSwipe, useToday } from '@/_hooks';
 
 import { DatePickerGrid } from './DatePickerGrid';

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { makeDishValues } from '#fixtures/dish';
+import { makeDishValues } from '#builders/dish';
 
 import { isBlankDish } from './isBlankDish';
 import { isNamelessDish } from './isNamelessDish';

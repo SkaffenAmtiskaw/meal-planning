@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { makeDish, makeDishLinking, makeDishValues } from '#builders/dish';
 import { usePlannerSavedItems } from '#calendar/_hooks/usePlannerSavedItems';
-import { makeDish, makeDishLinking, makeDishValues } from '#fixtures/dish';
 import { useFocusOnExpand, useIsMobile } from '@/_hooks';
 
 import { DishRow } from './DishRow';

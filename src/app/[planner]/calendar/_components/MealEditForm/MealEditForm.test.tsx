@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ReactNode } from 'react';
 
+import { makeCalendarMeal } from '#builders/calendarMeal';
+import { makeMealValues } from '#builders/dish';
 import {
 	hasMealChanges,
 	hasRequiredFields,
@@ -11,8 +13,6 @@ import {
 } from '#calendar/_components/_hooks/useMealForm';
 import { MealDate } from '#calendar/_components/MealDate/MealDate';
 import { MealForm } from '#calendar/_components/MealForm';
-import { makeCalendarMeal } from '#fixtures/calendarMeal';
-import { makeMealValues } from '#fixtures/dish';
 import { ConfirmModal, PhoneModalHeader } from '@/_components';
 import { useCloseLayer, useDiscardConfirm, useIsMobile } from '@/_hooks';
 

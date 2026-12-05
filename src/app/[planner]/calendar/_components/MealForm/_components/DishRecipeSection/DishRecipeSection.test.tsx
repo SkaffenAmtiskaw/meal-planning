@@ -1,13 +1,13 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { useMealDishes } from '#calendar/_components/_hooks/useMealForm';
 import {
 	makeDish,
 	makeDishLinking,
 	makeDishValues,
 	makeMealDishes,
-} from '#fixtures/dish';
+} from '#builders/dish';
+import { useMealDishes } from '#calendar/_components/_hooks/useMealForm';
 import type { DishSource } from '@/_actions/calendar/types';
 
 import { DishRecipeSection } from './DishRecipeSection';

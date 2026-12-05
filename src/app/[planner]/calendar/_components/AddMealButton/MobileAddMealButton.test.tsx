@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DateTime } from 'luxon';
 
-import { makeUnknownDay } from '#fixtures/viewerDay';
+import { makeUnknownDay } from '#builders/viewerDay';
 import { useToday } from '@/_hooks';
 import { useCanWrite } from '@/app/[planner]/_components';
 
