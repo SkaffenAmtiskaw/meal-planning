@@ -1,2 +1,2 @@
-export * from './MobileGuessProvider';
-export * from './useIsMobile';
+export { IsMobileProvider } from './IsMobileProvider';
+export { useIsMobile } from './useIsMobile';
