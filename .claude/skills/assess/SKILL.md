@@ -35,7 +35,8 @@ Write the story's footprint to a scratch file:
 Send the `note-drift-checker` subagent the notes repo's path, the note path, its `confirmed` date, the footprint file and "the whole design and behaviors" as the remaining work.
 
 If it found nothing, tell the user in one line and go on. Otherwise, settle each finding before step 2:
-- **If it blocks the story** until another story lands, tell the user and ask whether to go on anyway. If they say no, add that story to `blocked-by` and stop.
+- **If the assessment needs something another story hasn't produced yet,** such as its design, its decisions or, if this story builds on code that story changes, its approved plan: tell the user and ask whether to go on anyway. If they say no, add that story to `blocked-by` and stop.
+- **If another story only has to be built before this one,** such as one whose approved plan changes code this story builds on: add it to `blocked-by` if it isn't there, tell the user in one line, and go on, working from its approved plan.
 - **If it changes what the design or behaviors say,** beyond a name or path, such as a conflict between two designs, **or another story plans to build something this one needs:** show the user the finding, the other note and what conflicts, and ask what they want. If they want to decide it later, stop.
 - **Otherwise,** such as another story having built or changed a module this one will use: tell the user in one line, and keep it for step 4.
 
@@ -127,6 +128,6 @@ If the note has a `# From the Split` section, delete it, since the approved beha
 Then:
 - Leave `status` at `spec`, since the note isn't ready until it has implementation steps.
 - Set `confirmed` to today. `code-critic` just reviewed the code and `note-drift-checker` the notes, so the note matches both as of now.
-- Update the `^status` line, for example to "Approach approved. Next: /plan-steps".
+- Update the `^status` line, for example to "Approach approved. Next: /plan-steps", ending it with "Building waits on [[Story]]" for each story in `blocked-by` that hasn't closed.
 
 Last, route the out-of-scope list.

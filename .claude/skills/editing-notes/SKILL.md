@@ -45,9 +45,9 @@ This is the first section of every note except a goal or standing goal, right af
 Its `^status` line says what the story needs next, so the user can tell from the Roadmap without opening the note. It names the next skill as a command, or links what blocks the story and then names the skill. It may start with a state word or two, and it never describes the story. Examples:
 - `Design approved. Next: /plan-steps`
 - `Next: /plan-steps. Building waits on [[A]] and [[B]]`, which tells the user what they can do now and what has to wait.
-- `Blocked by [[A]]; then /plan-steps`
+- `Blocked by [[A]]'s plan (/plan-steps); then /assess. Building waits on [[A]]`
 
-If the story waits on one step of another note rather than the whole note, such as a hub's design, name that step, as in `Blocked by [[Hub]]'s design (/design-feature); then /assess`, because a bare link reads as waiting until everything in that note is done.
+A story waits on another only for the steps that need something the other story hasn't produced yet. Planning waits for a design or decision it needs, or, if it builds on code the other story changes, for that story's approved plan. Once the plan exists, planning works from it, and `/check-drift` catches a build that departs from it. Building waits until the other story closes. So if the story's next step waits, the line names the step of the other note it waits for, such as a hub's design or a story's plan, because a bare link reads as waiting until everything in that note is done.
 
 If the next step needs a skill or agent that isn't built, mark the note blocked on building it, and offer no manual stopgap, because a blocker is how the user sees which skill to build next.
 

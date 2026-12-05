@@ -54,4 +54,10 @@ Show these in one message, ending with the approval:
 4. **The approval.** Ask whether the user approves the plan. If they change a step, update any other step the change affects.
 
 ## 5. Write it to the note
-Once the user approves the plan, write the plan under `# Implementation`, delete any `# From the Split` section, set `status` to `ready` and the `^status` line to something like "Ready. Next: /implement Step 1", and route the out-of-scope list.
+Once the user approves the plan, write the plan under `# Implementation`, delete any `# From the Split` section, set `status` to `ready` and the `^status` line to something like "Ready. Next: /implement Step 1", or, if its building waits on a story in `blocked-by`, "Ready. Blocked by [[A]]; then /implement Step 1".
+
+<!-- copy: lift-waits-on-a-plan -->
+Then lift the waits on this plan. Run `sh scripts/note-refs.sh "<note name>"`. In each story whose `^status` line waits on this story's plan, rewrite the line to name its next step and say its building waits on this story, as in "Next: /assess. Building waits on [[<note name>]]". The Roadmap then shows that the waiting story's planning can go ahead. Leave this story in the waiting story's `blocked-by`, because that story's building still waits until this one closes.
+<!-- /copy -->
+
+Last, route the out-of-scope list.
