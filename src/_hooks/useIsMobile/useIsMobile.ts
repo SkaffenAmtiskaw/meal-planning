@@ -2,19 +2,18 @@
 
 import { useContext } from 'react';
 
-import { useMantineTheme } from '@mantine/core';
-import { useMediaQuery } from '@mantine/hooks';
-
-import { MobileGuessContext } from './MobileGuessProvider';
+import { IsMobileContext } from './IsMobileContext';
 
 /**
- * Whether the window is below Mantine's `sm` breakpoint. It starts from the
- * server's guess, so the browser's first render matches the server's, then
- * follows the window once the browser measures it.
+ * Whether the window is below Mantine's `sm` breakpoint.
+ * @throws Error if used outside of IsMobileProvider
  */
 export function useIsMobile(): boolean {
-	const theme = useMantineTheme();
-	const guess = useContext(MobileGuessContext);
+	const isMobile = useContext(IsMobileContext);
 
-	return useMediaQuery(`(max-width: ${theme.breakpoints.sm})`, guess);
+	if (isMobile === null) {
+		throw new Error('useIsMobile must be used within an IsMobileProvider');
+	}
+
+	return isMobile;
 }
