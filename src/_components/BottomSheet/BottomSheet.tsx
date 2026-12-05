@@ -6,26 +6,34 @@ import { Drawer, getDefaultZIndex } from '@mantine/core';
 
 import { useEscapeLayer, useSwipe } from '@/_hooks';
 
+import type { BottomSheetNaming } from './types';
 import classes from './BottomSheet.module.css';
 
-type BottomSheetProps = {
+type BottomSheetProps = BottomSheetNaming & {
 	opened: boolean;
 	onClose: () => void;
-	title: string;
+	/**
+	 * Whether closing puts focus back on what had it when the sheet opened. Its
+	 * opener turns it off when that element is gone by the time the sheet
+	 * closes, and places focus itself.
+	 */
+	restoreFocus?: boolean;
 	children: ReactNode;
 };
 
 /**
  * A sheet that slides up from the bottom of the screen over a dimmed page,
- * with a handle, a title and a Close button. Tapping the dimmed page or
- * swiping down on the handle or title closes it. Swipes in its content never
- * do. Its content scrolls once the sheet would pass 90% of the screen.
+ * with a handle and a header: a title and a Close button, or a header of its
+ * caller's own. Tapping the dimmed page or swiping down on the handle or
+ * header closes it. Swipes in its content never do. Its content scrolls once
+ * the sheet would pass 90% of the screen.
  */
 export function BottomSheet({
 	opened,
 	onClose,
-	title,
+	restoreFocus = true,
 	children,
+	...naming
 }: BottomSheetProps): ReactElement {
 	useEscapeLayer(opened, onClose);
 	const swipeRef = useSwipe<HTMLDivElement>({
@@ -42,6 +50,7 @@ export function BottomSheet({
 			onClose={onClose}
 			// Esc closes it through the layer stack, so inside a modal one Esc reaches only the newest layer.
 			closeOnEscape={false}
+			returnFocus={restoreFocus}
 			position="bottom"
 			// Above any modal it opens over, whatever order they mount in.
 			zIndex={getDefaultZIndex('modal') + 1}
@@ -52,14 +61,21 @@ export function BottomSheet({
 			}}
 		>
 			<Drawer.Overlay />
-			<Drawer.Content>
+			{/* With a title, Drawer.Title names the dialog. A header of the caller's own has no title, so the label does. */}
+			<Drawer.Content aria-label={naming.label}>
 				<div ref={swipeRef} className={classes.handle} aria-hidden="true" />
-				<Drawer.Header ref={swipeRef}>
-					<Drawer.Title fw={700} fz="lg">
-						{title}
-					</Drawer.Title>
-					<Drawer.CloseButton aria-label="Close" />
-				</Drawer.Header>
+				{naming.title === undefined ? (
+					<div ref={swipeRef} className={classes.header}>
+						{naming.header}
+					</div>
+				) : (
+					<Drawer.Header ref={swipeRef}>
+						<Drawer.Title fw={700} fz="lg">
+							{naming.title}
+						</Drawer.Title>
+						<Drawer.CloseButton aria-label="Close" />
+					</Drawer.Header>
+				)}
 				<Drawer.Body>{children}</Drawer.Body>
 			</Drawer.Content>
 		</Drawer.Root>

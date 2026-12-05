@@ -12,6 +12,8 @@ export type DatePickerLayerProps = DatePickerPanelProps &
 		onClose: () => void;
 		// Where the desktop popover opens against its anchor, such as "top-start". Mantine's default is below.
 		position?: PopoverProps['position'];
+		// Whether closing puts focus back on what had it when the picker opened. Its opener turns it off when that element is gone by then.
+		restoreFocus?: boolean;
 		// The element the desktop popover opens against. It has to take a ref, since the popover anchors to it.
 		anchor: ReactElement;
 	};

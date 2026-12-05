@@ -2,17 +2,16 @@
 
 import type { ReactElement } from 'react';
 
-import { Button, Group } from '@mantine/core';
-import { IconPencil } from '@tabler/icons-react';
+import { ActionIcon, Button, Group } from '@mantine/core';
+import { IconDots, IconPencil } from '@tabler/icons-react';
 
 import { useEditMealButtonProps } from '#calendar/_components/_hooks/useEditMealButtonProps/useEditMealButtonProps';
 import { useMealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
+import { MealCardMoreMenu } from '#calendar/_components/MealCardMoreMenu/MealCardMoreMenu';
 import { MoveMealPicker } from '#calendar/_components/MoveMealPicker/MoveMealPicker';
 import { BusyButton } from '@/_components';
 import { useCanWrite } from '@/app/[planner]/_components';
-
-import { MealCardMoreMenu } from './MealCardMoreMenu/MealCardMoreMenu';
 
 interface DesktopMealCardActionsProps {
 	meal: CalendarMeal;
@@ -64,7 +63,21 @@ export function DesktopMealCardActions({
 					</BusyButton>
 				)}
 			/>
-			<MealCardMoreMenu meal={meal} plannerId={plannerId} />
+			<MealCardMoreMenu
+				meal={meal}
+				plannerId={plannerId}
+				renderTrigger={({ opened, onClick, ref }) => (
+					<ActionIcon
+						ref={ref}
+						variant={opened ? 'light' : 'subtle'}
+						size="input-xs"
+						aria-label={`More actions for ${meal.name}`}
+						onClick={onClick}
+					>
+						<IconDots size={16} />
+					</ActionIcon>
+				)}
+			/>
 		</Group>
 	);
 }

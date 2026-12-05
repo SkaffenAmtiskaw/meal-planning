@@ -17,6 +17,12 @@ type AdaptivePopoverProps = AdaptivePopoverNaming & {
 	// Where the desktop popover opens against its anchor, such as "top-start". Mantine's default is below.
 	position?: PopoverProps['position'];
 	/**
+	 * Whether closing puts focus back on what had it when the popover or sheet
+	 * opened. Its opener turns it off when that element is gone by the time it
+	 * closes, and places focus itself.
+	 */
+	restoreFocus?: boolean;
+	/**
 	 * The element the desktop popover opens against. It has to take a ref,
 	 * since the popover anchors to it. The popover adds no ARIA to it, so an
 	 * element that already opens something else, such as a menu's button,
@@ -38,6 +44,7 @@ export function AdaptivePopover({
 	name,
 	sheetTitle,
 	position,
+	restoreFocus = true,
 	anchor,
 	children,
 }: AdaptivePopoverProps): ReactElement {
@@ -56,6 +63,7 @@ export function AdaptivePopover({
 					opened={opened}
 					onClose={onClose}
 					title={title ?? sheetTitle}
+					restoreFocus={restoreFocus}
 				>
 					{children}
 				</BottomSheet>
@@ -73,7 +81,7 @@ export function AdaptivePopover({
 			// Mantine's roles name the dialog after its target and mark the target as its opener, which would fight an anchor that opens something else.
 			withRoles={false}
 			trapFocus
-			returnFocus
+			returnFocus={restoreFocus}
 			closeOnEscape={false}
 		>
 			<Popover.Target>{anchor}</Popover.Target>

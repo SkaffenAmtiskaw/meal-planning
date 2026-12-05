@@ -1,17 +1,33 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { act, createRef } from 'react';
-
-import { Menu } from '@mantine/core';
+import { act, createRef, type ReactNode } from 'react';
 
 import { useMealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn';
 import { DuplicateMealLayer } from '#calendar/_components/DuplicateMealLayer/DuplicateMealLayer';
 import { makeCalendarMeal } from '#fixtures/calendarMeal';
+import { AdaptiveMenu, type AdaptiveMenuProps } from '@/_components';
 
-import { MealCardMoreMenu } from './MealCardMoreMenu';
+import {
+	MealCardMoreMenu,
+	type MealCardMoreMenuTrigger,
+} from './MealCardMoreMenu';
 
-vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
+vi.mock('@/_components', () => ({
+	AdaptiveMenu: vi.fn(({ renderTrigger, children }: AdaptiveMenuProps) => (
+		<>
+			{renderTrigger({ opened: false, onClick: vi.fn() })}
+			{children}
+		</>
+	)),
+	AdaptiveMenuItem: vi.fn(
+		({ onClick, children }: { onClick: () => void; children: ReactNode }) => (
+			<button type="button" onClick={onClick}>
+				{children}
+			</button>
+		),
+	),
+}));
 
 vi.mock(
 	'#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn',
@@ -35,13 +51,34 @@ const layerProps = () => {
 	if (!props) throw new Error('DuplicateMealLayer was not rendered.');
 	return props;
 };
+
+const renderTrigger = vi.fn(({ opened, ref }: MealCardMoreMenuTrigger) => (
+	<button
+		type="button"
+		ref={ref}
+		data-opened={opened}
+		aria-label="More actions for Dinner - Meatless"
+	/>
+));
 const moreButton = () =>
 	screen.getByRole('button', { name: 'More actions for Dinner - Meatless' });
-// The shared mock's ActionIcon passes its variant on to the button.
-const moreVariant = () => moreButton().getAttribute('variant');
 
 const renderMenu = () =>
-	render(<MealCardMoreMenu meal={meal} plannerId="planner-1" />);
+	render(
+		<MealCardMoreMenu
+			meal={meal}
+			plannerId="planner-1"
+			renderTrigger={renderTrigger}
+		/>,
+	);
+
+// The ⋯ drawn as it would be while the menu is open or closed.
+const triggerWithMenu = (opened: boolean) =>
+	vi
+		.mocked(AdaptiveMenu)
+		.mock.lastCall?.[0].renderTrigger({ opened, onClick: vi.fn() });
+const openedWithMenu = (opened: boolean) =>
+	(triggerWithMenu(opened)?.props as { 'data-opened': boolean })['data-opened'];
 
 describe('MealCardMoreMenu', () => {
 	beforeEach(() => {
@@ -82,22 +119,19 @@ describe('MealCardMoreMenu', () => {
 		await waitFor(() => expect(document.activeElement).toBe(moreButton()));
 	});
 
-	it('keeps ⋯ highlighted while its menu is open', () => {
+	it('tells ⋯ it is open while its menu is open', () => {
 		renderMenu();
-		expect(moreVariant()).toBe('subtle');
 
-		act(() => vi.mocked(Menu).mock.lastCall?.[0].onChange?.(true));
-
-		expect(moreVariant()).toBe('light');
+		expect(openedWithMenu(true)).toBe(true);
+		expect(openedWithMenu(false)).toBe(false);
 	});
 
-	it('keeps ⋯ highlighted while the picker it opened is open', () => {
+	it('tells ⋯ it is open while the picker it opened is open, with the menu closed', () => {
 		renderMenu();
-
 		fireEvent.click(screen.getByRole('button', { name: 'Duplicate…' }));
-		expect(moreVariant()).toBe('light');
+		expect(openedWithMenu(false)).toBe(true);
 
 		act(() => layerProps().onClose());
-		expect(moreVariant()).toBe('subtle');
+		expect(openedWithMenu(false)).toBe(false);
 	});
 });

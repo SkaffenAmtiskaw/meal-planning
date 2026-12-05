@@ -1,4 +1,6 @@
 export * from './ActionBar';
+export * from './AdaptiveMenu';
+export * from './AdaptiveMenuItem';
 export * from './AdaptivePopover';
 export * from './BottomSheet';
 export * from './BusyButton';

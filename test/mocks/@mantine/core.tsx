@@ -1041,18 +1041,29 @@ export const CloseButton = vi.fn(
 
 // ─── Drawer ───────────────────────────────────────────────────────────────────
 
-// A Drawer part that renders its children in a div with its own test id.
-const drawerPart = (defaultTestId: string) =>
-	vi.fn(
-		({
-			children,
-			'data-testid': testId,
-		}: {
-			children?: React.ReactNode;
-			'data-testid'?: string;
-			[key: string]: unknown;
-		}) => <div data-testid={testId ?? defaultTestId}>{children}</div>,
+type DrawerPartProps = {
+	children?: React.ReactNode;
+	'data-testid'?: string;
+	[key: string]: unknown;
+};
+
+// The ARIA props a Drawer part was given, so a test can find a sheet by its name.
+const ariaProps = (props: Record<string, unknown>) =>
+	Object.fromEntries(
+		Object.entries(props).filter(([key]) => key.startsWith('aria-')),
 	);
+
+// A Drawer part that renders its children in a div with its own test id.
+const drawerPart = (defaultTestId: string, role?: string) =>
+	vi.fn(({ children, 'data-testid': testId, ...props }: DrawerPartProps) => (
+		<div
+			data-testid={testId ?? defaultTestId}
+			role={role}
+			{...ariaProps(props)}
+		>
+			{children}
+		</div>
+	));
 
 export const Drawer = {
 	Root: vi.fn(
@@ -1064,10 +1075,11 @@ export const Drawer = {
 			opened?: boolean;
 			onClose?: () => void;
 			[key: string]: unknown;
-		}) => (opened ? <div role="dialog">{children}</div> : null),
+		}) => (opened ? children : null),
 	),
 	Overlay: vi.fn(() => <div data-testid="drawer-overlay" />),
-	Content: drawerPart('drawer-content'),
+	// The dialog's role goes on the content, as in Mantine.
+	Content: drawerPart('drawer-content', 'dialog'),
 	Header: drawerPart('drawer-header'),
 	Title: drawerPart('drawer-title'),
 	Body: drawerPart('drawer-body'),
@@ -1169,8 +1181,12 @@ export const Skeleton = vi.fn(
 
 export const MenuDivider = vi.fn(() => <hr />);
 
+// Tells the mock dropdown whether its menu is open. A menu with no `opened` manages it inside Mantine, so its dropdown always shows.
+const MenuOpenedContext = React.createContext(true);
+
 export const MenuDropdown = vi.fn(
-	({ children }: { children?: React.ReactNode }) => <>{children}</>,
+	({ children }: { children?: React.ReactNode }) =>
+		React.useContext(MenuOpenedContext) ? children : null,
 );
 
 export const MenuItem = vi.fn(
@@ -1204,7 +1220,21 @@ export const MenuTarget = vi.fn(
 );
 
 export const Menu = Object.assign(
-	vi.fn(({ children }: { children?: React.ReactNode }) => <>{children}</>),
+	vi.fn(
+		({
+			children,
+			opened,
+		}: {
+			children?: React.ReactNode;
+			opened?: boolean;
+			onChange?: (opened: boolean) => void;
+			[key: string]: unknown;
+		}) => (
+			<MenuOpenedContext.Provider value={opened ?? true}>
+				{children}
+			</MenuOpenedContext.Provider>
+		),
+	),
 	{
 		Divider: MenuDivider,
 		Dropdown: MenuDropdown,

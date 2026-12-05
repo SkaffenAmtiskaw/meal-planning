@@ -1,0 +1,1 @@
+export { AdaptiveMenuItem } from './AdaptiveMenuItem';
