@@ -28,6 +28,8 @@ export const checkedCollection = <Schema extends z.ZodType<Document>>(
 	deleteOne: (filter: Filter<z.output<Schema>>) => collection.deleteOne(filter),
 	find: (filter: Filter<z.output<Schema>>) => collection.find(filter),
 	findOne: (filter: Filter<z.output<Schema>>) => collection.findOne(filter),
+	findOneAndDelete: (filter: Filter<z.output<Schema>>) =>
+		collection.findOneAndDelete(filter),
 	insertOne: (document: z.input<Schema>) =>
 		collection.insertOne(
 			checkInsert(schema, document) as OptionalUnlessRequiredId<

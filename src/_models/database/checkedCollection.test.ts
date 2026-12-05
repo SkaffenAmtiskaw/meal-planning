@@ -16,6 +16,7 @@ const collection = {
 	deleteOne: vi.fn(),
 	find: vi.fn(),
 	findOne: vi.fn(),
+	findOneAndDelete: vi.fn(),
 	insertOne: vi.fn(),
 	updateMany: vi.fn(),
 	updateOne: vi.fn(),
@@ -63,6 +64,12 @@ describe('checkedCollection', () => {
 		expect(collection.deleteMany).toHaveBeenCalledWith({
 			_id: { $in: ['doc-1', 'doc-2'] },
 		});
+	});
+
+	it('finds and deletes without a check', () => {
+		documents.findOneAndDelete({ _id: 'doc-1' });
+
+		expect(collection.findOneAndDelete).toHaveBeenCalledWith({ _id: 'doc-1' });
 	});
 
 	it('inserts the parsed document', () => {

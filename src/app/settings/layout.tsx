@@ -7,6 +7,7 @@ import { reportUnexpectedError } from '@/_reporting/reportUnexpectedError';
 import { catchify } from '@/_utils/catchify';
 import { Header } from '@/app/_components/Header';
 import { HEADER_HEIGHT } from '@/app/_constants';
+import { calendarPath } from '@/app/_utils/calendarPath';
 import { getLastOpenedPlannerId } from '@/app/_utils/getLastOpenedPlannerId';
 
 import { BackButton } from './_components/BackButton';
@@ -22,7 +23,7 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
 
 	return (
 		<AppShell header={{ height: HEADER_HEIGHT }}>
-			<Header leftSection={<BackButton href={`/${plannerId}/calendar`} />} />
+			<Header leftSection={<BackButton href={calendarPath(plannerId)} />} />
 			<AppShellMain>{children}</AppShellMain>
 		</AppShell>
 	);

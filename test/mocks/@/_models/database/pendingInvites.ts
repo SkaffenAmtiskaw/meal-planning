@@ -19,6 +19,7 @@ export const pendingInvites = {
 		toArray: async () => [],
 	})),
 	findOne: vi.fn(),
+	findOneAndDelete: vi.fn(),
 	insertOne: vi.fn(),
 	updateMany: vi.fn(async () => ({ matchedCount: 0 })),
 	updateOne: vi.fn(async () => ({ matchedCount: 1 })),

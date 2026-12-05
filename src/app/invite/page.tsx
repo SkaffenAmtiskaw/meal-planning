@@ -1,58 +1,65 @@
 import type React from 'react';
 
-import { Text, Title } from '@mantine/core';
-
 import { z } from 'zod';
 
-import { validateInviteToken } from '@/_actions/sharing';
-import { LinkButton } from '@/_components';
+import type { ValidateInviteTokenResult } from '@/_actions/sharing';
+import { validateInviteToken } from '@/_actions/sharing/validateInviteToken';
+import { getUser } from '@/_actions/user';
+import { reportUnexpectedError } from '@/_reporting/reportUnexpectedError';
+import { catchify } from '@/_utils/catchify';
 
-import { AuthLayoutHeader, AuthLayoutRoot } from '../_components/AuthLayout';
+import { AuthLayoutRoot } from '../_components/AuthLayout';
 import { ExpiredInviteView } from './_components/ExpiredInviteView';
-import { InviteRegistrationFlow } from './_components/InviteRegistrationFlow';
+import { InvalidInviteView } from './_components/InvalidInviteView';
+import { SignedInInviteCard } from './_components/SignedInInviteCard';
+import { SignedOutInviteView } from './_components/SignedOutInviteView';
 
 // A missing or repeated token reads as '', which no invite has.
 const zSearchParams = z.object({
 	token: z.string().catch(''),
 });
 
+const readUser = async () => {
+	const [user, userError] = await catchify(getUser);
+	if (userError) await reportUnexpectedError(userError);
+	return user;
+};
+
+const pickView = (
+	read: ValidateInviteTokenResult,
+	user: Awaited<ReturnType<typeof readUser>>,
+	token: string,
+) => {
+	if (read.type === 'expired') return <ExpiredInviteView email={read.email} />;
+	if (read.type === 'invalid') return <InvalidInviteView />;
+	if (user) {
+		return (
+			<SignedInInviteCard
+				invitedEmail={read.email}
+				plannerId={read.plannerId}
+				plannerName={read.plannerName}
+				token={token}
+				user={user}
+			/>
+		);
+	}
+	return (
+		<SignedOutInviteView
+			email={read.email}
+			plannerName={read.plannerName}
+			token={token}
+		/>
+	);
+};
+
 export default async function Page({
 	searchParams,
 }: PageProps<'/invite'>): Promise<React.JSX.Element> {
 	const { token } = zSearchParams.parse(await searchParams);
+	const [read, user] = await Promise.all([
+		validateInviteToken(token),
+		readUser(),
+	]);
 
-	// Validate the token server-side
-	const result = await validateInviteToken(token);
-
-	// Token is valid - render registration form
-	if (result.valid && result.email && result.plannerName) {
-		return (
-			<AuthLayoutRoot>
-				<AuthLayoutHeader>
-					In order to join {result.plannerName} you must create an account.
-				</AuthLayoutHeader>
-				<InviteRegistrationFlow email={result.email} token={token} />
-			</AuthLayoutRoot>
-		);
-	}
-
-	// Token is expired - render expired view
-	if (!result.valid && result.reason === 'expired') {
-		return (
-			<AuthLayoutRoot>
-				<ExpiredInviteView email={result.email ?? ''} />
-			</AuthLayoutRoot>
-		);
-	}
-
-	// Token is invalid or missing - render error state
-	return (
-		<AuthLayoutRoot>
-			<Title>Invalid Invite</Title>
-			<Text>This invite link is invalid or has already been used.</Text>
-			<LinkButton href="/" variant="cta">
-				Go to Sign In
-			</LinkButton>
-		</AuthLayoutRoot>
-	);
+	return <AuthLayoutRoot>{pickView(read, user, token)}</AuthLayoutRoot>;
 }

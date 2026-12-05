@@ -9,14 +9,18 @@ import {
 	test,
 } from '../_fixtures';
 import { openPlannerSettings } from '../_helpers/openPlannerSettings';
+import { calendarPath } from '../_helpers/plannerPaths';
 import { signInToNewPlanner } from '../_helpers/signInToNewPlanner';
 import { trySignInWithPassword } from '../_helpers/trySignInWithPassword';
+import { expectSignUpFormFor } from './_helpers/expectSignUpFormFor';
 import { signUpFromInvite } from './_helpers/signUpFromInvite';
 
 const PASSWORD = 'e2e-password';
 
-// The owner of "Family Meals" invites a new address on Settings, then the invitee opens the emailed link
-// signed out. signUpWithInvite sets no session, so a leftover owner cookie would land on the owner's planner.
+/**
+ * The owner of "Family Meals" invites a new address on Settings, then the invitee opens the emailed link
+ * signed out. A signed-in visitor sees the signed-in card instead of the sign-up form.
+ */
 const openInviteFromEmail = async (context: BrowserContext, page: Page) => {
 	const inviteeEmail = uniqueEmail();
 	const { planner } = await signInToNewPlanner(context, {
@@ -41,12 +45,8 @@ test('the invite link opens sign-up for the planner', async ({
 }) => {
 	const { inviteeEmail } = await openInviteFromEmail(context, page);
 
-	await expect(
-		page.getByText('In order to join Family Meals you must create an account.'),
-	).toBeVisible();
-	await expect(page.getByText(inviteeEmail, { exact: true })).toBeVisible();
+	await expectSignUpFormFor(page, inviteeEmail);
 	await expect(page.getByLabel('Name')).toBeVisible();
-	await expect(page.getByLabel('Create a password')).toBeVisible();
 });
 
 test('signing up adds the user to the planner', async ({ context, page }) => {
@@ -59,5 +59,5 @@ test('signing up adds the user to the planner', async ({ context, page }) => {
 	expect(await trySignInWithPassword(page, inviteeEmail, PASSWORD)).toBe(true);
 	await page.goto('/');
 
-	await expect(page).toHaveURL(`/${planner._id}/calendar`);
+	await expect(page).toHaveURL(calendarPath(planner._id));
 });

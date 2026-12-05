@@ -10,7 +10,7 @@ import { newId } from '@/_models/database/newId';
 import { pendingInvites } from '@/_models/database/pendingInvites';
 import { planners } from '@/_models/database/planners';
 import { users } from '@/_models/database/users';
-import type { AccessLevel } from '@/_models/user';
+import { type AccessLevel, isPlannerMember } from '@/_models/user';
 import { reportError } from '@/_reporting/reportError';
 import type { ActionResult } from '@/_utils/actionResult';
 import { catchify } from '@/_utils/catchify';
@@ -66,12 +66,11 @@ export const inviteUser = async (
 		return { ok: false, error: userError.message };
 	}
 
-	if (existingUser) {
-		const isMember = existingUser.planners.some((p) => p.planner === plannerId);
+	const isMember =
+		!!existingUser && isPlannerMember(existingUser.planners, plannerId);
 
-		if (isMember) {
-			return { ok: false, error: 'User is already a member' };
-		}
+	if (isMember) {
+		return { ok: false, error: 'User is already a member' };
 	}
 
 	// 5. Check if there's already a pending invite for this email/planner combo

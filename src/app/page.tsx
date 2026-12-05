@@ -5,6 +5,7 @@ import { auth } from '@/_auth';
 
 import { NoPlannersPrompt } from './_components/NoPlannersPrompt';
 import { SignInPrompt } from './_components/SignInPrompt';
+import { calendarPath } from './_utils/calendarPath';
 import { getLastOpenedPlannerId } from './_utils/getLastOpenedPlannerId';
 import { getOrCreateUser } from './_utils/getOrCreateUser';
 
@@ -24,7 +25,7 @@ const Page = async () => {
 	}
 
 	const plannerId = await getLastOpenedPlannerId(user.planners);
-	redirect(`/${plannerId}/calendar`);
+	redirect(calendarPath(plannerId));
 };
 
 export default Page;

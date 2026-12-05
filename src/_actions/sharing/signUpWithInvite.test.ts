@@ -64,7 +64,7 @@ describe('signUpWithInvite', () => {
 
 	beforeAll(() => {
 		vi.mocked(findInvite).mockResolvedValue({
-			status: 'valid',
+			type: 'valid',
 			invite: mockInvite as never,
 		});
 		vi.mocked(auth.api.createUser).mockResolvedValue(
@@ -77,7 +77,7 @@ describe('signUpWithInvite', () => {
 	});
 
 	it('should return error when the invite is invalid', async () => {
-		vi.mocked(findInvite).mockResolvedValueOnce({ status: 'invalid' });
+		vi.mocked(findInvite).mockResolvedValueOnce({ type: 'invalid' });
 
 		const result = await signUpWithInvite({ token, password, name });
 
@@ -90,7 +90,7 @@ describe('signUpWithInvite', () => {
 
 	it('should return error when the invite has expired', async () => {
 		vi.mocked(findInvite).mockResolvedValueOnce({
-			status: 'expired',
+			type: 'expired',
 			invite: mockInvite as never,
 		});
 

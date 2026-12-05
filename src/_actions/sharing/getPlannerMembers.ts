@@ -2,6 +2,7 @@
 
 import { checkAuth } from '@/_actions/auth/checkAuth';
 import { users } from '@/_models/database/users';
+import { DEFAULT_USER_NAME, findPlannerMembership } from '@/_models/user';
 
 import type { PlannerMember } from './types';
 
@@ -29,11 +30,11 @@ export const getPlannerMembers = async (
 
 	// Map to sanitized member data
 	const members: PlannerMember[] = memberUsers.map((user) => {
-		const membership = user.planners.find((p) => p.planner === plannerId);
+		const membership = findPlannerMembership(user.planners, plannerId);
 
 		return {
-			name: user.name ?? 'New User',
-			email: user.email ?? '',
+			name: user.name ?? DEFAULT_USER_NAME,
+			email: user.email,
 			accessLevel: membership?.accessLevel ?? 'read',
 		};
 	});

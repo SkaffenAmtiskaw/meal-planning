@@ -26,7 +26,7 @@ describe('findInvite', () => {
 		const result = await findInvite('token-1');
 
 		expect(pendingInvites.findOne).toHaveBeenCalledWith({ token: 'token-1' });
-		expect(result).toEqual({ status: 'valid', invite });
+		expect(result).toEqual({ type: 'valid', invite });
 	});
 
 	it('returns the invite as expired once its expiry has passed', async () => {
@@ -35,7 +35,7 @@ describe('findInvite', () => {
 
 		const result = await findInvite('token-1');
 
-		expect(result).toEqual({ status: 'expired', invite });
+		expect(result).toEqual({ type: 'expired', invite });
 		expect(pendingInvites.deleteOne).not.toHaveBeenCalled();
 	});
 
@@ -44,7 +44,7 @@ describe('findInvite', () => {
 
 		const result = await findInvite('token-1');
 
-		expect(result).toEqual({ status: 'invalid' });
+		expect(result).toEqual({ type: 'invalid' });
 		expect(reportError).not.toHaveBeenCalled();
 	});
 
@@ -52,7 +52,7 @@ describe('findInvite', () => {
 		const result = await findInvite({ $ne: null } as unknown as string);
 
 		expect(pendingInvites.findOne).not.toHaveBeenCalled();
-		expect(result).toEqual({ status: 'invalid' });
+		expect(result).toEqual({ type: 'invalid' });
 	});
 
 	it('returns invalid and reports when the query fails', async () => {
@@ -61,7 +61,7 @@ describe('findInvite', () => {
 
 		const result = await findInvite('token-1');
 
-		expect(result).toEqual({ status: 'invalid' });
+		expect(result).toEqual({ type: 'invalid' });
 		expect(reportError).toHaveBeenCalledWith(error);
 	});
 });

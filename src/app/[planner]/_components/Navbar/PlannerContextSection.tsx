@@ -8,6 +8,7 @@ import { IconChevronDown } from '@tabler/icons-react';
 import clsx from 'clsx';
 
 import { byId } from '@/_utils/byId';
+import { calendarPath } from '@/app/_utils/calendarPath';
 
 import type { PlannerItem } from './types';
 import styles from './PlannerContextSection.module.css';
@@ -57,7 +58,7 @@ export const PlannerContextSection = ({
 				{planners.map((planner) => (
 					<Menu.Item
 						key={planner.id}
-						href={`/${planner.id}/calendar`}
+						href={calendarPath(planner.id)}
 						component={Link}
 						data-testid={`planner-menu-item-${planner.id}`}
 					>

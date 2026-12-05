@@ -1,6 +1,6 @@
 import { Stack } from '@mantine/core';
 
-import { acceptInvite, declineInvite } from '@/_actions/sharing';
+import { declineInvite, joinWithInvite } from '@/_actions/sharing';
 import { getUserInvites } from '@/_actions/sharing/getUserInvites';
 
 import { InvitesSection } from './InvitesSection';
@@ -13,7 +13,7 @@ export async function InvitesSettings({ email }: { email: string }) {
 		<Stack>
 			<InvitesSection
 				invites={invites}
-				onAccept={acceptInvite}
+				onAccept={joinWithInvite}
 				onDecline={declineInvite}
 			/>
 		</Stack>

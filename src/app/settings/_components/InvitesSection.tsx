@@ -15,11 +15,11 @@ import {
 import { IconCheck, IconClock, IconX } from '@tabler/icons-react';
 
 import {
-	type AcceptInviteInput,
-	type AcceptInviteResult,
 	type DeclineInviteInput,
 	isInviteExpired,
 	isInviteExpiringSoon,
+	type JoinWithInviteInput,
+	type JoinWithInviteResult,
 	type UserInvite,
 } from '@/_actions/sharing';
 import { useAsyncStatus, useViewerZoneFormat } from '@/_hooks';
@@ -30,8 +30,8 @@ import { getAccessLevelColor } from '../_utils/getAccessLevelColor';
 interface InvitesSectionProps {
 	invites: UserInvite[];
 	onAccept: (
-		input: AcceptInviteInput,
-	) => Promise<ActionResult<AcceptInviteResult>>;
+		input: JoinWithInviteInput,
+	) => Promise<ActionResult<JoinWithInviteResult>>;
 	onDecline: (input: DeclineInviteInput) => Promise<ActionResult<void>>;
 }
 

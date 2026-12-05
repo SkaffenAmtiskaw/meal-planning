@@ -149,11 +149,11 @@ describe('getPlannerMembers', () => {
 			});
 		});
 
-		it('defaults missing name and email', async () => {
+		it('defaults a missing name', async () => {
 			mockFindUsers([
 				{
 					name: undefined,
-					email: undefined,
+					email: 'alice@example.com',
 					planners: [
 						{
 							planner: plannerId,
@@ -166,7 +166,13 @@ describe('getPlannerMembers', () => {
 			const result = await getPlannerMembers(plannerId);
 
 			expect(result).toEqual({
-				members: [{ name: 'New User', email: '', accessLevel: 'admin' }],
+				members: [
+					{
+						name: 'New User',
+						email: 'alice@example.com',
+						accessLevel: 'admin',
+					},
+				],
 			});
 		});
 
