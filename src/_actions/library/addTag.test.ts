@@ -4,6 +4,7 @@ import { plannerCache } from '@/_actions/_utils/caches';
 import { invalidate } from '@/_actions/_utils/invalidate';
 import { checkAuth } from '@/_actions/auth/checkAuth';
 import { planners } from '@/_models/database/planners';
+import { nextTagColor } from '@/_theme/nextTagColor';
 
 import { addTag } from './addTag';
 
@@ -23,7 +24,9 @@ vi.mock(
 	'@/_models/database/newId',
 	async () => await import('#mocks/@/_models/database/newId'),
 );
-vi.mock('@/_theme/colors', async () => await import('#mocks/@/_theme/colors'));
+vi.mock('@/_theme/nextTagColor', () => ({
+	nextTagColor: vi.fn(() => 'tangerine'),
+}));
 
 const plannerId = '507f1f77bcf86cd799439011';
 
@@ -59,23 +62,15 @@ describe('addTag', () => {
 		expect(planners.updateOne).not.toHaveBeenCalled();
 	});
 
-	it('assigns the first available color when no tags exist', async () => {
-		vi.mocked(planners.findOne).mockResolvedValue(makePlanner(0));
-
-		const result = await addTag({ plannerId, name: 'Spicy' });
-
-		expect(result.ok).toBe(true);
-		if (result.ok) expect(result.data.color).toBe('tangerine');
-	});
-
-	it('cycles through available colors based on existing tag count', async () => {
-		// 11 existing tags → index 11 % 10 = 1 = 'rosewood'
-		vi.mocked(planners.findOne).mockResolvedValue(makePlanner(11));
+	it('colours the tag by how many tags the planner already has', async () => {
+		vi.mocked(planners.findOne).mockResolvedValue(makePlanner(3));
+		vi.mocked(nextTagColor).mockReturnValueOnce('fern');
 
 		const result = await addTag({ plannerId, name: 'New' });
 
+		expect(nextTagColor).toHaveBeenCalledWith(3);
 		expect(result.ok).toBe(true);
-		if (result.ok) expect(result.data.color).toBe('rosewood');
+		if (result.ok) expect(result.data.color).toBe('fern');
 	});
 
 	it('pushes the new tag onto the planner and returns it', async () => {

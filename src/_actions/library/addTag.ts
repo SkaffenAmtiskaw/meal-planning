@@ -7,7 +7,7 @@ import { defineMutation } from '@/_actions/_utils/defineMutation';
 import { newId } from '@/_models/database/newId';
 import { planners } from '@/_models/database/planners';
 import type { TagInterface } from '@/_models/library';
-import { TAG_COLOR_NAMES } from '@/_theme/colors';
+import { nextTagColor } from '@/_theme/nextTagColor';
 import { zId } from '@/_utils/zId';
 
 const zAddTagSchema = z.object({
@@ -26,7 +26,7 @@ export const addTag = defineMutation({
 		const tag: TagInterface = {
 			_id: newId(),
 			name,
-			color: TAG_COLOR_NAMES[planner.tags.length % TAG_COLOR_NAMES.length],
+			color: nextTagColor(planner.tags.length),
 		};
 
 		await planners.updateOne({ _id: plannerId }, { $push: { tags: tag } });
