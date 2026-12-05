@@ -4,6 +4,7 @@ import { isAPIError } from 'better-auth/api';
 
 import { addUser } from '@/_actions/user/addUser';
 import { auth } from '@/_auth';
+import { deleteAuthUser } from '@/_auth/users';
 import { pendingInvites } from '@/_models/database/pendingInvites';
 import { DEFAULT_USER_NAME } from '@/_models/user';
 import { reportError } from '@/_reporting/reportError';
@@ -76,7 +77,7 @@ export const signUpWithInvite = async (
 		await reportError(addUserError);
 		// Rollback: Delete Better Auth user
 		const [, rollbackError] = await catchify(() =>
-			auth.api.removeUser({ body: { userId: betterAuthUser.user.id } }),
+			deleteAuthUser(auth, invite.email),
 		);
 		if (rollbackError) await reportError(rollbackError);
 		return {

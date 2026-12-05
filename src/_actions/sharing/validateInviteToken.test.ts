@@ -15,7 +15,10 @@ vi.mock(
 	'@/_models/database/planners',
 	async () => await import('#mocks/@/_models/database/planners'),
 );
-vi.mock('./_utils/findInvite', () => ({ findInvite: vi.fn() }));
+vi.mock(
+	'./_utils/findInvite',
+	async () => await import('#mocks/@/_actions/sharing/_utils/findInvite'),
+);
 
 describe('validateInviteToken', () => {
 	const invite = {
