@@ -149,7 +149,7 @@ That page data reaches the modal through a separate context for the data, such a
 `ConfirmModal` draws its box with Mantine's `Modal` rather than through `ModalShell`, and turns off that `Modal`'s `closeOnEscape`. Through `ModalShell`, a question opened by Esc inside another modal would close at once, because that same Esc would also reach `ModalShell`'s Esc listener (seen in the app on 2026-12-01).
 
 # Planner Access in Server Actions and Reads
-A server action or read that touches a planner's data, such as its meals, saved recipes, tags or members, checks the signed-in user's access before it reads or writes. Pages and layouts that load a planner's data count as reads. Without the check, anyone with a planner's id could read or change it.
+A server action or read that touches a planner's data, such as its meals, saved recipes, tags or members, checks the signed-in user's access before it reads or writes, unless it acts on an invite the user received, as the end of this section explains. Pages and layouts that load a planner's data count as reads. Without the check, anyone with a planner's id could read or change it.
 
 The check is `checkAuth(plannerId, level)` from `@/_actions/auth/checkAuth`. It returns whether the signed-in user is a member of that planner with at least that access level, rather than throwing. So the caller stops unless the result's `type` is `'authorized'`. The level depends on the call:
 - **Reading or managing the planner's settings, members or invites,** such as renaming it or listing its members: `'admin'`.
@@ -157,6 +157,8 @@ The check is `checkAuth(plannerId, level)` from `@/_actions/auth/checkAuth`. It 
 - **Any other read, or leaving the planner:** `'read'`.
 
 An export from a `'use server'` file is a server action, which the browser can call with any arguments, even if the app only calls it from server code. So each one checks access itself, rather than relying on its caller to have checked.
+
+An action on an invite the user received, such as joining a planner through it or declining it, makes no access check. The user isn't a member yet, so `checkAuth` would refuse them. The invite is their permission instead. Joining uses it up only while it's unused and unexpired, and declining deletes it only if it was sent to the user's email.
 
 # Error Reporting
 Production reports its errors to PostHog. An error that's thrown and never caught reports itself, on the server through `onRequestError` in `src/instrumentation.ts` and in the browser through `posthog-js`. The code has to report only what never reaches those two. Everywhere outside production, reporting is off, so none of the calls below send anything locally or in tests.

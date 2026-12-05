@@ -5,6 +5,7 @@ import { useSelectedLayoutSegment } from 'next/navigation';
 import { IconBook, IconCalendarWeek } from '@tabler/icons-react';
 
 import { NavLink } from '@/_components/NavLink';
+import { calendarPath } from '@/app/_utils/calendarPath';
 
 import { PlannerContextSection } from './PlannerContextSection';
 import type { PlannerItem } from './types';
@@ -22,7 +23,7 @@ export const Navbar = ({ id, planners }: Props) => {
 			<PlannerContextSection currentId={id} planners={planners} />
 			<NavLink
 				active={segment === 'calendar'}
-				href={`/${id}/calendar`}
+				href={calendarPath(id)}
 				label="Calendar"
 				leftSection={<IconCalendarWeek />}
 			/>

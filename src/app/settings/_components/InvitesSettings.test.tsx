@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
-	acceptInvite,
 	declineInvite,
+	joinWithInvite,
 	type UserInvite,
 } from '@/_actions/sharing';
 import { getUserInvites } from '@/_actions/sharing/getUserInvites';
@@ -55,7 +55,7 @@ describe('InvitesSettings', () => {
 
 		const invitesSectionProps = vi.mocked(InvitesSection).mock.calls[0][0];
 		expect(invitesSectionProps.invites).toEqual([mockInvite]);
-		expect(invitesSectionProps.onAccept).toBe(acceptInvite);
+		expect(invitesSectionProps.onAccept).toBe(joinWithInvite);
 		expect(invitesSectionProps.onDecline).toBe(declineInvite);
 	});
 });

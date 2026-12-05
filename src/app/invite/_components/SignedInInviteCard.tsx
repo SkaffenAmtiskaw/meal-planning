@@ -1,0 +1,71 @@
+import type React from 'react';
+
+import { Stack, Text } from '@mantine/core';
+
+import { LinkButton } from '@/_components';
+import { isPlannerMember, type UserInterface } from '@/_models/user';
+import { calendarPath } from '@/app/_utils/calendarPath';
+
+import { JoinInviteForm } from './JoinInviteForm';
+import { SignOutAndCreateButton } from './SignOutAndCreateButton';
+
+import {
+	AuthLayoutDivider,
+	AuthLayoutEmailDisplay,
+	AuthLayoutFormSection,
+	AuthLayoutHeader,
+} from '../../_components/AuthLayout';
+
+interface SignedInInviteCardProps {
+	invitedEmail: string;
+	plannerId: string;
+	plannerName: string;
+	token: string;
+	user: UserInterface;
+}
+
+export const SignedInInviteCard: React.FC<SignedInInviteCardProps> = ({
+	invitedEmail,
+	plannerId,
+	plannerName,
+	token,
+	user,
+}) => {
+	return (
+		<>
+			<AuthLayoutHeader>
+				You&apos;ve been invited to join {plannerName}.
+			</AuthLayoutHeader>
+			<AuthLayoutFormSection>
+				<Stack gap={0}>
+					<Text size="sm" c="dimmed" ta="center">
+						You&apos;re signed in as {user.name}
+					</Text>
+					<AuthLayoutEmailDisplay email={user.email} />
+				</Stack>
+
+				{isPlannerMember(user.planners, plannerId) ? (
+					<>
+						<Text size="sm" ta="center">
+							This account is already a member of {plannerName}.
+						</Text>
+						<LinkButton href={calendarPath(plannerId)} fullWidth>
+							Go to planner
+						</LinkButton>
+					</>
+				) : (
+					<JoinInviteForm token={token} name={user.name} />
+				)}
+
+				<AuthLayoutDivider label="or" />
+
+				<Text size="sm" ta="center">
+					Create a new account for
+					<br />
+					{invitedEmail}
+				</Text>
+				<SignOutAndCreateButton token={token} />
+			</AuthLayoutFormSection>
+		</>
+	);
+};

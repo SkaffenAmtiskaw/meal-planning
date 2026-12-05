@@ -2,7 +2,7 @@
 
 import { checkAuth } from '@/_actions/auth/checkAuth';
 import { users } from '@/_models/database/users';
-import type { AccessLevel } from '@/_models/user';
+import { type AccessLevel, findPlannerMembership } from '@/_models/user';
 
 export const updateMemberAccess = async (
 	plannerId: string,
@@ -29,8 +29,9 @@ export const updateMemberAccess = async (
 	}
 
 	// 4. Get target's current access level in this planner
-	const targetMembership = targetUser.planners.find(
-		(p) => p.planner === plannerId,
+	const targetMembership = findPlannerMembership(
+		targetUser.planners,
+		plannerId,
 	);
 
 	if (!targetMembership) {
