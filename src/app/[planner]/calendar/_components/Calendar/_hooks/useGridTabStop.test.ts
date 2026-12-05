@@ -1,24 +1,9 @@
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { DateTime } from 'luxon';
 
-import { useRegisterCalendarFocus } from '#calendar/_hooks/useCalendarFocus';
-
 import { useGridTabStop } from './useGridTabStop';
-
-vi.mock(
-	'#calendar/_hooks/useCalendarFocus',
-	async () =>
-		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarFocus'),
-);
-
-// What the hook registers with the page's calendar focus.
-const gridFocus = () => {
-	const grid = vi.mocked(useRegisterCalendarFocus).mock.lastCall?.[0];
-	if (!grid) throw new Error('The grid did not register.');
-	return grid;
-};
 
 const days = [
 	DateTime.local(2025, 9, 1),
@@ -153,68 +138,21 @@ describe('useGridTabStop', () => {
 		expect(result.current.stop).toEqual({ dayIndex: 0 });
 	});
 
-	it("focuses a meal's drawn card when asked from outside the grid", () => {
-		const { result } = renderHook(() =>
-			useGridTabStop({ days, initialFocusIndex: 0 }),
-		);
-		const card = attached();
-		result.current.mealProps(1, 'a').ref(card);
-
-		let found = false;
-		act(() => {
-			found = gridFocus().focusMealTarget('card', 'a');
-		});
-
-		expect(found).toBe(true);
-		expect(result.current.stop).toEqual({ dayIndex: 1, mealId: 'a' });
-		expect(document.activeElement).toBe(card);
-	});
-
-	it("reports a meal whose card isn't drawn as not found", () => {
-		const { result } = renderHook(() =>
-			useGridTabStop({ days, initialFocusIndex: 0 }),
-		);
-
-		expect(gridFocus().focusMealTarget('card', 'a')).toBe(false);
-		expect(result.current.stop).toEqual({ dayIndex: 0 });
-	});
-
-	it.each([
-		'editButton',
-		'moreButton',
-	] as const)("reports a meal's %s as not found, since the grids draw only its card", (kind) => {
+	it("gives the day a meal's card is drawn under", () => {
 		const { result } = renderHook(() =>
 			useGridTabStop({ days, initialFocusIndex: 0 }),
 		);
 		result.current.mealProps(1, 'a').ref(attached());
 
-		expect(gridFocus().focusMealTarget(kind, 'a')).toBe(false);
-		expect(result.current.stop).toEqual({ dayIndex: 0 });
+		expect(result.current.drawnMealDay('a')).toBe(1);
 	});
 
-	it('focuses a day on screen when asked from outside the grid', () => {
-		const { result } = renderHook(() =>
-			useGridTabStop({ days, initialFocusIndex: 0 }),
-		);
-		const day = attached();
-		result.current.dayRef(2)(day);
-
-		let found = false;
-		act(() => {
-			found = gridFocus().focusDay('2025-09-03');
-		});
-
-		expect(found).toBe(true);
-		expect(document.activeElement).toBe(day);
-	});
-
-	it("reports a day that isn't on screen as not found", () => {
+	it("gives no day for a meal whose card isn't drawn", () => {
 		const { result } = renderHook(() =>
 			useGridTabStop({ days, initialFocusIndex: 0 }),
 		);
 
-		expect(gridFocus().focusDay('2025-10-01')).toBe(false);
-		expect(result.current.stop).toEqual({ dayIndex: 0 });
+		expect(result.current.drawnMealDay('a')).toBeUndefined();
 	});
 
 	it('starts over when the initial day changes', () => {

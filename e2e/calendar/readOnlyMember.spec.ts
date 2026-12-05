@@ -74,7 +74,11 @@ test('read-only member sees meals and no write controls on phone', {
 	});
 	await expect(page.getByRole('button', { name: 'Add Meal' })).toHaveCount(0);
 
-	// The phone calendar opens on the month view, which draws no meal cards.
+	// The phone calendar opens on the month view, with today's meals on the agenda below the grid.
+	const agendaCard = page.getByTestId('meal-card');
+	await expect(agendaCard).toContainText(MEAL_NAME);
+	await expect(agendaCard.getByRole('button')).toHaveCount(0);
+
 	await openList(page);
 	const today = listDay(page, now);
 	await expect(today).toContainText(MEAL_NAME);

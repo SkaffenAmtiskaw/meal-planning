@@ -19,6 +19,8 @@ interface UseWeekViewKeyboardOptions {
 interface UseWeekViewKeyboardResult {
 	getDayProps: (dayIndex: number) => DayKeyboardProps;
 	getMealProps: (dayIndex: number, mealId: string) => MealKeyboardProps;
+	// The grid's tab stop, for the grid to hook into the calendar's focus handling.
+	tabStop: ReturnType<typeof useGridTabStop>;
 }
 
 function computeInitialFocusIndex(
@@ -97,5 +99,6 @@ export function useWeekViewKeyboard(
 	return {
 		getDayProps,
 		getMealProps: tabStop.mealProps,
+		tabStop,
 	};
 }

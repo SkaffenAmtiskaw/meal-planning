@@ -4,13 +4,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DateTime } from 'luxon';
 
 import { makeKnownDay } from '#builders/viewerDay';
+import { useListFocusTargets } from '#calendar/_components/_hooks/useListFocusTargets/useListFocusTargets';
 import { useToday, useTodayOrThrow } from '@/_hooks';
 
 import { ScrollingDayList } from './ScrollingDayList';
 
 import { useListScroll } from '../../_hooks/useListScroll';
 import { getListDayRange } from '../_utils/getListDayRange';
-import { useListFocusTargets } from './_hooks/useListFocusTargets/useListFocusTargets';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
@@ -23,9 +23,12 @@ vi.mock('../../_hooks/useListScroll', () => ({
 	useListScroll: vi.fn(),
 }));
 
-vi.mock('./_hooks/useListFocusTargets/useListFocusTargets', () => ({
-	useListFocusTargets: vi.fn(),
-}));
+vi.mock(
+	'#calendar/_components/_hooks/useListFocusTargets/useListFocusTargets',
+	() => ({
+		useListFocusTargets: vi.fn(),
+	}),
+);
 
 const today = DateTime.local(2024, 6, 15);
 const days = [14, 15, 16].map((day) => DateTime.local(2024, 6, day));

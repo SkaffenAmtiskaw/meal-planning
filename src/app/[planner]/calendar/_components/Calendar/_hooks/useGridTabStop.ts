@@ -2,8 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { DateTime } from 'luxon';
 
-import { useRegisterCalendarFocus } from '#calendar/_hooks/useCalendarFocus';
-
 import type { MealKeyboardProps } from './types';
 
 // The grid's one tab stop: a day cell, or one of the meal cards a day draws.
@@ -21,8 +19,6 @@ const toStop = (dayIndex: number | null): TabStop | null =>
 /**
  * A calendar grid's roving tab stop over its day cells and meal cards. Moving
  * the stop can also move focus there, once the render that draws it is done.
- * While the grid shows, it registers with the page's calendar focus, so code
- * outside the grid can send focus to a meal's card or a day.
  */
 export function useGridTabStop({ days, initialFocusIndex }: Options) {
 	const [stop, setStop] = useState<TabStop | null>(() =>
@@ -75,28 +71,17 @@ export function useGridTabStop({ days, initialFocusIndex }: Options) {
 		[],
 	);
 
-	useRegisterCalendarFocus({
-		focusMealTarget: (kind, mealId) => {
-			// The grids draw only the card, with no buttons on it.
-			const card = kind === 'card' ? mealRefs.current.get(mealId) : undefined;
-			if (card) {
-				moveTo({ dayIndex: card.dayIndex, mealId }, { focus: true });
-			}
-			return card !== undefined;
-		},
-		focusDay: (date) => {
-			const dayIndex = days.findIndex((day) => day.toISODate() === date);
-			if (dayIndex !== -1) {
-				moveTo({ dayIndex }, { focus: true });
-			}
-			return dayIndex !== -1;
-		},
-	});
+	// The day a meal's card is drawn under, or undefined if it isn't drawn.
+	const drawnMealDay = useCallback(
+		(mealId: string) => mealRefs.current.get(mealId)?.dayIndex,
+		[],
+	);
 
 	return {
 		stop,
 		moveTo,
 		drawnMealIds,
+		drawnMealDay,
 		dayTabIndex: (dayIndex: number): 0 | -1 =>
 			stop?.dayIndex === dayIndex && !stop.mealId ? 0 : -1,
 		dayRef: (dayIndex: number) => (element: HTMLElement | null) => {

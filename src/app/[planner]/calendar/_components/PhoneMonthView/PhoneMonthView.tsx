@@ -10,18 +10,18 @@ import { TAG_COLORS } from '@/_theme/colors';
 
 import { MobileAddMealButton } from '../AddMealButton';
 import { useCalendarMeals } from '../../_hooks/useCalendarMeals';
-import { MobileAgenda } from '../Calendar/MobileAgenda/MobileAgenda';
-import { MobileAgendaSkeleton } from '../Calendar/MobileAgenda/MobileAgendaSkeleton';
 import { MobileMonthGrid } from '../Calendar/MobileMonthGrid/MobileMonthGrid';
 import type { MobileMonthGridMeal } from '../Calendar/MobileMonthGrid/types';
+import { MobileAgenda } from './_components/MobileAgenda/MobileAgenda';
+import { MobileAgendaSkeleton } from './_components/MobileAgenda/MobileAgendaSkeleton';
 
-interface MealMonthAgendaProps {
+interface PhoneMonthViewProps {
 	plannerId: string;
 }
 
-export function MealMonthAgenda({
+export function PhoneMonthView({
 	plannerId,
-}: MealMonthAgendaProps): ReactElement {
+}: PhoneMonthViewProps): ReactElement {
 	const meals = useCalendarMeals();
 	const { isKnown } = useToday();
 

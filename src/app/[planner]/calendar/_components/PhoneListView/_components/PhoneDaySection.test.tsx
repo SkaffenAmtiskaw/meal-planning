@@ -4,11 +4,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DateTime } from 'luxon';
 
 import { makeCalendarMeal } from '#builders/calendarMeal';
+import { PhoneMealCard } from '#calendar/_components/PhoneMealCard/PhoneMealCard';
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
 
 import { PhoneDayLabel } from './PhoneDayLabel';
 import { PhoneDaySection } from './PhoneDaySection';
-import { PhoneListMealCard } from './PhoneListMealCard';
 
 import type { CalendarMeal } from '../../Calendar';
 
@@ -20,8 +20,8 @@ vi.mock(
 		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarMeals'),
 );
 
-vi.mock('./PhoneListMealCard', () => ({
-	PhoneListMealCard: vi.fn(({ meal }: { meal: CalendarMeal }) => (
+vi.mock('#calendar/_components/PhoneMealCard/PhoneMealCard', () => ({
+	PhoneMealCard: vi.fn(({ meal }: { meal: CalendarMeal }) => (
 		<div data-testid="meal-card" data-meal-id={meal.id} />
 	)),
 }));
@@ -75,7 +75,7 @@ describe('PhoneDaySection', () => {
 
 		expect(
 			vi
-				.mocked(PhoneListMealCard)
+				.mocked(PhoneMealCard)
 				.mock.calls.map(([props]) => [props.meal.id, props.neighbours]),
 		).toEqual([
 			['a', { before: undefined, after: b }],

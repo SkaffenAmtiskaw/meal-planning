@@ -6,6 +6,7 @@ import { Box } from '@mantine/core';
 
 import type { DateTime } from 'luxon';
 
+import { useListFocusTargets } from '#calendar/_components/_hooks/useListFocusTargets/useListFocusTargets';
 import { useTodayOrThrow } from '@/_hooks';
 import { formatDate } from '@/_utils/formatDate';
 
@@ -14,7 +15,6 @@ import styles from './ScrollingDayList.module.css';
 import { useListScroll } from '../../_hooks/useListScroll';
 import { FOCUS_MARKERS } from '../_utils/focusMarkers';
 import { getListDayRange } from '../_utils/getListDayRange';
-import { useListFocusTargets } from './_hooks/useListFocusTargets/useListFocusTargets';
 
 interface ScrollingDay {
 	// The ref the day's element takes, so the list can scroll to it.

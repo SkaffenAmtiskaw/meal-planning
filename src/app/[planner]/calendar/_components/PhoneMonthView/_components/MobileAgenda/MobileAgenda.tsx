@@ -5,14 +5,16 @@ import type { ReactElement } from 'react';
 
 import { Group, Paper, ScrollArea, Stack, Text } from '@mantine/core';
 
-import { MealCard } from '#calendar/_components/MealCard/MealCard';
+import { useListFocusTargets } from '#calendar/_components/_hooks/useListFocusTargets/useListFocusTargets';
+import { FOCUS_MARKERS } from '#calendar/_components/_utils/focusMarkers';
+import { getMealNeighbours } from '#calendar/_components/_utils/getMealNeighbours';
+import { useCalendarContext } from '#calendar/_components/Calendar';
+import { PhoneMealCard } from '#calendar/_components/PhoneMealCard/PhoneMealCard';
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
 import { useTodayOrThrow } from '@/_hooks';
 import { formatDate } from '@/_utils/formatDate';
 
 import styles from './MobileAgenda.module.css';
-
-import { useCalendarContext } from '../CalendarContext';
 
 interface MobileAgendaProps {
 	plannerId: string;
@@ -22,6 +24,7 @@ export function MobileAgenda({ plannerId }: MobileAgendaProps): ReactElement {
 	const { selectedDate } = useCalendarContext();
 	const dayMeals = useDayMeals(selectedDate);
 	const viewportRef = useRef<HTMLDivElement>(null);
+	useListFocusTargets(viewportRef);
 
 	const today = useTodayOrThrow();
 	const isToday = selectedDate.hasSame(today, 'day');
@@ -42,7 +45,14 @@ export function MobileAgenda({ plannerId }: MobileAgendaProps): ReactElement {
 			<ScrollArea h="100%" scrollbars="y" type="auto" viewportRef={viewportRef}>
 				<Stack gap="sm" className={styles.stack}>
 					<Group justify="space-between">
-						<Text aria-live="polite" fw={700}>
+						{/* Only the day on show is marked, so focus sent to a meal that left it lands here, and a screen reader hears it by its date. */}
+						<Text
+							component="h2"
+							aria-live="polite"
+							fw={700}
+							{...{ [FOCUS_MARKERS.day]: isoDate }}
+							tabIndex={-1}
+						>
 							{headerLabel}
 						</Text>
 						<Text c="var(--text-muted)" tt="uppercase">
@@ -52,7 +62,12 @@ export function MobileAgenda({ plannerId }: MobileAgendaProps): ReactElement {
 
 					{dayMeals.length > 0 ? (
 						dayMeals.map((meal) => (
-							<MealCard key={meal.id} meal={meal} plannerId={plannerId} />
+							<PhoneMealCard
+								key={meal.id}
+								meal={meal}
+								plannerId={plannerId}
+								neighbours={getMealNeighbours(dayMeals, meal.id)}
+							/>
 						))
 					) : (
 						<Paper bg="white" radius="md" p="md" className={styles.emptyCard}>

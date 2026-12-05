@@ -11,22 +11,22 @@ import { MealCard } from '#calendar/_components/MealCard/MealCard';
 import { PhoneMealCardActions } from '#calendar/_components/PhoneMealCardActions/PhoneMealCardActions';
 import { ReorderMealMenuItems } from '#calendar/_components/ReorderMealMenuItems/ReorderMealMenuItems';
 
-interface PhoneListMealCardProps {
+interface PhoneMealCardProps {
 	meal: CalendarMeal;
 	plannerId: string;
 	neighbours: MealNeighbours;
 }
 
 /**
- * A meal on the phone list: the card with its pill buttons, and Move up and
+ * A meal on a phone view: the card with its pill buttons, and Move up and
  * Move down in its ⋯ menu. While a move saves, the card dims and its buttons
  * ignore taps, so a slow save doesn't look like a missed tap.
  */
-export function PhoneListMealCard({
+export function PhoneMealCard({
 	meal,
 	plannerId,
 	neighbours,
-}: PhoneListMealCardProps): ReactElement {
+}: PhoneMealCardProps): ReactElement {
 	const { reorder, reordering } = useReorderMeal({ plannerId, meal });
 
 	return (

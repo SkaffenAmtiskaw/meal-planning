@@ -21,6 +21,13 @@ vi.mock(
 vi.mock('../_utils/getMonthGridDates', () => ({
 	getMonthGridDates: vi.fn(),
 }));
+vi.mock(
+	'#calendar/_hooks/useCalendarFocus',
+	async () =>
+		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarFocus'),
+);
+
+import { useRegisterCalendarFocus } from '#calendar/_hooks/useCalendarFocus';
 
 import { getMonthGridDates } from '../_utils/getMonthGridDates';
 
@@ -73,6 +80,20 @@ describe('MonthGrid', () => {
 		expect(screen.getByTestId('number-mark-14').getAttribute('data-ring')).toBe(
 			'false',
 		);
+	});
+
+	it('lets code outside the grid send focus to a meal or a day in it', () => {
+		const today = DateTime.local(2024, 3, 15);
+		vi.mocked(useToday).mockReturnValue(makeKnownDay(today));
+		vi.mocked(getMonthGridDates).mockReturnValue([today]);
+
+		render(
+			<CalendarProvider initialDate={today}>
+				<MonthGrid />
+			</CalendarProvider>,
+		);
+
+		expect(useRegisterCalendarFocus).toHaveBeenCalled();
 	});
 
 	it('tells no cell that it is today while the day is unknown', () => {

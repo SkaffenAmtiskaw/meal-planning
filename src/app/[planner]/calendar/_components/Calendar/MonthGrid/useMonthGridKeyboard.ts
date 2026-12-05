@@ -5,6 +5,7 @@ import { useToday } from '@/_hooks';
 import type { DayKeyboardProps, MonthGridMeal } from './types';
 
 import type { MealKeyboardProps } from '../_hooks/types';
+import type { useGridTabStop } from '../_hooks/useGridTabStop';
 import { useRovingGridFocus } from '../_hooks/useRovingGridFocus';
 import { handleMealCardKey } from '../_utils/handleMealCardKey';
 
@@ -18,6 +19,8 @@ interface UseMonthGridKeyboardOptions {
 interface UseMonthGridKeyboardResult {
 	getDayProps: (dayIndex: number) => DayKeyboardProps;
 	getMealProps: (dayIndex: number, mealId: string) => MealKeyboardProps;
+	// The grid's tab stop, for the grid to hook into the calendar's focus handling.
+	tabStop: ReturnType<typeof useGridTabStop>;
 }
 
 function computeInitialFocusIndex(
@@ -90,5 +93,6 @@ export function useMonthGridKeyboard(
 	return {
 		getDayProps,
 		getMealProps: tabStop.mealProps,
+		tabStop,
 	};
 }

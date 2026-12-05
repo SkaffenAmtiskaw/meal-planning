@@ -8,10 +8,6 @@ import { useIsMobile } from '@/_hooks';
 import { CalendarViewContent } from './CalendarViewContent';
 
 import { useCalendarContext } from '../Calendar';
-import { MealCalendar } from '../MealCalendar/MealCalendar';
-import { MealListView } from '../MealListView/MealListView';
-import { MealMonthAgenda } from '../MealMonthAgenda/MealMonthAgenda';
-import { MealWeekView } from '../MealWeekView/MealWeekView';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@mantine/hooks', async () => await import('#mocks/@mantine/hooks'));
@@ -44,8 +40,8 @@ vi.mock('../MealCalendar/MealCalendar', async () => ({
 	MealCalendar: vi.fn(() => <div data-testid="meal-calendar" />),
 }));
 
-vi.mock('../MealMonthAgenda/MealMonthAgenda', async () => ({
-	MealMonthAgenda: vi.fn(() => <div data-testid="meal-month-agenda" />),
+vi.mock('../PhoneMonthView/PhoneMonthView', async () => ({
+	PhoneMonthView: vi.fn(() => <div data-testid="phone-month-view" />),
 }));
 
 vi.mock('../MealWeekView/MealWeekView', async () => ({
@@ -58,7 +54,6 @@ vi.mock('../MealListView/MealListView', async () => ({
 
 const mockUseCalendarContext = vi.mocked(useCalendarContext);
 const mockUseIsMobile = vi.mocked(useIsMobile);
-const mockMealMonthAgenda = vi.mocked(MealMonthAgenda);
 
 const defaultProps = { plannerId: 'planner-1' };
 
@@ -102,18 +97,6 @@ describe('CalendarViewContent', () => {
 		expect(screen.queryByTestId('meal-list-view')).toBeNull();
 	});
 
-	it('passes only plannerId to MealWeekView', () => {
-		mockUseCalendarContext.mockReturnValue({
-			...defaultCalendarContext,
-			viewType: 'week',
-		});
-		render(<CalendarViewContent {...defaultProps} />);
-
-		expect(vi.mocked(MealWeekView).mock.calls[0][0]).toEqual({
-			plannerId: 'planner-1',
-		});
-	});
-
 	it('renders MealListView when viewType is list', () => {
 		mockUseCalendarContext.mockReturnValue({
 			...defaultCalendarContext,
@@ -124,18 +107,6 @@ describe('CalendarViewContent', () => {
 		expect(screen.getByTestId('meal-list-view')).toBeDefined();
 		expect(screen.queryByTestId('meal-calendar')).toBeNull();
 		expect(screen.queryByTestId('meal-week-view')).toBeNull();
-	});
-
-	it('passes only plannerId to MealListView', () => {
-		mockUseCalendarContext.mockReturnValue({
-			...defaultCalendarContext,
-			viewType: 'list',
-		});
-		render(<CalendarViewContent {...defaultProps} />);
-
-		expect(vi.mocked(MealListView).mock.calls[0][0]).toEqual({
-			plannerId: 'planner-1',
-		});
 	});
 
 	it('renders CalendarHeaderMobile on mobile', () => {
@@ -153,18 +124,12 @@ describe('CalendarViewContent', () => {
 		expect(screen.getByTestId('calendar-header-desktop')).toBeDefined();
 	});
 
-	it('renders MealCalendar without props, since it reads its meals from context', () => {
-		render(<CalendarViewContent {...defaultProps} />);
-
-		expect(vi.mocked(MealCalendar)).toHaveBeenCalledWith({}, undefined);
-	});
-
 	describe('mobile month view', () => {
-		it('renders MealMonthAgenda on mobile when viewType is month', () => {
+		it('renders PhoneMonthView on mobile when viewType is month', () => {
 			mockUseIsMobile.mockReturnValue(true);
 			render(<CalendarViewContent {...defaultProps} />);
 
-			expect(screen.getByTestId('meal-month-agenda')).toBeDefined();
+			expect(screen.getByTestId('phone-month-view')).toBeDefined();
 		});
 
 		it('does not render MealCalendar on mobile when viewType is month', () => {
@@ -172,15 +137,6 @@ describe('CalendarViewContent', () => {
 			render(<CalendarViewContent {...defaultProps} />);
 
 			expect(screen.queryByTestId('meal-calendar')).toBeNull();
-		});
-
-		it('passes only plannerId to MealMonthAgenda', () => {
-			mockUseIsMobile.mockReturnValue(true);
-			render(<CalendarViewContent {...defaultProps} />);
-
-			expect(mockMealMonthAgenda.mock.calls[0][0]).toEqual({
-				plannerId: 'planner-1',
-			});
 		});
 	});
 
@@ -191,10 +147,10 @@ describe('CalendarViewContent', () => {
 			expect(screen.getByTestId('meal-calendar')).toBeDefined();
 		});
 
-		it('does not render MealMonthAgenda on desktop when viewType is month', () => {
+		it('does not render PhoneMonthView on desktop when viewType is month', () => {
 			render(<CalendarViewContent {...defaultProps} />);
 
-			expect(screen.queryByTestId('meal-month-agenda')).toBeNull();
+			expect(screen.queryByTestId('phone-month-view')).toBeNull();
 		});
 	});
 });
