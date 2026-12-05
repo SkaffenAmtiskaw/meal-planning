@@ -30,7 +30,7 @@ const renderTrigger = vi.fn(({ opened, onClick }: AdaptiveMenuTrigger) => (
 	</button>
 ));
 
-// An item that leaves the menu for its action, as AdaptiveMenuItem does on a phone.
+// An item that leaves the menu for its action, as AdaptiveMenuItem does.
 const LeavingItem = () => {
 	const menu = useContext(AdaptiveMenuContext);
 	return (

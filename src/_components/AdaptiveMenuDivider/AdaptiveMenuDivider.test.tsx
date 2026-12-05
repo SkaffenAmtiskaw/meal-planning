@@ -7,9 +7,18 @@ import { useIsMobile } from '@/_hooks';
 
 import { AdaptiveMenuDivider } from './AdaptiveMenuDivider';
 
+import { AdaptiveMenuContext } from '../AdaptiveMenu/AdaptiveMenuContext';
+
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
+
+const renderInMenu = () =>
+	render(
+		<AdaptiveMenuContext.Provider value={{ closeForItem: vi.fn() }}>
+			<AdaptiveMenuDivider />
+		</AdaptiveMenuContext.Provider>,
+	);
 
 describe('AdaptiveMenuDivider', () => {
 	beforeEach(() => {
@@ -17,7 +26,7 @@ describe('AdaptiveMenuDivider', () => {
 	});
 
 	it("draws the desktop dropdown's divider", () => {
-		render(<AdaptiveMenuDivider />);
+		renderInMenu();
 
 		expect(Menu.Divider).toHaveBeenCalled();
 		expect(Divider).not.toHaveBeenCalled();
@@ -27,9 +36,18 @@ describe('AdaptiveMenuDivider', () => {
 	it('draws a plain divider in the phone sheet', () => {
 		vi.mocked(useIsMobile).mockReturnValue(true);
 
-		render(<AdaptiveMenuDivider />);
+		renderInMenu();
 
 		expect(Divider).toHaveBeenCalled();
 		expect(Menu.Divider).not.toHaveBeenCalled();
+	});
+
+	it('fails outside an AdaptiveMenu, as its items do', () => {
+		vi.mocked(useIsMobile).mockReturnValue(true);
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+
+		expect(() => render(<AdaptiveMenuDivider />)).toThrow(
+			'AdaptiveMenuDivider must be used within an AdaptiveMenu',
+		);
 	});
 });

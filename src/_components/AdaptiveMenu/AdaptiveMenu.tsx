@@ -17,7 +17,7 @@ const openedByMenuTarget = () => {};
 /**
  * A menu of actions opened from the trigger it renders: a dropdown against
  * the trigger on desktop, or a bottom sheet with a Cancel button on phones.
- * Each item is written once as an AdaptiveMenuItem.
+ * Each item is written once and drawn in whichever form the menu takes.
  */
 export function AdaptiveMenu({
 	renderTrigger,
