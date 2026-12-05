@@ -5,6 +5,7 @@ import { DateTime } from 'luxon';
 
 import { makeCalendarMeal } from '#builders/calendarMeal';
 import { makeKnownDay } from '#builders/viewerDay';
+import { useListFocusTargets } from '#calendar/_components/_hooks/useListFocusTargets/useListFocusTargets';
 import {
 	type CalendarMeal,
 	useCalendarContext,
@@ -24,6 +25,12 @@ vi.mock(
 	'#calendar/_hooks/useCalendarMeals',
 	async () =>
 		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarMeals'),
+);
+vi.mock(
+	'#calendar/_components/_hooks/useListFocusTargets/useListFocusTargets',
+	() => ({
+		useListFocusTargets: vi.fn(),
+	}),
 );
 vi.mock('#calendar/_components/PhoneMealCard/PhoneMealCard', () => ({
 	PhoneMealCard: vi.fn(() => <div data-testid="meal-card" />),
@@ -146,6 +153,23 @@ describe('MobileAgenda', () => {
 		const dateText = screen.getByText('Friday, March 15');
 
 		expect(dateText.getAttribute('aria-live')).toBe('polite');
+	});
+
+	it('lets code outside the agenda send focus to a meal or the day in it', () => {
+		renderAgenda({ meals: [makeCalendarMeal({ id: '1' })] });
+
+		const region = vi.mocked(useListFocusTargets).mock.lastCall?.[0].current;
+		expect(region).toBe(screen.getByTestId('scroll-area'));
+		expect(region?.contains(screen.getByTestId('meal-card'))).toBe(true);
+	});
+
+	it('marks the heading as the selected day, so focus can land on it', () => {
+		renderAgenda({ selectedDate: DateTime.local(2024, 3, 15) });
+
+		const heading = screen.getByText('Friday, March 15');
+
+		expect(heading.getAttribute('data-day')).toBe('2024-03-15');
+		expect(heading.getAttribute('tabindex')).toBe('-1');
 	});
 
 	it('resets scroll to top when the selected date changes', () => {

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DateTime } from 'luxon';
 
 import { makeKnownDay, makeUnknownDay } from '#builders/viewerDay';
+import { useRegisterCalendarFocus } from '#calendar/_hooks/useCalendarFocus';
 import { useToday } from '@/_hooks';
 
 import { MobileMonthGrid } from './MobileMonthGrid';
@@ -47,6 +48,11 @@ vi.mock('./MobileMonthGridDayCell', () => ({
 vi.mock('../CalendarContext', async () => ({
 	useCalendarContext: vi.fn(),
 }));
+vi.mock(
+	'#calendar/_hooks/useCalendarFocus',
+	async () =>
+		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarFocus'),
+);
 
 interface RenderOptions {
 	selectedDate?: DateTime;
@@ -94,6 +100,12 @@ describe('MobileMonthGrid', () => {
 			'F',
 			'S',
 		]);
+	});
+
+	it("leaves focus sent from outside to the agenda, so it doesn't take the agenda's place", () => {
+		renderGrid();
+
+		expect(useRegisterCalendarFocus).not.toHaveBeenCalled();
 	});
 
 	it('renders the current month plus leading and trailing days', () => {
