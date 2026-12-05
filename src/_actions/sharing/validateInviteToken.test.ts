@@ -30,40 +30,36 @@ describe('validateInviteToken', () => {
 	});
 
 	it('returns invalid without a planner lookup when the invite is invalid', async () => {
-		vi.mocked(findInvite).mockResolvedValue({ status: 'invalid' });
+		vi.mocked(findInvite).mockResolvedValue({ type: 'invalid' });
 
 		const result = await validateInviteToken('some-token');
 
 		expect(findInvite).toHaveBeenCalledWith('some-token');
 		expect(planners.findOne).not.toHaveBeenCalled();
-		expect(result).toEqual({ valid: false, reason: 'invalid' });
+		expect(result).toEqual({ type: 'invalid' });
 	});
 
 	it('returns expired with the email when the invite has expired', async () => {
 		vi.mocked(findInvite).mockResolvedValue({
-			status: 'expired',
+			type: 'expired',
 			invite: invite as never,
 		});
 
 		const result = await validateInviteToken('expired-token');
 
 		expect(planners.findOne).not.toHaveBeenCalled();
-		expect(result).toEqual({
-			valid: false,
-			reason: 'expired',
-			email: 'test@example.com',
-		});
+		expect(result).toEqual({ type: 'expired', email: 'test@example.com' });
 	});
 
 	describe('when the invite is valid', () => {
 		beforeEach(() => {
 			vi.mocked(findInvite).mockResolvedValue({
-				status: 'valid',
+				type: 'valid',
 				invite: invite as never,
 			});
 		});
 
-		it('returns valid with email and planner name', async () => {
+		it('returns valid with the email, planner id and planner name', async () => {
 			vi.mocked(planners.findOne).mockResolvedValue({
 				name: 'Test Planner',
 			} as never);
@@ -72,8 +68,9 @@ describe('validateInviteToken', () => {
 
 			expect(planners.findOne).toHaveBeenCalledWith({ _id: 'planner123' });
 			expect(result).toEqual({
-				valid: true,
+				type: 'valid',
 				email: 'test@example.com',
+				plannerId: 'planner123',
 				plannerName: 'Test Planner',
 			});
 		});
@@ -84,8 +81,9 @@ describe('validateInviteToken', () => {
 			const result = await validateInviteToken('valid-token');
 
 			expect(result).toEqual({
-				valid: true,
+				type: 'valid',
 				email: 'test@example.com',
+				plannerId: 'planner123',
 				plannerName: 'Meal Planner',
 			});
 		});
@@ -97,8 +95,9 @@ describe('validateInviteToken', () => {
 			const result = await validateInviteToken('valid-token');
 
 			expect(result).toEqual({
-				valid: true,
+				type: 'valid',
 				email: 'test@example.com',
+				plannerId: 'planner123',
 				plannerName: 'Meal Planner',
 			});
 			expect(reportError).toHaveBeenCalledWith(error);

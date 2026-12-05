@@ -2,7 +2,7 @@ import { cache } from 'react';
 
 import { getUser } from '@/_actions/user';
 import { isNoSessionError } from '@/_actions/user/noSessionError';
-import type { AccessLevel } from '@/_models/user';
+import { type AccessLevel, findPlannerMembership } from '@/_models/user';
 import { reportUnexpectedError } from '@/_reporting/reportUnexpectedError';
 import { catchify } from '@/_utils/catchify';
 
@@ -38,7 +38,7 @@ export const checkAuth = cache(
 
 		if (!user) return { type: 'unauthenticated' };
 
-		const membership = user.planners.find((p) => p.planner === id);
+		const membership = findPlannerMembership(user.planners, id);
 		if (!membership) return { type: 'unauthorized' };
 
 		if (

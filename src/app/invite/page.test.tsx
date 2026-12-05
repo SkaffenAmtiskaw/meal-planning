@@ -1,18 +1,19 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { validateInviteToken } from '@/_actions/sharing/validateInviteToken';
+
 import Page from './page';
 
-vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
+import { SignedOutInviteView } from './_components/SignedOutInviteView';
 
-vi.mock(
-	'@/_actions/sharing',
-	async () => await import('#mocks/@/_actions/sharing'),
-);
+vi.mock('@/_actions/sharing/validateInviteToken', () => ({
+	validateInviteToken: vi.fn(),
+}));
 
-vi.mock('./_components/InviteRegistrationFlow', () => ({
-	InviteRegistrationFlow: vi.fn(() => (
-		<div data-testid="invite-registration-flow" />
+vi.mock('./_components/SignedOutInviteView', () => ({
+	SignedOutInviteView: vi.fn(() => (
+		<div data-testid="signed-out-invite-view" />
 	)),
 }));
 
@@ -20,166 +21,77 @@ vi.mock('./_components/ExpiredInviteView', () => ({
 	ExpiredInviteView: vi.fn(() => <div data-testid="expired-invite-view" />),
 }));
 
+vi.mock('./_components/InvalidInviteView', () => ({
+	InvalidInviteView: vi.fn(() => <div data-testid="invalid-invite-view" />),
+}));
+
 vi.mock('../_components/AuthLayout', () => ({
 	AuthLayoutRoot: vi.fn(({ children }: { children: React.ReactNode }) => (
-		<div data-testid="auth-layout-root">{children}</div>
-	)),
-	AuthLayoutHeader: vi.fn(({ children }: { children: React.ReactNode }) => (
-		<div data-testid="auth-layout-header">{children}</div>
+		<div>{children}</div>
 	)),
 }));
 
-vi.mock('@/_components', () => ({
-	LinkButton: vi.fn(
-		({ href, children }: { href: string; children: React.ReactNode }) => (
-			<a href={href} data-testid="link-button">
-				{children}
-			</a>
-		),
-	),
-}));
+const renderPage = async (searchParams: Record<string, string | string[]>) =>
+	render(
+		await Page({
+			params: Promise.resolve({}),
+			searchParams: Promise.resolve(searchParams),
+		}),
+	);
 
-import { validateInviteToken } from '@/_actions/sharing';
-
-const mockValidateInviteToken = vi.mocked(validateInviteToken);
-
-describe('Invite Accept Page', () => {
+describe('Invite page', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
+		vi.mocked(validateInviteToken).mockResolvedValue({ type: 'invalid' });
 	});
 
-	it('renders InviteRegistrationFlow for valid token', async () => {
-		mockValidateInviteToken.mockResolvedValue({
-			valid: true,
+	it('shows the sign-up view for a valid invite', async () => {
+		vi.mocked(validateInviteToken).mockResolvedValue({
+			type: 'valid',
 			email: 'test@example.com',
+			plannerId: '507f1f77bcf86cd799439011',
 			plannerName: 'Test Planner',
 		});
 
-		const PageComponent = await Page({
-			params: Promise.resolve({}),
-			searchParams: Promise.resolve({ token: 'valid-token-123' }),
-		});
-		render(PageComponent);
+		await renderPage({ token: 'valid-token-123' });
 
-		expect(screen.getByTestId('invite-registration-flow')).toBeDefined();
-		expect(
-			screen.getByText(
-				'In order to join Test Planner you must create an account.',
-			),
-		).toBeDefined();
+		expect(screen.getByTestId('signed-out-invite-view')).toBeDefined();
+		expect(SignedOutInviteView).toHaveBeenCalledWith(
+			{
+				email: 'test@example.com',
+				plannerName: 'Test Planner',
+				token: 'valid-token-123',
+			},
+			undefined,
+		);
 	});
 
-	it('renders ExpiredInviteView for expired token', async () => {
-		mockValidateInviteToken.mockResolvedValue({
-			valid: false,
-			reason: 'expired',
+	it('shows the expired view for an expired invite', async () => {
+		vi.mocked(validateInviteToken).mockResolvedValue({
+			type: 'expired',
 			email: 'expired@example.com',
 		});
 
-		const PageComponent = await Page({
-			params: Promise.resolve({}),
-			searchParams: Promise.resolve({ token: 'expired-token' }),
-		});
-		render(PageComponent);
+		await renderPage({ token: 'expired-token' });
 
 		expect(screen.getByTestId('expired-invite-view')).toBeDefined();
 	});
 
-	it('renders ExpiredInviteView with empty email when not provided', async () => {
-		mockValidateInviteToken.mockResolvedValue({
-			valid: false,
-			reason: 'expired',
-		});
+	it('shows the invalid view for an invalid invite', async () => {
+		await renderPage({ token: 'invalid-token' });
 
-		const PageComponent = await Page({
-			params: Promise.resolve({}),
-			searchParams: Promise.resolve({ token: 'expired-token' }),
-		});
-		render(PageComponent);
-
-		expect(screen.getByTestId('expired-invite-view')).toBeDefined();
+		expect(screen.getByTestId('invalid-invite-view')).toBeDefined();
 	});
 
-	it('renders error state for invalid token', async () => {
-		mockValidateInviteToken.mockResolvedValue({
-			valid: false,
-			reason: 'invalid',
-		});
+	it('validates an empty token when the token is missing', async () => {
+		await renderPage({});
 
-		const PageComponent = await Page({
-			params: Promise.resolve({}),
-			searchParams: Promise.resolve({ token: 'invalid-token' }),
-		});
-		render(PageComponent);
-
-		expect(screen.getByText('Invalid Invite')).toBeDefined();
-		expect(
-			screen.getByText('This invite link is invalid or has already been used.'),
-		).toBeDefined();
-		expect(screen.getByTestId('link-button')).toBeDefined();
-		expect(screen.getByText('Go to Sign In')).toBeDefined();
-	});
-
-	it('renders error state when token is missing', async () => {
-		mockValidateInviteToken.mockResolvedValue({
-			valid: false,
-			reason: 'invalid',
-		});
-
-		const PageComponent = await Page({
-			params: Promise.resolve({}),
-			searchParams: Promise.resolve({}),
-		});
-		render(PageComponent);
-
-		expect(screen.getByText('Invalid Invite')).toBeDefined();
-		expect(
-			screen.getByText('This invite link is invalid or has already been used.'),
-		).toBeDefined();
-	});
-
-	it('calls validateInviteToken with token from searchParams', async () => {
-		mockValidateInviteToken.mockResolvedValue({
-			valid: false,
-			reason: 'invalid',
-		});
-
-		await Page({
-			params: Promise.resolve({}),
-			searchParams: Promise.resolve({ token: 'my-test-token' }),
-		});
-
-		expect(mockValidateInviteToken).toHaveBeenCalledTimes(1);
-		expect(mockValidateInviteToken).toHaveBeenCalledWith('my-test-token');
+		expect(validateInviteToken).toHaveBeenCalledWith('');
 	});
 
 	it('validates an empty token when the token is repeated', async () => {
-		mockValidateInviteToken.mockResolvedValue({
-			valid: false,
-			reason: 'invalid',
-		});
+		await renderPage({ token: ['first', 'second'] });
 
-		await Page({
-			params: Promise.resolve({}),
-			searchParams: Promise.resolve({ token: ['first', 'second'] }),
-		});
-
-		expect(mockValidateInviteToken).toHaveBeenCalledWith('');
-	});
-
-	it('passes empty token to InviteRegistrationFlow when token is missing', async () => {
-		mockValidateInviteToken.mockResolvedValue({
-			valid: true,
-			email: 'test@example.com',
-			plannerName: 'Test Planner',
-		});
-
-		const PageComponent = await Page({
-			params: Promise.resolve({}),
-			searchParams: Promise.resolve({}),
-		});
-		render(PageComponent);
-
-		expect(screen.getByTestId('invite-registration-flow')).toBeDefined();
+		expect(validateInviteToken).toHaveBeenCalledWith('');
 	});
 });

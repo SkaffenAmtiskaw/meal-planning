@@ -11,4 +11,3 @@ export * from './removeMember';
 export * from './signUpWithInvite';
 export * from './types';
 export * from './updateMemberAccess';
-export * from './validateInviteToken';

@@ -1,4 +1,4 @@
-'use server';
+import 'server-only';
 
 import { planners } from '@/_models/database/planners';
 import { reportError } from '@/_reporting/reportError';
@@ -6,21 +6,23 @@ import { catchify } from '@/_utils/catchify';
 
 import { findInvite } from './_utils/findInvite';
 
-interface ValidateInviteTokenResult {
-	valid: boolean;
-	email?: string;
-	plannerName?: string;
-	reason?: 'expired' | 'invalid';
-}
+type ValidateInviteTokenResult =
+	| {
+			type: 'valid';
+			email: string;
+			plannerId: string;
+			plannerName: string;
+	  }
+	| { type: 'expired'; email: string }
+	| { type: 'invalid' };
 
 export const validateInviteToken = async (
 	token: string,
 ): Promise<ValidateInviteTokenResult> => {
 	const found = await findInvite(token);
-	if (found.status === 'invalid') return { valid: false, reason: 'invalid' };
+	if (found.type === 'invalid') return found;
 	const { invite } = found;
-	if (found.status === 'expired')
-		return { valid: false, reason: 'expired', email: invite.email };
+	if (found.type === 'expired') return { type: 'expired', email: invite.email };
 
 	const [planner, plannerError] = await catchify(() =>
 		planners.findOne({ _id: invite.planner }),
@@ -28,8 +30,9 @@ export const validateInviteToken = async (
 	if (plannerError) await reportError(plannerError);
 
 	return {
-		valid: true,
+		type: 'valid',
 		email: invite.email,
+		plannerId: invite.planner,
 		plannerName: planner?.name ?? 'Meal Planner',
 	};
 };

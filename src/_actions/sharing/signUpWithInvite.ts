@@ -28,15 +28,13 @@ export const signUpWithInvite = async (
 	input: SignUpWithInviteInput,
 ): Promise<SignUpWithInviteResult> => {
 	const found = await findInvite(input.token);
-	if (found.status !== 'valid') {
+	if (found.type !== 'valid') {
 		return { success: false, error: 'Invalid or expired invite' };
 	}
 	const { invite } = found;
 
-	// Normalize name
 	const normalizedName = (input.name || DEFAULT_USER_NAME).trim();
 
-	// Step 1: Create Better Auth user using Admin API
 	const [betterAuthUser, createError] = await catchify(() =>
 		auth.api.createUser({
 			body: {
@@ -63,7 +61,6 @@ export const signUpWithInvite = async (
 		};
 	}
 
-	// Step 2: Create our app user
 	const [, addUserError] = await catchify(() =>
 		addUser({
 			email: invite.email,
@@ -75,7 +72,6 @@ export const signUpWithInvite = async (
 
 	if (addUserError) {
 		await reportError(addUserError);
-		// Rollback: Delete Better Auth user
 		const [, rollbackError] = await catchify(() =>
 			deleteAuthUser(auth, invite.email),
 		);
@@ -89,13 +85,11 @@ export const signUpWithInvite = async (
 		};
 	}
 
-	// Step 3: Delete the invite
 	const [, deleteError] = await catchify(() =>
 		pendingInvites.deleteOne({ _id: invite._id }),
 	);
 	if (deleteError) await reportError(deleteError);
 
-	// Step 4: Return success
 	return {
 		success: true,
 		redirectUrl: `/?invite_success=true&planner=${invite.planner}`,

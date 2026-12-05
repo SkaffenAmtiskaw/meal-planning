@@ -70,11 +70,3 @@ export const signUpWithInvite = vi.fn<typeof Sharing.signUpWithInvite>(
 export const updateMemberAccess = vi.fn<typeof Sharing.updateMemberAccess>(
 	async () => ({ ok: true }),
 );
-
-export const validateInviteToken = vi.fn<typeof Sharing.validateInviteToken>(
-	async () => ({
-		valid: true,
-		email: 'user@example.com',
-		plannerName: "Test User's Planner",
-	}),
-);
