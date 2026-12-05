@@ -5,9 +5,8 @@ import { useState } from 'react';
 import { Button, Group, Stack, Textarea, TextInput } from '@mantine/core';
 import { schemaResolver, useForm } from '@mantine/form';
 
-import { z } from 'zod';
-
 import { addBookmark, editBookmark } from '@/_actions/library';
+import { zBookmarkInput } from '@/_actions/library/bookmarkInput';
 import { FormFeedbackAlert, SubmitButton } from '@/_components';
 import { useFormFeedback } from '@/_hooks';
 import type { BookmarkInterface } from '@/_models/types';
@@ -15,11 +14,8 @@ import type { BookmarkInterface } from '@/_models/types';
 import { TagCombobox } from '../TagCombobox';
 import type { TagOption } from '../types';
 
-const zFormFields = z.object({
-	name: z.string().min(1, { error: 'Name is required' }),
-	url: z.url({ error: 'URL is required' }),
-	notes: z.string().optional(),
-});
+// Tags are controlled via useState and plannerId comes from props; both are merged in handleSubmit.
+const zFormFields = zBookmarkInput.omit({ tags: true, plannerId: true });
 
 type Props = {
 	plannerId: string;
