@@ -211,6 +211,17 @@ export const SnackbarProvider = vi.fn(
 
 export const SnackbarSlot = vi.fn(() => null);
 
+/**
+ * Every render gets the same function back, so a test checks what was said through it:
+ *   expect(vi.mocked(useAnnounce)()).toHaveBeenCalledWith('Moved …')
+ */
+const announce = vi.fn((_message: string) => {});
+export const useAnnounce = vi.fn(() => announce);
+
+export const AnnounceProvider = vi.fn(
+	({ children }: { children: ReactNode }) => children,
+);
+
 export const useFocusOnExpand = vi.fn(() => ({
 	ref: { current: null },
 	requestFocus: vi.fn(),

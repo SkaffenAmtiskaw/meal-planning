@@ -8,6 +8,7 @@ import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
 
 import { PhoneDayLabel } from './PhoneDayLabel';
 import { PhoneDaySection } from './PhoneDaySection';
+import { PhoneListMealCard } from './PhoneListMealCard';
 
 import type { CalendarMeal } from '../../Calendar';
 
@@ -19,16 +20,11 @@ vi.mock(
 		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarMeals'),
 );
 
-vi.mock('#calendar/_components/MealCard/MealCard', () => ({
-	MealCard: vi.fn(({ meal }: { meal: CalendarMeal }) => (
+vi.mock('./PhoneListMealCard', () => ({
+	PhoneListMealCard: vi.fn(({ meal }: { meal: CalendarMeal }) => (
 		<div data-testid="meal-card" data-meal-id={meal.id} />
 	)),
 }));
-
-vi.mock(
-	'#calendar/_components/PhoneMealCardActions/PhoneMealCardActions',
-	() => ({ PhoneMealCardActions: vi.fn(() => null) }),
-);
 
 vi.mock('./PhoneDayLabel', () => ({
 	PhoneDayLabel: vi.fn(() => <span data-testid="day-label" />),
@@ -69,6 +65,23 @@ describe('PhoneDaySection', () => {
 				.map((card) => card.getAttribute('data-meal-id')),
 		).toEqual(['a', 'b']);
 		expect(screen.queryByText('No meals planned')).toBeNull();
+	});
+
+	it('gives each card the meals on either side of it', () => {
+		const [a, b, c] = [createMeal('a'), createMeal('b'), createMeal('c')];
+		vi.mocked(useDayMeals).mockReturnValueOnce([a, b, c]);
+
+		render(<PhoneDaySection date={date} today={date} plannerId="p1" />);
+
+		expect(
+			vi
+				.mocked(PhoneListMealCard)
+				.mock.calls.map(([props]) => [props.meal.id, props.neighbours]),
+		).toEqual([
+			['a', { before: undefined, after: b }],
+			['b', { before: a, after: c }],
+			['c', { before: b, after: undefined }],
+		]);
 	});
 
 	it('says so when the day has no meals', () => {

@@ -76,15 +76,14 @@ export function useGridTabStop({ days, initialFocusIndex }: Options) {
 	);
 
 	useRegisterCalendarFocus({
-		focusMealCard: (mealId) => {
-			const card = mealRefs.current.get(mealId);
+		focusMealTarget: (kind, mealId) => {
+			// The grids draw only the card, with no buttons on it.
+			const card = kind === 'card' ? mealRefs.current.get(mealId) : undefined;
 			if (card) {
 				moveTo({ dayIndex: card.dayIndex, mealId }, { focus: true });
 			}
 			return card !== undefined;
 		},
-		// The grids draw no Edit buttons.
-		focusEditButton: () => false,
 		focusDay: (date) => {
 			const dayIndex = days.findIndex((day) => day.toISODate() === date);
 			if (dayIndex !== -1) {

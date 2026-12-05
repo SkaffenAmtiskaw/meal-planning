@@ -2,7 +2,7 @@
 
 import { type ReactElement, type ReactNode, useContext } from 'react';
 
-import { Button, type MantineColor, Menu } from '@mantine/core';
+import { Button, type MantineColor, Menu, Text } from '@mantine/core';
 
 import { useIsMobile } from '@/_hooks';
 
@@ -12,6 +12,8 @@ type AdaptiveMenuItemProps = {
 	icon: ReactNode;
 	// The item's color, such as "red" for an action that destroys something. Mantine's default is the text color.
 	color?: MantineColor;
+	// A second, muted line under the label, such as what the action acts on. A screen reader reads it after the label, as part of the item's name.
+	description?: ReactNode;
 	onClick: () => void;
 	children: ReactNode;
 };
@@ -24,6 +26,7 @@ type AdaptiveMenuItemProps = {
 export function AdaptiveMenuItem({
 	icon,
 	color,
+	description,
 	onClick,
 	children,
 }: AdaptiveMenuItemProps): ReactElement {
@@ -39,10 +42,28 @@ export function AdaptiveMenuItem({
 		onClick();
 	};
 
+	// Spans, since a button may hold only phrasing content. Drawn as blocks, so the second line sits under the label, both lined up at the start as the row's other labels are.
+	const label =
+		description === undefined ? (
+			children
+		) : (
+			<Text span display="block" ta="start" inherit>
+				{children}
+				<Text
+					span
+					display="block"
+					size={isMobile ? 'sm' : 'xs'}
+					c="var(--text-muted)"
+				>
+					{description}
+				</Text>
+			</Text>
+		);
+
 	if (!isMobile) {
 		return (
 			<Menu.Item leftSection={icon} color={color} onClick={choose}>
-				{children}
+				{label}
 			</Menu.Item>
 		);
 	}
@@ -59,7 +80,7 @@ export function AdaptiveMenuItem({
 			leftSection={icon}
 			onClick={choose}
 		>
-			{children}
+			{label}
 		</Button>
 	);
 }

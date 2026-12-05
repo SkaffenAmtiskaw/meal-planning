@@ -49,6 +49,24 @@ describe('AdaptiveMenuItem', () => {
 			);
 		});
 
+		it('reads its second line as part of its name, after the label', () => {
+			render(
+				<AdaptiveMenuContext.Provider value={{ closeForItem }}>
+					<AdaptiveMenuItem
+						icon={null}
+						description="Before Lunch"
+						onClick={onClick}
+					>
+						Move up
+					</AdaptiveMenuItem>
+				</AdaptiveMenuContext.Provider>,
+			);
+
+			expect(
+				screen.getByRole('button', { name: 'Move up Before Lunch' }),
+			).toBeTruthy();
+		});
+
 		it('fails outside an AdaptiveMenu, which it needs to close', () => {
 			vi.spyOn(console, 'error').mockImplementation(() => {});
 

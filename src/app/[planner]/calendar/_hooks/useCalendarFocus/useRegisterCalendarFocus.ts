@@ -21,8 +21,8 @@ export function useRegisterCalendarFocus(view: CalendarFocusView): void {
 			return;
 		}
 		return context.register({
-			focusMealCard: (mealId) => viewRef.current.focusMealCard(mealId),
-			focusEditButton: (mealId) => viewRef.current.focusEditButton(mealId),
+			focusMealTarget: (kind, mealId) =>
+				viewRef.current.focusMealTarget(kind, mealId),
 			focusDay: (date) => viewRef.current.focusDay(date),
 		});
 	}, [context]);

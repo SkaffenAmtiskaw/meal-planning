@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import { ActionIcon, Group } from '@mantine/core';
 import { IconDots } from '@tabler/icons-react';
@@ -16,6 +16,15 @@ import { useCanWrite } from '@/app/[planner]/_components';
 interface PhoneMealCardActionsProps {
 	meal: CalendarMeal;
 	plannerId: string;
+	// Items only this card offers in its ⋯ menu.
+	menuItems?: ReactNode;
+	/**
+	 * Ignores taps on every button while the card saves a change of its own,
+	 * so a second tap can't repeat it. The buttons stay focusable, as a busy
+	 * button does, so a keyboard user keeps their place. They don't look
+	 * disabled on their own, so the card shows it's busy.
+	 */
+	disabled?: boolean;
 }
 
 /**
@@ -26,6 +35,8 @@ interface PhoneMealCardActionsProps {
 export function PhoneMealCardActions({
 	meal,
 	plannerId,
+	menuItems,
+	disabled = false,
 }: PhoneMealCardActionsProps): ReactElement | null {
 	const canWrite = useCanWrite();
 	const editButtonProps = useEditMealButtonProps(meal);
@@ -38,7 +49,12 @@ export function PhoneMealCardActions({
 
 	return (
 		<Group gap="xs" mt="sm" wrap="nowrap">
-			<PillButton size="md" {...editButtonProps}>
+			<PillButton
+				size="md"
+				{...editButtonProps}
+				aria-disabled={disabled || undefined}
+				onClick={disabled ? undefined : editButtonProps.onClick}
+			>
 				Edit
 			</PillButton>
 			<MoveMealPicker
@@ -51,8 +67,8 @@ export function PhoneMealCardActions({
 						size="md"
 						// Starts with the visible text, so voice control reaches it by "Move to".
 						aria-label={`Move to…, ${meal.name}`}
-						aria-disabled={busy || undefined}
-						onClick={busy ? undefined : onClick}
+						aria-disabled={busy || disabled || undefined}
+						onClick={busy || disabled ? undefined : onClick}
 					>
 						Move to…
 					</PillButton>
@@ -61,19 +77,23 @@ export function PhoneMealCardActions({
 			<MealCardMoreMenu
 				meal={meal}
 				plannerId={plannerId}
-				renderTrigger={({ onClick, ref }) => (
+				renderTrigger={({ onClick, ref, focusMarker }) => (
 					<ActionIcon
 						ref={ref}
+						{...focusMarker}
 						variant="default"
 						size={44}
 						radius="xl"
 						aria-label={`More actions for ${meal.name}`}
-						onClick={onClick}
+						aria-disabled={disabled || undefined}
+						onClick={disabled ? undefined : onClick}
 					>
 						<IconDots size={18} />
 					</ActionIcon>
 				)}
-			/>
+			>
+				{menuItems}
+			</MealCardMoreMenu>
 		</Group>
 	);
 }

@@ -5,6 +5,7 @@ import { act, createRef, type ReactNode } from 'react';
 
 import { makeCalendarMeal } from '#builders/calendarMeal';
 import { useMealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/useMealFocusReturn';
+import { FOCUS_MARKERS } from '#calendar/_components/_utils/focusMarkers';
 import { DuplicateMealLayer } from '#calendar/_components/DuplicateMealLayer/DuplicateMealLayer';
 import { AdaptiveMenu, type AdaptiveMenuProps } from '@/_components';
 
@@ -110,6 +111,23 @@ describe('MealCardMoreMenu', () => {
 		expect(layerProps().opened).toBe(false);
 	});
 
+	it("puts the card's own items after Duplicate… and before the line above Delete meal", () => {
+		render(
+			<MealCardMoreMenu
+				meal={meal}
+				plannerId="planner-1"
+				renderTrigger={renderTrigger}
+			>
+				<button type="button">Move up</button>
+			</MealCardMoreMenu>,
+		);
+
+		const menuParts = Array.from(
+			document.querySelectorAll('button:not([aria-label]), hr'),
+		).map((part) => part.textContent || part.tagName);
+		expect(menuParts).toEqual(['Duplicate…', 'Move up', 'HR', 'Delete meal']);
+	});
+
 	it('opens the Duplicate to picker from Duplicate…', () => {
 		renderMenu();
 		expect(layerProps().opened).toBe(false);
@@ -138,6 +156,16 @@ describe('MealCardMoreMenu', () => {
 
 		expect(layerProps().opened).toBe(false);
 		await waitFor(() => expect(document.activeElement).toBe(moreButton()));
+	});
+
+	it('gives ⋯ the marker focus finds it by after the card moves', () => {
+		renderMenu();
+
+		expect(renderTrigger).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				focusMarker: { [FOCUS_MARKERS.moreMealButton]: meal.id },
+			}),
+		);
 	});
 
 	it('tells ⋯ it is open while its menu is open', () => {

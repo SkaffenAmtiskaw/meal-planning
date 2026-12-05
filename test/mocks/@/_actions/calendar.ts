@@ -34,6 +34,11 @@ export const moveMeal = vi.fn(async () => ({
 	data: { fromDate: '2026-09-24', fromIndex: 0 },
 }));
 
+export const reorderMeal = vi.fn(async () => ({
+	ok: true as const,
+	data: { passedName: 'Lunch' },
+}));
+
 export const restoreMeal = vi.fn(async () => ({
 	ok: true as const,
 	data: undefined,

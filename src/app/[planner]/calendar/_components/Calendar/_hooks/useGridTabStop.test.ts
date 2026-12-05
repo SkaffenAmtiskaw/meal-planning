@@ -162,7 +162,7 @@ describe('useGridTabStop', () => {
 
 		let found = false;
 		act(() => {
-			found = gridFocus().focusMealCard('a');
+			found = gridFocus().focusMealTarget('card', 'a');
 		});
 
 		expect(found).toBe(true);
@@ -175,17 +175,20 @@ describe('useGridTabStop', () => {
 			useGridTabStop({ days, initialFocusIndex: 0 }),
 		);
 
-		expect(gridFocus().focusMealCard('a')).toBe(false);
+		expect(gridFocus().focusMealTarget('card', 'a')).toBe(false);
 		expect(result.current.stop).toEqual({ dayIndex: 0 });
 	});
 
-	it("reports an Edit button as not found, since the grids don't draw one", () => {
+	it.each([
+		'editButton',
+		'moreButton',
+	] as const)("reports a meal's %s as not found, since the grids draw only its card", (kind) => {
 		const { result } = renderHook(() =>
 			useGridTabStop({ days, initialFocusIndex: 0 }),
 		);
 		result.current.mealProps(1, 'a').ref(attached());
 
-		expect(gridFocus().focusEditButton('a')).toBe(false);
+		expect(gridFocus().focusMealTarget(kind, 'a')).toBe(false);
 		expect(result.current.stop).toEqual({ dayIndex: 0 });
 	});
 

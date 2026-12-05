@@ -3,22 +3,11 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
 import { CalendarFocusContext } from './CalendarFocusContext';
-import type {
-	CalendarFocusView,
-	MealFocusRequest,
-	MealFocusTargetKind,
-} from './types';
-
-const focusTarget = (
-	view: CalendarFocusView,
-	target: MealFocusTargetKind,
-	mealId: string,
-) =>
-	target === 'card' ? view.focusMealCard(mealId) : view.focusEditButton(mealId);
+import type { CalendarFocusView, MealFocusRequest } from './types';
 
 /**
- * Lets code outside the calendar view send focus to a meal's card or its Edit
- * button. If that isn't drawn, focus goes to the meal's day, then to the
+ * Lets code outside the calendar view send focus to a meal's card or one of
+ * its card's buttons. If that isn't drawn, focus goes to the meal's day, then to the
  * fallback day, and the dates shown never change. The request waits for the
  * render after it, so a meal that just moved is found where it is now.
  */
@@ -33,7 +22,7 @@ export function CalendarFocusProvider({ children }: { children: ReactNode }) {
 		setRequest(null);
 		const view = viewRef.current;
 		if (view) {
-			focusTarget(view, request.target, request.mealId) ||
+			view.focusMealTarget(request.target, request.mealId) ||
 				view.focusDay(request.date) ||
 				view.focusDay(request.fallbackDate);
 		}
