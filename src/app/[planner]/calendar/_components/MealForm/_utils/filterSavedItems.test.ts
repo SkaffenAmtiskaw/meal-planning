@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { makeSavedItem } from '#fixtures/savedItem';
+import { makeSavedItem } from '#builders/savedItem';
 import type { TagInterface } from '@/_models/types';
 
 import { filterSavedItems } from './filterSavedItems';

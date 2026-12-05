@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ReactNode } from 'react';
 
+import { makeCalendarMeal } from '#builders/calendarMeal';
 import { DishesHeading } from '#calendar/_components/DishesHeading/DishesHeading';
-import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { updateDishNote } from '@/_actions/calendar';
 import { useCanWrite } from '@/app/[planner]/_components';
 

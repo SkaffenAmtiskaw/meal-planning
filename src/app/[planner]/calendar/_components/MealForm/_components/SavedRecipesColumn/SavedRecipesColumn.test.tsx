@@ -1,10 +1,10 @@
 import { act, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { makeDishValues } from '#builders/dish';
+import { makeTagFilterOption } from '#builders/tagFilterOption';
 import type { DishValues } from '#calendar/_components/_hooks/useMealForm';
 import { usePlannerSavedItems } from '#calendar/_hooks/usePlannerSavedItems';
-import { makeDishValues } from '#fixtures/dish';
-import { makeTagFilterOption } from '#fixtures/tagFilterOption';
 import { listHighlightHandlers } from '#mocks/@/_hooks';
 import { expectInDomOrder } from '#test';
 import type { SavedItem } from '@/_actions/library/types';

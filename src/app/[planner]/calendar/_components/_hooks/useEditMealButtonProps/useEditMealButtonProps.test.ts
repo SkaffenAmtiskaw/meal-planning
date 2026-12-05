@@ -1,8 +1,8 @@
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { makeCalendarMeal } from '#builders/calendarMeal';
 import { useCalendarModal } from '#calendar/_hooks/useCalendarModal';
-import { makeCalendarMeal } from '#fixtures/calendarMeal';
 
 import { useEditMealButtonProps } from './useEditMealButtonProps';
 

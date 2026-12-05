@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ButtonHTMLAttributes } from 'react';
 
+import { makeDish, makeDishLinking, makeDishValues } from '#builders/dish';
 import { usePlannerSavedItems } from '#calendar/_hooks/usePlannerSavedItems';
-import { makeDish, makeDishLinking, makeDishValues } from '#fixtures/dish';
 import type { DishSource } from '@/_actions/calendar/types';
 
 import { RecipeChip } from './RecipeChip';

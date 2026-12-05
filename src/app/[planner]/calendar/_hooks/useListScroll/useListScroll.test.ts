@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DateTime } from 'luxon';
 
-import { makeKnownDay } from '#fixtures/viewerDay';
+import { makeKnownDay } from '#builders/viewerDay';
 import { type ScrollItems, useScrollItems, useToday } from '@/_hooks';
 
 import { useListScroll } from './useListScroll';

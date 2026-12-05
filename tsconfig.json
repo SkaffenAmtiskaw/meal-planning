@@ -29,8 +29,8 @@
       "#mocks/*": [
         "./test/mocks/*"
       ],
-      "#fixtures/*": [
-        "./test/fixtures/*"
+      "#builders/*": [
+        "./test/builders/*"
       ],
       "#test": [
         "./test/index.ts"

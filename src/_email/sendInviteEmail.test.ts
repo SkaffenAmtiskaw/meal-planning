@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { makeRefusedSend } from '#fixtures/resend';
+import { makeRefusedSend } from '#builders/resend';
 import { mockSend } from '#mocks/resend';
 import { reportError } from '@/_reporting/reportError';
 

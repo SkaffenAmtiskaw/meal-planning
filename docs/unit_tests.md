@@ -228,10 +228,10 @@ Support code shared by unit tests is in `test/`:
 | Path | What it holds |
 |------|---------------|
 | `test/mocks/` | the shared mocks, imported through `#mocks` (see "Shared Mocks") |
-| `test/fixtures/` | fixtures, imported through `#fixtures` |
+| `test/builders/` | builders, imported through `#builders` |
 | `test/utils/` | test helpers, such as `it.byAccessLevels`, imported through `#test` |
 | `test/setup.ts` | runs before every test file, and stubs the browser APIs jsdom doesn't have |
 
-A fixture is a function that builds test data, such as a meal form's dish or a refused Resend send, with defaults that any test can override. A fixture joins `test/fixtures/` once several test files build the same kind of data. Until then, a test builds its data inline, where the reader can see it.
+A builder is a function that builds test data, such as a meal form's dish or a refused Resend send, with defaults that any test can override. A builder joins `test/builders/` once several test files build the same kind of data. Until then, a test builds its data inline, where the reader can see it.
 
 `test/factories/` and `test/auth.ts` hold the E2E tests' and the dev seed's code, which writes to a real database. Unit tests don't use them (see `docs/e2e_tests.md`).

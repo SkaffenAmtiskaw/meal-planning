@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { TextInput } from '@mantine/core';
 
+import { makeDish } from '#builders/dish';
 import { useMealFormContext } from '#calendar/_components/_hooks/useMealForm';
-import { makeDish } from '#fixtures/dish';
 
 import { DishNameInput } from './DishNameInput';
 

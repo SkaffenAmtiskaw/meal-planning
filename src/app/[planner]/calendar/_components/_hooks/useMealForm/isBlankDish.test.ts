@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { makeDishValues } from '#fixtures/dish';
+import { makeDishValues } from '#builders/dish';
 
 import { isBlankDish } from './isBlankDish';
 

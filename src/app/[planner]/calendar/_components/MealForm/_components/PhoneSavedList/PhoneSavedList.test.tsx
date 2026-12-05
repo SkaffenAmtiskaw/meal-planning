@@ -1,16 +1,16 @@
 import { act, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useMealDishes } from '#calendar/_components/_hooks/useMealForm';
-import { usePlannerSavedItems } from '#calendar/_hooks/usePlannerSavedItems';
 import {
 	makeDish,
 	makeDishLinking,
 	makeDishValues,
 	makeMealDishes,
-} from '#fixtures/dish';
-import { makeSavedItem } from '#fixtures/savedItem';
-import { makeTagFilterOption as option } from '#fixtures/tagFilterOption';
+} from '#builders/dish';
+import { makeSavedItem } from '#builders/savedItem';
+import { makeTagFilterOption as option } from '#builders/tagFilterOption';
+import { useMealDishes } from '#calendar/_components/_hooks/useMealForm';
+import { usePlannerSavedItems } from '#calendar/_hooks/usePlannerSavedItems';
 
 import { PhoneSavedList } from './PhoneSavedList';
 

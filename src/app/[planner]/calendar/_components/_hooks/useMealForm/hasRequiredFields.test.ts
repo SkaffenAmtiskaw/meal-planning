@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { makeMealValues } from '#fixtures/dish';
+import { makeMealValues } from '#builders/dish';
 
 import { hasRequiredFields } from './hasRequiredFields';
 

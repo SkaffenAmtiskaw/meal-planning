@@ -1,8 +1,8 @@
 import { render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { makeCalendarMeal } from '#builders/calendarMeal';
 import { useMealDatePickerProps } from '#calendar/_components/_hooks/useMealDatePickerProps/useMealDatePickerProps';
-import { makeCalendarMeal } from '#fixtures/calendarMeal';
 import { DatePickerPopover } from '@/_components';
 
 import { MoveMealPicker } from './MoveMealPicker';

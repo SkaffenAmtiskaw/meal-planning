@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useForm } from '@mantine/form';
 
-import { makeDishValues, makeMealValues } from '#fixtures/dish';
+import { makeDishValues, makeMealValues } from '#builders/dish';
 import type { SavedItem } from '@/_actions/library/types';
 
 import { isBlankDish } from './isBlankDish';

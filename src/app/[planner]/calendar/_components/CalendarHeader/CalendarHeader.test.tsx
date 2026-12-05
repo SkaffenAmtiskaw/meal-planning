@@ -7,7 +7,7 @@ import { Button, Group, SegmentedControl, Stack } from '@mantine/core';
 
 import { DateTime } from 'luxon';
 
-import { makeUnknownDay } from '#fixtures/viewerDay';
+import { makeUnknownDay } from '#builders/viewerDay';
 import { useToday } from '@/_hooks';
 
 import { CalendarHeaderDesktop, CalendarHeaderMobile } from './CalendarHeader';

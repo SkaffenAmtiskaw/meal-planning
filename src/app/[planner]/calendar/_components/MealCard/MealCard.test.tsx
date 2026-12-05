@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { makeCalendarMeal } from '#fixtures/calendarMeal';
+import { makeCalendarMeal } from '#builders/calendarMeal';
 import { TAG_COLORS } from '@/_theme/colors';
 
 import { MealCard } from './MealCard';

@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DateTime } from 'luxon';
 
+import { makeCalendarMeal } from '#builders/calendarMeal';
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
-import { makeCalendarMeal } from '#fixtures/calendarMeal';
 
 import { PhoneDayLabel } from './PhoneDayLabel';
 import { PhoneDaySection } from './PhoneDaySection';

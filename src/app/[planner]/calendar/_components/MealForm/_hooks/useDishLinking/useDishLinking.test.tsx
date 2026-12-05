@@ -1,8 +1,8 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { makeDishValues, makeMealDishes } from '#builders/dish';
 import { useMealDishes } from '#calendar/_components/_hooks/useMealForm';
-import { makeDishValues, makeMealDishes } from '#fixtures/dish';
 import type { SavedItem } from '@/_actions/library/types';
 import { useEscapeLayer, useIsMobile } from '@/_hooks';
 

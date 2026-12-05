@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ReactNode } from 'react';
 
+import { makeMealValues } from '#builders/dish';
 import {
 	MealFormProvider,
 	newMealValues,
@@ -11,7 +12,6 @@ import {
 import { useMealFormSubmit } from '#calendar/_components/_hooks/useMealFormSubmit';
 import { MealDate } from '#calendar/_components/MealDate/MealDate';
 import { MealForm } from '#calendar/_components/MealForm';
-import { makeMealValues } from '#fixtures/dish';
 import { addMeal } from '@/_actions/calendar';
 import { PhoneModalHeader } from '@/_components';
 import { useIsMobile } from '@/_hooks';

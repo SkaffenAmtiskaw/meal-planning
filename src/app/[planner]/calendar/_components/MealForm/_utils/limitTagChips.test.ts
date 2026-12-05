@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { makeTagFilterOption as option } from '#fixtures/tagFilterOption';
+import { makeTagFilterOption as option } from '#builders/tagFilterOption';
 
 import { limitTagChips } from './limitTagChips';
 
