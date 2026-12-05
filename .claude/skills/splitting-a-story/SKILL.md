@@ -1,17 +1,23 @@
 ---
 name: splitting-a-story
-description: How to take the user through a split that the split-checker agent proposes, and apply the parts they approve. Use when split-checker proposes splitting a story.
+description: How to take the user through splitting off the hidden stories hidden-story-checker found, and apply the split they approve. Use when hidden-story-checker reports hidden stories while planning a story.
 user-invocable: false
 ---
 
 # Splitting a Story
-`split-checker` proposes a split. Go through it with the user in this order, then apply what they approve:
-1. **Whether to split.** Show each child's name and scope line from `split-checker`'s report. Then show why each hidden story that shares the design passes the test, from the **Passes the test because** lines in `hidden-story-checker`'s report, and ask whether to split. If the user keeps the story whole, skip the rest of these steps. Later runs skip the hidden-story check while the note's scope decisions cover all the story's work, so record it under the note's `# Open Decisions`:
+`hidden-story-checker` has found stories hidden in this one. The calling skill gives the checkpoint: **Behaviors**, with the confirmed behavior list, or **Plan**, with the path to the draft steps. The steps, in order:
+1. **Which to split off.** Ask about each hidden story in turn. Show its name and scope, and why it passes the test, from the **Passes the test because** line in `hidden-story-checker`'s report. Make the case for splitting it off: a smaller story is easier to review and test properly. Record each hidden story the user keeps under the note's `# Open Decisions`, as below. Later runs skip the hidden-story check while the note's scope decisions cover all the story's work.
+   <!-- copy: scope-decision-record -->
    ```
-   - Split into several stories?
-      - **Decided YYYY-MM-DD:** one story. <their name>'s call<: their reason, if they gave one>.
-        - Rejected: split into <each child's name>
+   - Keep <the work> in this story?
+     - **Decided YYYY-MM-DD:** yes. <their name>'s call<: their reason, if they gave one>.
    ```
-2. **Each child.** Show what it takes, what blocks it and which design sections it embeds, and wait for the user to approve or change it. If a change moves something to another child, update that child before you get to it.
-3. **Leftovers.** Raise anything under Unclaimed and ask which child takes it, if any, and ask whether each move to an existing story goes ahead.
-4. **Apply.** Once the user has approved every child, apply the note changes from the report, with the user's answers to items 2 and 3. Create the children first, then rewrite the original as the hub, then update the links in other notes, so no link ever points to a note that doesn't exist yet. Write each child's Roadmap line in the words the report gives.
+   <!-- /copy -->
+   If the user keeps every one, skip the rest of these steps.
+2. **The proposal.** Send `split-checker` the notes repo's path, the note path, the checkpoint, the path of `hidden-story-checker`'s report and the hidden stories the user split off.
+3. **Leftovers and moves.** Raise anything under Unclaimed, and ask whether the original, one of the new stories or no story takes it. Then ask whether each move to an existing story goes ahead.
+4. **The original.** Say whether it becomes a hub, from the report's **Hub** line. If it doesn't, show the scope it narrows to, and wait for the user to approve or change it.
+5. **Each new story.** Show what it takes, what blocks it and which design sections it embeds or takes, and wait for the user to approve or change it. If a change moves something to another new story, update that story before you get to it.
+6. **Apply.** Once the user has settled steps 3 to 5, apply the note changes from the report, with their answers. Create the new stories first, then rewrite the original, then update the links in other notes, so no link ever points to a note that doesn't exist yet. Write each new story's Roadmap line in the words the report gives. Then make sure each new story's `# From the Split` section is complete, since its next session starts from it. What that takes depends on the checkpoint:
+   - **At the Behaviors checkpoint:** check that it holds the story's full share of the confirmed behaviors, including any changes the user made in step 5.
+   - **At the Plan checkpoint:** copy in the full text of the draft steps the report names for it.
