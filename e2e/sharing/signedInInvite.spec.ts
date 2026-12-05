@@ -1,17 +1,10 @@
 import { createUser } from '#factories/user';
 
-import { expect, type Page, signIn, test } from '../_fixtures';
+import { expect, signIn, test } from '../_fixtures';
 import { inviteToNewPlanner } from '../_helpers/inviteToNewPlanner';
 import { calendarPath } from '../_helpers/plannerPaths';
 import { signInToNewPlanner } from '../_helpers/signInToNewPlanner';
-
-const expectSignUpFormFor = async (page: Page, email: string) => {
-	await expect(
-		page.getByText('In order to join Family Meals you must create an account.'),
-	).toBeVisible();
-	await expect(page.getByText(email, { exact: true })).toBeVisible();
-	await expect(page.getByLabel('Create a password')).toBeVisible();
-};
+import { expectSignUpFormFor } from './_helpers/expectSignUpFormFor';
 
 test("joining as the signed-in account opens the invite's planner", async ({
 	context,

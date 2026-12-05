@@ -10,7 +10,7 @@ import { newId } from '@/_models/database/newId';
 import { pendingInvites } from '@/_models/database/pendingInvites';
 import { planners } from '@/_models/database/planners';
 import { users } from '@/_models/database/users';
-import { type AccessLevel, findPlannerMembership } from '@/_models/user';
+import { type AccessLevel, isPlannerMember } from '@/_models/user';
 import { reportError } from '@/_reporting/reportError';
 import type { ActionResult } from '@/_utils/actionResult';
 import { catchify } from '@/_utils/catchify';
@@ -67,8 +67,7 @@ export const inviteUser = async (
 	}
 
 	const isMember =
-		!!existingUser &&
-		findPlannerMembership(existingUser.planners, plannerId) !== undefined;
+		!!existingUser && isPlannerMember(existingUser.planners, plannerId);
 
 	if (isMember) {
 		return { ok: false, error: 'User is already a member' };

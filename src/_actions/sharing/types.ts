@@ -8,6 +8,16 @@ export interface JoinWithInviteResult {
 	plannerId: string;
 }
 
+export type ValidateInviteTokenResult =
+	| {
+			type: 'valid';
+			email: string;
+			plannerId: string;
+			plannerName: string;
+	  }
+	| { type: 'expired'; email: string }
+	| { type: 'invalid' };
+
 export interface DeclineInviteInput {
 	inviteId: string;
 }

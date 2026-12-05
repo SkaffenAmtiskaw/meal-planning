@@ -3,7 +3,7 @@ import type React from 'react';
 import { Stack, Text } from '@mantine/core';
 
 import { LinkButton } from '@/_components';
-import { findPlannerMembership, type UserInterface } from '@/_models/user';
+import { isPlannerMember, type UserInterface } from '@/_models/user';
 import { calendarPath } from '@/app/_utils/calendarPath';
 
 import { JoinInviteForm } from './JoinInviteForm';
@@ -31,8 +31,6 @@ export const SignedInInviteCard: React.FC<SignedInInviteCardProps> = ({
 	token,
 	user,
 }) => {
-	const isMember = !!findPlannerMembership(user.planners, plannerId);
-
 	return (
 		<>
 			<AuthLayoutHeader>
@@ -46,7 +44,7 @@ export const SignedInInviteCard: React.FC<SignedInInviteCardProps> = ({
 					<AuthLayoutEmailDisplay email={user.email} />
 				</Stack>
 
-				{isMember ? (
+				{isPlannerMember(user.planners, plannerId) ? (
 					<>
 						<Text size="sm" ta="center">
 							This account is already a member of {plannerName}.

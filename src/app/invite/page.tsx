@@ -2,6 +2,7 @@ import type React from 'react';
 
 import { z } from 'zod';
 
+import type { ValidateInviteTokenResult } from '@/_actions/sharing';
 import { validateInviteToken } from '@/_actions/sharing/validateInviteToken';
 import { getUser } from '@/_actions/user';
 import { reportUnexpectedError } from '@/_reporting/reportUnexpectedError';
@@ -25,7 +26,7 @@ const readUser = async () => {
 };
 
 const pickView = (
-	read: Awaited<ReturnType<typeof validateInviteToken>>,
+	read: ValidateInviteTokenResult,
 	user: Awaited<ReturnType<typeof readUser>>,
 	token: string,
 ) => {

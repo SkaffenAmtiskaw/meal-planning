@@ -4,17 +4,9 @@ import { planners } from '@/_models/database/planners';
 import { reportError } from '@/_reporting/reportError';
 import { catchify } from '@/_utils/catchify';
 
-import { findInvite } from './_utils/findInvite';
+import type { ValidateInviteTokenResult } from './types';
 
-type ValidateInviteTokenResult =
-	| {
-			type: 'valid';
-			email: string;
-			plannerId: string;
-			plannerName: string;
-	  }
-	| { type: 'expired'; email: string }
-	| { type: 'invalid' };
+import { findInvite } from './_utils/findInvite';
 
 export const validateInviteToken = async (
 	token: string,

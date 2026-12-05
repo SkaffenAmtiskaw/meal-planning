@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 
-import { findPlannerMembership, type PlannerMembership } from '@/_models/user';
+import { isPlannerMember, type PlannerMembership } from '@/_models/user';
 
 /**
  * The planner the user last opened, from the `lastOpenedPlanner` cookie, if
@@ -10,8 +10,6 @@ import { findPlannerMembership, type PlannerMembership } from '@/_models/user';
 export const getLastOpenedPlannerId = async (planners: PlannerMembership[]) => {
 	const cookieStore = await cookies();
 	const lastPlannerId = cookieStore.get('lastOpenedPlanner')?.value;
-	const isMember =
-		!!lastPlannerId &&
-		findPlannerMembership(planners, lastPlannerId) !== undefined;
+	const isMember = !!lastPlannerId && isPlannerMember(planners, lastPlannerId);
 	return isMember ? lastPlannerId : planners[0].planner;
 };

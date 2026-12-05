@@ -1,4 +1,12 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+	afterAll,
+	beforeAll,
+	beforeEach,
+	describe,
+	expect,
+	it,
+	vi,
+} from 'vitest';
 
 import { pendingInvites } from '@/_models/database/pendingInvites';
 
@@ -19,6 +27,10 @@ describe('redeemInvite', () => {
 	beforeAll(() => {
 		vi.useFakeTimers();
 		vi.setSystemTime(now);
+	});
+
+	beforeEach(() => {
+		vi.clearAllMocks();
 	});
 
 	afterAll(() => {
