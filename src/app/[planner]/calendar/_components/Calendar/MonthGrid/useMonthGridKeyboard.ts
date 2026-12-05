@@ -5,6 +5,7 @@ import { useToday } from '@/_hooks';
 import type { DayKeyboardProps, MonthGridMeal } from './types';
 
 import type { MealKeyboardProps } from '../_hooks/types';
+import { useGridFocusTargets } from '../_hooks/useGridFocusTargets';
 import { useRovingGridFocus } from '../_hooks/useRovingGridFocus';
 import { handleMealCardKey } from '../_utils/handleMealCardKey';
 
@@ -49,6 +50,7 @@ export function useMonthGridKeyboard(
 		days,
 		initialFocusIndex,
 	});
+	useGridFocusTargets(tabStop, days);
 	const { stop, moveTo } = tabStop;
 
 	const dayMeals = (dayIndex: number) =>

@@ -10,6 +10,7 @@ import { MobileMonthGridDayCell } from './MobileMonthGridDayCell';
 import type { MobileMonthGridMeal } from './types';
 
 import { useCalendarContext } from '../CalendarContext';
+import { useGridFocusTargets } from '../_hooks/useGridFocusTargets';
 import { useRovingGridFocus } from '../_hooks/useRovingGridFocus';
 import { getMonthGridDates } from '../_utils/getMonthGridDates';
 import { WEEKDAY_LABELS } from '../_utils/weekdays';
@@ -30,7 +31,11 @@ export function MobileMonthGrid({
 			today ? days.findIndex((day) => day.hasSame(selectedDate, 'day')) : null,
 		[days, selectedDate, today],
 	);
-	const { getDayProps } = useRovingGridFocus({ days, initialFocusIndex });
+	const { tabStop, getDayProps } = useRovingGridFocus({
+		days,
+		initialFocusIndex,
+	});
+	useGridFocusTargets(tabStop, days);
 
 	const mealsByDate = useMemo(() => {
 		const map = new Map<string, MobileMonthGridMeal[]>();

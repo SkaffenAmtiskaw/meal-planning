@@ -5,6 +5,7 @@ import { useToday } from '@/_hooks';
 import type { WeekViewMeal } from './types';
 
 import type { MealKeyboardProps } from '../_hooks/types';
+import { useGridFocusTargets } from '../_hooks/useGridFocusTargets';
 import { useGridTabStop } from '../_hooks/useGridTabStop';
 import { handleMealCardKey } from '../_utils/handleMealCardKey';
 import type { DayKeyboardProps } from '../MonthGrid/types';
@@ -50,6 +51,7 @@ export function useWeekViewKeyboard(
 		days,
 		initialFocusIndex: computeInitialFocusIndex(days, selectedDate, today),
 	});
+	useGridFocusTargets(tabStop, days);
 	const { stop, moveTo } = tabStop;
 
 	const dayMeals = (dayIndex: number) =>
