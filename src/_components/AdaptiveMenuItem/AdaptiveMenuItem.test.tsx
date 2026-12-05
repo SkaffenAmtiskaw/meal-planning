@@ -25,20 +25,15 @@ describe('AdaptiveMenuItem', () => {
 		vi.clearAllMocks();
 	});
 
-	it('runs its action from the desktop dropdown', () => {
-		render(item);
-
-		fireEvent.click(screen.getByRole('button', { name: 'Duplicate…' }));
-
-		expect(onClick).toHaveBeenCalled();
-	});
-
-	describe('on a phone', () => {
+	describe.each([
+		['the desktop dropdown', false],
+		['the phone sheet', true],
+	])('in %s', (_where, isMobile) => {
 		beforeEach(() => {
-			vi.mocked(useIsMobile).mockReturnValue(true);
+			vi.mocked(useIsMobile).mockReturnValue(isMobile);
 		});
 
-		it('closes the sheet for itself, then runs its action', () => {
+		it('closes the menu for itself, then runs its action', () => {
 			render(
 				<AdaptiveMenuContext.Provider value={{ closeForItem }}>
 					{item}

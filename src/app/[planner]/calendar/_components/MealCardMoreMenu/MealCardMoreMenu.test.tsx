@@ -11,6 +11,8 @@ import { AdaptiveMenu, type AdaptiveMenuProps } from '@/_components';
 import { MealCardMoreMenu } from './MealCardMoreMenu';
 import type { MealCardMoreMenuTrigger } from './types';
 
+import { useDeleteMealFromMenu } from './_hooks/useDeleteMealFromMenu/useDeleteMealFromMenu';
+
 vi.mock('@/_components', () => ({
 	AdaptiveMenu: vi.fn(({ renderTrigger, children }: AdaptiveMenuProps) => (
 		<>
@@ -25,6 +27,11 @@ vi.mock('@/_components', () => ({
 			</button>
 		),
 	),
+	AdaptiveMenuDivider: vi.fn(() => <hr />),
+}));
+
+vi.mock('./_hooks/useDeleteMealFromMenu/useDeleteMealFromMenu', () => ({
+	useDeleteMealFromMenu: vi.fn(),
 }));
 
 vi.mock(
@@ -43,6 +50,7 @@ vi.mock('#calendar/_components/DuplicateMealLayer/DuplicateMealLayer', () => ({
 
 const meal = makeCalendarMeal({ id: 'borscht', name: 'Dinner - Meatless' });
 const returnFocus = vi.fn();
+const deleteMeal = vi.fn();
 
 const layerProps = () => {
 	const props = vi.mocked(DuplicateMealLayer).mock.lastCall?.[0];
@@ -85,6 +93,21 @@ describe('MealCardMoreMenu', () => {
 			buttonRef: createRef<HTMLButtonElement>(),
 			returnFocus,
 		});
+		vi.mocked(useDeleteMealFromMenu).mockReturnValue({ deleteMeal });
+	});
+
+	it("deletes the meal from Delete meal, with focus going back to the meal's ⋯ if it fails", () => {
+		renderMenu();
+
+		fireEvent.click(screen.getByRole('button', { name: 'Delete meal' }));
+
+		expect(useDeleteMealFromMenu).toHaveBeenCalledWith({
+			plannerId: 'planner-1',
+			meal,
+			returnFocus,
+		});
+		expect(deleteMeal).toHaveBeenCalledOnce();
+		expect(layerProps().opened).toBe(false);
 	});
 
 	it('opens the Duplicate to picker from Duplicate…', () => {

@@ -40,7 +40,7 @@ test('a screen reader hears ⋯ on a desktop list card open its menu, and Duplic
 	await page.keyboard.press('ArrowDown');
 	await expect
 		.poll(() => screenReader.spokenPhrases())
-		.toEqual(['menuitem, Duplicate…, position 1, set size 1']);
+		.toEqual(['menuitem, Duplicate…, position 1, set size 2']);
 
 	await screenReader.clearSpokenPhrases();
 	await page.keyboard.press('Enter');

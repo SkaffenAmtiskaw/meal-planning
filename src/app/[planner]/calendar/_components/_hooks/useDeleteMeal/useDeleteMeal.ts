@@ -9,15 +9,17 @@ type Options = {
 	plannerId: string;
 	// The meal as the screen shows it.
 	meal: CalendarMeal;
-	// Runs in the same update that shows the bar, so whatever showed the meal can close as the bar appears.
+	// Runs in the same update that shows the bar, so whatever showed the meal can close or move focus as the bar appears.
 	onDeleted: () => void;
 };
 
 /**
  * Deletes a meal and puts "Deleted …" with Undo on the bar, naming the meal as
- * the server stored it. Undo puts that stored copy back in its old place, or
- * shows a red bar with Try again if it fails. A failed delete shows no bar:
- * its error goes back to the caller, which shows it in a form's alert.
+ * the server stored it, since the screen may show edits that weren't saved.
+ * Undo puts that stored copy back in its old place, or shows a red bar with
+ * Try again if it fails. A failed delete shows no bar, because each caller
+ * shows the failure where its delete was started, so the delete's result and
+ * error go back to the caller.
  */
 export const useDeleteMeal = ({ plannerId, meal, onDeleted }: Options) => {
 	const deletion = useAsyncStatus();
@@ -26,8 +28,8 @@ export const useDeleteMeal = ({ plannerId, meal, onDeleted }: Options) => {
 	const { focusMeal } = useCalendarFocus();
 	const mealId = meal.id;
 
-	const remove = async () => {
-		await deletion.run(
+	const remove = () =>
+		deletion.run(
 			() => deleteMeal({ plannerId, mealId }),
 			({ date, index, meal: stored }) => {
 				showUndoBar({
@@ -53,7 +55,6 @@ export const useDeleteMeal = ({ plannerId, meal, onDeleted }: Options) => {
 				onDeleted();
 			},
 		);
-	};
 
 	return {
 		deleteMeal: remove,

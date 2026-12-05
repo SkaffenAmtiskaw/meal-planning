@@ -30,27 +30,12 @@ export function AdaptiveMenu({
 	const isMobile = useIsMobile();
 	const [opened, setOpened] = useState(false);
 	/**
-	 * An item's action decides where focus goes, such as into the sheet it
-	 * opens next, so a sheet closed for an item leaves focus alone. Every other
-	 * way out puts focus back on the trigger.
+	 * An item's action decides where focus goes, such as into the picker it
+	 * opens next, or to another element once the item's own trigger is gone.
+	 * So a menu closed for an item leaves focus alone. Every other way out puts
+	 * focus back on the trigger.
 	 */
 	const [leavingForItem, setLeavingForItem] = useState(false);
-
-	if (!isMobile) {
-		return (
-			<Menu
-				opened={opened}
-				onChange={setOpened}
-				position={position}
-				width={width}
-			>
-				<Menu.Target>
-					{renderTrigger({ opened, onClick: openedByMenuTarget })}
-				</Menu.Target>
-				<Menu.Dropdown>{children}</Menu.Dropdown>
-			</Menu>
-		);
-	}
 
 	const open = () => {
 		setLeavingForItem(false);
@@ -61,6 +46,27 @@ export function AdaptiveMenu({
 		setLeavingForItem(true);
 		setOpened(false);
 	};
+
+	if (!isMobile) {
+		return (
+			<Menu
+				opened={opened}
+				onChange={(next) => (next ? open() : close())}
+				returnFocus={!leavingForItem}
+				position={position}
+				width={width}
+			>
+				<Menu.Target>
+					{renderTrigger({ opened, onClick: openedByMenuTarget })}
+				</Menu.Target>
+				<Menu.Dropdown>
+					<AdaptiveMenuContext.Provider value={{ closeForItem }}>
+						{children}
+					</AdaptiveMenuContext.Provider>
+				</Menu.Dropdown>
+			</Menu>
+		);
+	}
 
 	return (
 		<>
