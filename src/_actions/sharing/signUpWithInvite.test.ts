@@ -30,10 +30,7 @@ vi.mock('@/_auth', () => ({
 }));
 vi.mock('@/_auth/users', async () => await import('#mocks/@/_auth/users'));
 
-vi.mock(
-	'./_utils/findInvite',
-	async () => await import('#mocks/@/_actions/sharing/_utils/findInvite'),
-);
+vi.mock('./_utils/findInvite', () => ({ findInvite: vi.fn() }));
 
 vi.mock(
 	'@/_models/database/pendingInvites',
