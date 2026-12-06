@@ -7,7 +7,7 @@ import type { DateTime, DurationLike } from 'luxon';
 import { useToday } from '@/_hooks';
 
 import { CalendarContext } from './CalendarContext';
-import type { CalendarJump, CalendarViewType } from './types';
+import type { CalendarViewType } from './types';
 
 // The list view has no previous and next arrows, so it has no step.
 const NAVIGATION_STEPS: Record<
@@ -36,8 +36,6 @@ export function CalendarProvider({
 	const [viewType, setViewType] = useState<CalendarViewType>(
 		initialView ?? 'month',
 	);
-	const [jump, setJump] = useState<CalendarJump | null>(null);
-
 	/**
 	 * Once the viewer's day is known, move to it. No click can land before
 	 * then, so this never undoes the viewer's own navigation. Set during
@@ -51,46 +49,26 @@ export function CalendarProvider({
 		setSelectedDate(today);
 	}
 
-	const navigateToDate = useCallback((date: DateTime) => {
-		setSelectedDate(date);
-		setJump((previous) => ({ date, id: (previous?.id ?? 0) + 1 }));
-	}, []);
-
-	const goToToday = useCallback(() => {
-		if (today) navigateToDate(today);
-	}, [navigateToDate, today]);
-
 	const goToPrevious = useCallback(() => {
 		if (viewType === 'list') return;
-		navigateToDate(selectedDate.minus(NAVIGATION_STEPS[viewType]));
-	}, [navigateToDate, selectedDate, viewType]);
+		setSelectedDate(selectedDate.minus(NAVIGATION_STEPS[viewType]));
+	}, [selectedDate, viewType]);
 
 	const goToNext = useCallback(() => {
 		if (viewType === 'list') return;
-		navigateToDate(selectedDate.plus(NAVIGATION_STEPS[viewType]));
-	}, [navigateToDate, selectedDate, viewType]);
+		setSelectedDate(selectedDate.plus(NAVIGATION_STEPS[viewType]));
+	}, [selectedDate, viewType]);
 
 	const contextValue = useMemo(
 		() => ({
 			selectedDate,
 			viewType,
-			jump,
 			setSelectedDate,
 			setViewType,
-			navigateToDate,
-			goToToday,
 			goToPrevious,
 			goToNext,
 		}),
-		[
-			selectedDate,
-			viewType,
-			jump,
-			navigateToDate,
-			goToToday,
-			goToPrevious,
-			goToNext,
-		],
+		[selectedDate, viewType, goToPrevious, goToNext],
 	);
 
 	return (

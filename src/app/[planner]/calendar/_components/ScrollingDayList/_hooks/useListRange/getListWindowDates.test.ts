@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { DateTime } from 'luxon';
 
-import { getListDayRange } from './getListDayRange';
+import { getListWindowDates } from './getListWindowDates';
 
-describe('getListDayRange', () => {
-	it('runs from two weeks before today to the twentieth day after it, one day apart', () => {
-		const today = DateTime.local(2024, 6, 15);
+describe('getListWindowDates', () => {
+	it('runs from two weeks before the anchor to the twentieth day after it, one day apart', () => {
+		const anchor = DateTime.local(2024, 6, 15);
 
-		const result = getListDayRange(today);
+		const result = getListWindowDates(anchor);
 
 		expect(result.map((day) => day.toISODate())).toEqual(
 			Array.from({ length: 35 }, (_, i) =>
@@ -18,9 +18,9 @@ describe('getListDayRange', () => {
 	});
 
 	it('starts each day at midnight', () => {
-		const today = DateTime.local(2024, 6, 15, 8, 15, 30);
+		const anchor = DateTime.local(2024, 6, 15, 8, 15, 30);
 
-		const result = getListDayRange(today);
+		const result = getListWindowDates(anchor);
 
 		for (const day of result) {
 			expect(day.equals(day.startOf('day'))).toBe(true);

@@ -19,8 +19,8 @@ interface PhoneListViewProps {
 
 /**
  * The list view on a phone: one scroll of days, each with its meals. The
- * list's days run from today, so it shows skeleton days until the viewer's
- * day is known.
+ * list opens on the selected day, which starts on today, and marks today, so
+ * it shows skeleton days until the viewer's day is known.
  */
 export function PhoneListView({ plannerId }: PhoneListViewProps): ReactElement {
 	const { isKnown } = useToday();

@@ -47,17 +47,23 @@ vi.mock('../JumpToDate', () => ({
 	),
 }));
 
-vi.mock('./CalendarNavButtons', async () => ({
+vi.mock('./CalendarTodayButton', async () => ({
 	CalendarTodayButton: vi.fn(({ size }) => (
 		<button data-testid="today-button" data-size={size} aria-label="Today">
 			Today
 		</button>
 	)),
+}));
+
+vi.mock('./CalendarTodayPillButton', async () => ({
 	CalendarTodayPillButton: vi.fn(() => (
 		<button data-testid="today-button" aria-label="Today">
 			Today
 		</button>
 	)),
+}));
+
+vi.mock('./CalendarPreviousButton', async () => ({
 	CalendarPreviousButton: vi.fn(({ size }) => (
 		<button
 			data-testid="previous-button"
@@ -67,6 +73,9 @@ vi.mock('./CalendarNavButtons', async () => ({
 			Previous
 		</button>
 	)),
+}));
+
+vi.mock('./CalendarNextButton', async () => ({
 	CalendarNextButton: vi.fn(({ size }) => (
 		<button data-testid="next-button" data-size={size} aria-label="Next">
 			Next
@@ -90,11 +99,8 @@ function createMockContextValue(
 	return {
 		selectedDate: DateTime.local(2024, 6, 15),
 		viewType: 'month',
-		jump: null,
 		setSelectedDate: vi.fn(),
 		setViewType: mockSetViewType,
-		navigateToDate: vi.fn(),
-		goToToday: vi.fn(),
 		goToPrevious: vi.fn(),
 		goToNext: vi.fn(),
 		...overrides,

@@ -19,12 +19,13 @@ import type { AsyncStatus } from '@/_hooks/useAsyncStatus';
 import type { Status } from '@/_hooks/useFormFeedback';
 import type { ListHighlightHandlers } from '@/_hooks/useListHighlight';
 import type {
-	ScrollItems,
-	UseScrollItemsOptions,
-} from '@/_hooks/useScrollItems';
+	ScrollToItem,
+	UseScrollToItemOptions,
+} from '@/_hooks/useScrollToItem';
 import type { UndoBar } from '@/_hooks/useSnackbar';
 import type { UseSwipeOptions } from '@/_hooks/useSwipe';
 import type { ViewerDay } from '@/_hooks/useTimeZone';
+import type { UseTopmostItemOptions } from '@/_hooks/useTopmostItem';
 import type { ActionResult } from '@/_utils/actionResult';
 import { type DateStyle, formatDate } from '@/_utils/formatDate';
 
@@ -233,19 +234,29 @@ export const useFocusOnExpand = vi.fn(() => ({
  */
 export const useSwipe = vi.fn((_options: UseSwipeOptions) => vi.fn());
 
-/**
- * Every item is found by default. A test reports the topmost item by calling the
- * `onTopmostChange` it was given:
- *   act(() => vi.mocked(useScrollItems).mock.lastCall?.[1]?.onTopmostChange?.('2024-06-15'));
- */
-export const useScrollItems = vi.fn(
+// Every item can be scrolled to the top by default.
+export const useScrollToItem = vi.fn(
 	<K>(
 		_regionRef: RefObject<HTMLElement | null>,
-		_options?: UseScrollItemsOptions<K>,
-	): ScrollItems<K> => ({
+		_options?: UseScrollToItemOptions,
+	): ScrollToItem<K> => ({
 		itemRef: vi.fn(() => vi.fn()),
-		scrollTo: vi.fn(() => true),
+		scrollTo: vi.fn(),
+		canScrollTo: vi.fn(() => true),
+		items: { current: new Map() },
 	}),
+);
+
+/**
+ * A test reports the topmost item by calling the `onChange` it was given:
+ *   act(() => vi.mocked(useTopmostItem).mock.lastCall?.[2].onChange('2024-06-15'));
+ */
+export const useTopmostItem = vi.fn(
+	<K>(
+		_regionRef: RefObject<HTMLElement | null>,
+		_items: RefObject<ReadonlyMap<K, HTMLElement>>,
+		_options: UseTopmostItemOptions<K>,
+	) => {},
 );
 
 export const TimeZoneProvider = vi.fn(

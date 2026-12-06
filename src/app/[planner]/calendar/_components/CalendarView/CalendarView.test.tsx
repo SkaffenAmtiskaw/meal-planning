@@ -42,6 +42,14 @@ vi.mock(
 );
 
 vi.mock(
+	'#calendar/_components/_hooks/useScrollToDay',
+	async () =>
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useScrollToDay'
+		),
+);
+
+vi.mock(
 	'../../_hooks/usePlannerSavedItems',
 	async () =>
 		await import('#mocks/@app/[planner]/calendar/_hooks/usePlannerSavedItems'),

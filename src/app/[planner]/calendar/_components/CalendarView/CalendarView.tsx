@@ -2,6 +2,7 @@
 
 import type { ReactElement } from 'react';
 
+import { ScrollToDayProvider } from '#calendar/_components/_hooks/useScrollToDay';
 import type { SavedItem } from '@/_actions/library/types';
 import { AnnounceProvider, SnackbarProvider } from '@/_hooks';
 import type { DayInterface } from '@/_models/types';
@@ -39,8 +40,10 @@ export function CalendarView({
 						<AnnounceProvider>
 							<CalendarFocusProvider>
 								<CalendarModalProvider>
-									<CalendarViewContent plannerId={plannerId} />
-									<CalendarModals plannerId={plannerId} />
+									<ScrollToDayProvider>
+										<CalendarViewContent plannerId={plannerId} />
+										<CalendarModals plannerId={plannerId} />
+									</ScrollToDayProvider>
 								</CalendarModalProvider>
 							</CalendarFocusProvider>
 						</AnnounceProvider>

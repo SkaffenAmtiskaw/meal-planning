@@ -14,8 +14,9 @@ interface ListViewProps {
 }
 
 /**
- * The list's days run from today, so it waits for the viewer's day. It never
- * shows at first paint, since the calendar opens on month view.
+ * The list opens on the selected day, which starts on today, and marks
+ * today, so it waits for the viewer's day. It never shows at first paint,
+ * since the calendar opens on month view.
  */
 export function ListView({ plannerId }: ListViewProps): ReactElement | null {
 	const { isKnown } = useToday();

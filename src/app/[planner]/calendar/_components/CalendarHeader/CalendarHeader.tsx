@@ -16,12 +16,10 @@ import { DateFieldTrigger } from '@/_components';
 import { type TodayPeriod, useToday } from '@/_hooks';
 import { formatDate } from '@/_utils/formatDate';
 
-import {
-	CalendarNextButton,
-	CalendarPreviousButton,
-	CalendarTodayButton,
-	CalendarTodayPillButton,
-} from './CalendarNavButtons';
+import { CalendarNextButton } from './CalendarNextButton';
+import { CalendarPreviousButton } from './CalendarPreviousButton';
+import { CalendarTodayButton } from './CalendarTodayButton';
+import { CalendarTodayPillButton } from './CalendarTodayPillButton';
 import styles from './CalendarHeader.module.css';
 
 import { AddMealButton } from '../AddMealButton';

@@ -81,14 +81,6 @@ describe('CalendarProvider', () => {
 			expect(result.current.viewType).toBe('week');
 		});
 
-		it('has no jump', () => {
-			const { result } = renderHook(() => useTestContext(), {
-				wrapper: createTestWrapper(),
-			});
-
-			expect(result.current.jump).toBeNull();
-		});
-
 		it("starts on the UTC day while the viewer's day is unknown", () => {
 			vi.mocked(useToday).mockReturnValue(makeUnknownDay(today));
 
@@ -101,7 +93,7 @@ describe('CalendarProvider', () => {
 	});
 
 	describe("once the viewer's day is known", () => {
-		it('moves selectedDate to today without recording a jump', () => {
+		it('moves selectedDate to today', () => {
 			const knownToday = DateTime.local(2024, 3, 16);
 			vi.mocked(useToday).mockReturnValue(makeUnknownDay(today));
 			const { result, rerender } = renderHook(() => useTestContext(), {
@@ -112,7 +104,6 @@ describe('CalendarProvider', () => {
 			rerender();
 
 			expect(result.current.selectedDate).toBe(knownToday);
-			expect(result.current.jump).toBeNull();
 		});
 
 		it('keeps initialDate', () => {
@@ -129,76 +120,7 @@ describe('CalendarProvider', () => {
 		});
 	});
 
-	describe('navigateToDate', () => {
-		it('selects the date and records a jump to it', () => {
-			const newDate = DateTime.local(2024, 9, 20);
-			const { result } = renderHook(() => useTestContext(), {
-				wrapper: createTestWrapper({
-					initialDate: DateTime.local(2024, 6, 15),
-				}),
-			});
-
-			act(() => {
-				result.current.navigateToDate(newDate);
-			});
-
-			expect(result.current.selectedDate).toBe(newDate);
-			expect(result.current.jump).toEqual({ date: newDate, id: 1 });
-		});
-
-		it('records a new jump each time, even to the same date', () => {
-			const newDate = DateTime.local(2024, 9, 20);
-			const { result } = renderHook(() => useTestContext(), {
-				wrapper: createTestWrapper(),
-			});
-
-			act(() => {
-				result.current.navigateToDate(newDate);
-			});
-			act(() => {
-				result.current.navigateToDate(newDate);
-			});
-
-			expect(result.current.jump).toEqual({ date: newDate, id: 2 });
-		});
-	});
-
 	describe('navigation', () => {
-		describe('goToToday', () => {
-			it('jumps to today', () => {
-				vi.mocked(useToday).mockReturnValue(makeKnownDay(today));
-
-				const { result } = renderHook(() => useTestContext(), {
-					wrapper: createTestWrapper({
-						initialDate: DateTime.local(2020, 1, 1),
-					}),
-				});
-
-				act(() => {
-					result.current.goToToday();
-				});
-
-				expect(result.current.selectedDate).toBe(today);
-				expect(result.current.jump?.date).toBe(today);
-			});
-
-			it("does nothing while the viewer's day is unknown", () => {
-				vi.mocked(useToday).mockReturnValue(makeUnknownDay(today));
-				const initialDate = DateTime.local(2020, 1, 1);
-
-				const { result } = renderHook(() => useTestContext(), {
-					wrapper: createTestWrapper({ initialDate }),
-				});
-
-				act(() => {
-					result.current.goToToday();
-				});
-
-				expect(result.current.selectedDate).toBe(initialDate);
-				expect(result.current.jump).toBeNull();
-			});
-		});
-
 		describe('goToPrevious', () => {
 			it('jumps back 1 month in month view', () => {
 				const initialDate = DateTime.local(2024, 6, 15);
@@ -212,7 +134,6 @@ describe('CalendarProvider', () => {
 				});
 
 				expect(result.current.selectedDate.toISODate()).toBe('2024-05-15');
-				expect(result.current.jump?.date.toISODate()).toBe('2024-05-15');
 			});
 
 			it('jumps back 7 days in week view', () => {
@@ -241,7 +162,6 @@ describe('CalendarProvider', () => {
 				});
 
 				expect(result.current.selectedDate).toBe(initialDate);
-				expect(result.current.jump).toBeNull();
 			});
 		});
 
@@ -258,7 +178,6 @@ describe('CalendarProvider', () => {
 				});
 
 				expect(result.current.selectedDate.toISODate()).toBe('2024-07-15');
-				expect(result.current.jump?.date.toISODate()).toBe('2024-07-15');
 			});
 
 			it('jumps ahead 7 days in week view', () => {
@@ -287,7 +206,6 @@ describe('CalendarProvider', () => {
 				});
 
 				expect(result.current.selectedDate).toBe(initialDate);
-				expect(result.current.jump).toBeNull();
 			});
 		});
 	});
@@ -313,7 +231,7 @@ describe('CalendarProvider', () => {
 			expect(result.current.viewType).toBe('list');
 		});
 
-		it('keeps the selected date and records no jump when the view changes', () => {
+		it('keeps the selected date when the view changes', () => {
 			const initialDate = DateTime.local(2020, 1, 1);
 
 			const { result } = renderHook(() => useTestContext(), {
@@ -325,12 +243,11 @@ describe('CalendarProvider', () => {
 			});
 
 			expect(result.current.selectedDate).toBe(initialDate);
-			expect(result.current.jump).toBeNull();
 		});
 	});
 
 	describe('setSelectedDate', () => {
-		it('selects the date without recording a jump', () => {
+		it('selects the date', () => {
 			const newDate = DateTime.local(2024, 8, 25);
 
 			const { result } = renderHook(() => useTestContext(), {
@@ -344,7 +261,6 @@ describe('CalendarProvider', () => {
 			});
 
 			expect(result.current.selectedDate).toBe(newDate);
-			expect(result.current.jump).toBeNull();
 		});
 	});
 
