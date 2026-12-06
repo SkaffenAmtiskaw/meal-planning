@@ -42,9 +42,11 @@ vi.mock('@/_components/PillButton', () => ({
 	),
 }));
 
-vi.mock('../Calendar', () => ({
-	useCalendarContext: vi.fn(),
-}));
+vi.mock(
+	'../Calendar',
+	async () =>
+		await import('#mocks/@app/[planner]/calendar/_components/Calendar'),
+);
 
 const mockGoToToday = vi.fn();
 const mockGoToPrevious = vi.fn();

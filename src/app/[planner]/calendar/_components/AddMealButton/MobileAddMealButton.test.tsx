@@ -22,9 +22,11 @@ vi.mock(
 	async () => await import('#mocks/@/app/[planner]/_components'),
 );
 
-vi.mock('../Calendar', () => ({
-	useCalendarContext: vi.fn(),
-}));
+vi.mock(
+	'../Calendar',
+	async () =>
+		await import('#mocks/@app/[planner]/calendar/_components/Calendar'),
+);
 
 vi.mock(
 	'../../_hooks/useCalendarModal',

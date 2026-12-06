@@ -4,22 +4,36 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DateTime } from 'luxon';
 
 import { makeKnownDay } from '#builders/viewerDay';
-import { useListFocusTargets } from '#calendar/_components/_hooks/useListFocusTargets/useListFocusTargets';
-import { useToday, useTodayOrThrow } from '@/_hooks';
+import { useCalendarContext } from '#calendar/_components/Calendar';
+import type { CalendarContextValue } from '#calendar/_components/Calendar/types';
+import { type ScrollToItem, useScrollToItem, useToday } from '@/_hooks';
 
 import { ScrollingDayList } from './ScrollingDayList';
 
-import { useListScroll } from '../../_hooks/useListScroll';
-import { getListDayRange } from '../_utils/getListDayRange';
+import { useListRange } from './_hooks/useListRange/useListRange';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 
-vi.mock('../_utils/getListDayRange', () => ({
-	getListDayRange: vi.fn(),
+vi.mock(
+	'#calendar/_components/Calendar',
+	async () =>
+		await import('#mocks/@app/[planner]/calendar/_components/Calendar'),
+);
+
+vi.mock('./_hooks/useListRange/useListRange', () => ({
+	useListRange: vi.fn(),
 }));
 
-vi.mock('../../_hooks/useListScroll', () => ({
+vi.mock('./_hooks/useOpenOnDay/useOpenOnDay', () => ({
+	useOpenOnDay: vi.fn(),
+}));
+
+vi.mock('./_hooks/useTopDaySelection/useTopDaySelection', () => ({
+	useTopDaySelection: vi.fn(),
+}));
+
+vi.mock('#calendar/_hooks/useListScroll', () => ({
 	useListScroll: vi.fn(),
 }));
 
@@ -31,42 +45,41 @@ vi.mock(
 );
 
 const today = DateTime.local(2024, 6, 15);
-const days = [14, 15, 16].map((day) => DateTime.local(2024, 6, day));
-const dayRef = vi.fn((date: DateTime) => Object.assign(vi.fn(), { date }));
-const regionRef = { current: null };
+const selectedDate = DateTime.local(2024, 10, 15);
+const days = [14, 15, 16].map((day) => DateTime.local(2024, 10, day));
+const itemRef = vi.fn((key: string) => Object.assign(vi.fn(), { key }));
 
 describe('ScrollingDayList', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		vi.mocked(useToday).mockReturnValue(makeKnownDay(today));
-		vi.mocked(useTodayOrThrow).mockReturnValue(today);
-		vi.mocked(getListDayRange).mockReturnValue(days);
-		vi.mocked(useListScroll).mockReturnValue({ regionRef, dayRef });
+		vi.mocked(useCalendarContext).mockReturnValue({
+			selectedDate,
+		} as Partial<CalendarContextValue> as CalendarContextValue);
+		vi.mocked(useListRange).mockReturnValue({ days });
+		vi.mocked(useScrollToItem<string>).mockReturnValue({
+			itemRef,
+			scrollTo: vi.fn<ScrollToItem<string>['scrollTo']>(),
+			items: { current: new Map() },
+		});
 	});
 
-	it('answers focus requests from inside its scroll region', () => {
-		render(<ScrollingDayList renderDay={() => null} />);
-
-		expect(useListFocusTargets).toHaveBeenCalledWith(regionRef);
-	});
-
-	it("draws each day of the window around the viewer's today as a list item", () => {
+	it('draws each day of the range around the selected day as a list item', () => {
 		render(<ScrollingDayList renderDay={({ date }) => date.toISODate()} />);
 
-		expect(getListDayRange).toHaveBeenCalledWith(today);
-		expect(useListScroll).toHaveBeenCalledWith(days);
+		expect(useListRange).toHaveBeenCalledWith(selectedDate);
 		expect(
 			screen.getAllByRole('listitem').map((item) => item.textContent),
-		).toEqual(['2024-06-14', '2024-06-15', '2024-06-16']);
+		).toEqual(['2024-10-14', '2024-10-15', '2024-10-16']);
 	});
 
-	it("hands each day its scroll ref, its date and today's date", () => {
+	it("hands each day the scroll ref for its ISO date, its date and today's date", () => {
 		const renderDay = vi.fn(() => null);
 
 		render(<ScrollingDayList renderDay={renderDay} />);
 
 		expect(renderDay).toHaveBeenCalledWith({
-			ref: dayRef.mock.results[1].value,
+			ref: expect.objectContaining({ key: '2024-10-15' }),
 			date: days[1],
 			today,
 		});
