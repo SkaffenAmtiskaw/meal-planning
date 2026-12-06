@@ -4,7 +4,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DateTime } from 'luxon';
 
 import { makeKnownDay } from '#builders/viewerDay';
-import { type ScrollItems, useScrollItems, useToday } from '@/_hooks';
+import {
+	type ScrollToItem,
+	useScrollToItem,
+	useToday,
+	useTopmostItem,
+} from '@/_hooks';
 
 import { useListScroll } from './useListScroll';
 
@@ -23,8 +28,9 @@ vi.mock('../../_components/Calendar', () => ({
 const today = DateTime.local(2024, 6, 15);
 const days = [13, 14, 15, 16, 17].map((day) => DateTime.local(2024, 6, day));
 const setSelectedDate = vi.fn();
-const scrollTo = vi.fn<ScrollItems<string>['scrollTo']>();
+const scrollTo = vi.fn<ScrollToItem<string>['scrollTo']>();
 const itemRef = vi.fn();
+const items = { current: new Map<string, HTMLElement>() };
 
 function setCalendar(
 	selectedDate: DateTime,
@@ -37,10 +43,10 @@ function setCalendar(
 	} as Partial<CalendarContextValue> as CalendarContextValue);
 }
 
-// Reports the day at the top of the list, as useScrollItems does once scrolling pauses.
+// Reports the day at the top of the list, as useTopmostItem does once scrolling pauses.
 function reportTopmost(key: string): void {
 	act(() => {
-		vi.mocked(useScrollItems).mock.lastCall?.[1]?.onTopmostChange?.(key);
+		vi.mocked(useTopmostItem).mock.lastCall?.[2].onChange(key);
 	});
 }
 
@@ -51,7 +57,11 @@ describe('useListScroll', () => {
 		scrollTo.mockImplementation((key) =>
 			days.some((day) => day.toISODate() === key),
 		);
-		vi.mocked(useScrollItems<string>).mockReturnValue({ itemRef, scrollTo });
+		vi.mocked(useScrollToItem<string>).mockReturnValue({
+			itemRef,
+			scrollTo,
+			items,
+		});
 	});
 
 	describe('when the list opens', () => {

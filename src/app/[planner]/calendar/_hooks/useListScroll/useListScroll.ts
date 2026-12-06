@@ -10,7 +10,7 @@ import {
 
 import type { DateTime } from 'luxon';
 
-import { useScrollItems, useTodayOrThrow } from '@/_hooks';
+import { useScrollToItem, useTodayOrThrow, useTopmostItem } from '@/_hooks';
 
 import { useCalendarContext } from '../../_components/Calendar';
 
@@ -45,9 +45,12 @@ export function useListScroll(days: DateTime[]): ListScroll {
 	// A jump made before the list opened is already where it opens, so it isn't replayed.
 	const lastJumpId = useRef(jump?.id);
 
-	const { itemRef, scrollTo } = useScrollItems<string>(regionRef, {
+	const { itemRef, scrollTo, items } = useScrollToItem<string>(regionRef, {
 		offset: TOP_GAP,
-		onTopmostChange: (key) => {
+	});
+	useTopmostItem(regionRef, items, {
+		offset: TOP_GAP,
+		onChange: (key) => {
 			const day = daysRef.current.find((date) => dayKey(date) === key);
 			if (!day) return;
 			topDay.current = day;
