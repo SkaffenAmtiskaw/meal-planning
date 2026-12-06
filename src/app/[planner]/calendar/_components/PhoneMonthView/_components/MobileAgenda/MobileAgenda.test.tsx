@@ -49,11 +49,8 @@ function renderAgenda({
 	vi.mocked(useCalendarContext).mockReturnValue({
 		selectedDate,
 		viewType: 'month',
-		jump: null,
 		setSelectedDate: vi.fn(),
 		setViewType: vi.fn(),
-		navigateToDate: vi.fn(),
-		goToToday: vi.fn(),
 		goToPrevious: vi.fn(),
 		goToNext: vi.fn(),
 	} as ReturnType<typeof useCalendarContext>);
@@ -180,11 +177,8 @@ describe('MobileAgenda', () => {
 			vi.mocked(useCalendarContext).mockReturnValue({
 				selectedDate: DateTime.local(2024, 3, 16),
 				viewType: 'month',
-				jump: null,
 				setSelectedDate: vi.fn(),
 				setViewType: vi.fn(),
-				navigateToDate: vi.fn(),
-				goToToday: vi.fn(),
 				goToPrevious: vi.fn(),
 				goToNext: vi.fn(),
 			} as ReturnType<typeof useCalendarContext>);

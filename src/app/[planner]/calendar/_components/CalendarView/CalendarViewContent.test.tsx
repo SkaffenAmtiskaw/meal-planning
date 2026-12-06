@@ -17,11 +17,8 @@ vi.mock('../Calendar', async () => ({
 	useCalendarContext: vi.fn(() => ({
 		selectedDate: DateTime.now(),
 		viewType: 'month',
-		jump: null,
 		setSelectedDate: vi.fn(),
 		setViewType: vi.fn(),
-		navigateToDate: vi.fn(),
-		goToToday: vi.fn(),
 		goToPrevious: vi.fn(),
 		goToNext: vi.fn(),
 	})),
@@ -60,11 +57,8 @@ const defaultProps = { plannerId: 'planner-1' };
 const defaultCalendarContext: ReturnType<typeof useCalendarContext> = {
 	selectedDate: DateTime.now(),
 	viewType: 'month',
-	jump: null,
 	setSelectedDate: vi.fn(),
 	setViewType: vi.fn(),
-	navigateToDate: vi.fn(),
-	goToToday: vi.fn(),
 	goToPrevious: vi.fn(),
 	goToNext: vi.fn(),
 };

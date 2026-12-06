@@ -6,34 +6,13 @@ import type { ResolvedDish } from '../../_utils/types';
 
 export type CalendarViewType = 'month' | 'week' | 'list';
 
-/**
- * The viewer's latest explicit navigation to a date. Each one gets a new id,
- * so a second jump to the same date is still a new jump.
- */
-export interface CalendarJump {
-	date: DateTime;
-	id: number;
-}
-
 export interface CalendarContextValue {
-	// Selected date being viewed (single source of truth)
+	// The day in view. Month and week view show its period; the list keeps it on the day at the top.
 	selectedDate: DateTime;
-
-	// Currently selected view type
 	viewType: CalendarViewType;
-
-	// The latest explicit navigation, or null before the first one
-	jump: CalendarJump | null;
-
-	// Setters
 	setSelectedDate: (date: DateTime) => void;
 	setViewType: (view: CalendarViewType) => void;
-
-	// Explicit navigation: selects the date and records a jump to it
-	navigateToDate: (date: DateTime) => void;
-
-	// Navigation actions
-	goToToday: () => void;
+	// Moves month and week view a period either side. They do nothing in list view.
 	goToPrevious: () => void;
 	goToNext: () => void;
 }

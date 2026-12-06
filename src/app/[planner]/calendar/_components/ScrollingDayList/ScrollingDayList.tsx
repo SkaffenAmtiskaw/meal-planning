@@ -12,8 +12,8 @@ import { Box } from '@mantine/core';
 import type { DateTime } from 'luxon';
 
 import { useListFocusTargets } from '#calendar/_components/_hooks/useListFocusTargets/useListFocusTargets';
+import { useRegisterScrollToDay } from '#calendar/_components/_hooks/useScrollToDay';
 import { useCalendarContext } from '#calendar/_components/Calendar';
-import { useListScroll } from '#calendar/_hooks/useListScroll';
 import { useScrollToItem, useTodayOrThrow } from '@/_hooks';
 import { formatDate } from '@/_utils/formatDate';
 
@@ -44,8 +44,9 @@ interface ScrollingDayListProps {
  * A calendar list's days in a scroll region. It opens with the selected day
  * at the top, drawing the days around it, and as it scrolls the day at the
  * top becomes the selected day. Each list draws its own day through
- * `renderDay`. While it shows, code outside the list can send focus to a meal
- * or a day in it. Only draw it once the viewer's day is known.
+ * `renderDay`. While it shows, code outside the list can bring a day to its
+ * top, restarting the days around one it doesn't draw, and send focus to a
+ * meal or a day in it. Only draw it once the viewer's day is known.
  */
 export function ScrollingDayList({
 	listClassName,
@@ -54,13 +55,19 @@ export function ScrollingDayList({
 	const today = useTodayOrThrow();
 	const { selectedDate } = useCalendarContext();
 	const regionRef = useRef<HTMLDivElement>(null);
-	const { days } = useListRange(selectedDate);
+	const { days, isLoaded, restartAround } = useListRange(selectedDate);
 	const { itemRef, scrollTo, items } = useScrollToItem<string>(regionRef, {
 		offset: TOP_GAP,
 	});
 	useOpenOnDay(scrollTo, selectedDate);
 	useTopDaySelection(regionRef, items, TOP_GAP);
-	useListScroll(scrollTo);
+	useRegisterScrollToDay({
+		isLoaded,
+		restartAround,
+		scrollTo: (day, behavior) => {
+			scrollTo(day.toISODate() as string, behavior);
+		},
+	});
 	useListFocusTargets(regionRef);
 
 	return (

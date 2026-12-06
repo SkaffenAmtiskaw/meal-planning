@@ -68,11 +68,8 @@ function renderGrid({
 	vi.mocked(useCalendarContext).mockReturnValue({
 		selectedDate,
 		viewType: 'month',
-		jump: null,
 		setSelectedDate,
 		setViewType: vi.fn(),
-		navigateToDate: vi.fn(),
-		goToToday: vi.fn(),
 		goToPrevious: vi.fn(),
 		goToNext: vi.fn(),
 	} as ReturnType<typeof useCalendarContext>);
