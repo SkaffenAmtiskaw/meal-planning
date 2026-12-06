@@ -30,7 +30,7 @@ Every variable set on Vercel's Environment Variables page, except PostHog's thre
 
 PostHog's three variables, `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` and the build's `POSTHOG_API_KEY` and `POSTHOG_PROJECT_ID` (see below), are set on Vercel for Production only, because only production reports errors (see "PostHog"). `NEXT_PUBLIC_VERCEL_ENV` isn't set by hand: Vercel provides it as a system variable. The app reports only when `NEXT_PUBLIC_VERCEL_ENV` is `production` and the project token is set. Local leaves `NEXT_PUBLIC_VERCEL_ENV` unset, so a token in `.env.local` sends nothing.
 
-CI's dummies live in `checks.yml` and the cloud environment's variables (see "The Cloud Environment"). The E2E values are set at the top of `playwright.config.ts` (see `docs/e2e_tests.md`, "Environment Variables").
+CI's dummies live in `checks.yml`, which the routines' cloud environment reads too (see "The Cloud Environment"). The E2E values are set at the top of `playwright.config.ts` (see `docs/e2e_tests.md`, "Environment Variables").
 
 `BETTER_AUTH_SECRET` is the app's own secret rather than a service's: it signs better-auth's sessions and tokens.
 
@@ -251,7 +251,7 @@ The notes repo, `SkaffenAmtiskaw/meal-planning-notes`, is private, with default 
 Your Claude Max subscription runs Claude Code, both on your machine and in the routines' cloud sessions.
 
 ### The Cloud Environment
-Routines run in a claude.ai cloud environment named `Meal Planning Routines` (at https://claude.ai/code, the cloud button above the message box). A new session starts from a snapshot of what its setup script installed. When you change the network access, the variables or the script on claude.ai, update this record to match at the same time.
+Routines run in a claude.ai cloud environment named `Meal Planning Routines` (at https://claude.ai/code, the cloud button above the message box). Its network access and variables are set only on claude.ai, so this section is their record: when you change either there, update it to match. A new session starts from a snapshot of what its setup script installed.
 
 **Network access:** Custom, with **Also include default list of common package managers** (the Trusted list) checked, since sessions install from npm, get Node from `nodejs.org` and download Google Fonts in `pnpm build`. The allowed domains:
 
@@ -269,76 +269,13 @@ zod.dev
 
 Each domain is there for one need:
 - **`results-receiver.actions.githubusercontent.com`:** a run's logs, which `gh run view --log-failed` downloads from it.
-- **`tuf-repo-cdn.sigstore.dev`:** mise's check of pnpm's provenance when it installs pnpm. Without it, `mise install` fails and stops the setup script, so sessions don't get mise's Node and pnpm.
-- **`cdn.playwright.dev` and `fastdl.mongodb.org`:** Chromium and `mongod`, so a session can run `pnpm test:e2e`, as the `ci-failure` routine does when the `e2e` check fails. The setup script downloads both, so they're in the snapshot, and a session fetches them only if the script's download failed.
+- **`tuf-repo-cdn.sigstore.dev`:** mise's check of pnpm's provenance when it installs pnpm. Without it, `mise install` fails and stops `scripts/cloud-setup.sh` before it writes the session's file, so sessions get neither mise's Node and pnpm nor the app's dummy values.
+- **`cdn.playwright.dev` and `fastdl.mongodb.org`:** Chromium and `mongod`, so a session can run `pnpm test:e2e`, as the `ci-failure` routine does when the `e2e` check fails. `scripts/cloud-setup.sh` downloads both, so they're in the snapshot, and a session fetches them only if the script's download failed.
 - **The other five:** the release notes and guides of the libraries that the `dependency-updates` routine's `upgrade-assessor` subagent assesses. It also assesses Luxon, whose docs it reads from `docs/` in `moment/luxon` on GitHub, which the session can already reach.
 
-**Variables:** the dummy values from `checks.yml` (see `docs/ci.md`, "The App's Variables"), plus `CLAUDE_ENV_FILE`, the path of a file Claude Code runs before each command in the session, which the setup script writes. There's no `GH_TOKEN` or `GITHUB_TOKEN`: a token set here would pass into the session, where Claude and its commands could read it, and the GitHub proxy needs none.
+**Variables:** just `CLAUDE_ENV_FILE=/opt/mise-session-env.sh`, the path of a file Claude Code runs before each command in the session. `scripts/cloud-setup.sh` writes that file, with the app's dummy values read from `checks.yml` (see `docs/ci.md`, "The App's Variables"). There's no `GH_TOKEN` or `GITHUB_TOKEN`: a token set here would pass into the session, where Claude and its commands could read it, and the GitHub proxy needs none.
 
-```text
-DB_URL=mongodb://localhost:27017/ci
-BETTER_AUTH_SECRET=ci-dummy-secret-at-least-32-characters
-BETTER_AUTH_URL=http://localhost:3000
-GOOGLE_CLIENT_ID=ci-google-client-id
-GOOGLE_CLIENT_SECRET=ci-google-client-secret
-RESEND_API_KEY=ci-resend-api-key
-RESEND_FROM_EMAIL=ci@example.com
-NEXT_PUBLIC_GOOGLE_CLIENT_ID=ci-google-client-id
-CLAUDE_ENV_FILE=/opt/mise-session-env.sh
-```
-
-**Setup script:** it runs before Claude Code starts, and only the files it writes carry over into sessions. Its comments say why each part is there, and `docs/ci.md`, "The Repo Declares Its Tools", says how it fits with `mise.toml`.
-
-```bash
-#!/bin/bash
-# Setup script for the `Meal Planning Routines` cloud environment. Its record is in docs/services.md, "The Cloud Environment".
-set -euo pipefail
-
-# mise's own download hosts aren't on the Trusted list, so it comes from npm.
-npm install -g @jdxcode/mise
-
-# mise's default backend for pnpm downloads from GitHub releases, which the GitHub proxy blocks for
-# repos not attached to the session. With it off, mise installs pnpm from npm.
-export MISE_DISABLE_BACKENDS=aqua
-# Sessions need only node and pnpm. Without this, mise looks up the other tools' latest versions on hosts the
-# session can't reach, such as GitHub, which returns a 403.
-export MISE_DISABLE_TOOLS=age,rclone,http:mongodb-database-tools
-
-# Find the cloned repo, to install the versions its mise.toml names.
-repo=""
-for f in $(find / -maxdepth 4 -path /proc -prune -o -name mise.toml -print 2>/dev/null); do
-  if grep -q '"name": "meal-planner"' "$(dirname "$f")/package.json" 2>/dev/null; then
-    repo=$(dirname "$f")
-    break
-  fi
-done
-if [ -z "$repo" ]; then
-  echo "setup: can't find the meal-planning repo, so there's no mise.toml to install from" >&2
-  exit 1
-fi
-echo "setup: repo found at $repo"
-cd "$repo"
-mise trust mise.toml
-mise install node pnpm
-
-# Claude Code runs this file before each Bash command (CLAUDE_ENV_FILE, set in the environment's
-# variables), so the session runs mise's Node and pnpm, not the image's /opt/node22.
-shims="${MISE_DATA_DIR:-$HOME/.local/share/mise}/shims"
-cat > /opt/mise-session-env.sh <<EOF
-export MISE_DISABLE_BACKENDS=aqua
-export MISE_DISABLE_TOOLS=age,rclone,http:mongodb-database-tools
-export PATH="$shims:\$PATH"
-EOF
-
-# Warms the pnpm store for the cached snapshot. Each session installs again after its checkout.
-# The install also downloads mongod for the E2E tests' database, through mongodb-memory-server's postinstall.
-export PATH="$shims:$PATH"
-pnpm install --frozen-lockfile || echo "setup: pnpm install failed; each session installs on its own" >&2
-
-# pnpm test:e2e downloads Chromium itself, but not the system libraries it needs, which --with-deps installs
-# through apt. Installing both here puts them in the snapshot. apt needs root, and this script runs as root.
-pnpm exec playwright install --with-deps chromium || echo "setup: Chromium install failed, so sessions may lack the system libraries pnpm test:e2e needs" >&2
-```
+**Setup script:** one line that finds [`scripts/cloud-setup.sh`](../scripts/cloud-setup.sh) in the cloned repo and runs it. The line to paste is at the top of that file, and the file's comments say why each part of the setup is there. `docs/ci.md`, "The Repo Declares Its Tools", says how it fits with `mise.toml`.
 
 ### Routines
 Each routine's configuration on claude.ai (its prompt, trigger, model and environment) is in the `routine.md` beside its skill, and `docs/ci.md`, "Routines", says what each one is for. A routine runs the skill committed on the default branch (see "The Default Branch").
