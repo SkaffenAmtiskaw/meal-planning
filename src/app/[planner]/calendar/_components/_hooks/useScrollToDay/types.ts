@@ -2,8 +2,8 @@ import type { DateTime } from 'luxon';
 
 // What the calendar list on screen can do to bring a day to its top.
 export type ScrollToDayList = {
-	// Whether the list draws the day.
-	isLoaded: (day: DateTime) => boolean;
+	// Whether the list draws the day and has room below it to scroll it to its top.
+	canScrollTo: (day: DateTime) => boolean;
 	// Scrolls a day the list draws to its top.
 	scrollTo: (day: DateTime, behavior: ScrollBehavior) => void;
 	// Draws the days around the day instead, then runs onArrive once they're drawn.

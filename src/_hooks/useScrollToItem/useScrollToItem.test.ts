@@ -7,9 +7,14 @@ import { useScrollToItem } from './useScrollToItem';
 
 const REGION_TOP = 100;
 
+const REGION_HEIGHT = 400;
+const CONTENT_HEIGHT = 1000;
+
 // A scroll region that, like a browser, rounds a scroll position down to a whole pixel.
 function createRegion(): HTMLDivElement {
 	const region = document.createElement('div');
+	Object.defineProperty(region, 'clientHeight', { value: REGION_HEIGHT });
+	Object.defineProperty(region, 'scrollHeight', { value: CONTENT_HEIGHT });
 	vi.spyOn(region, 'getBoundingClientRect').mockReturnValue({
 		top: REGION_TOP,
 	} as DOMRect);
@@ -52,9 +57,8 @@ describe('useScrollToItem', () => {
 		it('scrolls the item to the offset below the top of the region', () => {
 			const { region, hook } = setUp({ a: 0, b: 300 }, { offset: 12 });
 
-			const found = hook.result.current.scrollTo('b', 'smooth');
+			hook.result.current.scrollTo('b', 'smooth');
 
-			expect(found).toBe(true);
 			expect(region.scrollTo).toHaveBeenCalledWith({
 				top: 288,
 				behavior: 'smooth',
@@ -73,12 +77,11 @@ describe('useScrollToItem', () => {
 			});
 		});
 
-		it('reports that an item that was never attached is missing, and stays put', () => {
+		it('stays put for an item that was never attached', () => {
 			const { region, hook } = setUp({ a: 0 });
 
-			const found = hook.result.current.scrollTo('z', 'smooth');
+			hook.result.current.scrollTo('z', 'smooth');
 
-			expect(found).toBe(false);
 			expect(region.scrollTo).not.toHaveBeenCalled();
 		});
 
@@ -86,9 +89,48 @@ describe('useScrollToItem', () => {
 			const { region, hook, cleanups } = setUp({ a: 0, b: 300 });
 
 			(cleanups.get('b') as () => void)();
+			hook.result.current.scrollTo('b');
 
-			expect(hook.result.current.scrollTo('b')).toBe(false);
 			expect(region.scrollTo).not.toHaveBeenCalled();
+		});
+	});
+
+	describe('canScrollTo', () => {
+		it('says yes when the region has room below to bring the item to the top', () => {
+			const { hook } = setUp({ a: 0, b: 600 });
+
+			expect(hook.result.current.canScrollTo('b')).toBe(true);
+		});
+
+		it('says no for an item too near the end of the content to reach the top', () => {
+			const { hook } = setUp({ a: 0, b: 700 });
+
+			expect(hook.result.current.canScrollTo('b')).toBe(false);
+		});
+
+		it('allows for the gap left above the item', () => {
+			const { hook } = setUp({ a: 0, b: 612 }, { offset: 12 });
+
+			expect(hook.result.current.canScrollTo('b')).toBe(true);
+		});
+
+		it('allows for how far the region has already scrolled', () => {
+			const { region, hook } = setUp({ a: 0, b: 600 });
+			region.scrollTop = 500;
+
+			expect(hook.result.current.canScrollTo('b')).toBe(true);
+		});
+
+		it('allows a pixel for the browser rounding the scroll position', () => {
+			const { hook } = setUp({ a: 0, b: 600.5 });
+
+			expect(hook.result.current.canScrollTo('b')).toBe(true);
+		});
+
+		it('says no for an item that was never attached', () => {
+			const { hook } = setUp({ a: 0 });
+
+			expect(hook.result.current.canScrollTo('z')).toBe(false);
 		});
 	});
 
@@ -106,8 +148,8 @@ describe('useScrollToItem', () => {
 		const { region, hook } = setUp({});
 
 		(hook.result.current.itemRef('a') as RefCallback<HTMLElement>)(null);
+		hook.result.current.scrollTo('a');
 
-		expect(hook.result.current.scrollTo('a')).toBe(false);
 		expect(region.scrollTo).not.toHaveBeenCalled();
 	});
 
@@ -137,7 +179,9 @@ describe('useScrollToItem', () => {
 		newRef(createItem(region, 300));
 		(cleanups.get('b') as () => void)();
 
-		expect(hook.result.current.scrollTo('b')).toBe(true);
+		hook.result.current.scrollTo('b');
+
+		expect(region.scrollTo).toHaveBeenCalled();
 		expect(hook.result.current.itemRef('b')).toBe(newRef);
 	});
 
@@ -149,6 +193,7 @@ describe('useScrollToItem', () => {
 			document.createElement('div'),
 		);
 
-		expect(result.current.scrollTo('a')).toBe(false);
+		expect(() => result.current.scrollTo('a')).not.toThrow();
+		expect(result.current.canScrollTo('a')).toBe(false);
 	});
 });

@@ -9,8 +9,6 @@ import { getListWindowDates } from './getListWindowDates';
 interface ListRange {
 	// The days the list draws, in order.
 	days: DateTime[];
-	// Whether the list draws the day.
-	isLoaded: (day: DateTime) => boolean;
 	// Draws the window around the day instead, then runs onArrive once its days are drawn.
 	restartAround: (day: DateTime, onArrive: () => void) => void;
 }
@@ -33,11 +31,6 @@ export function useListRange(openingDay: DateTime): ListRange {
 	});
 	const days = getListWindowDates(listWindow.anchor);
 
-	const isLoaded = (day: DateTime): boolean => {
-		const isoDate = day.toISODate();
-		return days.some((loaded) => loaded.toISODate() === isoDate);
-	};
-
 	const restartAround = useCallback(
 		(day: DateTime, onArrive: () => void): void => {
 			setListWindow({ anchor: day, onArrive });
@@ -50,5 +43,5 @@ export function useListRange(openingDay: DateTime): ListRange {
 		listWindow.onArrive?.();
 	}, [listWindow]);
 
-	return { days, isLoaded, restartAround };
+	return { days, restartAround };
 }

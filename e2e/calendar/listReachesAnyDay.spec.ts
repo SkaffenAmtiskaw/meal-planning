@@ -5,7 +5,7 @@ import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { monthLabel } from './_helpers/calendarLabels';
 import { mealOn } from './_helpers/mealOn';
 import { openList } from './_helpers/openList';
-import { pickerDay } from './_helpers/pickerDay';
+import { pickDate } from './_helpers/pickDate';
 
 const TODAY_MEAL = "Janus's Two-Faced Tart";
 const FAR_MEAL = "Persephone's Pomegranate Salad";
@@ -28,11 +28,7 @@ test('the list reaches a date picked months away, then Today brings it back', as
 		.getByRole('button', { name: 'Date' })
 		.or(page.getByRole('button', { name: monthLabel(now) }))
 		.click();
-	const picker = page.getByRole('dialog');
-	for (let month = 0; month < MONTHS_AHEAD; month++) {
-		await picker.getByRole('button', { name: 'Next month' }).click();
-	}
-	await pickerDay(picker, far).click();
+	await pickDate(page, far);
 
 	await expect(page.getByText(FAR_MEAL)).toBeInViewport();
 

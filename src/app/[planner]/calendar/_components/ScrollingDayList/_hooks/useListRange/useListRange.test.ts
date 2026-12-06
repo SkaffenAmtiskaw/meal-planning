@@ -42,15 +42,6 @@ describe('useListRange', () => {
 		expect(getListWindowDates).toHaveBeenLastCalledWith(opening);
 	});
 
-	it('counts a day as loaded only when the window holds it, whatever its time', () => {
-		const { result } = renderHook(() => useListRange(opening));
-
-		expect(result.current.isLoaded(DateTime.local(2027, 4, 6, 18, 30))).toBe(
-			true,
-		);
-		expect(result.current.isLoaded(DateTime.local(2027, 4, 7))).toBe(false);
-	});
-
 	it('restarts the window around the day it is given', () => {
 		const { result } = renderHook(() => useListRange(opening));
 
@@ -59,8 +50,11 @@ describe('useListRange', () => {
 		});
 
 		expect(getListWindowDates).toHaveBeenLastCalledWith(far);
-		expect(result.current.isLoaded(far)).toBe(true);
-		expect(result.current.isLoaded(opening)).toBe(false);
+		expect(result.current.days.map((day) => day.toISODate())).toEqual([
+			'2027-08-31',
+			'2027-09-01',
+			'2027-09-02',
+		]);
 	});
 
 	it('runs onArrive once, after the restarted window is drawn', () => {

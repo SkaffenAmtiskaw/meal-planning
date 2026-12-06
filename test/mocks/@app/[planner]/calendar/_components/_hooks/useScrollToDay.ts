@@ -19,7 +19,7 @@ import type { ReactNode } from 'react';
 
 import type { DateTime } from 'luxon';
 
-import type { ScrollToDayList } from '@/app/[planner]/calendar/_components/_hooks/useScrollToDay/types';
+import type { ScrollToDayList } from '#calendar/_components/_hooks/useScrollToDay/types';
 
 export const useScrollToDay = vi.fn(() => ({
 	scrollToDay: (_day: DateTime) => {},

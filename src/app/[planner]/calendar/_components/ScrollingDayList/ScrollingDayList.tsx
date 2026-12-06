@@ -55,18 +55,20 @@ export function ScrollingDayList({
 	const today = useTodayOrThrow();
 	const { selectedDate } = useCalendarContext();
 	const regionRef = useRef<HTMLDivElement>(null);
-	const { days, isLoaded, restartAround } = useListRange(selectedDate);
-	const { itemRef, scrollTo, items } = useScrollToItem<string>(regionRef, {
-		offset: TOP_GAP,
-	});
-	useOpenOnDay(scrollTo, selectedDate);
+	const { days, restartAround } = useListRange(selectedDate);
+	const { itemRef, scrollTo, canScrollTo, items } = useScrollToItem<string>(
+		regionRef,
+		{ offset: TOP_GAP },
+	);
+	const scrollToDay = (day: DateTime, behavior: ScrollBehavior) => {
+		scrollTo(day.toISODate() as string, behavior);
+	};
+	useOpenOnDay(scrollToDay, selectedDate);
 	useTopDaySelection(regionRef, items, TOP_GAP);
 	useRegisterScrollToDay({
-		isLoaded,
+		canScrollTo: (day) => canScrollTo(day.toISODate() as string),
 		restartAround,
-		scrollTo: (day, behavior) => {
-			scrollTo(day.toISODate() as string, behavior);
-		},
+		scrollTo: scrollToDay,
 	});
 	useListFocusTargets(regionRef);
 

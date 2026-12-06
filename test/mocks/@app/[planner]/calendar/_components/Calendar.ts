@@ -12,6 +12,6 @@
 
 import { vi } from 'vitest';
 
-import type { useCalendarContext as useCalendarContextType } from '@/app/[planner]/calendar/_components/Calendar';
+import type { useCalendarContext as useCalendarContextType } from '#calendar/_components/Calendar';
 
 export const useCalendarContext = vi.fn<typeof useCalendarContextType>();

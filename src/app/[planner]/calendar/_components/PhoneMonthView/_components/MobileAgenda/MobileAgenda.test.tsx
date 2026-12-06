@@ -18,9 +18,11 @@ import { MobileAgenda } from './MobileAgenda';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
-vi.mock('#calendar/_components/Calendar', async () => ({
-	useCalendarContext: vi.fn(),
-}));
+vi.mock(
+	'#calendar/_components/Calendar',
+	async () =>
+		await import('#mocks/@app/[planner]/calendar/_components/Calendar'),
+);
 vi.mock(
 	'#calendar/_hooks/useCalendarMeals',
 	async () =>

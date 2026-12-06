@@ -12,6 +12,7 @@ import { type ScrollToItem, useScrollToItem, useToday } from '@/_hooks';
 import { ScrollingDayList } from './ScrollingDayList';
 
 import { useListRange } from './_hooks/useListRange/useListRange';
+import { useOpenOnDay } from './_hooks/useOpenOnDay/useOpenOnDay';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
@@ -54,7 +55,7 @@ const selectedDate = DateTime.local(2024, 10, 15);
 const days = [14, 15, 16].map((day) => DateTime.local(2024, 10, day));
 const itemRef = vi.fn((key: string) => Object.assign(vi.fn(), { key }));
 const scrollTo = vi.fn<ScrollToItem<string>['scrollTo']>();
-const isLoaded = vi.fn(() => true);
+const canScrollTo = vi.fn<ScrollToItem<string>['canScrollTo']>(() => true);
 const restartAround = vi.fn();
 
 describe('ScrollingDayList', () => {
@@ -64,26 +65,33 @@ describe('ScrollingDayList', () => {
 		vi.mocked(useCalendarContext).mockReturnValue({
 			selectedDate,
 		} as Partial<CalendarContextValue> as CalendarContextValue);
-		vi.mocked(useListRange).mockReturnValue({
-			days,
-			isLoaded,
-			restartAround,
-		});
+		vi.mocked(useListRange).mockReturnValue({ days, restartAround });
 		vi.mocked(useScrollToItem<string>).mockReturnValue({
 			itemRef,
 			scrollTo,
+			canScrollTo,
 			items: { current: new Map() },
 		});
 	});
 
-	it("registers the list's range, and scrolls to a day by its ISO date", () => {
+	it('registers the list, reaching each day by its ISO date', () => {
 		render(<ScrollingDayList renderDay={() => null} />);
 
 		const list = vi.mocked(useRegisterScrollToDay).mock.lastCall?.[0];
-		expect(list?.isLoaded).toBe(isLoaded);
 		expect(list?.restartAround).toBe(restartAround);
 		list?.scrollTo(days[2] as DateTime, 'smooth');
 		expect(scrollTo).toHaveBeenCalledWith('2024-10-16', 'smooth');
+		expect(list?.canScrollTo(days[2] as DateTime)).toBe(true);
+		expect(canScrollTo).toHaveBeenCalledWith('2024-10-16');
+	});
+
+	it('opens on the selected day, scrolling to it by its ISO date', () => {
+		render(<ScrollingDayList renderDay={() => null} />);
+
+		const [scrollToDay, day] = vi.mocked(useOpenOnDay).mock.lastCall ?? [];
+		expect(day).toBe(selectedDate);
+		scrollToDay?.(days[1] as DateTime, 'instant');
+		expect(scrollTo).toHaveBeenCalledWith('2024-10-15', 'instant');
 	});
 
 	it('draws each day of the range around the selected day as a list item', () => {

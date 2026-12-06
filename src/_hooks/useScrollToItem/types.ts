@@ -8,8 +8,10 @@ export type UseScrollToItemOptions = {
 export type ScrollToItem<K> = {
 	// The ref to attach to the item with this key. The same ref for a key on every render.
 	itemRef: (key: K) => RefCallback<HTMLElement>;
-	// Scrolls the item to the top, less the offset. False if no item has that key, and nothing scrolls.
-	scrollTo: (key: K, behavior?: ScrollBehavior) => boolean;
+	// Scrolls the item to the top, less the offset. Nothing scrolls if no item has that key.
+	scrollTo: (key: K, behavior?: ScrollBehavior) => void;
+	// Whether there's room below the item to scroll it to the top. False if no item has that key.
+	canScrollTo: (key: K) => boolean;
 	// The attached items' elements, by key.
 	items: RefObject<ReadonlyMap<K, HTMLElement>>;
 };

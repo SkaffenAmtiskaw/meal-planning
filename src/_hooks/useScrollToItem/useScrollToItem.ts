@@ -6,6 +6,9 @@ import { distanceFromTop } from '@/_utils/distanceFromTop';
 
 import type { ScrollToItem, UseScrollToItemOptions } from './types';
 
+// The browser rounds a scroll position to a whole pixel, so an item can need up to a pixel past the furthest scroll.
+const ROUNDING_PX = 1;
+
 /**
  * Keeps track of keyed items in a scroll region, and scrolls one to the top.
  * It shares the items it keeps, so code that measures them reads the same
@@ -37,19 +40,37 @@ export function useScrollToItem<K>(
 		return ref;
 	}, []);
 
-	const scrollTo = useCallback(
-		(key: K, behavior?: ScrollBehavior): boolean => {
+	// The scroll position that puts the item at the top, or null if it isn't attached.
+	const targetTop = useCallback(
+		(key: K): { region: HTMLElement; top: number } | null => {
 			const item = items.current.get(key);
 			const region = regionRef.current;
-			if (!item || !region) return false;
-			region.scrollTo({
+			if (!item || !region) return null;
+			return {
+				region,
 				top: region.scrollTop + distanceFromTop(item, region, offset),
-				behavior,
-			});
-			return true;
+			};
 		},
 		[offset, regionRef],
 	);
 
-	return { itemRef, scrollTo, items };
+	const scrollTo = useCallback(
+		(key: K, behavior?: ScrollBehavior): void => {
+			const target = targetTop(key);
+			target?.region.scrollTo({ top: target.top, behavior });
+		},
+		[targetTop],
+	);
+
+	const canScrollTo = useCallback(
+		(key: K): boolean => {
+			const target = targetTop(key);
+			if (!target) return false;
+			const { region, top } = target;
+			return top <= region.scrollHeight - region.clientHeight + ROUNDING_PX;
+		},
+		[targetTop],
+	);
+
+	return { itemRef, scrollTo, canScrollTo, items };
 }

@@ -234,14 +234,15 @@ export const useFocusOnExpand = vi.fn(() => ({
  */
 export const useSwipe = vi.fn((_options: UseSwipeOptions) => vi.fn());
 
-// Every item is found by default.
+// Every item can be scrolled to the top by default.
 export const useScrollToItem = vi.fn(
 	<K>(
 		_regionRef: RefObject<HTMLElement | null>,
 		_options?: UseScrollToItemOptions,
 	): ScrollToItem<K> => ({
 		itemRef: vi.fn(() => vi.fn()),
-		scrollTo: vi.fn(() => true),
+		scrollTo: vi.fn(),
+		canScrollTo: vi.fn(() => true),
 		items: { current: new Map() },
 	}),
 );
