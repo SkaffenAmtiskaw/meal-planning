@@ -5,9 +5,5 @@
 
 /* Mantine hard-codes the inactive items' grey hover, with no var to change it, so the forest tint is set here. */
 .root:not([data-active]):hover {
-	background-color: color-mix(
-		in srgb,
-		var(--mantine-color-forest-5) 12%,
-		transparent
-	);
+	background-color: var(--navbar-item-hover-fill);
 }

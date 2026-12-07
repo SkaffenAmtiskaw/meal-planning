@@ -19,6 +19,13 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
 		// number and the dish being linked in the meal form, so every such fill matches.
 		'--selected-fill':
 			'color-mix(in srgb, var(--mantine-color-sage-5) 45%, transparent)',
+		// The forest tint behind a navbar item on hover. The planner name row above the items reads it
+		// too, so the whole navbar hovers alike.
+		'--navbar-item-hover-fill':
+			'color-mix(in srgb, var(--mantine-color-forest-5) 12%, transparent)',
+		// The space above and below a navbar item's label, the 8px Mantine gives a NavLink. The planner
+		// name row reads it too, so its name lines up with the items.
+		'--navbar-item-padding-y': '8px',
 		// How far the phone's floating buttons, such as the calendar's Add Meal, sit up from the
 		// bottom and in from the right of the screen.
 		'--floating-button-offset': '20px',

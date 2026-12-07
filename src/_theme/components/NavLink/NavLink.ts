@@ -16,4 +16,8 @@ export const navLinkDefaults = NavLink.extend({
 		},
 		children: {},
 	}),
+	// Mantine hard-codes the item's 8px top and bottom padding, with no var to read, so it's set from the shared value the planner name row also reads.
+	styles: {
+		root: { paddingBlock: 'var(--navbar-item-padding-y)' },
+	},
 });
