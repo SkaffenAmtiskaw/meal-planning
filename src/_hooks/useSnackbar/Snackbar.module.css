@@ -10,9 +10,9 @@
 
 /*
  * A phone's bar spans the screen and sits above the floating buttons, such as the calendar's Add Meal.
- * It switches at Mantine's sm breakpoint, the same width as useIsMobile.
+ * It switches where the rest of the app takes its phone layout.
  */
-@media (max-width: 48em) {
+@media (--mantine-sm-and-below) {
 	.root {
 		bottom: var(--add-meal-button-clearance);
 		left: 12px;
