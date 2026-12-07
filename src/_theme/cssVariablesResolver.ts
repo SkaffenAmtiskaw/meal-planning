@@ -28,6 +28,9 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
 		// it, such as the confirmation bar's place and the space under a phone calendar's last day.
 		'--add-meal-button-clearance':
 			'calc(var(--floating-button-offset) + var(--add-meal-button-height) + 16px)',
+		// The height of an md pill button. A round button beside a row of them, such as a phone meal
+		// card's ⋯ button, takes it as its size, so the row lines up.
+		'--pill-button-md-height': '44px',
 	},
 	light: {},
 	dark: {},

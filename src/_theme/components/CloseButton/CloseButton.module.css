@@ -3,6 +3,12 @@
  * would disappear there, and so would its focus ring in the primary color.
  */
 .root[data-variant="on-dark"] {
+	--on-dark-tint: color-mix(
+		in srgb,
+		var(--mantine-color-black) 15%,
+		transparent
+	);
+
 	color: var(--mantine-color-white);
 }
 
@@ -12,20 +18,12 @@
 
 @media (hover: hover) {
 	.root[data-variant="on-dark"]:hover {
-		background-color: color-mix(
-			in srgb,
-			var(--mantine-color-black) 15%,
-			transparent
-		);
+		background-color: var(--on-dark-tint);
 	}
 }
 
 @media (hover: none) {
 	.root[data-variant="on-dark"]:active {
-		background-color: color-mix(
-			in srgb,
-			var(--mantine-color-black) 15%,
-			transparent
-		);
+		background-color: var(--on-dark-tint);
 	}
 }

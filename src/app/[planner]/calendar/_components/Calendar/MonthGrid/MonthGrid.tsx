@@ -15,6 +15,9 @@ import { useGridFocusTargets } from '../_hooks/useGridFocusTargets';
 import { getMonthGridDates } from '../_utils/getMonthGridDates';
 import { WEEKDAY_LABELS } from '../_utils/weekdays';
 
+// The gray background shows through the gap as the lines between days. The weekday labels' grid and the days' grid share it, so each label stays over its column.
+const GRID_LINE_WIDTH = '1px';
+
 export function MonthGrid({ meals, renderMeal, onMealClick }: MonthGridProps) {
 	const { selectedDate } = useCalendarContext();
 
@@ -41,7 +44,7 @@ export function MonthGrid({ meals, renderMeal, onMealClick }: MonthGridProps) {
 
 	return (
 		<Box bg="gray.3">
-			<SimpleGrid cols={7} spacing="1px">
+			<SimpleGrid cols={7} spacing={GRID_LINE_WIDTH}>
 				{WEEKDAY_LABELS.map((day) => day.toUpperCase()).map((day) => (
 					<Paper key={day} p="xs" radius={0}>
 						<Text size="sm" c="gray.5" ta="center" fw={500}>
@@ -52,7 +55,7 @@ export function MonthGrid({ meals, renderMeal, onMealClick }: MonthGridProps) {
 			</SimpleGrid>
 
 			<Skeleton visible={!isKnown('month')} radius={0}>
-				<SimpleGrid cols={7} spacing="1px" role="grid">
+				<SimpleGrid cols={7} spacing={GRID_LINE_WIDTH} role="grid">
 					{days.map((day, dayIndex) => {
 						const isoDate = day.toISODate() as string;
 						return (
