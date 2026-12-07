@@ -18,3 +18,30 @@ Everything the theme sets lives in `src/_theme/`: color values and ramps, compon
 
 # Colors Come From the Theme
 A component or CSS module takes each color from the theme: a theme color by name, or its CSS variable, such as `var(--mantine-color-navy-5)`. A hex code written into a component doesn't change when the palette does, so the screen drifts away from the rest of the app. The hex values belong only in `src/_theme/colors.ts`. For a tint or shade of a theme color, Mantine provides color functions.
+
+# Shared Values Are Defined Once
+When several places have to agree on a value, such as a size, an offset or a breakpoint, the value is defined once. Every place that uses it reads it by name, including the place where the number was first written. A number copied by hand keeps its old value when the original changes, and nothing shows that it's wrong. A name also tells the next reader why the value is there. Colors are one such value, and the section above covers where they're defined.
+
+A value worked out from shared values names them, rather than holding the result. Say a list leaves room under its last row for a toolbar pinned to the bottom of the screen. It leaves `calc(var(--toolbar-height) + 10px)`, not `58px`, so the room grows when the toolbar does.
+
+Where a value is defined depends on who defines it and, for a value the app adds, on what reads it:
+- **A value Mantine defines,** such as a breakpoint, comes from Mantine. TypeScript uses `theme.breakpoints.sm`. A media query can't read a CSS variable, so a CSS module's media query uses `$mantine-breakpoint-sm` rather than `var(--mantine-breakpoint-sm)`.
+- **A value the app adds and CSS across the app reads** is a CSS variable in the theme's `cssVariablesResolver`. A CSS module can't import a TypeScript constant, but TypeScript can use a CSS variable by passing its name as a string, so the variable is one definition that both can read.
+- **Any other value the app adds** is defined where "Generic vs Domain-Specific Code" in `docs/project_conventions.md` puts domain code, which depends on how widely it's used.
+
+For example, the pinned toolbar's height is defined once in the theme. The toolbar reads it for its height, and the list reads it to leave room under its last row:
+
+```ts
+// src/_theme/cssVariablesResolver.ts
+'--toolbar-height': '48px',
+```
+
+```tsx
+<Affix position={{ bottom: 0 }} h="var(--toolbar-height)">
+	…
+</Affix>
+
+<Stack pb="calc(var(--toolbar-height) + 10px)">
+	…
+</Stack>
+```
