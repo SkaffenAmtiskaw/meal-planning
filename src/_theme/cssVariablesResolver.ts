@@ -8,19 +8,26 @@ import type { CSSVariablesResolver } from '@mantine/core';
 
 import { MUTED_TEXT } from './colors';
 
-/**
- * `--ring-width` is the width of the navy ring that marks today. `NumberMark` and the `ring` badge
- * variant both read it, so the two rings match. `--text-muted` is the color of muted text, such as
- * a section label, for a `c` prop or a CSS module. `--selected-fill` is the soft sage fill behind a
- * selected or current piece of content, such as the selected day's number and the dish being
- * linked in the meal form, so every such fill matches.
- */
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
 	variables: {
+		// The width of the navy ring that marks today. `NumberMark` and the `ring` badge variant both
+		// read it, so the two rings match.
 		'--ring-width': '1.5px',
+		// The color of muted text, such as a section label, for a `c` prop or a CSS module.
 		'--text-muted': MUTED_TEXT,
+		// The soft sage fill behind a selected or current piece of content, such as the selected day's
+		// number and the dish being linked in the meal form, so every such fill matches.
 		'--selected-fill':
 			'color-mix(in srgb, var(--mantine-color-sage-5) 45%, transparent)',
+		// How far the phone's floating buttons, such as the calendar's Add Meal, sit up from the
+		// bottom and in from the right of the screen.
+		'--floating-button-offset': '20px',
+		// The calendar's floating Add Meal button's height, the height Mantine gives an `lg` button.
+		'--add-meal-button-height': 'calc(3.125rem * var(--mantine-scale))',
+		// The room a piece at the bottom of a phone screen leaves so the Add Meal button never covers
+		// it, such as the confirmation bar's place and the space under a phone calendar's last day.
+		'--add-meal-button-clearance':
+			'calc(var(--floating-button-offset) + var(--add-meal-button-height) + 16px)',
 	},
 	light: {},
 	dark: {},

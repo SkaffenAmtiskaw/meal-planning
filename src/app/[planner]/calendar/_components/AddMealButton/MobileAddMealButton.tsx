@@ -35,10 +35,16 @@ export function MobileAddMealButton(): ReactElement | null {
 	}
 
 	return (
-		<Affix position={{ bottom: 20, right: 20 }}>
+		<Affix
+			position={{
+				bottom: 'var(--floating-button-offset)',
+				right: 'var(--floating-button-offset)',
+			}}
+		>
 			<Button
 				variant="cta"
 				size="lg"
+				style={{ '--button-height': 'var(--add-meal-button-height)' }}
 				radius="xl"
 				leftSection={<IconPlus />}
 				data-testid="mobile-add-meal-button"

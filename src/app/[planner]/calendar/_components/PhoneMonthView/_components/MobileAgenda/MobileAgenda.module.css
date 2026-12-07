@@ -3,7 +3,10 @@
 	border: 1px dashed var(--mantine-color-chalk-3);
 }
 
-/* The 14px inset padding and 96px bottom padding match the design reference; no Mantine spacing step matches these exact values. */
+/*
+ * The 14px inset padding matches the design reference; no Mantine spacing step matches it. The bottom space
+ * clears the floating Add Meal button, so it never covers the last card.
+ */
 .stack {
-	padding: 14px 14px 96px;
+	padding: 14px 14px var(--add-meal-button-clearance);
 }
