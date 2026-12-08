@@ -37,7 +37,7 @@
     "@mantine/form": "9.9.0",
     "@mantine/hooks": "9.9.0",
     "@posthog/next": "0.11.1",
-    "@posthog/nextjs-config": "1.12.2",
+    "@posthog/nextjs-config": "1.14.0",
     "@t3-oss/env-nextjs": "0.13.11",
     "@tabler/icons-react": "3.54.0",
     "better-auth": "1.7.29",
