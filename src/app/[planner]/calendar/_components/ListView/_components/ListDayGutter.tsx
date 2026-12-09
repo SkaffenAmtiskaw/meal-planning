@@ -1,12 +1,13 @@
 import type { ReactElement, ReactNode } from 'react';
 
-import { Box, Text } from '@mantine/core';
+import { Box, rem, Text } from '@mantine/core';
 
 import type { DateTime } from 'luxon';
 
 import { NumberMark } from '@/_components';
 import { formatDate } from '@/_utils/formatDate';
 
+import { GUTTER_BUTTON_SIZE } from './_constants';
 import styles from './ListDayGutter.module.css';
 
 interface ListDayGutterProps {
@@ -42,11 +43,13 @@ export function ListDayGutter({
 			pos="sticky"
 			top={8}
 			w={82}
-			miw={82}
-			maw={82}
+			flex="none"
 			pr={12}
 		>
-			<Box className={styles.gutterContent}>
+			<Box
+				className={styles.gutterContent}
+				style={{ '--button-column-width': rem(GUTTER_BUTTON_SIZE) }}
+			>
 				<GutterLabel>{formatDate(date, 'shortWeekday')}</GutterLabel>
 				<Box className={styles.dateColumn} ta="right">
 					<NumberMark

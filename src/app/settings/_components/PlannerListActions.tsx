@@ -20,7 +20,13 @@ export const PlannerListActions = () => {
 			>
 				New Planner
 			</Button>
-			<Affix position={{ bottom: 20, right: 20 }} hiddenFrom="sm">
+			<Affix
+				position={{
+					bottom: 'var(--floating-button-offset)',
+					right: 'var(--floating-button-offset)',
+				}}
+				hiddenFrom="sm"
+			>
 				<ActionIcon
 					size="xl"
 					radius="xl"

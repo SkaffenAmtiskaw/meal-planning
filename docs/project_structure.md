@@ -14,6 +14,8 @@ Playwright E2E specs, grouped in folders by feature area, with what an area's sp
 Playwright support code, and what `playwright.config.ts` uses to start a run
 # Notes
 notes on planned work, in Obsidian-flavored Markdown, live in the `meal-planning-notes` repo beside this one. Its `Roadmap.md` is the project roadmap, with links to detailed notes (see `docs/services.md`, "The Notes Repo", for how it's kept in sync)
+# postcss-plugins/
+the project's own PostCSS plugins, which `postcss.config.cjs` loads, such as the one that names Mantine's breakpoints for media queries (see `docs/style_guidelines.md`, "Shared Values Are Defined Once")
 # scripts/
 scripts that the git hooks, the workflows and the SessionStart hook run, such as the notes vault checks, the database backups (see `docs/backups.md`) and the worktree scripts (see `docs/branching.md`). `release-tasks/` holds the one-off changes to production's data that the next release runs (see `docs/release_tasks.md`)
 # seed/

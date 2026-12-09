@@ -63,7 +63,7 @@ export function CalendarHeaderDesktop(): ReactElement {
 			wrap="wrap"
 			p="md"
 			// Mantine has no z-index prop on Group, and the sticky header has to stay above the calendar scrolling under it.
-			style={{ zIndex: 100 }}
+			style={{ zIndex: 'var(--mantine-z-index-app)' }}
 		>
 			<Group>
 				<CalendarTodayButton />
@@ -141,7 +141,7 @@ export function CalendarHeaderMobile(): ReactElement {
 			top={0}
 			bg="var(--mantine-color-body)"
 			// Mantine has no z-index prop on Stack, and the sticky header has to stay above the calendar scrolling under it.
-			style={{ zIndex: 100 }}
+			style={{ zIndex: 'var(--mantine-z-index-app)' }}
 		>
 			<Group justify="space-between" align="center" wrap="nowrap" w="100%">
 				<Group gap="xs" align="center" wrap="nowrap" justify="center">

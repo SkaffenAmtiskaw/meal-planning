@@ -2,6 +2,8 @@ import type { ReactElement, ReactNode } from 'react';
 
 import { Divider, Group } from '@mantine/core';
 
+import { ADD_MEAL_FOR_DAY_BUTTON_SIZE } from './_constants';
+
 interface PhoneDayHeaderProps {
 	/** The day's label, or a skeleton in its place. */
 	label: ReactNode;
@@ -15,7 +17,7 @@ export function PhoneDayHeader({
 	addMealButton,
 }: PhoneDayHeaderProps): ReactElement {
 	return (
-		<Group gap="xs" wrap="nowrap" mih={28}>
+		<Group gap="xs" wrap="nowrap" mih={ADD_MEAL_FOR_DAY_BUTTON_SIZE}>
 			{label}
 			<Divider flex={1} color="chalk.2" />
 			{addMealButton}

@@ -304,7 +304,7 @@ describe('CalendarHeader', () => {
 					gap: 'xs',
 					p: 'md',
 					bg: 'var(--mantine-color-body)',
-					style: { zIndex: 100 },
+					style: { zIndex: 'var(--mantine-z-index-app)' },
 				}),
 				undefined,
 			);

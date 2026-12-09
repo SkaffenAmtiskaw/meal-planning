@@ -37,15 +37,15 @@
 }
 
 /* A phone keeps its fields stacked. It switches at Mantine's sm breakpoint. */
-@media (max-width: 48em) {
+@media (--mantine-sm-and-below) {
 	.date,
 	.name {
 		flex-basis: 100%;
 	}
 }
 
-/* In two panes the Description box is shorter, so the dishes start higher in the scrolling pane. It drops the fill, whose flex basis would otherwise size the box to its 3 rows. It starts just above the 48em phone breakpoint, which a 768px window still matches, and ends below Mantine's lg breakpoint, as Mantine's own below-lg queries write it. */
-@media (min-width: 48.01em) and (max-width: 74.99em) {
+/* In two panes the Description box is shorter, so the dishes start higher in the scrolling pane. It drops the fill, whose flex basis would otherwise size the box to its 3 rows. It leaves out a window exactly at the sm breakpoint, which still gets the phone layout, and one at the lg breakpoint, where the form takes three columns. */
+@media (--mantine-above-sm) and (--mantine-below-lg) {
 	.descriptionInput {
 		flex: none;
 		height: 64px;

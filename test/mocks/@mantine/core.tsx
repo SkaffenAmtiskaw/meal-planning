@@ -21,6 +21,14 @@ import { vi } from 'vitest';
 
 import React from 'react';
 
+const actual =
+	await vi.importActual<typeof import('@mantine/core')>('@mantine/core');
+
+// ─── Unit helpers ─────────────────────────────────────────────────────────────
+
+// Pure conversions with nothing to render, so the real ones keep a test's values the same as the app's.
+export const rem = actual.rem;
+
 // ─── Shared prop shapes ───────────────────────────────────────────────────────
 
 type WithChildren = {

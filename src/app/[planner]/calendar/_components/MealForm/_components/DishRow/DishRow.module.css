@@ -74,8 +74,8 @@
 	}
 }
 
-/* A phone wraps a closed row's note. It switches at Mantine's sm breakpoint, the same width as useIsMobile. */
-@media (max-width: 48em) {
+/* A phone wraps a closed row's note. It switches where the rest of the app takes its phone layout. */
+@media (--mantine-sm-and-below) {
 	.note {
 		white-space: normal;
 	}

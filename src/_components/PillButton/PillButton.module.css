@@ -22,9 +22,9 @@
 }
 
 .root.md {
-	height: 44px;
+	height: var(--pill-button-md-height);
 	padding: 0 16px;
-	border-radius: 22px;
+	border-radius: calc(var(--pill-button-md-height) / 2);
 	font-size: 14px;
 }
 
