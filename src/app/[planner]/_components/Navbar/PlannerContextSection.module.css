@@ -1,7 +1,7 @@
 /* The same box as the navbar items below it, so the planner name lines up with them. */
 .row {
 	width: 100%;
-	padding: 8px var(--mantine-spacing-sm);
+	padding: var(--navbar-item-padding-y) var(--mantine-spacing-sm);
 }
 
 /* UnstyledButton has no layout props, so the name and chevron are set in a row here. */
@@ -12,11 +12,7 @@
 
 /* The navbar items' hover tint, which UnstyledButton has no variant to give. */
 .trigger:hover {
-	background-color: color-mix(
-		in srgb,
-		var(--mantine-color-forest-5) 12%,
-		transparent
-	);
+	background-color: var(--navbar-item-hover-fill);
 }
 
 /* The body's line height, which the navbar items' labels inherit, so the rows match their height. */

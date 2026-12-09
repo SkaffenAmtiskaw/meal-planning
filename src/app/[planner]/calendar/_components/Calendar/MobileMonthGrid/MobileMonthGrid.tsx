@@ -14,6 +14,9 @@ import { useRovingGridFocus } from '../_hooks/useRovingGridFocus';
 import { getMonthGridDates } from '../_utils/getMonthGridDates';
 import { WEEKDAY_LABELS } from '../_utils/weekdays';
 
+// The weekday letters' grid and the days' grid share it, so each letter stays over its column of days.
+const CELL_GAP = 0;
+
 interface MobileMonthGridProps {
 	meals?: MobileMonthGridMeal[];
 }
@@ -47,7 +50,7 @@ export function MobileMonthGrid({
 
 	return (
 		<Box>
-			<SimpleGrid cols={7} spacing="1px">
+			<SimpleGrid cols={7} spacing={CELL_GAP}>
 				{WEEKDAY_LABELS.map((label) => (
 					<Text
 						key={label}
@@ -63,7 +66,7 @@ export function MobileMonthGrid({
 			</SimpleGrid>
 
 			<Skeleton visible={!isKnown('month')}>
-				<SimpleGrid cols={7} spacing="1px" role="grid">
+				<SimpleGrid cols={7} spacing={CELL_GAP} role="grid">
 					{days.map((day, dayIndex) => {
 						const isoDate = day.toISODate() as string;
 

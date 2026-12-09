@@ -14,7 +14,11 @@
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"recommended": true
+			"recommended": true,
+			"correctness": {
+				// CSS modules name breakpoints with custom media, such as (--mantine-sm-and-below), which this rule can't tell from a typo and has no ignore list for.
+				"noUnknownMediaFeatureName": "off"
+			}
 		}
 	},
 	"css": {

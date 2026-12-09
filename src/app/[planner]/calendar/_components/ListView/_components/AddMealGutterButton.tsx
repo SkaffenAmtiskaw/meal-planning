@@ -7,6 +7,7 @@ import { IconPlus } from '@tabler/icons-react';
 
 import { useCanWrite } from '@/app/[planner]/_components';
 
+import { GUTTER_BUTTON_SIZE } from './_constants';
 import styles from './AddMealGutterButton.module.css';
 
 interface AddMealGutterButtonProps {
@@ -27,7 +28,7 @@ export function AddMealGutterButton({
 		<ActionIcon
 			className={styles.button}
 			variant="subtle"
-			size={22}
+			size={GUTTER_BUTTON_SIZE}
 			radius="xl"
 			onClick={onClick}
 		>
