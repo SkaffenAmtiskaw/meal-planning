@@ -19,7 +19,7 @@ type Props = {
  * Where a dish's recipe comes from: "Link recipe" while nothing is linked, the
  * saved recipe's name, or the reference without its protocol. A long label is
  * cut off, and shows in full on hover. Tapping "Link recipe" starts linking, and
- * tapping a filled chip opens or closes the row's panel.
+ * tapping a filled chip opens or closes the dish's panel.
  */
 export const RecipeChip = ({ onTogglePanel }: Props) => {
 	const { dish } = useDish();

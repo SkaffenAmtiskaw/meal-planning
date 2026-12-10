@@ -11,10 +11,10 @@ import { useDishLinkingContext } from '../../_hooks/useDishLinking';
 
 /**
  * The phone dish name field, which also searches saved recipes. Tapping it or
- * typing opens its row's list. Editing a linked dish's name unlinks it, since
+ * typing opens its dish's list. Editing a linked dish's name unlinks it, since
  * it's now a different dish. When the list opens from elsewhere, such as Add
  * dish or the recipe chip, the cursor moves here, ready to search. A nameless
- * dish draws the field red; its row shows the message.
+ * dish draws the field red; the dish shows the message.
  */
 export const DishNameSearch = () => {
 	const { dish, nameError } = useDish();

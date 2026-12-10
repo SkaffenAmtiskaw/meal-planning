@@ -35,7 +35,7 @@ export const PhoneSavedList = ({ fieldNode }: Props) => {
 	const { chooseFromList, closeList } = useDishLinkingContext();
 	const search = dish.name;
 	const savedItems = usePlannerSavedItems();
-	// The selected tags' ids, in pick order. DishRow keys this list on each open, so every open starts with none.
+	// The selected tags' ids, in pick order. The list is keyed on each open, so every open starts with none.
 	const [tagIds, setTagIds] = useState<string[]>([]);
 	const [listNode, setListNode] = useState<HTMLDivElement | null>(null);
 	useClickOutside(closeList, null, [fieldNode, listNode]);

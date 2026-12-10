@@ -9,7 +9,7 @@ type Props = {
 	onTogglePanel: () => void;
 };
 
-// "Add note", dashed, until the dish has a note, then "Note". Opens or closes the row's panel.
+// "Add note", dashed, until the dish has a note, then "Note". Opens or closes the dish's panel.
 export const NoteChip = ({ hasNote, onTogglePanel }: Props) => (
 	<PillButton
 		variant={hasNote ? 'outline' : 'dashed'}

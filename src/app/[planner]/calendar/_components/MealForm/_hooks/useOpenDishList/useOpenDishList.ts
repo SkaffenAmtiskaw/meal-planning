@@ -15,7 +15,7 @@ type Handlers = {
 /**
  * The phone saved list that's open, or null: its dish, and an id for this open,
  * which a new open of the list always gets. Follows useEditMode's shape.
- * Opening one row's list closes any other.
+ * Opening one dish's list closes any other.
  */
 export const useOpenDishList = (): [OpenDishList | null, Handlers] => {
 	const [openDishList, setOpenDishList] = useState<OpenDishList | null>(null);

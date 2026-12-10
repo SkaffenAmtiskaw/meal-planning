@@ -20,11 +20,11 @@ import type { ReactNode } from 'react';
 import { makeDish } from '#builders/dish';
 import type {
 	Dish,
-	DishRowValue,
+	DishValue,
 } from '@/app/[planner]/calendar/_components/MealForm/_hooks/useDish';
 
 export const useDish = vi.fn((): Dish => makeDish());
 
 export const DishProvider = vi.fn(
-	({ children }: DishRowValue & { children: ReactNode }) => children,
+	({ children }: DishValue & { children: ReactNode }) => children,
 );

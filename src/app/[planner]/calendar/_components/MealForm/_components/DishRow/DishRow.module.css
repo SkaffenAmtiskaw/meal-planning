@@ -1,6 +1,6 @@
 /*
  * Mantine's Group and Flex can't move the delete button up to the name's line in
- * a narrow row while the chips wrap below, so the row's line is a grid. The DOM
+ * a narrow dish while the chips wrap below, so the line is a grid. The DOM
  * order stays name, chips, arrow, delete, which is the desktop Tab order.
  */
 .line {
@@ -10,17 +10,6 @@
 	grid-template-areas: "name chips arrow delete";
 	align-items: center;
 	gap: var(--mantine-spacing-xs);
-}
-
-/* Paper has no selected state, so the dish being linked gets the theme's fill for a current row and a navy border here. As with .nameless, the color is set itself. */
-.linking {
-	border-color: var(--mantine-color-navy-5);
-	background-color: var(--selected-fill);
-}
-
-/* Paper has no error state, and its light-scheme rule outranks a class setting its border variable, so this sets the color itself. Coming after .linking, its red wins on a dish that is both. */
-.nameless {
-	border-color: var(--mantine-color-error);
 }
 
 .name {
@@ -39,26 +28,12 @@
 	grid-area: delete;
 }
 
-/* A closed row's note: one line, cut off with an ellipsis. Mantine's Text truncate can't switch to wrapping on a phone. */
-.note {
-	margin-top: var(--mantine-spacing-xs);
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-/* The row's width decides its layout, so the Dishes column's width, not the window's, sets when it goes to two lines. */
-.row {
-	container-type: inline-size;
-	container-name: dish-row;
-}
-
 /*
- * A row too narrow for the name beside the chips, as on a phone or a narrow
+ * A dish too narrow for the name beside the chips, as on a phone or a narrow
  * desktop window, puts the name and delete on one line and the chips and arrow
  * below, so the name stays readable.
  */
-@container dish-row (max-width: 28em) {
+@container dish (max-width: 28em) {
 	.line {
 		grid-template-columns: minmax(0, 1fr) auto;
 		grid-template-areas:
@@ -66,28 +41,21 @@
 			"chips arrow";
 	}
 
-	/* A meal's only dish has no delete button, so in a narrow row its name runs on into the space the button would take. Mantine has no prop for grid areas. */
-	.noDelete .line {
+	/* A meal's only dish has no delete button, so in a narrow dish its name runs on into the space the button would take. Mantine has no prop for grid areas. */
+	.line.noDelete {
 		grid-template-areas:
 			"name name"
 			"chips arrow";
 	}
 }
 
-/* A phone wraps a closed row's note. It switches where the rest of the app takes its phone layout. */
-@media (--mantine-sm-and-below) {
-	.note {
-		white-space: normal;
-	}
-}
-
-/* While a phone row's saved list is open, the list takes the chips' line, so the row's line holds only the name and delete. Mantine has no prop for grid areas. */
-.listOpen .line {
+/* While a phone dish's saved list is open, the list takes the chips' line, so the line holds only the name and delete. Mantine has no prop for grid areas. */
+.line.listOpen {
 	grid-template-columns: minmax(0, 1fr) auto;
 	grid-template-areas: "name delete";
 }
 
 /* Coming after the rule above, a meal's only dish lets its name take the delete button's space there too. Mantine has no prop for grid areas. */
-.listOpen.noDelete .line {
+.line.listOpen.noDelete {
 	grid-template-areas: "name name";
 }

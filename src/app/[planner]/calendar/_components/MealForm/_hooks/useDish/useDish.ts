@@ -9,20 +9,20 @@ import { DishContext } from './DishContext';
 import type { Dish } from './types';
 
 /**
- * The dish a row shows, where it sits in the form's values, and the message a
+ * The dish's values, where it sits in the form's values, and the message a
  * stopped save left on it. The message shows only while the dish is still
  * nameless, so naming the dish hides it and clearing the name brings it back.
  */
 export const useDish = (): Dish => {
-	const row = useContext(DishContext);
+	const value = useContext(DishContext);
 	const form = useMealFormContext();
-	if (!row) {
+	if (!value) {
 		throw new Error('useDish must be used inside DishProvider');
 	}
-	const error = form.errors[`dishes.${row.index}.name`];
+	const error = form.errors[`dishes.${value.index}.name`];
 
 	return {
-		...row,
-		nameError: error && isNamelessDish(row.dish) ? error : null,
+		...value,
+		nameError: error && isNamelessDish(value.dish) ? error : null,
 	};
 };

@@ -1,0 +1,30 @@
+/* The dish's width decides its row's and panel's layout, so the Dishes column's width, not the window's, sets when they change. */
+.dish {
+	container: dish / inline-size;
+}
+
+/* Paper has no selected state, so the dish being linked gets the theme's fill for a current row and a navy border here. As with .nameless, the color is set itself. */
+.linking {
+	border-color: var(--mantine-color-navy-5);
+	background-color: var(--selected-fill);
+}
+
+/* Paper has no error state, and its light-scheme rule outranks a class setting its border variable, so this sets the color itself. Coming after .linking, its red wins on a dish that is both. */
+.nameless {
+	border-color: var(--mantine-color-error);
+}
+
+/* A closed dish's note: one line, cut off with an ellipsis. Mantine's Text truncate can't switch to wrapping on a phone. */
+.note {
+	margin-top: var(--mantine-spacing-xs);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* A phone wraps a closed dish's note. It switches where the rest of the app takes its phone layout. */
+@media (--mantine-sm-and-below) {
+	.note {
+		white-space: normal;
+	}
+}

@@ -28,7 +28,7 @@ export const makeMealValues = (
 	...overrides,
 });
 
-// What useDish() gives a row piece: the first dish, with no message on it.
+// What useDish() gives a piece inside a dish: the first dish, with no message on it.
 export const makeDish = (overrides: Partial<Dish> = {}): Dish => ({
 	dish: makeDishValues(),
 	index: 0,
