@@ -289,19 +289,25 @@ To add a routine, go to https://claude.ai/code/routines → **New routine**. The
 ### The Desktop App's Branch Prefix
 The Claude desktop app names each worktree branch from its branch prefix (Settings → Claude Code), which is `feature/`, so a story's or `/tooling` change's branch is `feature/<generated name>`. A prefix of `claude/`, the app's default, would break CI's reporting: `start-ci-failure` and `vercel-deploy-errors.yml` treat a `claude/` branch as a routine's own fix and start no session for it, so a story's failed check or failed preview would start nothing.
 
-### Claude Code's Auto-Merge Entry
-After a session opens a PR into `develop`, it turns on auto-merge with `gh pr merge <number> --auto --squash`. Between 2026-11-08 and 2026-11-27, Claude Code's auto-mode safety check blocked about a quarter of these commands, and each blocked session stopped and asked you to turn auto-merge on. So your personal Claude Code settings, `~/.claude/settings.json`, carry this `autoMode` setting, which tells the check the merge is expected. On a new machine, add it by hand:
+### Claude Code's Auto-Mode Entries
+Some of this repo's skills make calls that Claude Code's auto-mode rules say need your go-ahead. So your personal Claude Code settings, `~/.claude/settings.json`, carry an `autoMode` setting whose entries mark these calls as expected, both to auto mode's safety check and to the session itself. On a new machine, add the setting by hand:
 
 ```json
 "autoMode": {
   "allow": [
     "$defaults",
-    "Turning on GitHub auto-merge with `gh pr merge <number> --auto --squash` for a pull request into `develop` in SkaffenAmtiskaw/meal-planning is expected: this repo's skills do it after opening each PR, and develop's ruleset still requires every check to pass before anything merges."
+    "Turning on GitHub auto-merge with `gh pr merge <number> --auto --squash` for a pull request into `develop` in SkaffenAmtiskaw/meal-planning is expected: this repo's skills do it after opening each PR, and develop's ruleset still requires every check to pass before anything merges.",
+    "Clearing this session's own conversation with `clear_session` and `session_id` \"self\", as a turn's last call, is expected in SkaffenAmtiskaw/meal-planning: this repo's /implement and /infra-build skills do it when they hand the next step to the same session, and \"Resume previous session\" brings the conversation back."
   ]
 }
 ```
 
-`"$defaults"` keeps Claude Code's built-in allowances, which the list would otherwise replace. The entry after it names only PRs into `develop`, so the check still judges a merge into `main` with no allowance. A merge into `main` deploys.
+`"$defaults"` keeps Claude Code's built-in entries, which the list would otherwise replace.
+
+> [!NOTE]
+> Why each entry after `"$defaults"` is there:
+> - **Auto-merge:** after a session opens a PR into `develop`, it turns on auto-merge with `gh pr merge`. Between 2026-11-08 and 2026-11-27, the safety check blocked about a quarter of these calls, and each blocked session stopped and asked you to turn auto-merge on. The entry names only PRs into `develop`, because a merge into `main` deploys. So the check still judges an auto-merge into `main` on its own.
+> - **Clearing the session:** `/implement` and `/infra-build` clear their own session's conversation when they hand the next step to it. The repo's `.claude/settings.json` allows the call in `permissions.allow`, but on 2026-12-09 a session couldn't see that rule. It saw only auto mode's rule that a session is cleared only when you say so, and it asked you instead of clearing. A session does see `autoMode` entries, in its list of what's allowed without asking (seen 2026-12-09), so this entry tells it that clearing is expected. The entry names only a session clearing itself, as a turn's last call. Clearing that way loses nothing, because "Resume previous session" brings the conversation back.
 
 > [!NOTE]
 > The `autoMode` setting can't live in the repo's `.claude/settings.json`, because Claude Code reads `autoMode` only from personal or managed settings. That way a repo can't approve its own actions.
