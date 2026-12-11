@@ -10,6 +10,8 @@ const nextConfig = {
     root: import.meta.dirname,
   },
   experimental: {
+    // The dependency-updates routine handles upgrades, so `next dev` writes no upgrade block to AGENTS.md
+    agentUpgrade: false,
     optimizePackageImports: ["@mantine/core", "@mantine/hooks"],
   },
 };
