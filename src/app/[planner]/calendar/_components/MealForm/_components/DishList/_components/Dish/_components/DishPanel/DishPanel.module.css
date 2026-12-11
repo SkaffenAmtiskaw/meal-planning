@@ -1,6 +1,19 @@
+/*
+ * Mantine's SimpleGrid can't lay this out: it measures its own wrapper rather than the dish's box, and its breakpoint
+ * is a TypeScript prop that can't read a container condition the build defines. One column is the default, with the
+ * recipe above the note.
+ */
 .root {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--mantine-spacing-md);
 	/* Mantine has no prop for a border on one side, which divides the panel from the row above it. */
 	border-top: 1px solid var(--mantine-color-chalk-2);
-	margin-top: var(--mantine-spacing-xs);
-	padding-top: var(--mantine-spacing-sm);
+}
+
+/* Side by side once the dish has room for both. SimpleGrid's cols can't read a container condition the build defines. */
+@container dish (--dish-one-line) {
+	.root {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
 }

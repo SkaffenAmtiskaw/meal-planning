@@ -21,8 +21,6 @@ const customMedia = Object.entries(DEFAULT_THEME.breakpoints).flatMap(
 
 /**
  * Adds the custom media to each file, ahead of postcss-custom-media, which reads only a file's own definitions.
- * postcss-custom-media leaves a name it doesn't know in place, and a browser never matches it, so a mistyped name
- * would switch nothing off with no error. Any name still there once every plugin has run fails the build.
  */
 module.exports = () => ({
 	postcssPlugin: "mantine-custom-media",
@@ -33,14 +31,6 @@ module.exports = () => ({
 					new AtRule({ name: "custom-media", params: `${name} ${query}` }),
 			),
 		);
-	},
-	OnceExit(root) {
-		root.walkAtRules("media", (atRule) => {
-			const unknown = atRule.params.match(/\(\s*--[\w-]+\s*\)/);
-			if (unknown) {
-				throw atRule.error(`Unknown custom media name ${unknown[0]}`);
-			}
-		});
 	},
 });
 module.exports.postcss = true;

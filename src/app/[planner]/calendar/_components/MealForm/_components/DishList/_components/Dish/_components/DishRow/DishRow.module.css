@@ -2,14 +2,36 @@
  * Mantine's Group and Flex can't move the delete button up to the name's line in
  * a narrow dish while the chips wrap below, so the line is a grid. The DOM
  * order stays name, chips, arrow, delete, which is the desktop Tab order.
+ *
+ * Two lines is the default: a dish too narrow for the name beside the chips, as
+ * on a phone or a narrow desktop window, puts the name and delete on one line and
+ * the chips and arrow below, so the name stays readable and no chip is cut off.
  */
 .line {
 	display: grid;
-	/* The name keeps room to be read, so a long chip label gives way instead. */
-	grid-template-columns: minmax(10em, 1fr) auto auto auto;
-	grid-template-areas: "name chips arrow delete";
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-areas:
+		"name delete"
+		"chips arrow";
 	align-items: center;
 	gap: var(--mantine-spacing-xs);
+}
+
+/* A meal's only dish has no delete button, so in a narrow dish its name runs on into the space the button would take. Mantine has no prop for grid areas. */
+.line.noDelete {
+	grid-template-areas:
+		"name name"
+		"chips arrow";
+}
+
+/* With room for the name beside the chips, the row is one line. Mantine has no prop for grid areas. */
+@container dish (--dish-one-line) {
+	.line,
+	.line.noDelete {
+		/* The name keeps room to be read, so a long chip label gives way instead. Mantine has no prop for a grid column's minimum width. */
+		grid-template-columns: minmax(10em, 1fr) auto auto auto;
+		grid-template-areas: "name chips arrow delete";
+	}
 }
 
 .name {
@@ -26,27 +48,6 @@
 
 .delete {
 	grid-area: delete;
-}
-
-/*
- * A dish too narrow for the name beside the chips, as on a phone or a narrow
- * desktop window, puts the name and delete on one line and the chips and arrow
- * below, so the name stays readable.
- */
-@container dish (max-width: 28em) {
-	.line {
-		grid-template-columns: minmax(0, 1fr) auto;
-		grid-template-areas:
-			"name delete"
-			"chips arrow";
-	}
-
-	/* A meal's only dish has no delete button, so in a narrow dish its name runs on into the space the button would take. Mantine has no prop for grid areas. */
-	.line.noDelete {
-		grid-template-areas:
-			"name name"
-			"chips arrow";
-	}
 }
 
 /* While a phone dish's saved list is open, the list takes the chips' line, so the line holds only the name and delete. Mantine has no prop for grid areas. */

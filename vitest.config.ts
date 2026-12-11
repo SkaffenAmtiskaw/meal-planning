@@ -42,6 +42,8 @@ export default defineConfig({
           'src/app/api/auth/\\[...all\\]/route.ts',
           // constants files - should NEVER contain code
           'src/**/_constants.ts',
+          // build config PostCSS reads, such as container conditions: no app code
+          'src/**/*.cjs',
           // barrel/index files - re-export only, should NEVER contain logic
           'src/**/index.{ts,tsx}',
           // type declaration files - no runtime code
