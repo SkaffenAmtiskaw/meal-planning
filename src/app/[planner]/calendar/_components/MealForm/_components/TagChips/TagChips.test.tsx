@@ -5,14 +5,14 @@ import { makeTagFilterOption as option } from '#builders/tagFilterOption';
 
 import { TagChips } from './TagChips';
 
-import { limitTagChips } from '../../_utils/limitTagChips';
-import { TagFilterChip } from '../TagFilterChip/TagFilterChip';
+import { TagFilterChip } from './_components/TagFilterChip/TagFilterChip';
+import { limitTagChips } from './_utils/limitTagChips';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
-vi.mock('../../_utils/limitTagChips', () => ({
+vi.mock('./_utils/limitTagChips', () => ({
 	limitTagChips: vi.fn(() => ({ shown: [], hiddenCount: 0 })),
 }));
-vi.mock('../TagFilterChip/TagFilterChip', () => ({
+vi.mock('./_components/TagFilterChip/TagFilterChip', () => ({
 	TagFilterChip: vi.fn(() => <div data-testid="chip" />),
 }));
 

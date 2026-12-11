@@ -3,7 +3,7 @@ import { useContext } from 'react';
 import { DishLinkingContext } from './DishLinkingContext';
 import type { DishLinking } from './useDishLinking';
 
-// The meal form's linking state and actions, for a piece inside a dish row.
+// The meal form's linking state and actions, for a piece inside a dish.
 export const useDishLinkingContext = (): DishLinking => {
 	const linking = useContext(DishLinkingContext);
 	if (!linking) {

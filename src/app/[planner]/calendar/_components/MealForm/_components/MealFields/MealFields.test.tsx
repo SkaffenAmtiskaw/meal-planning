@@ -13,7 +13,7 @@ vi.mock(
 			'#mocks/@app/[planner]/calendar/_components/_hooks/useMealForm'
 		),
 );
-vi.mock('../MealDateField/MealDateField', () => ({
+vi.mock('./_components/MealDateField/MealDateField', () => ({
 	MealDateField: vi.fn(({ onChange }: { onChange: (date: string) => void }) => (
 		<button type="button" onClick={() => onChange('2026-11-27')}>
 			Date

@@ -6,8 +6,8 @@ import { useMealDishes } from '#calendar/_components/_hooks/useMealForm';
 import type { SavedItem } from '@/_actions/library/types';
 import { useIsMobile } from '@/_hooks';
 
-import { useLinkMode } from '../useLinkMode';
-import { useOpenDishList } from '../useOpenDishList';
+import { useLinkMode } from './_hooks/useLinkMode';
+import { useOpenDishList } from './_hooks/useOpenDishList';
 
 /**
  * How a dish gets a saved recipe: link mode with the Saved recipes column on

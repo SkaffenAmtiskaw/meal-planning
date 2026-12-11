@@ -12,14 +12,14 @@ import { useListHighlight } from '@/_hooks';
 
 import classes from './SavedRecipesColumn.module.css';
 
-import { useSavedItemCriteria } from '../../_hooks/useSavedItemCriteria';
 import { narrowSavedItems } from '../../_utils/narrowSavedItems';
-import { savedItemAction } from '../../_utils/savedItemAction';
-import { LinkModeBanner } from '../LinkModeBanner/LinkModeBanner';
-import { SavedKeyHint } from '../SavedKeyHint/SavedKeyHint';
-import { SavedResultList } from '../SavedResultList/SavedResultList';
-import { SavedSearchInput } from '../SavedSearchInput/SavedSearchInput';
-import { TagFilter } from '../TagFilter/TagFilter';
+import { LinkModeBanner } from './_components/LinkModeBanner/LinkModeBanner';
+import { SavedKeyHint } from './_components/SavedKeyHint/SavedKeyHint';
+import { SavedResultList } from './_components/SavedResultList/SavedResultList';
+import { SavedSearchInput } from './_components/SavedSearchInput/SavedSearchInput';
+import { TagFilter } from './_components/TagFilter/TagFilter';
+import { useSavedItemCriteria } from './_hooks/useSavedItemCriteria';
+import { savedItemAction } from './_utils/savedItemAction';
 
 type Props = {
 	// The dish being linked, or null outside link mode. The search starts over whenever it changes.

@@ -12,7 +12,7 @@ type Props = {
 
 /**
  * Passes the meal form's linking state and actions down to the pieces inside
- * each dish row, without passing them as props through the dish list and the row.
+ * each dish, without passing them as props through the dish list and the dish.
  */
 export const DishLinkingProvider = ({ value, children }: Props) => (
 	<DishLinkingContext.Provider value={value}>

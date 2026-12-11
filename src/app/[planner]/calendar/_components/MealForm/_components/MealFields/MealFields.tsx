@@ -6,7 +6,7 @@ import { useMealFormContext } from '#calendar/_components/_hooks/useMealForm';
 
 import classes from './MealFields.module.css';
 
-import { MealDateField } from '../MealDateField/MealDateField';
+import { MealDateField } from './_components/MealDateField/MealDateField';
 
 /**
  * The meal's Date, Meal name and Description, bound to the meal form. The E2E
