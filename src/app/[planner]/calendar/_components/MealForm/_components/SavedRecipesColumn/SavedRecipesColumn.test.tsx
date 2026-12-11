@@ -12,14 +12,14 @@ import { useListHighlight } from '@/_hooks';
 
 import { SavedRecipesColumn } from './SavedRecipesColumn';
 
-import { useSavedItemCriteria } from '../../_hooks/useSavedItemCriteria';
 import { narrowSavedItems } from '../../_utils/narrowSavedItems';
-import { savedItemAction } from '../../_utils/savedItemAction';
-import { LinkModeBanner } from '../LinkModeBanner/LinkModeBanner';
-import { SavedKeyHint } from '../SavedKeyHint/SavedKeyHint';
-import { SavedResultList } from '../SavedResultList/SavedResultList';
-import { SavedSearchInput } from '../SavedSearchInput/SavedSearchInput';
-import { TagFilter } from '../TagFilter/TagFilter';
+import { LinkModeBanner } from './_components/LinkModeBanner/LinkModeBanner';
+import { SavedKeyHint } from './_components/SavedKeyHint/SavedKeyHint';
+import { SavedResultList } from './_components/SavedResultList/SavedResultList';
+import { SavedSearchInput } from './_components/SavedSearchInput/SavedSearchInput';
+import { TagFilter } from './_components/TagFilter/TagFilter';
+import { useSavedItemCriteria } from './_hooks/useSavedItemCriteria';
+import { savedItemAction } from './_utils/savedItemAction';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock(
@@ -27,7 +27,7 @@ vi.mock(
 	async () =>
 		await import('#mocks/@app/[planner]/calendar/_hooks/usePlannerSavedItems'),
 );
-vi.mock('../../_hooks/useSavedItemCriteria', () => ({
+vi.mock('./_hooks/useSavedItemCriteria', () => ({
 	useSavedItemCriteria: vi.fn(() => [
 		{ search: '', tagIds: [] },
 		{ setSearch: vi.fn(), setTagIds: vi.fn() },
@@ -36,26 +36,26 @@ vi.mock('../../_hooks/useSavedItemCriteria', () => ({
 vi.mock('../../_utils/narrowSavedItems', () => ({
 	narrowSavedItems: vi.fn(() => ({ results: [], tagOptions: [] })),
 }));
-vi.mock('../TagFilter/TagFilter', () => ({
+vi.mock('./_components/TagFilter/TagFilter', () => ({
 	TagFilter: vi.fn(() => <div data-testid="tags" />),
 }));
 vi.mock('@/_components', () => ({
 	SectionLabel: vi.fn(() => <div data-testid="label" />),
 }));
-vi.mock('../SavedSearchInput/SavedSearchInput', () => ({
+vi.mock('./_components/SavedSearchInput/SavedSearchInput', () => ({
 	SavedSearchInput: vi.fn(() => <div data-testid="search" />),
 }));
-vi.mock('../SavedResultList/SavedResultList', () => ({
+vi.mock('./_components/SavedResultList/SavedResultList', () => ({
 	SavedResultList: vi.fn(() => <div data-testid="results" />),
 }));
-vi.mock('../LinkModeBanner/LinkModeBanner', () => ({
+vi.mock('./_components/LinkModeBanner/LinkModeBanner', () => ({
 	LinkModeBanner: vi.fn(() => <div data-testid="banner" />),
 }));
-vi.mock('../SavedKeyHint/SavedKeyHint', () => ({
+vi.mock('./_components/SavedKeyHint/SavedKeyHint', () => ({
 	SavedKeyHint: vi.fn(() => <div data-testid="hint" />),
 }));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
-vi.mock('../../_utils/savedItemAction', () => ({
+vi.mock('./_utils/savedItemAction', () => ({
 	savedItemAction: vi.fn(() => 'add'),
 }));
 

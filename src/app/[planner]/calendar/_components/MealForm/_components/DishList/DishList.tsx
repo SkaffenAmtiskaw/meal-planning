@@ -7,14 +7,14 @@ import { useMealDishes } from '#calendar/_components/_hooks/useMealForm';
 import { DishesHeading } from '#calendar/_components/DishesHeading/DishesHeading';
 import { useIsMobile } from '@/_hooks';
 
-import { DishProvider } from '../../_hooks/useDish';
-import { DishRow } from '../DishRow/DishRow';
+import { Dish } from './_components/Dish/Dish';
+import { DishProvider } from './_hooks/useDish';
 
 type Props = {
 	onAddDish: () => void;
 };
 
-// DISHES with its count, a row for each dish, then Add dish.
+// DISHES with its count, each dish, then Add dish.
 export const DishList = ({ onAddDish }: Props) => {
 	const { dishes, dishCount } = useMealDishes();
 	const isMobile = useIsMobile();
@@ -28,7 +28,7 @@ export const DishList = ({ onAddDish }: Props) => {
 			/>
 			{dishes.map((dish, index) => (
 				<DishProvider key={dish.key} dish={dish} index={index}>
-					<DishRow canDelete={dishes.length > 1} />
+					<Dish canDelete={dishes.length > 1} />
 				</DishProvider>
 			))}
 			<Button
