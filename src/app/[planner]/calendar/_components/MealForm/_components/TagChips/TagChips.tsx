@@ -2,9 +2,9 @@
 
 import { Button, Chip } from '@mantine/core';
 
-import { limitTagChips } from '../../_utils/limitTagChips';
 import type { TagFilterOption } from '../../_utils/types';
-import { TagFilterChip } from '../TagFilterChip/TagFilterChip';
+import { TagFilterChip } from './_components/TagFilterChip/TagFilterChip';
+import { limitTagChips } from './_utils/limitTagChips';
 
 type Props = {
 	// The chips in order, as rankTagOptions gives them.

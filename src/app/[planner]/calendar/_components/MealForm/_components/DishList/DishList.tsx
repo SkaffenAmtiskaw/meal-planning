@@ -7,8 +7,8 @@ import { useMealDishes } from '#calendar/_components/_hooks/useMealForm';
 import { DishesHeading } from '#calendar/_components/DishesHeading/DishesHeading';
 import { useIsMobile } from '@/_hooks';
 
-import { DishProvider } from '../../_hooks/useDish';
-import { Dish } from '../Dish/Dish';
+import { Dish } from './_components/Dish/Dish';
+import { DishProvider } from './_hooks/useDish';
 
 type Props = {
 	onAddDish: () => void;

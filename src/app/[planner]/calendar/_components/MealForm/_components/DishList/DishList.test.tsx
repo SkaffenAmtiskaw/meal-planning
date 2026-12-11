@@ -8,8 +8,8 @@ import { useIsMobile } from '@/_hooks';
 
 import { DishList } from './DishList';
 
-import { DishProvider } from '../../_hooks/useDish';
-import { Dish } from '../Dish/Dish';
+import { Dish } from './_components/Dish/Dish';
+import { DishProvider } from './_hooks/useDish';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
@@ -21,16 +21,16 @@ vi.mock(
 		),
 );
 vi.mock(
-	'../../_hooks/useDish',
+	'./_hooks/useDish',
 	async () =>
 		await import(
-			'#mocks/@app/[planner]/calendar/_components/MealForm/_hooks/useDish'
+			'#mocks/@app/[planner]/calendar/_components/MealForm/_components/DishList/_hooks/useDish'
 		),
 );
 vi.mock('#calendar/_components/DishesHeading/DishesHeading', () => ({
 	DishesHeading: vi.fn(() => null),
 }));
-vi.mock('../Dish/Dish', () => ({
+vi.mock('./_components/Dish/Dish', () => ({
 	Dish: vi.fn(() => null),
 }));
 

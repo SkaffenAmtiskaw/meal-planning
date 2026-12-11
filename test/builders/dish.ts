@@ -5,7 +5,7 @@ import type {
 	MealDishes,
 	MealValues,
 } from '@/app/[planner]/calendar/_components/_hooks/useMealForm';
-import type { Dish } from '@/app/[planner]/calendar/_components/MealForm/_hooks/useDish';
+import type { CurrentDish } from '@/app/[planner]/calendar/_components/MealForm/_components/DishList/_hooks/useDish';
 import type { DishLinking } from '@/app/[planner]/calendar/_components/MealForm/_hooks/useDishLinking';
 
 export const makeDishValues = (
@@ -29,7 +29,9 @@ export const makeMealValues = (
 });
 
 // What useDish() gives a piece inside a dish: the first dish, with no message on it.
-export const makeDish = (overrides: Partial<Dish> = {}): Dish => ({
+export const makeDish = (
+	overrides: Partial<CurrentDish> = {},
+): CurrentDish => ({
 	dish: makeDishValues(),
 	index: 0,
 	nameError: null,
