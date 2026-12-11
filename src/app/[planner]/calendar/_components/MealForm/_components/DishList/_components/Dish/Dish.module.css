@@ -1,4 +1,4 @@
-/* Mantine has no prop that makes a box a named size container. The dish's width decides its row's layout, so the Dishes column's width, not the window's, sets when the row changes. */
+/* Mantine has no prop that makes a box a named size container. The dish's own width, not the window's, decides its layout, because the column it sits in narrows with the window while the window can still be desktop-wide. */
 .dish {
 	container: dish / inline-size;
 }

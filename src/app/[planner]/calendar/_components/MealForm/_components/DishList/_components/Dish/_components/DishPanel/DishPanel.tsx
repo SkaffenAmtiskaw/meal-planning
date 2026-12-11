@@ -10,9 +10,8 @@ type Props = {
 
 /**
  * A dish's expand panel, laying out the sections it's given side by side when
- * the dish's row is on one line and stacked when it's on two, as on a phone or
- * in a narrow desktop window. The dish's box decides, because the Dishes column
- * narrows with the window while the window can still be desktop-wide.
+ * the dish has room for both and stacked when it doesn't, as on a phone or in a
+ * narrow desktop window.
  */
 export const DishPanel = ({ children }: Props) => (
 	<Box mt="xs" pt="sm" className={classes.root}>

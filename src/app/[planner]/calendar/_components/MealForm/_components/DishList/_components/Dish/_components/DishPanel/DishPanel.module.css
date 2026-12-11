@@ -11,7 +11,7 @@
 	border-top: 1px solid var(--mantine-color-chalk-2);
 }
 
-/* Side by side whenever the dish's row is on one line, under the same condition, so the two agree at every width. */
+/* Side by side once the dish has room for both. SimpleGrid's cols can't read a container condition the build defines. */
 @container dish (--dish-one-line) {
 	.root {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
