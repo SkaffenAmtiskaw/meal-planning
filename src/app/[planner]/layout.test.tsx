@@ -1,17 +1,17 @@
 import { render } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 
-import { checkAuth } from '@/_actions/auth/checkAuth';
+import { checkAuthOrRedirect } from '@/_actions/auth/checkAuthOrRedirect';
 
 import { PlannerProvider } from './_components';
 
-const mockCheckAuth = vi.mocked(checkAuth);
+const mockCheckAuthOrRedirect = vi.mocked(checkAuthOrRedirect);
 
 vi.mock(
-	'@/_actions/auth/checkAuth',
-	async () => await import('#mocks/@/_actions/auth/checkAuth'),
+	'@/_actions/auth/checkAuthOrRedirect',
+	async () => await import('#mocks/@/_actions/auth/checkAuthOrRedirect'),
 );
 
 vi.mock('next/navigation', async () => await import('#mocks/next/navigation'));
@@ -44,16 +44,8 @@ describe('planner layout', () => {
 		vi.clearAllMocks();
 	});
 
-	test('redirects to / when unauthenticated', async () => {
-		mockCheckAuth.mockResolvedValue({ type: 'unauthenticated' });
-
-		await expect(Layout({ children: null, params })).rejects.toThrow();
-
-		expect(vi.mocked(redirect)).toHaveBeenCalledWith('/');
-	});
-
 	test('calls notFound when unauthorized', async () => {
-		mockCheckAuth.mockResolvedValue({ type: 'unauthorized' });
+		mockCheckAuthOrRedirect.mockResolvedValue({ type: 'unauthorized' });
 
 		await expect(Layout({ children: null, params })).rejects.toThrow();
 
@@ -62,7 +54,10 @@ describe('planner layout', () => {
 
 	test('throws when there is a system error', async () => {
 		const dbError = new Error('DB connection timeout');
-		mockCheckAuth.mockResolvedValue({ type: 'error', error: dbError });
+		mockCheckAuthOrRedirect.mockResolvedValue({
+			type: 'error',
+			error: dbError,
+		});
 
 		await expect(Layout({ children: null, params })).rejects.toThrow(
 			'DB connection timeout',
@@ -77,22 +72,22 @@ describe('planner layout', () => {
 			}),
 		).rejects.toThrow('Id is invalid');
 
-		expect(mockCheckAuth).not.toHaveBeenCalled();
+		expect(mockCheckAuthOrRedirect).not.toHaveBeenCalled();
 	});
 
-	test('passes planner id to checkAuth', async () => {
-		mockCheckAuth.mockResolvedValue({
+	test('passes planner id to the access check', async () => {
+		mockCheckAuthOrRedirect.mockResolvedValue({
 			type: 'authorized',
 			accessLevel: 'owner',
 		} as never);
 
 		await Layout({ children: null, params });
 
-		expect(mockCheckAuth).toHaveBeenCalledWith(plannerId, 'read');
+		expect(mockCheckAuthOrRedirect).toHaveBeenCalledWith(plannerId, 'read');
 	});
 
 	test('passes accessLevel to PlannerProvider when authorized', async () => {
-		mockCheckAuth.mockResolvedValue({
+		mockCheckAuthOrRedirect.mockResolvedValue({
 			type: 'authorized',
 			accessLevel: 'owner',
 		} as never);

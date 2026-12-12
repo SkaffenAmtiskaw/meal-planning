@@ -97,10 +97,8 @@ export const useFormFeedback = ({ successDuration = 3000 }: Options = {}) => {
 		[run, successDuration, resetAsync],
 	);
 
-	// Provide fallback message for non-Error throws where error would be null/undefined
-	const errorMessage =
-		error ??
-		(asyncStatus === 'error' ? 'An unexpected error occurred' : undefined);
+	// useAsyncStatus always sets a message when it settles on error.
+	const errorMessage = error ?? undefined;
 
 	return { status, countdown, errorMessage, wrap, reset };
 };
