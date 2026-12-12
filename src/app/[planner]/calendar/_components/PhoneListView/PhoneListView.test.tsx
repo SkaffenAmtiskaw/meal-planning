@@ -45,14 +45,11 @@ describe('PhoneListView', () => {
 
 		expect(screen.queryByTestId('day-list-skeleton')).toBeNull();
 		const { renderDay } = vi.mocked(ScrollingDayList).mock.lastCall?.[0] ?? {};
-		const ref = vi.fn();
 		const date = today.plus({ days: 1 });
-		render(<div>{renderDay?.({ ref, date, today })}</div>);
+		render(<div>{renderDay?.(date)}</div>);
 
 		expect(vi.mocked(PhoneDaySection).mock.lastCall?.[0]).toEqual({
-			ref,
 			date,
-			today,
 			plannerId: 'planner-1',
 		});
 	});

@@ -3,33 +3,44 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DateTime } from 'luxon';
 
-import { getListWindowDates } from './getListWindowDates';
+import { getDaysBetween } from './getDaysBetween';
+import { getListWindow } from './getListWindow';
 import { useListRange } from './useListRange';
 
-vi.mock('./getListWindowDates', () => ({
-	getListWindowDates: vi.fn(),
+vi.mock('./getListWindow', () => ({
+	getListWindow: vi.fn(),
+}));
+
+vi.mock('./getDaysBetween', () => ({
+	getDaysBetween: vi.fn(),
 }));
 
 const opening = DateTime.local(2027, 4, 5);
 const far = DateTime.local(2027, 9, 1);
-const windowAround = (anchor: DateTime) =>
-	[-1, 0, 1].map((offset) => anchor.plus({ days: offset }));
+const windowAround = (anchor: DateTime) => ({
+	start: anchor.minus({ days: 1 }),
+	end: anchor.plus({ days: 1 }),
+});
+const drawnEnds = () => {
+	const [start, end] = vi.mocked(getDaysBetween).mock.lastCall ?? [];
+	return [start?.toISODate(), end?.toISODate()];
+};
 
 describe('useListRange', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		vi.mocked(getListWindowDates).mockImplementation(windowAround);
+		vi.mocked(getListWindow).mockImplementation(windowAround);
 	});
 
-	it('draws the window of days around the opening day', () => {
+	it('draws the days between the ends of the window around the opening day', () => {
+		const days = [opening];
+		vi.mocked(getDaysBetween).mockReturnValue(days);
+
 		const { result } = renderHook(() => useListRange(opening));
 
-		expect(getListWindowDates).toHaveBeenCalledWith(opening);
-		expect(result.current.days.map((day) => day.toISODate())).toEqual([
-			'2027-04-04',
-			'2027-04-05',
-			'2027-04-06',
-		]);
+		expect(getListWindow).toHaveBeenCalledWith(opening);
+		expect(drawnEnds()).toEqual(['2027-04-04', '2027-04-06']);
+		expect(result.current.days).toBe(days);
 	});
 
 	it('keeps the window around the opening day as the day it is given changes', () => {
@@ -39,30 +50,25 @@ describe('useListRange', () => {
 
 		rerender(DateTime.local(2027, 4, 6));
 
-		expect(getListWindowDates).toHaveBeenLastCalledWith(opening);
+		expect(drawnEnds()).toEqual(['2027-04-04', '2027-04-06']);
 	});
 
-	it('restarts the window around the day it is given', () => {
+	it('restarts with both ends around the day it is given', () => {
 		const { result } = renderHook(() => useListRange(opening));
 
 		act(() => {
 			result.current.restartAround(far, () => {});
 		});
 
-		expect(getListWindowDates).toHaveBeenLastCalledWith(far);
-		expect(result.current.days.map((day) => day.toISODate())).toEqual([
-			'2027-08-31',
-			'2027-09-01',
-			'2027-09-02',
-		]);
+		expect(getListWindow).toHaveBeenLastCalledWith(far);
+		expect(drawnEnds()).toEqual(['2027-08-31', '2027-09-02']);
 	});
 
-	it('runs onArrive once, after the restarted window is drawn', () => {
+	it('runs onArrive once, after the restarted days are drawn', () => {
 		const { result, rerender } = renderHook(() => useListRange(opening));
-		const drawnWhenArrived: (string | null | undefined)[] = [];
+		const drawnWhenArrived: ReturnType<typeof drawnEnds>[] = [];
 		const onArrive = vi.fn(() => {
-			const anchor = vi.mocked(getListWindowDates).mock.lastCall?.[0];
-			drawnWhenArrived.push(anchor?.toISODate());
+			drawnWhenArrived.push(drawnEnds());
 		});
 
 		act(() => {
@@ -71,6 +77,6 @@ describe('useListRange', () => {
 		rerender();
 
 		expect(onArrive).toHaveBeenCalledTimes(1);
-		expect(drawnWhenArrived).toEqual(['2027-09-01']);
+		expect(drawnWhenArrived).toEqual([['2027-08-31', '2027-09-02']]);
 	});
 });

@@ -8,7 +8,7 @@ export const monthCellName = (date: DateTime, meals: number) =>
 export const weekCellName = (date: DateTime, meals: number) =>
 	`${date.toFormat('ccc', { locale: 'en-US' })} ${date.month}/${date.day}, ${meals} meals`;
 
-// A list day's full date, like "Friday, December 4", which names the phone list's day sections and add buttons.
+// A list day's full date, like "Friday, December 4", which names the lists' day items and the phone list's add buttons.
 export const dayFullName = (date: DateTime) =>
 	date.toFormat('EEEE, MMMM d', { locale: 'en-US' });
 

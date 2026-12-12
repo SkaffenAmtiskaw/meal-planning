@@ -4,7 +4,9 @@ import { useCallback, useLayoutEffect, useState } from 'react';
 
 import type { DateTime } from 'luxon';
 
-import { getListWindowDates } from './getListWindowDates';
+import { getDaysBetween } from './getDaysBetween';
+import { getListWindow } from './getListWindow';
+import type { ListWindow } from './types';
 
 interface ListRange {
 	// The days the list draws, in order.
@@ -13,35 +15,34 @@ interface ListRange {
 	restartAround: (day: DateTime, onArrive: () => void) => void;
 }
 
-// The day the window is drawn around, and what to run once a restart has drawn it.
-interface ListWindow {
-	anchor: DateTime;
+// The days the list draws, and what to run once a restart has drawn them.
+interface RangeState extends ListWindow {
 	onArrive?: () => void;
 }
 
 /**
- * Which days a calendar list draws: the window around the day it opened on,
- * until a restart moves it. The selected day follows the scroll, so a window
- * that followed it would redraw the days on every scroll. The opening day is
- * read once instead.
+ * Which days a calendar list draws, from a first day to a last: the window
+ * around the day it opened on, until a restart replaces both ends. The
+ * selected day follows the scroll, so a range that followed it would redraw
+ * the days on every scroll. The opening day is read once instead.
  */
 export function useListRange(openingDay: DateTime): ListRange {
-	const [listWindow, setListWindow] = useState<ListWindow>({
-		anchor: openingDay,
-	});
-	const days = getListWindowDates(listWindow.anchor);
+	const [range, setRange] = useState<RangeState>(() =>
+		getListWindow(openingDay),
+	);
+	const days = getDaysBetween(range.start, range.end);
 
 	const restartAround = useCallback(
 		(day: DateTime, onArrive: () => void): void => {
-			setListWindow({ anchor: day, onArrive });
+			setRange({ ...getListWindow(day), onArrive });
 		},
 		[],
 	);
 
-	// Before paint, so the restarted window's first day never shows before onArrive scrolls.
+	// Before paint, so the restarted days never show before onArrive scrolls.
 	useLayoutEffect(() => {
-		listWindow.onArrive?.();
-	}, [listWindow]);
+		range.onArrive?.();
+	}, [range]);
 
 	return { days, restartAround };
 }

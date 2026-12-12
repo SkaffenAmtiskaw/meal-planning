@@ -1,11 +1,6 @@
 'use client';
 
-import {
-	type ReactElement,
-	type ReactNode,
-	type RefCallback,
-	useRef,
-} from 'react';
+import { type ReactElement, type ReactNode, useRef } from 'react';
 
 import { Box } from '@mantine/core';
 
@@ -14,7 +9,7 @@ import type { DateTime } from 'luxon';
 import { useListFocusTargets } from '#calendar/_components/_hooks/useListFocusTargets/useListFocusTargets';
 import { useRegisterScrollToDay } from '#calendar/_components/_hooks/useScrollToDay';
 import { useCalendarContext } from '#calendar/_components/Calendar';
-import { useScrollToItem, useTodayOrThrow } from '@/_hooks';
+import { useScrollToItem } from '@/_hooks';
 import { formatDate } from '@/_utils/formatDate';
 
 import styles from './ScrollingDayList.module.css';
@@ -27,17 +22,11 @@ import { useTopDaySelection } from './_hooks/useTopDaySelection/useTopDaySelecti
 // The gap, in px, left above the day at the top of the list.
 const TOP_GAP = 12;
 
-interface ScrollingDay {
-	// The ref the day's element takes, so the list can scroll to it.
-	ref: RefCallback<HTMLElement>;
-	date: DateTime;
-	today: DateTime;
-}
-
 interface ScrollingDayListProps {
 	// The layout of the list that holds the days.
 	listClassName?: string;
-	renderDay: (day: ScrollingDay) => ReactNode;
+	// Draws one day's content. The list draws the item around it, and measures that item to scroll to the day.
+	renderDay: (date: DateTime) => ReactNode;
 }
 
 /**
@@ -52,7 +41,6 @@ export function ScrollingDayList({
 	listClassName,
 	renderDay,
 }: ScrollingDayListProps): ReactElement {
-	const today = useTodayOrThrow();
 	const { selectedDate } = useCalendarContext();
 	const regionRef = useRef<HTMLDivElement>(null);
 	const { days, restartAround } = useListRange(selectedDate);
@@ -81,11 +69,12 @@ export function ScrollingDayList({
 						// Focus lands on the day, named with its date, when the meal it was sent to has left the list.
 						<li
 							key={isoDate}
+							ref={itemRef(isoDate)}
 							{...{ [FOCUS_MARKERS.day]: isoDate }}
 							aria-label={formatDate(date, 'weekdayMonthDay')}
 							tabIndex={-1}
 						>
-							{renderDay({ ref: itemRef(isoDate), date, today })}
+							{renderDay(date)}
 						</li>
 					);
 				})}

@@ -3,11 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DateTime } from 'luxon';
 
-import { makeKnownDay } from '#builders/viewerDay';
 import { useRegisterScrollToDay } from '#calendar/_components/_hooks/useScrollToDay';
 import { useCalendarContext } from '#calendar/_components/Calendar';
 import type { CalendarContextValue } from '#calendar/_components/Calendar/types';
-import { type ScrollToItem, useScrollToItem, useToday } from '@/_hooks';
+import { type ScrollToItem, useScrollToItem } from '@/_hooks';
 
 import { ScrollingDayList } from './ScrollingDayList';
 
@@ -50,7 +49,6 @@ vi.mock(
 	}),
 );
 
-const today = DateTime.local(2024, 6, 15);
 const selectedDate = DateTime.local(2024, 10, 15);
 const days = [14, 15, 16].map((day) => DateTime.local(2024, 10, day));
 const itemRef = vi.fn((key: string) => Object.assign(vi.fn(), { key }));
@@ -61,7 +59,6 @@ const restartAround = vi.fn();
 describe('ScrollingDayList', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		vi.mocked(useToday).mockReturnValue(makeKnownDay(today));
 		vi.mocked(useCalendarContext).mockReturnValue({
 			selectedDate,
 		} as Partial<CalendarContextValue> as CalendarContextValue);
@@ -95,7 +92,7 @@ describe('ScrollingDayList', () => {
 	});
 
 	it('draws each day of the range around the selected day as a list item', () => {
-		render(<ScrollingDayList renderDay={({ date }) => date.toISODate()} />);
+		render(<ScrollingDayList renderDay={(date) => date.toISODate()} />);
 
 		expect(useListRange).toHaveBeenCalledWith(selectedDate);
 		expect(
@@ -103,15 +100,17 @@ describe('ScrollingDayList', () => {
 		).toEqual(['2024-10-14', '2024-10-15', '2024-10-16']);
 	});
 
-	it("hands each day the scroll ref for its ISO date, its date and today's date", () => {
-		const renderDay = vi.fn(() => null);
-
-		render(<ScrollingDayList renderDay={renderDay} />);
-
-		expect(renderDay).toHaveBeenCalledWith({
-			ref: expect.objectContaining({ key: '2024-10-15' }),
-			date: days[1],
-			today,
+	it("attaches each day's scroll ref, for its ISO date, to its list item", () => {
+		const refs = new Map<string, ReturnType<typeof vi.fn>>();
+		itemRef.mockImplementation((key: string) => {
+			const ref = vi.fn();
+			refs.set(key, ref);
+			return Object.assign(ref, { key });
 		});
+
+		render(<ScrollingDayList renderDay={(date) => date.toISODate()} />);
+
+		const [, middle] = screen.getAllByRole('listitem');
+		expect(refs.get('2024-10-15')).toHaveBeenCalledWith(middle);
 	});
 });

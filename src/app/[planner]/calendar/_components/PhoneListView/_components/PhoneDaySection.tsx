@@ -1,4 +1,4 @@
-import type { ReactElement, Ref } from 'react';
+import type { ReactElement } from 'react';
 
 import { Text } from '@mantine/core';
 
@@ -7,7 +7,7 @@ import type { DateTime } from 'luxon';
 import { getMealNeighbours } from '#calendar/_components/_utils/getMealNeighbours';
 import { PhoneMealCard } from '#calendar/_components/PhoneMealCard/PhoneMealCard';
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
-import { formatDate } from '@/_utils/formatDate';
+import { useTodayOrThrow } from '@/_hooks';
 
 import { AddMealForDayButton } from './AddMealForDayButton';
 import { PhoneDayFrame } from './PhoneDayFrame';
@@ -15,25 +15,20 @@ import { PhoneDayHeader } from './PhoneDayHeader';
 import { PhoneDayLabel } from './PhoneDayLabel';
 
 interface PhoneDaySectionProps {
-	ref?: Ref<HTMLDivElement>;
 	date: DateTime;
-	today: DateTime;
 	plannerId: string;
 }
 
-// One day of the phone list, labelled with its full date: its header, then its meals.
+// One day of the phone list: its header, then its meals.
 export function PhoneDaySection({
-	ref,
 	date,
-	today,
 	plannerId,
 }: PhoneDaySectionProps): ReactElement {
+	const today = useTodayOrThrow();
 	const meals = useDayMeals(date);
 
 	return (
 		<PhoneDayFrame
-			ref={ref}
-			ariaLabel={formatDate(date, 'weekdayMonthDay')}
 			header={
 				<PhoneDayHeader
 					label={

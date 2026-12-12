@@ -19,7 +19,7 @@ test("adds a meal from a day's add button in the phone list", {
 	await page.getByText('List', { exact: true }).click();
 
 	const fullDate = dayFullName(day);
-	const section = page.getByRole('region', { name: fullDate });
+	const section = page.getByRole('listitem', { name: fullDate });
 	await expect(section).toContainText(SEEDED_MEAL);
 
 	await section
