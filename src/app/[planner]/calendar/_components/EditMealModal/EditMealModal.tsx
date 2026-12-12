@@ -41,7 +41,6 @@ export function EditMealModal({
 			// The card that opened it may have moved, so focus goes to the meal's Edit button through the calendar instead.
 			returnFocus={false}
 			onExitTransitionEnd={onExitTransitionEnd}
-			centered
 			{...modalProps}
 		>
 			{meal && (

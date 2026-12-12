@@ -12,9 +12,11 @@
 /* A ScrollArea only scrolls on its own when its grid cell can shrink below its content. */
 .main {
 	min-height: 0;
+	/* Mantine has no prop that makes a box a named size container. The pane's own width, not the window's, decides the columns, because what matters is the room a dish row gets in it. The grid sizes the pane, so its content can't change the width it's measured at. */
+	container: meal-form-main / inline-size;
 }
 
-/* Below Mantine's lg breakpoint, everything scrolls as one column, so a dish row gets the pane's full width. Mantine has no prop for grid areas. */
+/* Until a dish row has room for one line beside the Meal column, everything scrolls as one column, so a dish row gets the pane's full width. Mantine has no prop for grid areas. */
 .regions {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
@@ -24,7 +26,7 @@
 		"dishes";
 }
 
-/* The alert's padding changes with the layout, which Mantine props can't tie to this module's breakpoint. */
+/* The alert's padding changes with the layout, which Mantine props can't tie to a container condition. */
 .alert {
 	grid-area: alert;
 	padding: var(--mantine-spacing-lg);
@@ -52,13 +54,14 @@
 	border-left: 1px solid var(--mantine-color-chalk-3);
 }
 
-/* From Mantine's lg breakpoint, three columns: the meal fields stay put and only the dishes scroll. */
-@media (--mantine-lg-and-above) {
+/* Once a dish row has room for one line beside the Meal column, three columns: the meal fields stay put and only the dishes scroll. */
+@container meal-form-main (--meal-form-three-columns) {
 	/* The main pane's content is held to its height, so the pane never scrolls and the dishes do. ScrollArea has no prop to stop scrolling at a breakpoint, so this sets the height of its content element through classNames. */
 	.mainContent {
 		height: 100%;
 	}
 
+	/* The Meal column sits beside the alert and dishes. Mantine has no prop for grid areas. */
 	.regions {
 		height: 100%;
 		grid-template-columns: 280px minmax(0, 1fr);
@@ -68,7 +71,7 @@
 			"meal dishes";
 	}
 
-	/* The dishes below already have their own top padding. */
+	/* The dishes below already have their own top padding. Mantine props can't drop it under a container condition. */
 	.alert {
 		padding-bottom: 0;
 	}
@@ -77,7 +80,7 @@
 		border-bottom: none;
 		/* Mantine has no prop for a border on one side. */
 		border-right: 1px solid var(--mantine-color-chalk-3);
-		/* The Meal column doesn't scroll, so content taller than the modal is clipped. */
+		/* The Meal column doesn't scroll, so content taller than the modal is clipped. Mantine has no prop for overflow. */
 		overflow: hidden;
 	}
 

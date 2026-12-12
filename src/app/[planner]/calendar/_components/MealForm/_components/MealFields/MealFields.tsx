@@ -9,11 +9,11 @@ import classes from './MealFields.module.css';
 import { MealDateField } from './_components/MealDateField/MealDateField';
 
 /**
- * The meal's Date, Meal name and Description, bound to the meal form. The E2E
- * helpers find each field by its label. Date and Meal name share a line when
- * there's room for both. Description fills whatever height its parent gives
- * it: the rest of the Meal column in three columns, a short box in two panes,
- * and 3 rows in a phone's card.
+ * The meal's Date, Meal name and Description, bound to the meal form. Tests
+ * find each field by its label, so the labels stay as they are. Date and Meal
+ * name share a line when there's room for both. Description fills the height
+ * the layout gives it, and shrinks where the dishes share its scroll, so they
+ * start higher.
  */
 export const MealFields = ({ autoFocusDate }: { autoFocusDate?: boolean }) => {
 	const form = useMealFormContext();
