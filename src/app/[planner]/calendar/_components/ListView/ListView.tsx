@@ -1,6 +1,8 @@
 'use client';
 
-import type { ReactElement } from 'react';
+import { type ReactElement, useCallback } from 'react';
+
+import type { DateTime } from 'luxon';
 
 import { useToday } from '@/_hooks';
 
@@ -20,12 +22,16 @@ interface ListViewProps {
  */
 export function ListView({ plannerId }: ListViewProps): ReactElement | null {
 	const { isKnown } = useToday();
+	const renderDay = useCallback(
+		(date: DateTime) => <DayRow date={date} plannerId={plannerId} />,
+		[plannerId],
+	);
 	if (!isKnown('day')) return null;
 
 	return (
 		<ScrollingDayList
 			listClassName={styles.innerColumn}
-			renderDay={(date) => <DayRow date={date} plannerId={plannerId} />}
+			renderDay={renderDay}
 		/>
 	);
 }
