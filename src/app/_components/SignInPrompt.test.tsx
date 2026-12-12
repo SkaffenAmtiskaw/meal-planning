@@ -16,6 +16,12 @@ vi.mock('./SignInFlow', () => ({
 	SignInFlow: () => <button type="button">Sign In</button>,
 }));
 
+vi.mock('../_hooks/useOneTap/OneTapSignInWrapper', () => ({
+	OneTapSignInWrapper: ({ children }: { children: React.ReactNode }) => (
+		<div data-testid="one-tap">{children}</div>
+	),
+}));
+
 describe('sign in prompt', () => {
 	test('renders the sign in message', () => {
 		render(<SignInPrompt />);
@@ -29,5 +35,11 @@ describe('sign in prompt', () => {
 		render(<SignInPrompt />);
 
 		expect(screen.getByRole('button', { name: /sign in/i })).toBeDefined();
+	});
+
+	test('starts One Tap', () => {
+		render(<SignInPrompt />);
+
+		expect(screen.getByTestId('one-tap')).toBeDefined();
 	});
 });
