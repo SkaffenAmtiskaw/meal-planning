@@ -27,13 +27,16 @@ export const requestEmailChange = async (
 	if (!parsed.success)
 		return { ok: false, error: 'Please enter a valid email address.' };
 
-	if (newEmail === currentEmail)
+	// better-auth stores emails lowercase, so every check and the stored change use the address it will store.
+	const lowercaseEmail = newEmail.toLowerCase();
+
+	if (lowercaseEmail === currentEmail)
 		return {
 			ok: false,
 			error: 'New email must be different from your current email.',
 		};
 
-	if (await findAuthUser(auth, newEmail))
+	if (await findAuthUser(auth, lowercaseEmail))
 		return { ok: false, error: 'An account with that email already exists.' };
 
 	const user = await users.findOne({ email: currentEmail });
@@ -46,11 +49,15 @@ export const requestEmailChange = async (
 
 	await users.updateOne(
 		{ email: currentEmail },
-		{ $set: { pendingEmailChange: { email: newEmail, token, expiresAt } } },
+		{
+			$set: {
+				pendingEmailChange: { email: lowercaseEmail, token, expiresAt },
+			},
+		},
 	);
 
 	const url = `${env.BETTER_AUTH_URL}/verify-email-change?token=${token}`;
-	await sendEmailChangeEmail({ newEmail, url });
+	await sendEmailChangeEmail({ newEmail: lowercaseEmail, url });
 
 	return { ok: true, data: { hadPreviousRequest } };
 };
