@@ -6,6 +6,7 @@ import { DateTime } from 'luxon';
 import { makeCalendarMeal } from '#builders/calendarMeal';
 import { PhoneMealCard } from '#calendar/_components/PhoneMealCard/PhoneMealCard';
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
+import { useTodayOrThrow } from '@/_hooks';
 
 import { PhoneDayLabel } from './PhoneDayLabel';
 import { PhoneDaySection } from './PhoneDaySection';
@@ -13,6 +14,7 @@ import { PhoneDaySection } from './PhoneDaySection';
 import type { CalendarMeal } from '../../Calendar';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
+vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 
 vi.mock(
 	'#calendar/_hooks/useCalendarMeals',
@@ -43,12 +45,7 @@ function createMeal(id: string): CalendarMeal {
 describe('PhoneDaySection', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-	});
-
-	it('is labelled with its full date', () => {
-		render(<PhoneDaySection date={date} today={date} plannerId="p1" />);
-
-		expect(screen.getByLabelText('Saturday, November 21')).toBeDefined();
+		vi.mocked(useTodayOrThrow).mockReturnValue(date);
 	});
 
 	it("shows the day's meals", () => {
@@ -57,7 +54,7 @@ describe('PhoneDaySection', () => {
 			createMeal('b'),
 		]);
 
-		render(<PhoneDaySection date={date} today={date} plannerId="p1" />);
+		render(<PhoneDaySection date={date} plannerId="p1" />);
 
 		expect(
 			screen
@@ -71,7 +68,7 @@ describe('PhoneDaySection', () => {
 		const [a, b, c] = [createMeal('a'), createMeal('b'), createMeal('c')];
 		vi.mocked(useDayMeals).mockReturnValueOnce([a, b, c]);
 
-		render(<PhoneDaySection date={date} today={date} plannerId="p1" />);
+		render(<PhoneDaySection date={date} plannerId="p1" />);
 
 		expect(
 			vi
@@ -85,26 +82,22 @@ describe('PhoneDaySection', () => {
 	});
 
 	it('says so when the day has no meals', () => {
-		render(<PhoneDaySection date={date} today={date} plannerId="p1" />);
+		render(<PhoneDaySection date={date} plannerId="p1" />);
 
 		expect(screen.getByText('No meals planned')).toBeDefined();
 		expect(screen.queryByTestId('meal-card')).toBeNull();
 	});
 
 	it('marks the label as today on today', () => {
-		render(<PhoneDaySection date={date} today={date} plannerId="p1" />);
+		render(<PhoneDaySection date={date} plannerId="p1" />);
 
 		expect(vi.mocked(PhoneDayLabel).mock.lastCall?.[0].isToday).toBe(true);
 	});
 
 	it('does not mark any other day as today', () => {
-		render(
-			<PhoneDaySection
-				date={date}
-				today={date.plus({ days: 1 })}
-				plannerId="p1"
-			/>,
-		);
+		vi.mocked(useTodayOrThrow).mockReturnValue(date.plus({ days: 1 }));
+
+		render(<PhoneDaySection date={date} plannerId="p1" />);
 
 		expect(vi.mocked(PhoneDayLabel).mock.lastCall?.[0].isToday).toBe(false);
 	});

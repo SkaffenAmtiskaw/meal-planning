@@ -34,14 +34,11 @@ describe('ListView', () => {
 		render(<ListView plannerId="planner-1" />);
 
 		const { renderDay } = vi.mocked(ScrollingDayList).mock.lastCall?.[0] ?? {};
-		const ref = vi.fn();
 		const date = today.plus({ days: 1 });
-		render(<div>{renderDay?.({ ref, date, today })}</div>);
+		render(<div>{renderDay?.(date)}</div>);
 
 		expect(vi.mocked(DayRow).mock.lastCall?.[0]).toEqual({
-			ref,
 			date,
-			today,
 			plannerId: 'planner-1',
 		});
 	});

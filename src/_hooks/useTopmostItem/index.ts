@@ -1,2 +1,2 @@
 export { useTopmostItem } from './useTopmostItem';
-export type { UseTopmostItemOptions } from './types';
+export type { TopmostItem, UseTopmostItemOptions } from './types';

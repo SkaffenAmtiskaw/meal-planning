@@ -25,9 +25,7 @@ export function ListView({ plannerId }: ListViewProps): ReactElement | null {
 	return (
 		<ScrollingDayList
 			listClassName={styles.innerColumn}
-			renderDay={({ ref, date, today }) => (
-				<DayRow ref={ref} date={date} today={today} plannerId={plannerId} />
-			)}
+			renderDay={(date) => <DayRow date={date} plannerId={plannerId} />}
 		/>
 	);
 }

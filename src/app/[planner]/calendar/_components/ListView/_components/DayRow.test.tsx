@@ -8,12 +8,14 @@ import { DateTime } from 'luxon';
 import { makeCalendarMeal } from '#builders/calendarMeal';
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
 import { useCalendarModal } from '#calendar/_hooks/useCalendarModal';
+import { useTodayOrThrow } from '@/_hooks';
 
 import { DayRow } from './DayRow';
 
 import type { CalendarMeal } from '../../Calendar';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
+vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 
 vi.mock(
 	'#calendar/_hooks/useCalendarModal',
@@ -72,7 +74,8 @@ function createMeal(id: string): CalendarMeal {
 }
 
 function renderRow(today: DateTime = otherDay, rowDate: DateTime = date) {
-	return render(<DayRow date={rowDate} today={today} plannerId="planner-1" />);
+	vi.mocked(useTodayOrThrow).mockReturnValue(today);
+	return render(<DayRow date={rowDate} plannerId="planner-1" />);
 }
 
 describe('DayRow', () => {
