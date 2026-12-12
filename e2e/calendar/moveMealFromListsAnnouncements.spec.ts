@@ -2,12 +2,13 @@ import { DateTime } from 'luxon';
 
 import { expect, type Page, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
-import { dayFullName, shortDateLabel } from './_helpers/calendarLabels';
+import { shortDateLabel } from './_helpers/calendarLabels';
 import { listDay } from './_helpers/listDay';
 import { movePickerDay, moveToButton } from './_helpers/listMoveTo';
 import { mealOn } from './_helpers/mealOn';
 import { openList } from './_helpers/openList';
 import { pastTheList } from './_helpers/pastTheList';
+import { tomorrowListItem } from './_helpers/tomorrowListItem';
 
 const MEAL = 'Baba Yaga Borscht';
 
@@ -99,8 +100,7 @@ test('a screen reader hears focus land on the meal’s old day after a move past
 	await expect
 		.poll(async () => afterMoveTo(await screenReader.spokenPhrases()))
 		.toEqual([
-			// The list holds the 14 days before today, today, then 20 days after it, so tomorrow is 16th of 35.
-			`listitem, ${dayFullName(tomorrow)}, level 1, position 16, set size 35`,
+			tomorrowListItem(tomorrow),
 			`polite: Moved to ${shortDateLabel(offTheList)}Undo`,
 		]);
 	await expect(listDay(page, tomorrow)).toBeFocused();

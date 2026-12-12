@@ -18,6 +18,7 @@ import { makeKnownDay } from '#builders/viewerDay';
 import type { AsyncStatus } from '@/_hooks/useAsyncStatus';
 import type { Status } from '@/_hooks/useFormFeedback';
 import type { ListHighlightHandlers } from '@/_hooks/useListHighlight';
+import type { UseOnVisibleOptions } from '@/_hooks/useOnVisible';
 import type {
 	ScrollToItem,
 	UseScrollToItemOptions,
@@ -25,7 +26,10 @@ import type {
 import type { UndoBar } from '@/_hooks/useSnackbar';
 import type { UseSwipeOptions } from '@/_hooks/useSwipe';
 import type { ViewerDay } from '@/_hooks/useTimeZone';
-import type { UseTopmostItemOptions } from '@/_hooks/useTopmostItem';
+import type {
+	TopmostItem,
+	UseTopmostItemOptions,
+} from '@/_hooks/useTopmostItem';
 import type { ActionResult } from '@/_utils/actionResult';
 import { type DateStyle, formatDate } from '@/_utils/formatDate';
 
@@ -120,8 +124,8 @@ export const useAsyncButton = vi.fn(() => {
 });
 
 /**
- * No layer holds or takes over a close by default, so the frame's close is its own. A test of a frame with a
- * held close sets:
+ * No layer holds or takes over a close by default, so the frame's close is its
+ * own. A test of a frame with a held close sets:
  *   vi.mocked(useModalLayers).mockReturnValue({
  *     rootProps: { closeOnEscape: false, closeOnClickOutside: true, onClose },
  *     register: vi.fn(),
@@ -248,6 +252,18 @@ export const useScrollToItem = vi.fn(
 );
 
 /**
+ * A test brings the element into view by calling the `onVisible` it was given:
+ *   act(() => vi.mocked(useOnVisible).mock.lastCall?.[1]());
+ */
+export const useOnVisible = vi.fn(
+	(
+		_ref: RefObject<HTMLElement | null>,
+		_onVisible: () => void,
+		_options: UseOnVisibleOptions,
+	) => {},
+);
+
+/**
  * A test reports the topmost item by calling the `onChange` it was given:
  *   act(() => vi.mocked(useTopmostItem).mock.lastCall?.[2].onChange('2024-06-15'));
  */
@@ -256,7 +272,7 @@ export const useTopmostItem = vi.fn(
 		_regionRef: RefObject<HTMLElement | null>,
 		_items: RefObject<ReadonlyMap<K, HTMLElement>>,
 		_options: UseTopmostItemOptions<K>,
-	) => {},
+	): TopmostItem => ({ recheck: vi.fn() }),
 );
 
 export const TimeZoneProvider = vi.fn(

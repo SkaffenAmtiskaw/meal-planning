@@ -30,13 +30,8 @@ export function PhoneListView({ plannerId }: PhoneListViewProps): ReactElement {
 			{isKnown('day') ? (
 				<ScrollingDayList
 					listClassName={styles.days}
-					renderDay={({ ref, date, today }) => (
-						<PhoneDaySection
-							ref={ref}
-							date={date}
-							today={today}
-							plannerId={plannerId}
-						/>
+					renderDay={(date) => (
+						<PhoneDaySection date={date} plannerId={plannerId} />
 					)}
 				/>
 			) : (

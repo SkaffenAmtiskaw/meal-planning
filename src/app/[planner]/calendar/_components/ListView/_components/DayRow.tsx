@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactElement, Ref } from 'react';
+import type { ReactElement } from 'react';
 
 import { Box, Flex, Stack } from '@mantine/core';
 
@@ -8,6 +8,7 @@ import type { DateTime } from 'luxon';
 
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
 import { useCalendarModal } from '#calendar/_hooks/useCalendarModal';
+import { useTodayOrThrow } from '@/_hooks';
 
 import { AddMealGutterButton } from './AddMealGutterButton';
 import { AddMealRow } from './AddMealRow';
@@ -16,18 +17,12 @@ import { ListMealCard } from './ListMealCard';
 import styles from './DayRow.module.css';
 
 interface DayRowProps {
-	ref?: Ref<HTMLDivElement>;
 	date: DateTime;
-	today: DateTime;
 	plannerId: string;
 }
 
-export function DayRow({
-	ref,
-	date,
-	today,
-	plannerId,
-}: DayRowProps): ReactElement {
+export function DayRow({ date, plannerId }: DayRowProps): ReactElement {
+	const today = useTodayOrThrow();
 	const meals = useDayMeals(date);
 	const { open } = useCalendarModal();
 	const isToday = date.hasSame(today, 'day');
@@ -38,7 +33,6 @@ export function DayRow({
 
 	return (
 		<Flex
-			ref={ref}
 			className={styles.row}
 			py={14}
 			// AddMealGutterButton's stylesheet shows the button while this row is hovered or focused.

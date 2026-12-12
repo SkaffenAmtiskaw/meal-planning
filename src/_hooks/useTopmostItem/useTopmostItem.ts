@@ -1,10 +1,16 @@
 'use client';
 
-import { type RefObject, useEffect, useEffectEvent } from 'react';
+import {
+	type RefObject,
+	useCallback,
+	useEffect,
+	useEffectEvent,
+	useRef,
+} from 'react';
 
 import { distanceFromTop } from '@/_utils/distanceFromTop';
 
-import type { UseTopmostItemOptions } from './types';
+import type { TopmostItem, UseTopmostItemOptions } from './types';
 
 // How long scrolling has to stop, in ms, before the topmost item is reported.
 const PAUSE_MS = 150;
@@ -23,43 +29,44 @@ export function useTopmostItem<K>(
 	regionRef: RefObject<HTMLElement | null>,
 	items: RefObject<ReadonlyMap<K, HTMLElement>>,
 	{ offset = 0, onChange }: UseTopmostItemOptions<K>,
-): void {
+): TopmostItem {
 	const report = useEffectEvent((key: K) => onChange(key));
+	// Shared by scrolling and recheck, so neither reports an item the other just did.
+	const reported = useRef<K | undefined>(undefined);
 
-	useEffect(() => {
+	const recheck = useCallback((): void => {
 		const region = regionRef.current;
 		if (!region) return;
-		let reported: K | undefined;
-		let timer: ReturnType<typeof setTimeout> | undefined;
-
 		/**
 		 * The last item at or above the top, or the item nearest the top when
 		 * every item is below it.
 		 */
-		const findTopmost = (): K | undefined => {
-			let lastAtTop: { key: K; distance: number } | undefined;
-			let nearestBelow: { key: K; distance: number } | undefined;
-			for (const [key, item] of items.current) {
-				const distance = distanceFromTop(item, region, offset);
-				if (distance < ROUNDING_PX) {
-					if (!lastAtTop || distance > lastAtTop.distance) {
-						lastAtTop = { key, distance };
-					}
-				} else if (!nearestBelow || distance < nearestBelow.distance) {
-					nearestBelow = { key, distance };
+		let lastAtTop: { key: K; distance: number } | undefined;
+		let nearestBelow: { key: K; distance: number } | undefined;
+		for (const [key, item] of items.current) {
+			const distance = distanceFromTop(item, region, offset);
+			if (distance < ROUNDING_PX) {
+				if (!lastAtTop || distance > lastAtTop.distance) {
+					lastAtTop = { key, distance };
 				}
+			} else if (!nearestBelow || distance < nearestBelow.distance) {
+				nearestBelow = { key, distance };
 			}
-			return (lastAtTop ?? nearestBelow)?.key;
-		};
+		}
+		const topmost = (lastAtTop ?? nearestBelow)?.key;
+		if (topmost === undefined || topmost === reported.current) return;
+		reported.current = topmost;
+		report(topmost);
+	}, [items, offset, regionRef]);
+
+	useEffect(() => {
+		const region = regionRef.current;
+		if (!region) return;
+		let timer: ReturnType<typeof setTimeout> | undefined;
 
 		const handleScroll = () => {
 			clearTimeout(timer);
-			timer = setTimeout(() => {
-				const topmost = findTopmost();
-				if (topmost === undefined || topmost === reported) return;
-				reported = topmost;
-				report(topmost);
-			}, PAUSE_MS);
+			timer = setTimeout(recheck, PAUSE_MS);
 		};
 
 		region.addEventListener('scroll', handleScroll, { passive: true });
@@ -67,5 +74,7 @@ export function useTopmostItem<K>(
 			region.removeEventListener('scroll', handleScroll);
 			clearTimeout(timer);
 		};
-	}, [items, offset, regionRef]);
+	}, [recheck, regionRef]);
+
+	return { recheck };
 }

@@ -24,8 +24,8 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 const day = DateTime.local(2027, 6, 3);
 const onArrive = () => {};
 
-const makeList = (reachable: boolean) => ({
-	canScrollTo: vi.fn(() => reachable),
+const makeList = (near: boolean) => ({
+	isNear: vi.fn(() => near),
 	scrollTo: vi.fn<ScrollToDayList['scrollTo']>(),
 	restartAround: vi.fn<ScrollToDayList['restartAround']>(),
 });
@@ -45,11 +45,11 @@ describe('useRegisterScrollToDay', () => {
 		const list = makeList(true);
 		renderHook(() => useRegisterScrollToDay(list), { wrapper });
 
-		expect(registered().canScrollTo(day)).toBe(true);
+		expect(registered().isNear(day)).toBe(true);
 		registered().scrollTo(day, 'smooth');
 		registered().restartAround(day, onArrive);
 
-		expect(list.canScrollTo).toHaveBeenCalledWith(day);
+		expect(list.isNear).toHaveBeenCalledWith(day);
 		expect(list.scrollTo).toHaveBeenCalledWith(day, 'smooth');
 		expect(list.restartAround).toHaveBeenCalledWith(day, onArrive);
 	});
@@ -63,7 +63,7 @@ describe('useRegisterScrollToDay', () => {
 		rerender({ list: makeList(true) });
 
 		expect(value.register).toHaveBeenCalledTimes(1);
-		expect(registered().canScrollTo(day)).toBe(true);
+		expect(registered().isNear(day)).toBe(true);
 	});
 
 	it('removes the list once it leaves the screen', () => {

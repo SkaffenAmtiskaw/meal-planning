@@ -1,13 +1,10 @@
-import type { ReactElement, ReactNode, Ref } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import { Stack } from '@mantine/core';
 
 import styles from './PhoneDayFrame.module.css';
 
 interface PhoneDayFrameProps {
-	ref?: Ref<HTMLDivElement>;
-	/** The day's full date, which names the section for screen readers. */
-	ariaLabel?: string;
 	header: ReactNode;
 	children: ReactNode;
 }
@@ -18,20 +15,11 @@ interface PhoneDayFrameProps {
  * the same space as the day that replaces it.
  */
 export function PhoneDayFrame({
-	ref,
-	ariaLabel,
 	header,
 	children,
 }: PhoneDayFrameProps): ReactElement {
 	return (
-		<Stack
-			ref={ref}
-			component="section"
-			aria-label={ariaLabel}
-			className={styles.section}
-			gap="xs"
-			p="sm"
-		>
+		<Stack component="section" className={styles.section} gap="xs" p="sm">
 			{header}
 			{children}
 		</Stack>

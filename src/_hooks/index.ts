@@ -8,6 +8,7 @@ export * from './useFormFeedback';
 export * from './useIsMobile';
 export * from './useListHighlight';
 export * from './useModalLayers';
+export * from './useOnVisible';
 export * from './usePausableTimeout';
 export * from './useScrollToItem';
 export * from './useSnackbar';
