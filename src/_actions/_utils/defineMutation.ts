@@ -2,7 +2,7 @@ import 'server-only';
 
 import type { z } from 'zod';
 
-import { checkAuth } from '@/_actions/auth/checkAuth';
+import { checkAuthOrRedirect } from '@/_actions/auth/checkAuthOrRedirect';
 import type { AccessLevel } from '@/_models/user';
 import type { ActionResult } from '@/_utils/actionResult';
 
@@ -24,7 +24,7 @@ type MutationConfig<Schema extends z.ZodType, Data> = {
 /**
  * Builds a server action that parses its input, checks the signed-in user's
  * access to the planner, runs the handler and, when it succeeds, invalidates
- * the tags it declares. Invalid input comes back as the schema's first issue
+ * the tags it declares. A signed-out caller is sent to sign in. Invalid input comes back as the schema's first issue
  * message, unreported, since it's expected. Anything the handler throws passes
  * through.
  */
@@ -42,7 +42,7 @@ export const defineMutation =
 		const input = parsed.data;
 
 		// checkAuth has already reported an `error` result.
-		const auth = await checkAuth(access.planner(input), access.level);
+		const auth = await checkAuthOrRedirect(access.planner(input), access.level);
 		if (auth.type !== 'authorized') return { ok: false, error: 'Unauthorized' };
 
 		const result = await handler(input);

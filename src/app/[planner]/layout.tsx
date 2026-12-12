@@ -1,10 +1,10 @@
 import 'server-only';
 
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 
 import { z } from 'zod';
 
-import { checkAuth } from '@/_actions/auth/checkAuth';
+import { checkAuthOrRedirect } from '@/_actions/auth/checkAuthOrRedirect';
 import { zId } from '@/_utils/zId';
 import { Header } from '@/app/_components/Header';
 
@@ -19,9 +19,8 @@ const zParams = z.object({
 const Layout = async ({ children, params }: LayoutProps<'/[planner]'>) => {
 	const { planner: id } = zParams.parse(await params);
 
-	const result = await checkAuth(id, 'read');
+	const result = await checkAuthOrRedirect(id, 'read');
 
-	if (result.type === 'unauthenticated') redirect('/');
 	if (result.type === 'unauthorized') notFound();
 	if (result.type === 'error') throw result.error;
 
