@@ -11,9 +11,9 @@ import { MealDateField } from './_components/MealDateField/MealDateField';
 /**
  * The meal's Date, Meal name and Description, bound to the meal form. The E2E
  * helpers find each field by its label. Date and Meal name share a line when
- * there's room for both. Description fills whatever height its parent gives
- * it: the rest of the Meal column in three columns, a short box in two panes,
- * and 3 rows in a phone's card.
+ * there's room for both. Description fills the rest of the Meal column beside
+ * the dishes. While the fields sit above the dishes it's a short box, so the
+ * dishes start higher, and in a phone's card it's 3 rows.
  */
 export const MealFields = ({ autoFocusDate }: { autoFocusDate?: boolean }) => {
 	const form = useMealFormContext();

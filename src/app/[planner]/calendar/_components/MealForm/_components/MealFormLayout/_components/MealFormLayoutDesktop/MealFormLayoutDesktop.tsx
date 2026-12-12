@@ -14,8 +14,9 @@ type Props = {
 };
 
 /**
- * Three columns in a wide window. In a narrower one the meal fields sit above
- * the dishes and scroll with them, so a dish row keeps the pane's full width.
+ * Three columns once a dish row has room for one line beside the Meal column.
+ * Short of that, the meal fields sit above the dishes and scroll with them, so
+ * a dish row keeps the pane's full width.
  * Both share this markup, and its DOM order is the Tab order.
  */
 export const MealFormLayoutDesktop = ({
