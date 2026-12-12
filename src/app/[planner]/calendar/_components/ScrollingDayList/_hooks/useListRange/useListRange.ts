@@ -25,13 +25,10 @@ interface ListRange {
 	restartAround: (day: DateTime, onArrive: () => void) => void;
 }
 
-/**
- * The days the list draws, with the steps the latest restart and the latest
- * batch before the first day carry, to run once their days are drawn.
- */
-interface RangeState extends DaySpan {
-	onArrive?: () => void;
-	onBatchDrawn?: () => void;
+// A step a change carries, to run once its days are drawn, and which kind of change it came with.
+interface WaitingStep {
+	run: () => void;
+	from: 'restart' | 'batch';
 }
 
 /**
@@ -46,33 +43,34 @@ interface RangeState extends DaySpan {
  * always lands on its day.
  */
 export function useListRange(openingDay: DateTime): ListRange {
-	const [range, setRange] = useState<RangeState>(() =>
-		getListWindow(openingDay),
-	);
+	const [range, setRange] = useState<DaySpan>(() => getListWindow(openingDay));
 	const days = getDaysBetween(range.start, range.end);
-	// Steps stay in the range until another change replaces them, so each runs or is dropped only once.
-	const handledSteps = useRef(new WeakSet<() => void>());
+	// Set with the change that carries it, so the next render that draws a change is the one that draws it.
+	const waitingStep = useRef<WaitingStep | null>(null);
 
 	const extendStart = useCallback((onDrawn: () => void): void => {
-		setRange((current) => ({
-			...current,
-			start: current.start.minus({ days: EXTEND_DAYS }),
-			onBatchDrawn: onDrawn,
+		if (waitingStep.current?.from !== 'restart') {
+			waitingStep.current = { run: onDrawn, from: 'batch' };
+		}
+		setRange(({ start, end }) => ({
+			start: start.minus({ days: EXTEND_DAYS }),
+			end,
 		}));
 	}, []);
 
-	// Leaves a waiting batch's step behind, since putting back the day it held would move the list off the restart's day.
+	// Replaces a waiting batch's step, since putting back the day it held would move the list off the restart's day.
 	const restartAround = useCallback(
 		(day: DateTime, onArrive: () => void): void => {
-			setRange({ ...getListWindow(day), onArrive });
+			waitingStep.current = { run: onArrive, from: 'restart' };
+			setRange(getListWindow(day));
 		},
 		[],
 	);
 
 	const extendEnd = useCallback((): void => {
-		setRange((current) => ({
-			...current,
-			end: current.end.plus({ days: EXTEND_DAYS }),
+		setRange(({ start, end }) => ({
+			start,
+			end: end.plus({ days: EXTEND_DAYS }),
 		}));
 	}, []);
 
@@ -80,19 +78,19 @@ export function useListRange(openingDay: DateTime): ListRange {
 	const extendEndTo = useCallback((day: DateTime): void => {
 		const target = day.startOf('day');
 		setRange((current) =>
-			target > current.end ? { ...current, end: target } : current,
+			target > current.end ? { start: current.start, end: target } : current,
 		);
 	}, []);
 
+	const drawnRange = useRef(range);
 	// Before paint, so the changed days never show before the step scrolls.
 	useLayoutEffect(() => {
-		const waiting = [range.onArrive, range.onBatchDrawn].filter(
-			(step): step is () => void =>
-				step !== undefined && !handledSteps.current.has(step),
-		);
-		for (const step of waiting) handledSteps.current.add(step);
-		waiting[0]?.();
-	}, [range]);
+		if (drawnRange.current === range) return;
+		drawnRange.current = range;
+		const step = waitingStep.current;
+		waitingStep.current = null;
+		step?.run();
+	});
 
 	return { days, extendStart, extendEnd, extendEndTo, restartAround };
 }

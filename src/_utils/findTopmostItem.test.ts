@@ -1,16 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
+
+import { elementAt } from '#test';
 
 import { findTopmostItem } from './findTopmostItem';
 
 const REGION_TOP = 100;
-
-function elementAt(top: number): HTMLElement {
-	const element = document.createElement('div');
-	vi.spyOn(element, 'getBoundingClientRect').mockReturnValue({
-		top,
-	} as DOMRect);
-	return element;
-}
 
 // Items at the given distances below the region's top edge.
 function itemsAt(tops: Record<string, number>): Map<string, HTMLElement> {
