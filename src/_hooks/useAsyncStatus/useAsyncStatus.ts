@@ -7,6 +7,8 @@ import { catchify } from '@/_utils/catchify';
 
 import type { AsyncStatus } from './types';
 
+const FALLBACK_ERROR = 'An unexpected error occurred';
+
 interface UseAsyncStatusResult {
 	status: AsyncStatus;
 	error: string | null;
@@ -44,13 +46,13 @@ export const useAsyncStatus = (): UseAsyncStatusResult => {
 					startTransition(() => {
 						if (exception) {
 							setSettled('error');
-							setError(exception.message);
+							setError(exception.message || FALLBACK_ERROR);
 							resolve(undefined);
 							return;
 						}
 						if (!result?.ok) {
 							setSettled('error');
-							setError(result?.error || 'An unexpected error occurred');
+							setError(result?.error || FALLBACK_ERROR);
 							resolve(result);
 							return;
 						}

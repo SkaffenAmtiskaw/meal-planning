@@ -2,15 +2,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { z } from 'zod';
 
-import { checkAuth } from '@/_actions/auth/checkAuth';
+import { checkAuthOrRedirect } from '@/_actions/auth/checkAuthOrRedirect';
 
 import { plannerCache } from './caches';
 import { defineMutation } from './defineMutation';
 import { invalidate } from './invalidate';
 
 vi.mock(
-	'@/_actions/auth/checkAuth',
-	async () => await import('#mocks/@/_actions/auth/checkAuth'),
+	'@/_actions/auth/checkAuthOrRedirect',
+	async () => await import('#mocks/@/_actions/auth/checkAuthOrRedirect'),
 );
 vi.mock(
 	'./invalidate',
@@ -52,7 +52,7 @@ describe('defineMutation', () => {
 		it('runs neither the access check nor the handler', async () => {
 			await mutation({ plannerId, name: '', note: '' });
 
-			expect(checkAuth).not.toHaveBeenCalled();
+			expect(checkAuthOrRedirect).not.toHaveBeenCalled();
 			expect(handler).not.toHaveBeenCalled();
 		});
 	});
@@ -61,15 +61,23 @@ describe('defineMutation', () => {
 		it("checks the input's planner at the mutation's level", async () => {
 			await mutation(validInput);
 
-			expect(checkAuth).toHaveBeenCalledWith(plannerId, 'write');
+			expect(checkAuthOrRedirect).toHaveBeenCalledWith(plannerId, 'write');
+		});
+
+		it('lets the redirect of a signed-out caller pass through, without running the handler', async () => {
+			const redirect = new Error('NEXT_REDIRECT');
+			vi.mocked(checkAuthOrRedirect).mockRejectedValueOnce(redirect);
+
+			await expect(mutation(validInput)).rejects.toBe(redirect);
+			expect(handler).not.toHaveBeenCalled();
+			expect(invalidate).not.toHaveBeenCalled();
 		});
 
 		it.each([
-			{ type: 'unauthenticated' as const },
 			{ type: 'unauthorized' as const },
 			{ type: 'error' as const, error: new Error('Database down') },
 		])('returns Unauthorized without running the handler when access is $type', async (auth) => {
-			vi.mocked(checkAuth).mockResolvedValueOnce(auth);
+			vi.mocked(checkAuthOrRedirect).mockResolvedValueOnce(auth);
 
 			const result = await mutation(validInput);
 

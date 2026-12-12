@@ -142,6 +142,21 @@ describe('useAsyncStatus', () => {
 			expect(result.current.error).toBe('An unexpected error occurred');
 		});
 
+		it('uses fallback message when what is thrown has no message', async () => {
+			const { result } = renderHook(() => useAsyncStatus());
+			const mockFn = vi.fn();
+			mockCatchify.mockImplementation(() =>
+				Promise.resolve([undefined, 'Connection lost']),
+			);
+
+			await act(async () => {
+				await result.current.run(mockFn);
+			});
+
+			expect(result.current.status).toBe('error');
+			expect(result.current.error).toBe('An unexpected error occurred');
+		});
+
 		it('calls onSuccess with the data on success', async () => {
 			const { result } = renderHook(() => useAsyncStatus());
 			const onSuccess = vi.fn();
