@@ -24,9 +24,9 @@ type MutationConfig<Schema extends z.ZodType, Data> = {
 /**
  * Builds a server action that parses its input, checks the signed-in user's
  * access to the planner, runs the handler and, when it succeeds, invalidates
- * the tags it declares. A signed-out caller is sent to sign in. Invalid input comes back as the schema's first issue
- * message, unreported, since it's expected. Anything the handler throws passes
- * through.
+ * the tags it declares. A signed-out caller is sent to sign in. Invalid input
+ * comes back as the schema's first issue message, unreported, since it's
+ * expected. Anything the handler throws passes through.
  */
 export const defineMutation =
 	<Schema extends z.ZodType, Data = undefined>({
