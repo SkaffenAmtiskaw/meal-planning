@@ -52,7 +52,7 @@ A routine's credentials follow least privilege ([OWASP Top 10 for LLM Applicatio
 |-----|------|
 | `lint` | `pnpm lint:ci` |
 | `type-check` | `pnpm check:types`, which generates Next's route types (`next typegen`) before running `tsc`, since a fresh checkout has none |
-| `unit-tests` | `pnpm test:coverage`, so the 100% coverage thresholds in `vitest.config.ts` hold across `src/`. The pre-commit hook checks only staged files. |
+| `unit-tests` | `pnpm test:coverage`, so the 100% coverage thresholds in `vitest.config.ts` hold across `src/`. The pre-commit hook measures coverage only for the staged files and for the source file beside each test that `vitest related` runs for them. |
 | `build` | `pnpm build` |
 | `e2e` | `pnpm test:e2e`, which builds the app and runs every spec against it (see `docs/e2e_tests.md`, "Running E2E Tests"). Both of the E2E projects, desktop and phone, run in Chromium. |
 
