@@ -5,6 +5,7 @@ import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { dayFullName, shortDateLabel } from './_helpers/calendarLabels';
 import { mealOn } from './_helpers/mealOn';
 import { openList } from './_helpers/openList';
+import { tomorrowListItem } from './_helpers/tomorrowListItem';
 
 const MEAL = "Rapunzel's Rampion Salad";
 const RENAMED = 'Taco Night';
@@ -71,8 +72,7 @@ test("a screen reader hears a delete from a desktop list's form confirmed, with 
 	await expect
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([
-			// The list holds the 14 days before today, today, then 41 days after it, so tomorrow is 16th of 56.
-			`listitem, ${dayFullName(tomorrow)}, level 1, position 16, set size 56`,
+			tomorrowListItem(tomorrow),
 			// The reader runs the bar's message and its button together.
 			`polite: Deleted ${MEAL}Undo`,
 		]);

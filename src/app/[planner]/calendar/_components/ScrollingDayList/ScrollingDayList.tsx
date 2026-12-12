@@ -43,9 +43,10 @@ interface ScrollingDayListProps {
  * A calendar list's days in a scroll region. It opens with the selected day
  * at the top, drawing the days around it, and draws later days as scrolling
  * nears its end. As it scrolls, the day at the top becomes the selected day.
- * Each list draws its own day through `renderDay`. While it shows, code outside the list can bring a day to its
- * top, restarting the days around one far from its top, and send focus to a
- * meal or a day in it. Only draw it once the viewer's day is known.
+ * Each list draws its own day through `renderDay`. While it shows, code
+ * outside the list can bring a day to its top, restarting the days around one
+ * far from its top, and send focus to a meal or a day in it. Only draw it once
+ * the viewer's day is known.
  */
 export function ScrollingDayList({
 	listClassName,
@@ -63,7 +64,11 @@ export function ScrollingDayList({
 		scrollTo(day.toISODate() as string, behavior);
 	};
 	useOpenOnDay(scrollToDay, selectedDate);
-	const topDay = useTopDaySelection(regionRef, items, TOP_GAP);
+	const { topDay, recheckTopDay } = useTopDaySelection(
+		regionRef,
+		items,
+		TOP_GAP,
+	);
 	/**
 	 * Going to a day smooth-scrolls only to a day in the window around the top
 	 * day that the list can scroll to its top. Drawing the whole window, with
@@ -78,7 +83,15 @@ export function ScrollingDayList({
 	useRegisterScrollToDay({
 		isNear: (day) =>
 			canScrollTo(day.toISODate() as string) && isInListWindow(day, topDay),
-		restartAround,
+		/**
+		 * A restart can land on the scroll position the list already had, which
+		 * fires no scroll, so the day at the top is found again once it arrives.
+		 */
+		restartAround: (day, onArrive) =>
+			restartAround(day, () => {
+				onArrive();
+				recheckTopDay();
+			}),
 		scrollTo: scrollToDay,
 	});
 	useListFocusTargets(regionRef);

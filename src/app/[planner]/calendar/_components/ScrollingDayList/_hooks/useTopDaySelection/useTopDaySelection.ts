@@ -7,6 +7,13 @@ import { DateTime } from 'luxon';
 import { useCalendarContext } from '#calendar/_components/Calendar';
 import { useTopmostItem } from '@/_hooks';
 
+interface TopDaySelection {
+	// The day last found at the top.
+	topDay: DateTime;
+	// Finds the day at the top now, for a jump that may not have scrolled.
+	recheckTopDay: () => void;
+}
+
 /**
  * Keeps the calendar's selected day on the day at the top of a list, whose
  * days are keyed by their ISO dates, and returns the day it last found
@@ -21,11 +28,11 @@ export function useTopDaySelection(
 	regionRef: RefObject<HTMLElement | null>,
 	items: RefObject<ReadonlyMap<string, HTMLElement>>,
 	offset: number,
-): DateTime {
+): TopDaySelection {
 	const { selectedDate, setSelectedDate } = useCalendarContext();
 	const [topDay, setTopDay] = useState(selectedDate);
 
-	useTopmostItem(regionRef, items, {
+	const { recheck } = useTopmostItem(regionRef, items, {
 		offset,
 		onChange: (key) => {
 			const day = DateTime.fromISO(key, { zone: selectedDate.zone });
@@ -34,5 +41,5 @@ export function useTopDaySelection(
 		},
 	});
 
-	return topDay;
+	return { topDay, recheckTopDay: recheck };
 }

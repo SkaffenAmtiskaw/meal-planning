@@ -61,6 +61,8 @@ const canScrollTo = vi.fn<ScrollToItem<string>['canScrollTo']>(() => true);
 const restartAround = vi.fn();
 const extendEnd = vi.fn();
 const extendEndTo = vi.fn();
+const recheckTopDay = vi.fn();
+const withTopDay = (topDay: DateTime) => ({ topDay, recheckTopDay });
 
 const registeredList = (): ScrollToDayList => {
 	const list = vi.mocked(useRegisterScrollToDay).mock.lastCall?.[0];
@@ -80,7 +82,7 @@ describe('ScrollingDayList', () => {
 			extendEndTo,
 			restartAround,
 		});
-		vi.mocked(useTopDaySelection).mockReturnValue(selectedDate);
+		vi.mocked(useTopDaySelection).mockReturnValue(withTopDay(selectedDate));
 		vi.mocked(useScrollToItem<string>).mockReturnValue({
 			itemRef,
 			scrollTo,
@@ -93,16 +95,32 @@ describe('ScrollingDayList', () => {
 		render(<ScrollingDayList renderDay={() => null} />);
 
 		const list = registeredList();
-		expect(list.restartAround).toBe(restartAround);
 		list.scrollTo(days[2] as DateTime, 'smooth');
 		expect(scrollTo).toHaveBeenCalledWith('2024-10-16', 'smooth');
+	});
+
+	it('finds the day at the top again once a restart has arrived, since a jump to the same scroll position fires no scroll', () => {
+		const far = DateTime.local(2027, 3, 15);
+		const onArrive = vi.fn();
+		render(<ScrollingDayList renderDay={() => null} />);
+
+		registeredList().restartAround(far, onArrive);
+		expect(restartAround).toHaveBeenCalledWith(far, expect.any(Function));
+		expect(recheckTopDay).not.toHaveBeenCalled();
+		restartAround.mock.lastCall?.[1]();
+
+		expect(onArrive).toHaveBeenCalledOnce();
+		expect(recheckTopDay).toHaveBeenCalledOnce();
+		expect(onArrive.mock.invocationCallOrder[0]).toBeLessThan(
+			recheckTopDay.mock.invocationCallOrder[0] as number,
+		);
 	});
 
 	describe('isNear', () => {
 		// The window around March 10 runs from February 24 to March 30.
 		beforeEach(() => {
 			vi.mocked(useTopDaySelection).mockReturnValue(
-				DateTime.local(2027, 3, 10),
+				withTopDay(DateTime.local(2027, 3, 10)),
 			);
 		});
 
@@ -132,7 +150,9 @@ describe('ScrollingDayList', () => {
 		expect(extendEndTo.mock.lastCall?.[0].toISODate()).toBe('2024-11-25');
 
 		// The window around March 10 ends on March 30.
-		vi.mocked(useTopDaySelection).mockReturnValue(DateTime.local(2027, 3, 10));
+		vi.mocked(useTopDaySelection).mockReturnValue(
+			withTopDay(DateTime.local(2027, 3, 10)),
+		);
 		rerender(<ScrollingDayList renderDay={() => null} />);
 
 		expect(extendEndTo.mock.lastCall?.[0].toISODate()).toBe('2027-04-20');

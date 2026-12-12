@@ -184,10 +184,48 @@ describe('useTopmostItem', () => {
 		expect(onChange).not.toHaveBeenCalled();
 	});
 
+	describe('recheck', () => {
+		it('reports the topmost item at once, with no scroll', () => {
+			const { region, hook, onChange } = setUp({ a: 0, b: 300 });
+			region.scrollTop = 320;
+
+			act(() => {
+				hook.result.current.recheck();
+			});
+
+			expect(onChange).toHaveBeenCalledExactlyOnceWith('b');
+		});
+
+		it('does not report an item scrolling already reported', () => {
+			const { region, hook, onChange } = setUp({ a: 0, b: 300 });
+			scrollRegion(region, 320);
+			waitForPause();
+
+			act(() => {
+				hook.result.current.recheck();
+			});
+
+			expect(onChange).toHaveBeenCalledOnce();
+		});
+
+		it('keeps scrolling from reporting the item it reported again', () => {
+			const { region, hook, onChange } = setUp({ a: 0, b: 300 });
+			region.scrollTop = 320;
+			act(() => {
+				hook.result.current.recheck();
+			});
+
+			scrollRegion(region, 340);
+			waitForPause();
+
+			expect(onChange).toHaveBeenCalledOnce();
+		});
+	});
+
 	it('does nothing when the region is not attached', () => {
 		const onChange = vi.fn();
 
-		renderHook(() =>
+		const { result } = renderHook(() =>
 			useTopmostItem<string>(
 				{ current: null },
 				{ current: new Map() },
@@ -196,6 +234,9 @@ describe('useTopmostItem', () => {
 				},
 			),
 		);
+		act(() => {
+			result.current.recheck();
+		});
 
 		expect(onChange).not.toHaveBeenCalled();
 	});

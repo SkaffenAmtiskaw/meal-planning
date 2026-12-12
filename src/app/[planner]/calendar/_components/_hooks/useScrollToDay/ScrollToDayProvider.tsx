@@ -8,11 +8,10 @@ import { ScrollToDayContext } from './ScrollToDayContext';
 import type { ScrollToDayList } from './types';
 
 /**
- * Lets code outside the calendar list, such as Today and the date picker,
- * bring a day to the top of the list on screen. A day near the list's top is
- * smooth-scrolled to; any other day restarts the list around it, even one the
- * list draws, since a long smooth scroll draws every day on the way. With no
- * list on screen, as in month and week view, nothing happens.
+ * Lets code outside the calendar list bring a day to the top of the list on
+ * screen. A day near the list's top is smooth-scrolled to; any other day
+ * restarts the list around it, even one the list draws, since a long smooth
+ * scroll draws every day on the way. With no list on screen, nothing happens.
  */
 export function ScrollToDayProvider({ children }: { children: ReactNode }) {
 	const listRef = useRef<ScrollToDayList | null>(null);

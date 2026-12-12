@@ -4,9 +4,10 @@ import { useCallback, useLayoutEffect, useState } from 'react';
 
 import type { DateTime } from 'luxon';
 
-import { getDaysBetween } from './getDaysBetween';
+import { getDaysBetween } from '@/_utils/getDaysBetween';
+
 import { getListWindow } from './getListWindow';
-import type { ListWindow } from './types';
+import type { DaySpan } from './types';
 
 // How many days the end moves on each time the list reaches it.
 const EXTEND_DAYS = 21;
@@ -14,7 +15,7 @@ const EXTEND_DAYS = 21;
 interface ListRange {
 	// The days the list draws, in order.
 	days: DateTime[];
-	// Draws three more weeks after the last day.
+	// Draws another batch of days after the last day.
 	extendEnd: () => void;
 	// Draws every day through the given day, if the list ends before it.
 	extendEndTo: (day: DateTime) => void;
@@ -23,7 +24,7 @@ interface ListRange {
 }
 
 // The days the list draws, and what to run once a restart has drawn them.
-interface RangeState extends ListWindow {
+interface RangeState extends DaySpan {
 	onArrive?: () => void;
 }
 

@@ -26,7 +26,10 @@ import type {
 import type { UndoBar } from '@/_hooks/useSnackbar';
 import type { UseSwipeOptions } from '@/_hooks/useSwipe';
 import type { ViewerDay } from '@/_hooks/useTimeZone';
-import type { UseTopmostItemOptions } from '@/_hooks/useTopmostItem';
+import type {
+	TopmostItem,
+	UseTopmostItemOptions,
+} from '@/_hooks/useTopmostItem';
 import type { ActionResult } from '@/_utils/actionResult';
 import { type DateStyle, formatDate } from '@/_utils/formatDate';
 
@@ -121,8 +124,8 @@ export const useAsyncButton = vi.fn(() => {
 });
 
 /**
- * No layer holds or takes over a close by default, so the frame's close is its own. A test of a frame with a
- * held close sets:
+ * No layer holds or takes over a close by default, so the frame's close is its
+ * own. A test of a frame with a held close sets:
  *   vi.mocked(useModalLayers).mockReturnValue({
  *     rootProps: { closeOnEscape: false, closeOnClickOutside: true, onClose },
  *     register: vi.fn(),
@@ -269,7 +272,7 @@ export const useTopmostItem = vi.fn(
 		_regionRef: RefObject<HTMLElement | null>,
 		_items: RefObject<ReadonlyMap<K, HTMLElement>>,
 		_options: UseTopmostItemOptions<K>,
-	) => {},
+	): TopmostItem => ({ recheck: vi.fn() }),
 );
 
 export const TimeZoneProvider = vi.fn(

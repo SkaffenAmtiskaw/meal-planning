@@ -58,7 +58,18 @@ describe('useTopDaySelection', () => {
 			useTopDaySelection(regionRef, items, 12),
 		);
 
-		expect(result.current.toISODate()).toBe('2027-04-05');
+		expect(result.current.topDay.toISODate()).toBe('2027-04-05');
+	});
+
+	it('rechecks the day at the top through the items it watches', () => {
+		const recheck = vi.fn();
+		vi.mocked(useTopmostItem).mockReturnValue({ recheck });
+
+		const { result } = renderHook(() =>
+			useTopDaySelection(regionRef, items, 12),
+		);
+
+		expect(result.current.recheckTopDay).toBe(recheck);
 	});
 
 	it('returns the last day reported at the top', () => {
@@ -70,6 +81,6 @@ describe('useTopDaySelection', () => {
 			vi.mocked(useTopmostItem).mock.lastCall?.[2].onChange('2027-04-09');
 		});
 
-		expect(result.current.toISODate()).toBe('2027-04-09');
+		expect(result.current.topDay.toISODate()).toBe('2027-04-09');
 	});
 });

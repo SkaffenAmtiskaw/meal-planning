@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DateTime } from 'luxon';
 
-import { getDaysBetween } from './getDaysBetween';
+import { getDaysBetween } from '@/_utils/getDaysBetween';
+
 import { getListWindow } from './getListWindow';
 import { useListRange } from './useListRange';
 
@@ -11,7 +12,7 @@ vi.mock('./getListWindow', () => ({
 	getListWindow: vi.fn(),
 }));
 
-vi.mock('./getDaysBetween', () => ({
+vi.mock('@/_utils/getDaysBetween', () => ({
 	getDaysBetween: vi.fn(),
 }));
 
