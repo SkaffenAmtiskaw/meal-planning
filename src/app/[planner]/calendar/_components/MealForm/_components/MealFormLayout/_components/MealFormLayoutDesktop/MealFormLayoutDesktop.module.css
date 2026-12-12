@@ -26,7 +26,7 @@
 		"dishes";
 }
 
-/* The alert's padding changes with the layout, which Mantine props can't tie to this module's breakpoint. */
+/* The alert's padding changes with the layout, which Mantine props can't tie to a container condition. */
 .alert {
 	grid-area: alert;
 	padding: var(--mantine-spacing-lg);
@@ -61,6 +61,7 @@
 		height: 100%;
 	}
 
+	/* The Meal column sits beside the alert and dishes. Mantine has no prop for grid areas. */
 	.regions {
 		height: 100%;
 		grid-template-columns: 280px minmax(0, 1fr);
@@ -70,7 +71,7 @@
 			"meal dishes";
 	}
 
-	/* The dishes below already have their own top padding. */
+	/* The dishes below already have their own top padding. Mantine props can't drop it under a container condition. */
 	.alert {
 		padding-bottom: 0;
 	}
@@ -79,7 +80,7 @@
 		border-bottom: none;
 		/* Mantine has no prop for a border on one side. */
 		border-right: 1px solid var(--mantine-color-chalk-3);
-		/* The Meal column doesn't scroll, so content taller than the modal is clipped. */
+		/* The Meal column doesn't scroll, so content taller than the modal is clipped. Mantine has no prop for overflow. */
 		overflow: hidden;
 	}
 

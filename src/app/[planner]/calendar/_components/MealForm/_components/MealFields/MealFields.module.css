@@ -1,4 +1,4 @@
-/* On desktop the Description box reaches the bottom of the Meal column, which Mantine props can't make a Stack or Textarea do. */
+/* Beside the dishes, the Description box reaches the bottom of the Meal column, which Mantine props can't make a Stack or Textarea do. */
 .fill {
 	flex: 1;
 	min-height: 0;
@@ -44,7 +44,7 @@
 	}
 }
 
-/* While the fields sit above the dishes, the Description box is shorter, so the dishes start higher in the scrolling pane. It drops the fill, whose flex basis would otherwise size the box to its 3 rows. A phone's layout has no meal-form-main container, so it keeps its 3 rows. */
+/* While the fields sit above the dishes, the Description box is shorter, so the dishes start higher in the scrolling pane. It drops the fill, whose flex basis would otherwise size the box to its 3 rows. Textarea's row props are set in TypeScript and can't follow a container condition. */
 @container meal-form-main not (--meal-form-three-columns) {
 	.descriptionInput {
 		flex: none;
