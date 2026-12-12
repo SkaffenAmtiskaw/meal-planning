@@ -18,6 +18,7 @@ import { makeKnownDay } from '#builders/viewerDay';
 import type { AsyncStatus } from '@/_hooks/useAsyncStatus';
 import type { Status } from '@/_hooks/useFormFeedback';
 import type { ListHighlightHandlers } from '@/_hooks/useListHighlight';
+import type { UseOnVisibleOptions } from '@/_hooks/useOnVisible';
 import type {
 	ScrollToItem,
 	UseScrollToItemOptions,
@@ -245,6 +246,18 @@ export const useScrollToItem = vi.fn(
 		canScrollTo: vi.fn(() => true),
 		items: { current: new Map() },
 	}),
+);
+
+/**
+ * A test brings the element into view by calling the `onVisible` it was given:
+ *   act(() => vi.mocked(useOnVisible).mock.lastCall?.[1]());
+ */
+export const useOnVisible = vi.fn(
+	(
+		_ref: RefObject<HTMLElement | null>,
+		_onVisible: () => void,
+		_options: UseOnVisibleOptions,
+	) => {},
 );
 
 /**

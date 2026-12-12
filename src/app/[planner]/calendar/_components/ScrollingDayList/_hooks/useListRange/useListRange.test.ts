@@ -64,6 +64,34 @@ describe('useListRange', () => {
 		expect(drawnEnds()).toEqual(['2027-08-31', '2027-09-02']);
 	});
 
+	it('extends the end three weeks later, keeping the start', () => {
+		const { result } = renderHook(() => useListRange(opening));
+
+		act(() => {
+			result.current.extendEnd();
+		});
+		act(() => {
+			result.current.extendEnd();
+		});
+
+		expect(drawnEnds()).toEqual(['2027-04-04', '2027-05-18']);
+	});
+
+	it('extends the end of a restarted range without running its onArrive again', () => {
+		const { result } = renderHook(() => useListRange(opening));
+		const onArrive = vi.fn();
+		act(() => {
+			result.current.restartAround(far, onArrive);
+		});
+
+		act(() => {
+			result.current.extendEnd();
+		});
+
+		expect(drawnEnds()).toEqual(['2027-08-31', '2027-09-23']);
+		expect(onArrive).toHaveBeenCalledTimes(1);
+	});
+
 	it('runs onArrive once, after the restarted days are drawn', () => {
 		const { result, rerender } = renderHook(() => useListRange(opening));
 		const drawnWhenArrived: ReturnType<typeof drawnEnds>[] = [];

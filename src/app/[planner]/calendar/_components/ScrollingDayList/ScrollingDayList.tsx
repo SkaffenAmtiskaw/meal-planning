@@ -15,6 +15,7 @@ import { formatDate } from '@/_utils/formatDate';
 import styles from './ScrollingDayList.module.css';
 
 import { FOCUS_MARKERS } from '../_utils/focusMarkers';
+import { ListEdgeSentinel } from './_components/ListEdgeSentinel/ListEdgeSentinel';
 import { useListRange } from './_hooks/useListRange/useListRange';
 import { useOpenOnDay } from './_hooks/useOpenOnDay/useOpenOnDay';
 import { useTopDaySelection } from './_hooks/useTopDaySelection/useTopDaySelection';
@@ -31,9 +32,9 @@ interface ScrollingDayListProps {
 
 /**
  * A calendar list's days in a scroll region. It opens with the selected day
- * at the top, drawing the days around it, and as it scrolls the day at the
- * top becomes the selected day. Each list draws its own day through
- * `renderDay`. While it shows, code outside the list can bring a day to its
+ * at the top, drawing the days around it, and draws later days as scrolling
+ * nears its end. As it scrolls, the day at the top becomes the selected day.
+ * Each list draws its own day through `renderDay`. While it shows, code outside the list can bring a day to its
  * top, restarting the days around one it doesn't draw, and send focus to a
  * meal or a day in it. Only draw it once the viewer's day is known.
  */
@@ -43,7 +44,7 @@ export function ScrollingDayList({
 }: ScrollingDayListProps): ReactElement {
 	const { selectedDate } = useCalendarContext();
 	const regionRef = useRef<HTMLDivElement>(null);
-	const { days, restartAround } = useListRange(selectedDate);
+	const { days, extendEnd, restartAround } = useListRange(selectedDate);
 	const { itemRef, scrollTo, canScrollTo, items } = useScrollToItem<string>(
 		regionRef,
 		{ offset: TOP_GAP },
@@ -79,6 +80,16 @@ export function ScrollingDayList({
 					);
 				})}
 			</ul>
+			{/**
+			 * Beside the list, since a list item would count as a day. Keyed by the
+			 * last day, so each batch gets a marker that reports at once if it's
+			 * already within reach.
+			 */}
+			<ListEdgeSentinel
+				key={days.at(-1)?.toISODate()}
+				rootRef={regionRef}
+				onReach={extendEnd}
+			/>
 		</Box>
 	);
 }

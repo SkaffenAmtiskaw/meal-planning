@@ -8,9 +8,14 @@ import { getDaysBetween } from './getDaysBetween';
 import { getListWindow } from './getListWindow';
 import type { ListWindow } from './types';
 
+// How many days the end moves on each time the list reaches it.
+const EXTEND_DAYS = 21;
+
 interface ListRange {
 	// The days the list draws, in order.
 	days: DateTime[];
+	// Draws three more weeks after the last day.
+	extendEnd: () => void;
 	// Draws the window around the day instead, then runs onArrive once its days are drawn.
 	restartAround: (day: DateTime, onArrive: () => void) => void;
 }
@@ -22,9 +27,10 @@ interface RangeState extends ListWindow {
 
 /**
  * Which days a calendar list draws, from a first day to a last: the window
- * around the day it opened on, until a restart replaces both ends. The
- * selected day follows the scroll, so a range that followed it would redraw
- * the days on every scroll. The opening day is read once instead.
+ * around the day it opened on, with its end moved later as the list asks for
+ * more days, until a restart replaces both ends. The selected day follows the
+ * scroll, so a range that followed it would redraw the days on every scroll.
+ * The opening day is read once instead.
  */
 export function useListRange(openingDay: DateTime): ListRange {
 	const [range, setRange] = useState<RangeState>(() =>
@@ -39,10 +45,18 @@ export function useListRange(openingDay: DateTime): ListRange {
 		[],
 	);
 
+	// Leaves the restart's onArrive behind, so drawing more days never runs it again.
+	const extendEnd = useCallback((): void => {
+		setRange(({ start, end }) => ({
+			start,
+			end: end.plus({ days: EXTEND_DAYS }),
+		}));
+	}, []);
+
 	// Before paint, so the restarted days never show before onArrive scrolls.
 	useLayoutEffect(() => {
 		range.onArrive?.();
 	}, [range]);
 
-	return { days, restartAround };
+	return { days, extendEnd, restartAround };
 }

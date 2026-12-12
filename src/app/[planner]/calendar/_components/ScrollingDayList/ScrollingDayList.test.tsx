@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DateTime } from 'luxon';
@@ -6,7 +6,7 @@ import { DateTime } from 'luxon';
 import { useRegisterScrollToDay } from '#calendar/_components/_hooks/useScrollToDay';
 import { useCalendarContext } from '#calendar/_components/Calendar';
 import type { CalendarContextValue } from '#calendar/_components/Calendar/types';
-import { type ScrollToItem, useScrollToItem } from '@/_hooks';
+import { type ScrollToItem, useOnVisible, useScrollToItem } from '@/_hooks';
 
 import { ScrollingDayList } from './ScrollingDayList';
 
@@ -55,6 +55,7 @@ const itemRef = vi.fn((key: string) => Object.assign(vi.fn(), { key }));
 const scrollTo = vi.fn<ScrollToItem<string>['scrollTo']>();
 const canScrollTo = vi.fn<ScrollToItem<string>['canScrollTo']>(() => true);
 const restartAround = vi.fn();
+const extendEnd = vi.fn();
 
 describe('ScrollingDayList', () => {
 	beforeEach(() => {
@@ -62,7 +63,11 @@ describe('ScrollingDayList', () => {
 		vi.mocked(useCalendarContext).mockReturnValue({
 			selectedDate,
 		} as Partial<CalendarContextValue> as CalendarContextValue);
-		vi.mocked(useListRange).mockReturnValue({ days, restartAround });
+		vi.mocked(useListRange).mockReturnValue({
+			days,
+			extendEnd,
+			restartAround,
+		});
 		vi.mocked(useScrollToItem<string>).mockReturnValue({
 			itemRef,
 			scrollTo,
@@ -98,6 +103,32 @@ describe('ScrollingDayList', () => {
 		expect(
 			screen.getAllByRole('listitem').map((item) => item.textContent),
 		).toEqual(['2024-10-14', '2024-10-15', '2024-10-16']);
+	});
+
+	it('asks the range for more days when the marker after the last day comes within reach', () => {
+		render(<ScrollingDayList renderDay={() => null} />);
+
+		act(() => {
+			vi.mocked(useOnVisible).mock.lastCall?.[1]();
+		});
+
+		expect(extendEnd).toHaveBeenCalledTimes(1);
+	});
+
+	it('watches with a fresh marker once the last day moves', () => {
+		const { rerender } = render(<ScrollingDayList renderDay={() => null} />);
+		const firstMarker = vi.mocked(useOnVisible).mock.lastCall?.[0];
+
+		rerender(<ScrollingDayList renderDay={() => null} />);
+		expect(vi.mocked(useOnVisible).mock.lastCall?.[0]).toBe(firstMarker);
+
+		vi.mocked(useListRange).mockReturnValue({
+			days: [...days, DateTime.local(2024, 10, 17)],
+			extendEnd,
+			restartAround,
+		});
+		rerender(<ScrollingDayList renderDay={() => null} />);
+		expect(vi.mocked(useOnVisible).mock.lastCall?.[0]).not.toBe(firstMarker);
 	});
 
 	it("attaches each day's scroll ref, for its ISO date, to its list item", () => {
