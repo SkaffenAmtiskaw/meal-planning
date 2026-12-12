@@ -10,12 +10,11 @@ import { useListFocusTargets } from '#calendar/_components/_hooks/useListFocusTa
 import { useRegisterScrollToDay } from '#calendar/_components/_hooks/useScrollToDay';
 import { useCalendarContext } from '#calendar/_components/Calendar';
 import { useScrollToItem } from '@/_hooks';
-import { formatDate } from '@/_utils/formatDate';
 
 import styles from './ScrollingDayList.module.css';
 
-import { FOCUS_MARKERS } from '../_utils/focusMarkers';
 import { ListEdgeSentinel } from './_components/ListEdgeSentinel/ListEdgeSentinel';
+import { ScrollingDayListItem } from './_components/ScrollingDayListItem/ScrollingDayListItem';
 import { getListWindow } from './_hooks/useListRange/getListWindow';
 import { isInListWindow } from './_hooks/useListRange/isInListWindow';
 import { useListRange } from './_hooks/useListRange/useListRange';
@@ -99,19 +98,15 @@ export function ScrollingDayList({
 	return (
 		<Box ref={regionRef} flex={1} mih={0} className={styles.scrollRegion}>
 			<ul className={listClassName}>
-				{days.map((date) => {
-					const isoDate = date.toISODate() as string;
+				{days.map((day) => {
+					const isoDate = day.toISODate() as string;
 					return (
-						// Focus lands on the day, named with its date, when the meal it was sent to has left the list.
-						<li
+						<ScrollingDayListItem
 							key={isoDate}
-							ref={itemRef(isoDate)}
-							{...{ [FOCUS_MARKERS.day]: isoDate }}
-							aria-label={formatDate(date, 'weekdayMonthDay')}
-							tabIndex={-1}
-						>
-							{renderDay(date)}
-						</li>
+							day={day}
+							itemRef={itemRef(isoDate)}
+							renderDay={renderDay}
+						/>
 					);
 				})}
 			</ul>
