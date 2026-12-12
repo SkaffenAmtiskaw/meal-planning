@@ -58,7 +58,7 @@ export default async function RootLayout({
 			</head>
 			<body
 				className={clsx(inter.className, roboto.variable)}
-				// Pages such as reset-password center their content with h="100%", which needs the body to fill the screen, and the body isn't a Mantine component, so no Mantine prop can size it.
+				// A page that centers its content with h="100%" needs the body to fill the screen, and the body isn't a Mantine component, so no Mantine prop can size it.
 				style={{ height: '100vh' }}
 			>
 				<MantineProvider

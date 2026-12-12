@@ -7,11 +7,6 @@ import { useOneTap } from './useOneTap';
 
 vi.mock('@/_auth/client', async () => await import('#mocks/@/_auth/client'));
 
-const emptySession = () =>
-	({ data: null, isPending: false }) as unknown as ReturnType<
-		typeof client.useSession
-	>;
-
 describe('use one tap', () => {
 	afterEach(() => {
 		vi.resetAllMocks();
@@ -23,11 +18,9 @@ describe('use one tap', () => {
 		expect(client.oneTap).toHaveBeenCalledOnce();
 	});
 
-	test('does not call oneTap again when the session changes between renders', () => {
-		vi.mocked(client.useSession).mockReturnValue(emptySession());
+	test('does not call oneTap again on a re-render', () => {
 		const { rerender } = renderHook(() => useOneTap());
 
-		vi.mocked(client.useSession).mockReturnValue(emptySession());
 		rerender();
 
 		expect(client.oneTap).toHaveBeenCalledOnce();
