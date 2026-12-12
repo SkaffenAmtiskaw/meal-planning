@@ -1,8 +1,10 @@
 'use client';
 
-import type { ReactElement } from 'react';
+import { type ReactElement, useCallback } from 'react';
 
 import { Box } from '@mantine/core';
+
+import type { DateTime } from 'luxon';
 
 import { useToday } from '@/_hooks';
 
@@ -24,16 +26,15 @@ interface PhoneListViewProps {
  */
 export function PhoneListView({ plannerId }: PhoneListViewProps): ReactElement {
 	const { isKnown } = useToday();
+	const renderDay = useCallback(
+		(date: DateTime) => <PhoneDaySection date={date} plannerId={plannerId} />,
+		[plannerId],
+	);
 
 	return (
 		<Box bg="chalk.0" flex={1} mih={0} display="flex">
 			{isKnown('day') ? (
-				<ScrollingDayList
-					listClassName={styles.days}
-					renderDay={(date) => (
-						<PhoneDaySection date={date} plannerId={plannerId} />
-					)}
-				/>
+				<ScrollingDayList listClassName={styles.days} renderDay={renderDay} />
 			) : (
 				<Box flex={1} mih={0} className={styles.skeleton}>
 					<PhoneDayListSkeleton />
