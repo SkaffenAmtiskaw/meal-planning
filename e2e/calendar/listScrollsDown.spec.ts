@@ -8,8 +8,11 @@ import { openList } from './_helpers/openList';
 
 const TODAY_MEAL = "Eos's Dawn Porridge";
 const LATER_MEAL = "Hyperion's Sun-Dried Tomato Tart";
-// Past the twentieth day after today, where the list opened on today ends until scrolling adds more.
-const WEEKS_AHEAD = 6;
+/**
+ * Past the days the list draws when it opens on today, three weeks past the
+ * twentieth day after it, so only scrolling adds the meal's day.
+ */
+const WEEKS_AHEAD = 8;
 const SCROLL_STEP_PX = 300;
 
 test('scrolling the list down reaches a meal past the days it opened with', async ({

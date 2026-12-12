@@ -52,4 +52,24 @@ describe('useTopDaySelection', () => {
 			DateTime.local(2027, 4, 9, { zone: 'Pacific/Auckland' }).toISO(),
 		);
 	});
+
+	it('returns the selected day until a day at the top is reported', () => {
+		const { result } = renderHook(() =>
+			useTopDaySelection(regionRef, items, 12),
+		);
+
+		expect(result.current.toISODate()).toBe('2027-04-05');
+	});
+
+	it('returns the last day reported at the top', () => {
+		const { result } = renderHook(() =>
+			useTopDaySelection(regionRef, items, 12),
+		);
+
+		act(() => {
+			vi.mocked(useTopmostItem).mock.lastCall?.[2].onChange('2027-04-09');
+		});
+
+		expect(result.current.toISODate()).toBe('2027-04-09');
+	});
 });

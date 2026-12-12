@@ -71,8 +71,8 @@ test("a screen reader hears a delete from a desktop list's form confirmed, with 
 	await expect
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([
-			// The list holds the 14 days before today, today, then 20 days after it, so tomorrow is 16th of 35.
-			`listitem, ${dayFullName(tomorrow)}, level 1, position 16, set size 35`,
+			// The list holds the 14 days before today, today, then 41 days after it, so tomorrow is 16th of 56.
+			`listitem, ${dayFullName(tomorrow)}, level 1, position 16, set size 56`,
 			// The reader runs the bar's message and its button together.
 			`polite: Deleted ${MEAL}Undo`,
 		]);

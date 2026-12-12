@@ -99,8 +99,8 @@ test('a screen reader hears focus land on the meal’s old day after a move past
 	await expect
 		.poll(async () => afterMoveTo(await screenReader.spokenPhrases()))
 		.toEqual([
-			// The list holds the 14 days before today, today, then 20 days after it, so tomorrow is 16th of 35.
-			`listitem, ${dayFullName(tomorrow)}, level 1, position 16, set size 35`,
+			// The list holds the 14 days before today, today, then 41 days after it, so tomorrow is 16th of 56.
+			`listitem, ${dayFullName(tomorrow)}, level 1, position 16, set size 56`,
 			`polite: Moved to ${shortDateLabel(offTheList)}Undo`,
 		]);
 	await expect(listDay(page, tomorrow)).toBeFocused();

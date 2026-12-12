@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactElement, type ReactNode, useRef } from 'react';
+import { type ReactElement, type ReactNode, useEffect, useRef } from 'react';
 
 import { Box } from '@mantine/core';
 
@@ -16,12 +16,21 @@ import styles from './ScrollingDayList.module.css';
 
 import { FOCUS_MARKERS } from '../_utils/focusMarkers';
 import { ListEdgeSentinel } from './_components/ListEdgeSentinel/ListEdgeSentinel';
+import { getListWindow } from './_hooks/useListRange/getListWindow';
+import { isInListWindow } from './_hooks/useListRange/isInListWindow';
 import { useListRange } from './_hooks/useListRange/useListRange';
 import { useOpenOnDay } from './_hooks/useOpenOnDay/useOpenOnDay';
 import { useTopDaySelection } from './_hooks/useTopDaySelection/useTopDaySelection';
 
 // The gap, in px, left above the day at the top of the list.
 const TOP_GAP = 12;
+
+/**
+ * Days drawn below the last day of the window around the top day, so that
+ * day can scroll to the top. Three weeks covers a screen of days on a short
+ * window; on a tall one, scrolling already draws a screen past the bottom.
+ */
+const ROOM_BELOW_WINDOW_DAYS = 21;
 
 interface ScrollingDayListProps {
 	// The layout of the list that holds the days.
@@ -35,7 +44,7 @@ interface ScrollingDayListProps {
  * at the top, drawing the days around it, and draws later days as scrolling
  * nears its end. As it scrolls, the day at the top becomes the selected day.
  * Each list draws its own day through `renderDay`. While it shows, code outside the list can bring a day to its
- * top, restarting the days around one it doesn't draw, and send focus to a
+ * top, restarting the days around one far from its top, and send focus to a
  * meal or a day in it. Only draw it once the viewer's day is known.
  */
 export function ScrollingDayList({
@@ -44,7 +53,8 @@ export function ScrollingDayList({
 }: ScrollingDayListProps): ReactElement {
 	const { selectedDate } = useCalendarContext();
 	const regionRef = useRef<HTMLDivElement>(null);
-	const { days, extendEnd, restartAround } = useListRange(selectedDate);
+	const { days, extendEnd, extendEndTo, restartAround } =
+		useListRange(selectedDate);
 	const { itemRef, scrollTo, canScrollTo, items } = useScrollToItem<string>(
 		regionRef,
 		{ offset: TOP_GAP },
@@ -53,9 +63,21 @@ export function ScrollingDayList({
 		scrollTo(day.toISODate() as string, behavior);
 	};
 	useOpenOnDay(scrollToDay, selectedDate);
-	useTopDaySelection(regionRef, items, TOP_GAP);
+	const topDay = useTopDaySelection(regionRef, items, TOP_GAP);
+	/**
+	 * Going to a day smooth-scrolls only to a day in the window around the top
+	 * day that the list can scroll to its top. Drawing the whole window, with
+	 * room below its last day, makes that every later day in it, however far
+	 * scrolling has drawn so far.
+	 */
+	useEffect(() => {
+		extendEndTo(
+			getListWindow(topDay).end.plus({ days: ROOM_BELOW_WINDOW_DAYS }),
+		);
+	}, [topDay, extendEndTo]);
 	useRegisterScrollToDay({
-		canScrollTo: (day) => canScrollTo(day.toISODate() as string),
+		isNear: (day) =>
+			canScrollTo(day.toISODate() as string) && isInListWindow(day, topDay),
 		restartAround,
 		scrollTo: scrollToDay,
 	});

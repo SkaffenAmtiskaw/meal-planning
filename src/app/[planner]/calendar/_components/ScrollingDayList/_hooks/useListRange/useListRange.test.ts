@@ -77,6 +77,43 @@ describe('useListRange', () => {
 		expect(drawnEnds()).toEqual(['2027-04-04', '2027-05-18']);
 	});
 
+	it('moves the end to a later day, at the start of that day, keeping the start', () => {
+		const { result } = renderHook(() => useListRange(opening));
+
+		act(() => {
+			result.current.extendEndTo(DateTime.local(2027, 4, 20, 18, 30));
+		});
+
+		const [start, end] = vi.mocked(getDaysBetween).mock.lastCall ?? [];
+		expect(start?.toISODate()).toBe('2027-04-04');
+		expect(end?.toISO()).toBe(DateTime.local(2027, 4, 20).toISO());
+	});
+
+	it('keeps the end when the day is not after it', () => {
+		const { result } = renderHook(() => useListRange(opening));
+
+		act(() => {
+			result.current.extendEndTo(DateTime.local(2027, 4, 5));
+		});
+
+		expect(drawnEnds()).toEqual(['2027-04-04', '2027-04-06']);
+	});
+
+	it('moves the end of a restarted range without running its onArrive again', () => {
+		const { result } = renderHook(() => useListRange(opening));
+		const onArrive = vi.fn();
+		act(() => {
+			result.current.restartAround(far, onArrive);
+		});
+
+		act(() => {
+			result.current.extendEndTo(DateTime.local(2027, 9, 10));
+		});
+
+		expect(drawnEnds()).toEqual(['2027-08-31', '2027-09-10']);
+		expect(onArrive).toHaveBeenCalledTimes(1);
+	});
+
 	it('extends the end of a restarted range without running its onArrive again', () => {
 		const { result } = renderHook(() => useListRange(opening));
 		const onArrive = vi.fn();

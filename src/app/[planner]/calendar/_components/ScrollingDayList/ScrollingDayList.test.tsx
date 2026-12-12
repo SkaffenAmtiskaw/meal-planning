@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DateTime } from 'luxon';
 
-import { useRegisterScrollToDay } from '#calendar/_components/_hooks/useScrollToDay';
+import {
+	type ScrollToDayList,
+	useRegisterScrollToDay,
+} from '#calendar/_components/_hooks/useScrollToDay';
 import { useCalendarContext } from '#calendar/_components/Calendar';
 import type { CalendarContextValue } from '#calendar/_components/Calendar/types';
 import { type ScrollToItem, useOnVisible, useScrollToItem } from '@/_hooks';
@@ -12,6 +15,7 @@ import { ScrollingDayList } from './ScrollingDayList';
 
 import { useListRange } from './_hooks/useListRange/useListRange';
 import { useOpenOnDay } from './_hooks/useOpenOnDay/useOpenOnDay';
+import { useTopDaySelection } from './_hooks/useTopDaySelection/useTopDaySelection';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
@@ -56,6 +60,13 @@ const scrollTo = vi.fn<ScrollToItem<string>['scrollTo']>();
 const canScrollTo = vi.fn<ScrollToItem<string>['canScrollTo']>(() => true);
 const restartAround = vi.fn();
 const extendEnd = vi.fn();
+const extendEndTo = vi.fn();
+
+const registeredList = (): ScrollToDayList => {
+	const list = vi.mocked(useRegisterScrollToDay).mock.lastCall?.[0];
+	if (!list) throw new Error('No list was registered.');
+	return list;
+};
 
 describe('ScrollingDayList', () => {
 	beforeEach(() => {
@@ -66,8 +77,10 @@ describe('ScrollingDayList', () => {
 		vi.mocked(useListRange).mockReturnValue({
 			days,
 			extendEnd,
+			extendEndTo,
 			restartAround,
 		});
+		vi.mocked(useTopDaySelection).mockReturnValue(selectedDate);
 		vi.mocked(useScrollToItem<string>).mockReturnValue({
 			itemRef,
 			scrollTo,
@@ -79,12 +92,50 @@ describe('ScrollingDayList', () => {
 	it('registers the list, reaching each day by its ISO date', () => {
 		render(<ScrollingDayList renderDay={() => null} />);
 
-		const list = vi.mocked(useRegisterScrollToDay).mock.lastCall?.[0];
-		expect(list?.restartAround).toBe(restartAround);
-		list?.scrollTo(days[2] as DateTime, 'smooth');
+		const list = registeredList();
+		expect(list.restartAround).toBe(restartAround);
+		list.scrollTo(days[2] as DateTime, 'smooth');
 		expect(scrollTo).toHaveBeenCalledWith('2024-10-16', 'smooth');
-		expect(list?.canScrollTo(days[2] as DateTime)).toBe(true);
-		expect(canScrollTo).toHaveBeenCalledWith('2024-10-16');
+	});
+
+	describe('isNear', () => {
+		// The window around March 10 runs from February 24 to March 30.
+		beforeEach(() => {
+			vi.mocked(useTopDaySelection).mockReturnValue(
+				DateTime.local(2027, 3, 10),
+			);
+		});
+
+		it('finds a day near when it can scroll to it and it sits in the window around the top day', () => {
+			render(<ScrollingDayList renderDay={() => null} />);
+
+			expect(registeredList().isNear(DateTime.local(2027, 3, 20))).toBe(true);
+			expect(canScrollTo).toHaveBeenCalledWith('2027-03-20');
+		});
+
+		it('finds a day it can scroll to outside the window around the top day far', () => {
+			render(<ScrollingDayList renderDay={() => null} />);
+
+			expect(registeredList().isNear(DateTime.local(2027, 4, 5))).toBe(false);
+		});
+
+		it("finds a day inside the window that it can't scroll to the top far", () => {
+			canScrollTo.mockReturnValueOnce(false);
+			render(<ScrollingDayList renderDay={() => null} />);
+
+			expect(registeredList().isNear(DateTime.local(2027, 3, 20))).toBe(false);
+		});
+	});
+
+	it('draws the window around each new top day, with three weeks below its last day', () => {
+		const { rerender } = render(<ScrollingDayList renderDay={() => null} />);
+		expect(extendEndTo.mock.lastCall?.[0].toISODate()).toBe('2024-11-25');
+
+		// The window around March 10 ends on March 30.
+		vi.mocked(useTopDaySelection).mockReturnValue(DateTime.local(2027, 3, 10));
+		rerender(<ScrollingDayList renderDay={() => null} />);
+
+		expect(extendEndTo.mock.lastCall?.[0].toISODate()).toBe('2027-04-20');
 	});
 
 	it('opens on the selected day, scrolling to it by its ISO date', () => {
@@ -125,6 +176,7 @@ describe('ScrollingDayList', () => {
 		vi.mocked(useListRange).mockReturnValue({
 			days: [...days, DateTime.local(2024, 10, 17)],
 			extendEnd,
+			extendEndTo,
 			restartAround,
 		});
 		rerender(<ScrollingDayList renderDay={() => null} />);

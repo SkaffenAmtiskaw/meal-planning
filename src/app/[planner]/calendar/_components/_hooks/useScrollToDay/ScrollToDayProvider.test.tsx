@@ -11,9 +11,9 @@ import type { ScrollToDayList, ScrollToDayValue } from './types';
 
 const day = DateTime.local(2027, 6, 3);
 
-// A list that can scroll the day to its top when `reachable` is true.
-const makeList = (reachable: boolean) => ({
-	canScrollTo: vi.fn((_day: DateTime) => reachable),
+// A list that finds the day near its top when `near` is true.
+const makeList = (near: boolean) => ({
+	isNear: vi.fn((_day: DateTime) => near),
 	scrollTo: vi.fn<ScrollToDayList['scrollTo']>(),
 	restartAround: vi.fn<ScrollToDayList['restartAround']>(),
 });
@@ -34,19 +34,19 @@ const renderProvider = () => {
 };
 
 describe('ScrollToDayProvider', () => {
-	it('smooth-scrolls to a day the list can bring to its top', () => {
+	it('smooth-scrolls to a day near the top of the list', () => {
 		const value = renderProvider();
 		const list = makeList(true);
 		value.register(list);
 
 		value.scrollToDay(day);
 
-		expect(list.canScrollTo).toHaveBeenCalledWith(day);
+		expect(list.isNear).toHaveBeenCalledWith(day);
 		expect(list.scrollTo).toHaveBeenCalledExactlyOnceWith(day, 'smooth');
 		expect(list.restartAround).not.toHaveBeenCalled();
 	});
 
-	it("restarts the list around a day it can't bring to its top, then scrolls to it at once", () => {
+	it('restarts the list around a day not near its top, then scrolls to it at once', () => {
 		const value = renderProvider();
 		const list = makeList(false);
 		value.register(list);
@@ -69,7 +69,7 @@ describe('ScrollToDayProvider', () => {
 
 		value.scrollToDay(day);
 
-		expect(list.canScrollTo).not.toHaveBeenCalled();
+		expect(list.isNear).not.toHaveBeenCalled();
 		expect(list.scrollTo).not.toHaveBeenCalled();
 	});
 

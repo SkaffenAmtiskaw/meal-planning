@@ -26,8 +26,8 @@ test('a screen reader hears a delete from a desktop list card’s ⋯ menu confi
 	await expect
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([
-			// The list holds the 14 days before today, today, then 20 days after it, so tomorrow is 16th of 35.
-			`listitem, ${dayFullName(tomorrow)}, level 1, position 16, set size 35`,
+			// The list holds the 14 days before today, today, then 41 days after it, so tomorrow is 16th of 56.
+			`listitem, ${dayFullName(tomorrow)}, level 1, position 16, set size 56`,
 			// The reader runs the bar's message and its button together.
 			`polite: Deleted ${MEAL}Undo`,
 		]);
@@ -61,7 +61,7 @@ test('a screen reader hears a delete from a phone list card’s ⋯ menu sheet c
 	await expect
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([
-			`listitem, ${dayFullName(tomorrow)}, level 1, position 16, set size 35`,
+			`listitem, ${dayFullName(tomorrow)}, level 1, position 16, set size 56`,
 			`polite: Deleted ${MEAL}Undo`,
 		]);
 	await expect(listDay(page, tomorrow)).toBeFocused();

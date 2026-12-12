@@ -16,6 +16,8 @@ interface ListRange {
 	days: DateTime[];
 	// Draws three more weeks after the last day.
 	extendEnd: () => void;
+	// Draws every day through the given day, if the list ends before it.
+	extendEndTo: (day: DateTime) => void;
 	// Draws the window around the day instead, then runs onArrive once its days are drawn.
 	restartAround: (day: DateTime, onArrive: () => void) => void;
 }
@@ -53,10 +55,21 @@ export function useListRange(openingDay: DateTime): ListRange {
 		}));
 	}, []);
 
+	/**
+	 * Returns the same range when it already reaches the day, so React skips
+	 * the redraw. Like extendEnd, it leaves a restart's onArrive behind.
+	 */
+	const extendEndTo = useCallback((day: DateTime): void => {
+		const target = day.startOf('day');
+		setRange((current) =>
+			target > current.end ? { start: current.start, end: target } : current,
+		);
+	}, []);
+
 	// Before paint, so the restarted days never show before onArrive scrolls.
 	useLayoutEffect(() => {
 		range.onArrive?.();
 	}, [range]);
 
-	return { days, extendEnd, restartAround };
+	return { days, extendEnd, extendEndTo, restartAround };
 }
