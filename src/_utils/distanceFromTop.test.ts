@@ -1,14 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
+
+import { elementAt } from '#test';
 
 import { distanceFromTop } from './distanceFromTop';
-
-function elementAt(top: number): HTMLElement {
-	const element = document.createElement('div');
-	vi.spyOn(element, 'getBoundingClientRect').mockReturnValue({
-		top,
-	} as DOMRect);
-	return element;
-}
 
 describe('distanceFromTop', () => {
 	it("is the item's distance below the region's top edge, less the offset", () => {

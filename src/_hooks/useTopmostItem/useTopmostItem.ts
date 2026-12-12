@@ -8,17 +8,12 @@ import {
 	useRef,
 } from 'react';
 
-import { distanceFromTop } from '@/_utils/distanceFromTop';
+import { findTopmostItem } from '@/_utils/findTopmostItem';
 
 import type { TopmostItem, UseTopmostItemOptions } from './types';
 
 // How long scrolling has to stop, in ms, before the topmost item is reported.
 const PAUSE_MS = 150;
-/**
- * Browsers round a scroll position to a whole pixel, so an item scrolled to the
- * top can sit up to a pixel below the offset and still be the one at the top.
- */
-const ROUNDING_PX = 1;
 
 /**
  * Reports which of a scroll region's keyed items is at the top, each time
@@ -37,23 +32,7 @@ export function useTopmostItem<K>(
 	const recheck = useCallback((): void => {
 		const region = regionRef.current;
 		if (!region) return;
-		/**
-		 * The last item at or above the top, or the item nearest the top when
-		 * every item is below it.
-		 */
-		let lastAtTop: { key: K; distance: number } | undefined;
-		let nearestBelow: { key: K; distance: number } | undefined;
-		for (const [key, item] of items.current) {
-			const distance = distanceFromTop(item, region, offset);
-			if (distance < ROUNDING_PX) {
-				if (!lastAtTop || distance > lastAtTop.distance) {
-					lastAtTop = { key, distance };
-				}
-			} else if (!nearestBelow || distance < nearestBelow.distance) {
-				nearestBelow = { key, distance };
-			}
-		}
-		const topmost = (lastAtTop ?? nearestBelow)?.key;
+		const topmost = findTopmostItem(items.current, region, offset)?.key;
 		if (topmost === undefined || topmost === reported.current) return;
 		reported.current = topmost;
 		report(topmost);

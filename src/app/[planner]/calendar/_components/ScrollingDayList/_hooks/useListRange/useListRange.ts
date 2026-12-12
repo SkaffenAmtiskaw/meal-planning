@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useLayoutEffect, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 import type { DateTime } from 'luxon';
 
@@ -9,12 +9,14 @@ import { getDaysBetween } from '@/_utils/getDaysBetween';
 import { getListWindow } from './getListWindow';
 import type { DaySpan } from './types';
 
-// How many days the end moves on each time the list reaches it.
+// How many days an end moves on each time the list reaches it.
 const EXTEND_DAYS = 21;
 
 interface ListRange {
 	// The days the list draws, in order.
 	days: DateTime[];
+	// Draws another batch of days before the first day, then runs onDrawn once they're drawn.
+	extendStart: (onDrawn: () => void) => void;
 	// Draws another batch of days after the last day.
 	extendEnd: () => void;
 	// Draws every day through the given day, if the list ends before it.
@@ -23,32 +25,48 @@ interface ListRange {
 	restartAround: (day: DateTime, onArrive: () => void) => void;
 }
 
-// The days the list draws, and what to run once a restart has drawn them.
-interface RangeState extends DaySpan {
-	onArrive?: () => void;
+// A step a change carries, to run once its days are drawn, and which kind of change it came with.
+interface WaitingStep {
+	run: () => void;
+	from: 'restart' | 'batch';
 }
 
 /**
  * Which days a calendar list draws, from a first day to a last: the window
- * around the day it opened on, with its end moved later as the list asks for
+ * around the day it opened on, with either end moved out as the list asks for
  * more days, until a restart replaces both ends. The selected day follows the
  * scroll, so a range that followed it would redraw the days on every scroll.
  * The opening day is read once instead.
+ *
+ * A change that has to act on its days carries a step to run once they're
+ * drawn. A restart's step wins over a batch's drawn with it, so a restart
+ * always lands on its day.
  */
 export function useListRange(openingDay: DateTime): ListRange {
-	const [range, setRange] = useState<RangeState>(() =>
-		getListWindow(openingDay),
-	);
+	const [range, setRange] = useState<DaySpan>(() => getListWindow(openingDay));
 	const days = getDaysBetween(range.start, range.end);
+	// Set with the change that carries it, so the next render that draws a change is the one that draws it.
+	const waitingStep = useRef<WaitingStep | null>(null);
 
+	const extendStart = useCallback((onDrawn: () => void): void => {
+		if (waitingStep.current?.from !== 'restart') {
+			waitingStep.current = { run: onDrawn, from: 'batch' };
+		}
+		setRange(({ start, end }) => ({
+			start: start.minus({ days: EXTEND_DAYS }),
+			end,
+		}));
+	}, []);
+
+	// Replaces a waiting batch's step, since putting back the day it held would move the list off the restart's day.
 	const restartAround = useCallback(
 		(day: DateTime, onArrive: () => void): void => {
-			setRange({ ...getListWindow(day), onArrive });
+			waitingStep.current = { run: onArrive, from: 'restart' };
+			setRange(getListWindow(day));
 		},
 		[],
 	);
 
-	// Leaves the restart's onArrive behind, so drawing more days never runs it again.
 	const extendEnd = useCallback((): void => {
 		setRange(({ start, end }) => ({
 			start,
@@ -56,10 +74,7 @@ export function useListRange(openingDay: DateTime): ListRange {
 		}));
 	}, []);
 
-	/**
-	 * Returns the same range when it already reaches the day, so React skips
-	 * the redraw. Like extendEnd, it leaves a restart's onArrive behind.
-	 */
+	// Returns the same range when it already reaches the day, so React skips the redraw.
 	const extendEndTo = useCallback((day: DateTime): void => {
 		const target = day.startOf('day');
 		setRange((current) =>
@@ -67,10 +82,15 @@ export function useListRange(openingDay: DateTime): ListRange {
 		);
 	}, []);
 
-	// Before paint, so the restarted days never show before onArrive scrolls.
+	const drawnRange = useRef(range);
+	// Before paint, so the changed days never show before the step scrolls.
 	useLayoutEffect(() => {
-		range.onArrive?.();
-	}, [range]);
+		if (drawnRange.current === range) return;
+		drawnRange.current = range;
+		const step = waitingStep.current;
+		waitingStep.current = null;
+		step?.run();
+	});
 
-	return { days, extendEnd, extendEndTo, restartAround };
+	return { days, extendStart, extendEnd, extendEndTo, restartAround };
 }
