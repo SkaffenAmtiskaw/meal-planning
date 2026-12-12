@@ -17,8 +17,10 @@ describe('useMealFormModalProps', () => {
 		expect(renderProps(true)).toMatchObject({ fullScreen: true, radius: 0 });
 	});
 
-	it("keeps Mantine's box and corners on desktop", () => {
+	it("keeps Mantine's corners on desktop, in a centered box up to 1400px wide", () => {
 		expect(renderProps(false)).toMatchObject({
+			size: 1400,
+			centered: true,
 			fullScreen: false,
 			radius: undefined,
 		});

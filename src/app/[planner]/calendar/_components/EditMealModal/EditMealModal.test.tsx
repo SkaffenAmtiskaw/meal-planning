@@ -33,7 +33,11 @@ vi.mock(
 		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarMeals'),
 );
 vi.mock('../_hooks/useMealFormModalProps', () => ({
-	useMealFormModalProps: () => ({ size: 1180, fullScreen: false }),
+	useMealFormModalProps: () => ({
+		size: 1400,
+		centered: true,
+		fullScreen: false,
+	}),
 }));
 vi.mock('../MealEditForm/MealEditForm', () => ({
 	MealEditForm: vi.fn(() => null),
@@ -94,7 +98,6 @@ describe('EditMealModal', () => {
 		expect(useCalendarMeal).toHaveBeenLastCalledWith('meal-1');
 		expect(shellProps()).toMatchObject({
 			opened: true,
-			centered: true,
 			...useMealFormModalProps(),
 		});
 		expect(mealToFormValues).toHaveBeenCalledWith(meal);
