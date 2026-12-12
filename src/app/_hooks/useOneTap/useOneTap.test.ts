@@ -12,36 +12,23 @@ describe('use one tap', () => {
 		vi.resetAllMocks();
 	});
 
-	test('should not call oneTap when session data exists', () => {
-		vi.mocked(client.useSession).mockReturnValue({
-			data: { user: { id: '1', email: 'test@example.com' } },
-			isPending: false,
-		} as unknown as ReturnType<typeof client.useSession>);
-
-		renderHook(() => useOneTap());
-
-		expect(client.oneTap).not.toHaveBeenCalled();
-	});
-
-	test('should not call oneTap when session is pending', () => {
-		vi.mocked(client.useSession).mockReturnValue({
-			data: null,
-			isPending: true,
-		} as unknown as ReturnType<typeof client.useSession>);
-
-		renderHook(() => useOneTap());
-
-		expect(client.oneTap).not.toHaveBeenCalled();
-	});
-
-	test('should call oneTap when there is no session and not pending', () => {
-		vi.mocked(client.useSession).mockReturnValue({
-			data: null,
-			isPending: false,
-		} as unknown as ReturnType<typeof client.useSession>);
-
+	test('calls oneTap once on mount', () => {
 		renderHook(() => useOneTap());
 
 		expect(client.oneTap).toHaveBeenCalledOnce();
+	});
+
+	test('does not call oneTap again on a re-render', () => {
+		const { rerender } = renderHook(() => useOneTap());
+
+		rerender();
+
+		expect(client.oneTap).toHaveBeenCalledOnce();
+	});
+
+	test('does not read the session', () => {
+		renderHook(() => useOneTap());
+
+		expect(client.useSession).not.toHaveBeenCalled();
 	});
 });

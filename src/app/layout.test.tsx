@@ -8,6 +8,9 @@ import { IsMobileProvider } from '@/_hooks';
 
 import RootLayout, { metadata } from './layout';
 
+import { OneTapSignInWrapper } from './_hooks/useOneTap/OneTapSignInWrapper';
+import { SessionRefreshWrapper } from './_hooks/useSessionRefresh/SessionRefreshWrapper';
+
 vi.mock('next/font/google', () => ({
 	Inter: () => ({ className: 'mock-inter-class' }),
 	Roboto: () => ({
@@ -29,8 +32,12 @@ vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 
 vi.mock('./_hooks/useOneTap/OneTapSignInWrapper', () => ({
-	OneTapSignInWrapper: ({ children }: { children: React.ReactNode }) => (
-		<>{children}</>
+	OneTapSignInWrapper: vi.fn(),
+}));
+
+vi.mock('./_hooks/useSessionRefresh/SessionRefreshWrapper', () => ({
+	SessionRefreshWrapper: vi.fn(
+		({ children }: { children: React.ReactNode }) => <>{children}</>,
 	),
 }));
 
@@ -70,6 +77,18 @@ describe('root layout', () => {
 		);
 
 		expect(html).toContain('Ursula&#x27;s Kitchen');
+	});
+
+	test('keeps the session check on every page', async () => {
+		renderToStaticMarkup(await RootLayout({ children: null }));
+
+		expect(SessionRefreshWrapper).toHaveBeenCalled();
+	});
+
+	test('does not start One Tap on every page', async () => {
+		renderToStaticMarkup(await RootLayout({ children: null }));
+
+		expect(OneTapSignInWrapper).not.toHaveBeenCalled();
 	});
 
 	test('guesses a phone from a mobile user agent', async () => {

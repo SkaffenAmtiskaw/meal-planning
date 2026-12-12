@@ -12,8 +12,8 @@ import { IsMobileProvider, TimeZoneProvider } from '@/_hooks';
 import { cssVariablesResolver, theme } from '@/_theme';
 import { WEEK_START } from '@/_utils/weekStart';
 
-import { OneTapSignInWrapper } from './_hooks/useOneTap/OneTapSignInWrapper';
 import { SaveTimeZoneWrapper } from './_hooks/useSaveTimeZone/SaveTimeZoneWrapper';
+import { SessionRefreshWrapper } from './_hooks/useSessionRefresh/SessionRefreshWrapper';
 import { getCookieTimeZone } from './_utils/getCookieTimeZone';
 
 import '@mantine/core/styles.css';
@@ -58,6 +58,7 @@ export default async function RootLayout({
 			</head>
 			<body
 				className={clsx(inter.className, roboto.variable)}
+				// A page that centers its content with h="100%" needs the body to fill the screen, and the body isn't a Mantine component, so no Mantine prop can size it.
 				style={{ height: '100vh' }}
 			>
 				<MantineProvider
@@ -71,7 +72,7 @@ export default async function RootLayout({
 						<IsMobileProvider guess={isMobile}>
 							<TimeZoneProvider timeZone={await getCookieTimeZone()}>
 								<SaveTimeZoneWrapper>
-									<OneTapSignInWrapper>{children}</OneTapSignInWrapper>
+									<SessionRefreshWrapper>{children}</SessionRefreshWrapper>
 								</SaveTimeZoneWrapper>
 							</TimeZoneProvider>
 						</IsMobileProvider>
