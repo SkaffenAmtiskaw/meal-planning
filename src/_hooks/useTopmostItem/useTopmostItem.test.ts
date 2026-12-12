@@ -1,29 +1,21 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { findTopmostItem } from '@/_utils/findTopmostItem';
+
 import { useTopmostItem } from './useTopmostItem';
 
-const REGION_TOP = 100;
+vi.mock('@/_utils/findTopmostItem', () => ({
+	findTopmostItem: vi.fn(),
+}));
 
-function createRegion(): HTMLDivElement {
-	const region = document.createElement('div');
-	vi.spyOn(region, 'getBoundingClientRect').mockReturnValue({
-		top: REGION_TOP,
-	} as DOMRect);
-	return region;
-}
-
-// An item at the given offset from the top of the region's content.
-function createItem(region: HTMLElement, offset: number): HTMLElement {
-	const item = document.createElement('div');
-	vi.spyOn(item, 'getBoundingClientRect').mockImplementation(
-		() => ({ top: REGION_TOP + offset - region.scrollTop }) as DOMRect,
+function atTop(key: string | undefined): void {
+	vi.mocked(findTopmostItem).mockReturnValue(
+		key === undefined ? undefined : { key, distance: 0 },
 	);
-	return item;
 }
 
-function scrollRegion(region: HTMLElement, scrollTop: number): void {
-	region.scrollTop = scrollTop;
+function scrollRegion(region: HTMLElement): void {
 	act(() => {
 		region.dispatchEvent(new Event('scroll'));
 	});
@@ -35,32 +27,22 @@ function waitForPause(): void {
 	});
 }
 
-function setUp(
-	offsets: Record<string, number>,
-	options: { offset?: number } = {},
-) {
-	const region = createRegion();
-	const items = {
-		current: new Map(
-			Object.entries(offsets).map(([key, offset]) => [
-				key,
-				createItem(region, offset),
-			]),
-		),
-	};
-	const regionRef = { current: region };
+function setUp(options: { offset?: number } = {}) {
+	const region = document.createElement('div');
+	const items = { current: new Map<string, HTMLElement>() };
 	const onChange = vi.fn();
 	const hook = renderHook(() =>
-		useTopmostItem<string>(regionRef, items, {
+		useTopmostItem<string>({ current: region }, items, {
 			...options,
 			onChange,
 		}),
 	);
-	return { region, onChange, hook };
+	return { region, items, onChange, hook };
 }
 
 describe('useTopmostItem', () => {
 	beforeEach(() => {
+		vi.clearAllMocks();
 		vi.useFakeTimers();
 	});
 
@@ -68,10 +50,11 @@ describe('useTopmostItem', () => {
 		vi.useRealTimers();
 	});
 
-	it('is reported once scrolling pauses', () => {
-		const { region, onChange } = setUp({ a: 0, b: 300, c: 600 });
+	it('is reported once scrolling pauses, searching the items below the offset', () => {
+		const { region, items, onChange } = setUp({ offset: 12 });
+		atTop('b');
 
-		scrollRegion(region, 350);
+		scrollRegion(region);
 		act(() => {
 			vi.advanceTimersByTime(149);
 		});
@@ -79,93 +62,73 @@ describe('useTopmostItem', () => {
 		waitForPause();
 
 		expect(onChange).toHaveBeenCalledExactlyOnceWith('b');
+		expect(findTopmostItem).toHaveBeenCalledWith(items.current, region, 12);
+	});
+
+	it('searches below the top when there is no offset', () => {
+		const { region, items } = setUp();
+		atTop('a');
+
+		scrollRegion(region);
+		waitForPause();
+
+		expect(findTopmostItem).toHaveBeenCalledWith(items.current, region, 0);
 	});
 
 	it('is reported once for a scroll that keeps going', () => {
-		const { region, onChange } = setUp({ a: 0, b: 300, c: 600 });
+		const { region, onChange } = setUp();
+		atTop('a');
 
-		scrollRegion(region, 100);
+		scrollRegion(region);
 		act(() => {
 			vi.advanceTimersByTime(100);
 		});
-		scrollRegion(region, 650);
+		atTop('c');
+		scrollRegion(region);
 		waitForPause();
 
 		expect(onChange).toHaveBeenCalledExactlyOnceWith('c');
 	});
 
-	it('counts an item scrolled to the offset as the topmost', () => {
-		const { region, onChange } = setUp({ a: 0, b: 300 }, { offset: 12 });
-
-		scrollRegion(region, 288);
-		waitForPause();
-
-		expect(onChange).toHaveBeenCalledWith('b');
-	});
-
-	it('counts an item up to a pixel below the offset as the topmost, since browsers round the scroll position', () => {
-		const { region, onChange } = setUp(
-			{ a: 1255.016, b: 1555.016 },
-			{ offset: 12 },
-		);
-
-		scrollRegion(region, 1543);
-		waitForPause();
-
-		expect(onChange).toHaveBeenCalledWith('b');
-	});
-
-	it('goes by where items sit, not the order they were attached in', () => {
-		const { region, onChange } = setUp({ c: 600, b: 300, a: 0 });
-
-		scrollRegion(region, 350);
-		waitForPause();
-
-		expect(onChange).toHaveBeenCalledWith('b');
-	});
-
-	it('is the first item when every item is below the offset', () => {
-		const { region, onChange } = setUp({ a: 8, b: 300 }, { offset: 0 });
-
-		scrollRegion(region, 0);
-		waitForPause();
-
-		expect(onChange).toHaveBeenCalledWith('a');
-	});
-
 	it('is not reported again while it stays the same', () => {
-		const { region, onChange } = setUp({ a: 0, b: 300 });
+		const { region, onChange } = setUp();
+		atTop('b');
 
-		scrollRegion(region, 320);
+		scrollRegion(region);
 		waitForPause();
-		scrollRegion(region, 340);
+		scrollRegion(region);
 		waitForPause();
 
 		expect(onChange).toHaveBeenCalledOnce();
 	});
 
 	it('is not reported when there are no items', () => {
-		const { region, onChange } = setUp({});
+		const { region, onChange } = setUp();
+		atTop(undefined);
 
-		scrollRegion(region, 100);
+		scrollRegion(region);
 		waitForPause();
 
 		expect(onChange).not.toHaveBeenCalled();
 	});
 
 	it('reports to the latest onChange', () => {
-		const region = createRegion();
-		const items = { current: new Map([['a', createItem(region, 0)]]) };
+		const region = document.createElement('div');
 		const first = vi.fn();
 		const latest = vi.fn();
-		const regionRef = { current: region };
 		const { rerender } = renderHook(
-			({ onChange }) => useTopmostItem<string>(regionRef, items, { onChange }),
+			({ onChange }) =>
+				useTopmostItem<string>(
+					{ current: region },
+					{ current: new Map() },
+					{ onChange },
+				),
 			{ initialProps: { onChange: first } },
 		);
 		rerender({ onChange: latest });
+		atTop('a');
 
-		scrollRegion(region, 0);
+		scrollRegion(region);
 		waitForPause();
 
 		expect(latest).toHaveBeenCalledWith('a');
@@ -173,12 +136,13 @@ describe('useTopmostItem', () => {
 	});
 
 	it('is not reported after unmount', () => {
-		const { region, hook, onChange } = setUp({ a: 0, b: 300 });
+		const { region, hook, onChange } = setUp();
+		atTop('b');
 
-		scrollRegion(region, 320);
+		scrollRegion(region);
 		hook.unmount();
 		waitForPause();
-		scrollRegion(region, 0);
+		scrollRegion(region);
 		waitForPause();
 
 		expect(onChange).not.toHaveBeenCalled();
@@ -186,8 +150,8 @@ describe('useTopmostItem', () => {
 
 	describe('recheck', () => {
 		it('reports the topmost item at once, with no scroll', () => {
-			const { region, hook, onChange } = setUp({ a: 0, b: 300 });
-			region.scrollTop = 320;
+			const { hook, onChange } = setUp();
+			atTop('b');
 
 			act(() => {
 				hook.result.current.recheck();
@@ -197,8 +161,9 @@ describe('useTopmostItem', () => {
 		});
 
 		it('does not report an item scrolling already reported', () => {
-			const { region, hook, onChange } = setUp({ a: 0, b: 300 });
-			scrollRegion(region, 320);
+			const { region, hook, onChange } = setUp();
+			atTop('b');
+			scrollRegion(region);
 			waitForPause();
 
 			act(() => {
@@ -209,13 +174,13 @@ describe('useTopmostItem', () => {
 		});
 
 		it('keeps scrolling from reporting the item it reported again', () => {
-			const { region, hook, onChange } = setUp({ a: 0, b: 300 });
-			region.scrollTop = 320;
+			const { region, hook, onChange } = setUp();
+			atTop('b');
 			act(() => {
 				hook.result.current.recheck();
 			});
 
-			scrollRegion(region, 340);
+			scrollRegion(region);
 			waitForPause();
 
 			expect(onChange).toHaveBeenCalledOnce();
@@ -224,14 +189,13 @@ describe('useTopmostItem', () => {
 
 	it('does nothing when the region is not attached', () => {
 		const onChange = vi.fn();
+		atTop('a');
 
 		const { result } = renderHook(() =>
 			useTopmostItem<string>(
 				{ current: null },
 				{ current: new Map() },
-				{
-					onChange,
-				},
+				{ onChange },
 			),
 		);
 		act(() => {

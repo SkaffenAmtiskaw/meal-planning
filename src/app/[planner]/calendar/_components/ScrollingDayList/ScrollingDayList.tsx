@@ -9,7 +9,7 @@ import type { DateTime } from 'luxon';
 import { useListFocusTargets } from '#calendar/_components/_hooks/useListFocusTargets/useListFocusTargets';
 import { useRegisterScrollToDay } from '#calendar/_components/_hooks/useScrollToDay';
 import { useCalendarContext } from '#calendar/_components/Calendar';
-import { useScrollToItem } from '@/_hooks';
+import { useHoldTopItem, useScrollToItem } from '@/_hooks';
 import { formatDate } from '@/_utils/formatDate';
 
 import styles from './ScrollingDayList.module.css';
@@ -41,8 +41,9 @@ interface ScrollingDayListProps {
 
 /**
  * A calendar list's days in a scroll region. It opens with the selected day
- * at the top, drawing the days around it, and draws later days as scrolling
- * nears its end. As it scrolls, the day at the top becomes the selected day.
+ * at the top, drawing the days around it, and draws earlier or later days as
+ * scrolling nears either end, keeping the days on screen still as days are
+ * drawn above them. As it scrolls, the day at the top becomes the selected day.
  * Each list draws its own day through `renderDay`. While it shows, code
  * outside the list can bring a day to its top, restarting the days around one
  * far from its top, and send focus to a meal or a day in it. Only draw it once
@@ -54,12 +55,13 @@ export function ScrollingDayList({
 }: ScrollingDayListProps): ReactElement {
 	const { selectedDate } = useCalendarContext();
 	const regionRef = useRef<HTMLDivElement>(null);
-	const { days, extendEnd, extendEndTo, restartAround } =
+	const { days, extendStart, extendEnd, extendEndTo, restartAround } =
 		useListRange(selectedDate);
 	const { itemRef, scrollTo, canScrollTo, items } = useScrollToItem<string>(
 		regionRef,
 		{ offset: TOP_GAP },
 	);
+	const holdTopItem = useHoldTopItem(regionRef, items, { offset: TOP_GAP });
 	const scrollToDay = (day: DateTime, behavior: ScrollBehavior) => {
 		scrollTo(day.toISODate() as string, behavior);
 	};
@@ -98,6 +100,15 @@ export function ScrollingDayList({
 
 	return (
 		<Box ref={regionRef} flex={1} mih={0} className={styles.scrollRegion}>
+			{/**
+			 * The day at the top is noted before the batch is added, since once its
+			 * days are drawn the content has already moved.
+			 */}
+			<ListEdgeSentinel
+				key={days[0]?.toISODate()}
+				rootRef={regionRef}
+				onReach={() => extendStart(holdTopItem())}
+			/>
 			<ul className={listClassName}>
 				{days.map((date) => {
 					const isoDate = date.toISODate() as string;
@@ -116,9 +127,9 @@ export function ScrollingDayList({
 				})}
 			</ul>
 			{/**
-			 * Beside the list, since a list item would count as a day. Keyed by the
-			 * last day, so each batch gets a marker that reports at once if it's
-			 * already within reach.
+			 * Both markers sit beside the list, since a list item would count as a
+			 * day. Each is keyed by its end's day, so each batch gets a marker that
+			 * reports at once if it's already within reach.
 			 */}
 			<ListEdgeSentinel
 				key={days.at(-1)?.toISODate()}

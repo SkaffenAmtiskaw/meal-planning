@@ -130,6 +130,82 @@ describe('useListRange', () => {
 		expect(onArrive).toHaveBeenCalledTimes(1);
 	});
 
+	it('extends the start three weeks earlier, keeping the end', () => {
+		const { result } = renderHook(() => useListRange(opening));
+
+		act(() => {
+			result.current.extendStart(() => {});
+		});
+		act(() => {
+			result.current.extendStart(() => {});
+		});
+
+		expect(drawnEnds()).toEqual(['2027-02-21', '2027-04-06']);
+	});
+
+	it("runs a batch's onDrawn once, after its days are drawn", () => {
+		const { result, rerender } = renderHook(() => useListRange(opening));
+		const drawnWhenRun: ReturnType<typeof drawnEnds>[] = [];
+		const onDrawn = vi.fn(() => {
+			drawnWhenRun.push(drawnEnds());
+		});
+
+		act(() => {
+			result.current.extendStart(onDrawn);
+		});
+		rerender();
+		act(() => {
+			result.current.extendEnd();
+		});
+
+		expect(onDrawn).toHaveBeenCalledTimes(1);
+		expect(drawnWhenRun).toEqual([['2027-03-14', '2027-04-06']]);
+	});
+
+	it("runs a batch's onDrawn when the end grows before its days are drawn", () => {
+		const { result } = renderHook(() => useListRange(opening));
+		const onDrawn = vi.fn();
+
+		act(() => {
+			result.current.extendStart(onDrawn);
+			result.current.extendEndTo(DateTime.local(2027, 4, 20));
+			result.current.extendEnd();
+		});
+
+		expect(drawnEnds()).toEqual(['2027-03-14', '2027-05-11']);
+		expect(onDrawn).toHaveBeenCalledTimes(1);
+	});
+
+	it('drops a waiting batch step when a restart comes before its days are drawn, so the restart lands on its day', () => {
+		const { result } = renderHook(() => useListRange(opening));
+		const onDrawn = vi.fn();
+		const onArrive = vi.fn();
+
+		act(() => {
+			result.current.extendStart(onDrawn);
+			result.current.restartAround(far, onArrive);
+		});
+
+		expect(drawnEnds()).toEqual(['2027-08-31', '2027-09-02']);
+		expect(onArrive).toHaveBeenCalledTimes(1);
+		expect(onDrawn).not.toHaveBeenCalled();
+	});
+
+	it('keeps a waiting restart step when a batch comes before its days are drawn, so the restart lands on its day', () => {
+		const { result } = renderHook(() => useListRange(opening));
+		const onDrawn = vi.fn();
+		const onArrive = vi.fn();
+
+		act(() => {
+			result.current.restartAround(far, onArrive);
+			result.current.extendStart(onDrawn);
+		});
+
+		expect(drawnEnds()).toEqual(['2027-08-10', '2027-09-02']);
+		expect(onArrive).toHaveBeenCalledTimes(1);
+		expect(onDrawn).not.toHaveBeenCalled();
+	});
+
 	it('runs onArrive once, after the restarted days are drawn', () => {
 		const { result, rerender } = renderHook(() => useListRange(opening));
 		const drawnWhenArrived: ReturnType<typeof drawnEnds>[] = [];

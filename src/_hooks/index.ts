@@ -5,6 +5,7 @@ export * from './useDiscardConfirm';
 export * from './useEditMode';
 export * from './useFocusOnExpand';
 export * from './useFormFeedback';
+export * from './useHoldTopItem';
 export * from './useIsMobile';
 export * from './useListHighlight';
 export * from './useModalLayers';

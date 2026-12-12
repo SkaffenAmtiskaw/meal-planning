@@ -17,6 +17,10 @@ import { DateTime } from 'luxon';
 import { makeKnownDay } from '#builders/viewerDay';
 import type { AsyncStatus } from '@/_hooks/useAsyncStatus';
 import type { Status } from '@/_hooks/useFormFeedback';
+import type {
+	HoldTopItem,
+	UseHoldTopItemOptions,
+} from '@/_hooks/useHoldTopItem';
 import type { ListHighlightHandlers } from '@/_hooks/useListHighlight';
 import type { UseOnVisibleOptions } from '@/_hooks/useOnVisible';
 import type {
@@ -273,6 +277,18 @@ export const useTopmostItem = vi.fn(
 		_items: RefObject<ReadonlyMap<K, HTMLElement>>,
 		_options: UseTopmostItemOptions<K>,
 	): TopmostItem => ({ recheck: vi.fn() }),
+);
+
+/**
+ * A test checks which put-back a change carries by giving the hold its own:
+ *   vi.mocked(useHoldTopItem<string>).mockReturnValue(vi.fn(() => putBack));
+ */
+export const useHoldTopItem = vi.fn(
+	<K>(
+		_regionRef: RefObject<HTMLElement | null>,
+		_items: RefObject<ReadonlyMap<K, HTMLElement>>,
+		_options?: UseHoldTopItemOptions,
+	): HoldTopItem => vi.fn(() => vi.fn()),
 );
 
 export const TimeZoneProvider = vi.fn(
