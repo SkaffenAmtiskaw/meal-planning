@@ -105,6 +105,19 @@ describe('requestEmailChange', () => {
 			});
 		});
 
+		test('returns error when new email is the current email typed with capitals', async () => {
+			vi.mocked(auth.api.getSession).mockResolvedValueOnce(
+				mockSession as never,
+			);
+
+			const result = await requestEmailChange('Current@Example.com');
+
+			expect(result).toEqual({
+				ok: false,
+				error: 'New email must be different from your current email.',
+			});
+		});
+
 		test('returns error when new email is already taken', async () => {
 			vi.mocked(auth.api.getSession).mockResolvedValueOnce(
 				mockSession as never,
@@ -208,6 +221,24 @@ describe('requestEmailChange', () => {
 				newEmail: 'new@example.com',
 				url: `${env.BETTER_AUTH_URL}/verify-email-change?token=${storedToken}`,
 			});
+		});
+
+		test('checks, stores and sends a new email typed with capitals in lowercase', async () => {
+			vi.mocked(auth.api.getSession).mockResolvedValueOnce(
+				mockSession as never,
+			);
+			givenUser(makeMockUser());
+
+			await requestEmailChange('New-Address@Example.com');
+
+			expect(findAuthUser).toHaveBeenCalledWith(
+				auth,
+				'new-address@example.com',
+			);
+			expect(storedChange().email).toBe('new-address@example.com');
+			expect(vi.mocked(sendEmailChangeEmail)).toHaveBeenCalledWith(
+				expect.objectContaining({ newEmail: 'new-address@example.com' }),
+			);
 		});
 	});
 });
