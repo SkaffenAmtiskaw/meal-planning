@@ -4,9 +4,8 @@ import { memo, type ReactNode, type RefCallback } from 'react';
 
 import type { DateTime } from 'luxon';
 
+import { FOCUS_MARKERS } from '#calendar/_components/_utils/focusMarkers';
 import { formatDate } from '@/_utils/formatDate';
-
-import { FOCUS_MARKERS } from '../../../_utils/focusMarkers';
 
 interface ScrollingDayListItemProps {
 	day: DateTime;
@@ -17,21 +16,20 @@ interface ScrollingDayListItemProps {
 }
 
 /**
- * A row's content reads what it shows itself, so only its date decides what
- * it draws. The list is drawn again each time the top day changes, often with
- * a new `renderDay`, and comparing only the date keeps the rows already drawn
- * from redrawing then, so the cost of a stop doesn't grow with how far the
- * list has scrolled. A row keeps the `itemRef` it was first given, which stays
- * attached for as long as the row is drawn.
+ * A day can arrive as a new value for the same date, so the dates are
+ * compared rather than the values.
  */
-const isSameDay = (
+const areItemPropsEqual = (
 	previous: ScrollingDayListItemProps,
 	next: ScrollingDayListItemProps,
-): boolean => previous.day.toISODate() === next.day.toISODate();
+): boolean =>
+	previous.day.toISODate() === next.day.toISODate() &&
+	previous.itemRef === next.itemRef &&
+	previous.renderDay === next.renderDay;
 
 /**
- * One day of a scrolling calendar list, which draws again only when its date
- * changes.
+ * One day of a scrolling calendar list, which draws again only when its date,
+ * `itemRef` or `renderDay` changes.
  */
 export const ScrollingDayListItem = memo(function ScrollingDayListItem({
 	day,
@@ -49,4 +47,4 @@ export const ScrollingDayListItem = memo(function ScrollingDayListItem({
 			{renderDay(day)}
 		</li>
 	);
-}, isSameDay);
+}, areItemPropsEqual);

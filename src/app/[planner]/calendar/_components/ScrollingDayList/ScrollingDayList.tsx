@@ -35,6 +35,7 @@ interface ScrollingDayListProps {
 	// The layout of the list that holds the days.
 	listClassName?: string;
 	// Draws one day's content. The list draws the item around it, and measures that item to scroll to the day.
+	// Keep it the same function while what it draws stays the same, since each drawn day draws again when it changes.
 	renderDay: (date: DateTime) => ReactNode;
 }
 
