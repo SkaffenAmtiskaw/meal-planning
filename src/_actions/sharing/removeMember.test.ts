@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { makeAuthorized } from '#builders/authResult';
 import { checkAuth } from '@/_actions/auth/checkAuth';
 import { users } from '@/_models/database/users';
 import type { AccessLevel } from '@/_models/user';
@@ -38,17 +39,6 @@ describe('removeMember', () => {
 		],
 	};
 
-	const authorizedAs = (accessLevel: AccessLevel) => ({
-		type: 'authorized' as const,
-		accessLevel,
-		user: {
-			_id: 'caller-user-id',
-			email: 'caller@example.com',
-			name: 'Caller User',
-			planners: [],
-		} as never,
-	});
-
 	const targetWithLevel = (accessLevel: AccessLevel) =>
 		({
 			...targetUser,
@@ -65,7 +55,7 @@ describe('removeMember', () => {
 
 		const result = await removeMember(plannerId, memberEmail);
 
-		expect(result).toEqual({ ok: true });
+		expect(result).toEqual({ ok: true, data: undefined });
 		expect(checkAuth).toHaveBeenCalledWith(plannerId, 'admin');
 		expect(users.findOne).toHaveBeenCalledWith({ email: memberEmail });
 		expect(removePlannerMembership).toHaveBeenCalledWith(
@@ -123,7 +113,7 @@ describe('removeMember', () => {
 		'owner',
 		'admin',
 	] as const)('refuses an %s caller removing the owner', async (callerLevel) => {
-		vi.mocked(checkAuth).mockResolvedValue(authorizedAs(callerLevel));
+		vi.mocked(checkAuth).mockResolvedValue(makeAuthorized(callerLevel));
 		vi.mocked(users.findOne).mockResolvedValue(targetWithLevel('owner'));
 
 		const result = await removeMember(plannerId, memberEmail);
@@ -133,7 +123,7 @@ describe('removeMember', () => {
 	});
 
 	it('refuses an admin removing another admin', async () => {
-		vi.mocked(checkAuth).mockResolvedValue(authorizedAs('admin'));
+		vi.mocked(checkAuth).mockResolvedValue(makeAuthorized('admin'));
 		vi.mocked(users.findOne).mockResolvedValue(targetWithLevel('admin'));
 
 		const result = await removeMember(plannerId, memberEmail);
@@ -143,13 +133,13 @@ describe('removeMember', () => {
 	});
 
 	it('lets the owner remove an admin', async () => {
-		vi.mocked(checkAuth).mockResolvedValue(authorizedAs('owner'));
+		vi.mocked(checkAuth).mockResolvedValue(makeAuthorized('owner'));
 		vi.mocked(users.findOne).mockResolvedValue(targetWithLevel('admin'));
 		vi.mocked(removePlannerMembership).mockResolvedValue({ ok: true });
 
 		const result = await removeMember(plannerId, memberEmail);
 
-		expect(result).toEqual({ ok: true });
+		expect(result).toEqual({ ok: true, data: undefined });
 		expect(removePlannerMembership).toHaveBeenCalledWith(
 			targetUserId,
 			plannerId,

@@ -60,6 +60,7 @@ export const leavePlanner = vi.fn<typeof Sharing.leavePlanner>(async () => ({
 
 export const removeMember = vi.fn<typeof Sharing.removeMember>(async () => ({
 	ok: true,
+	data: undefined,
 }));
 
 export const signUpWithInvite = vi.fn<typeof Sharing.signUpWithInvite>(
@@ -70,5 +71,5 @@ export const signUpWithInvite = vi.fn<typeof Sharing.signUpWithInvite>(
 );
 
 export const updateMemberAccess = vi.fn<typeof Sharing.updateMemberAccess>(
-	async () => ({ ok: true }),
+	async () => ({ ok: true, data: undefined }),
 );

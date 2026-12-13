@@ -3,13 +3,14 @@
 import { checkAuth } from '@/_actions/auth/checkAuth';
 import { users } from '@/_models/database/users';
 import { canManageMember, findPlannerMembership } from '@/_models/user';
+import type { ActionResult } from '@/_utils/actionResult';
 
 import { removePlannerMembership } from './_utils/removePlannerMembership';
 
 export const removeMember = async (
 	plannerId: string,
 	memberEmail: string,
-): Promise<{ ok: true } | { ok: false; error: string }> => {
+): Promise<ActionResult> => {
 	const authResult = await checkAuth(plannerId, 'admin');
 
 	if (authResult.type !== 'authorized') {
@@ -52,5 +53,5 @@ export const removeMember = async (
 		};
 	}
 
-	return { ok: true };
+	return { ok: true, data: undefined };
 };

@@ -8,6 +8,7 @@ import {
 	vi,
 } from 'vitest';
 
+import { makeAuthorized } from '#builders/authResult';
 import { checkAuth } from '@/_actions/auth/checkAuth';
 import { sendInviteEmail } from '@/_email';
 import { pendingInvites } from '@/_models/database/pendingInvites';
@@ -69,16 +70,9 @@ describe('inviteUser', () => {
 	const mockCallerUserId = callerUserId;
 
 	const setupDefaults = () => {
-		vi.mocked(checkAuth).mockResolvedValue({
-			type: 'authorized' as const,
-			accessLevel: 'admin' as AccessLevel,
-			user: {
-				_id: mockCallerUserId,
-				email: 'caller@example.com',
-				name: 'Caller User',
-				planners: [],
-			} as never,
-		});
+		vi.mocked(checkAuth).mockResolvedValue(
+			makeAuthorized('admin', { _id: mockCallerUserId }),
+		);
 		vi.mocked(users.findOne).mockResolvedValue(null as never);
 		vi.mocked(pendingInvites.findOne).mockResolvedValue(null as never);
 		vi.mocked(planners.findOne).mockResolvedValue(null as never);
@@ -212,16 +206,9 @@ describe('inviteUser', () => {
 
 	describe('access level the caller cannot grant', () => {
 		const mockCaller = (accessLevel: AccessLevel) => {
-			vi.mocked(checkAuth).mockResolvedValueOnce({
-				type: 'authorized' as const,
-				accessLevel,
-				user: {
-					_id: mockCallerUserId,
-					email: 'caller@example.com',
-					name: 'Caller User',
-					planners: [],
-				} as never,
-			});
+			vi.mocked(checkAuth).mockResolvedValueOnce(
+				makeAuthorized(accessLevel, { _id: mockCallerUserId }),
+			);
 		};
 
 		it.each<AccessLevel>([
@@ -475,15 +462,9 @@ describe('inviteUser', () => {
 		});
 
 		it('uses default name when caller has no name', async () => {
-			vi.mocked(checkAuth).mockResolvedValueOnce({
-				type: 'authorized' as const,
-				accessLevel: 'admin' as AccessLevel,
-				user: {
-					_id: mockCallerUserId,
-					email: 'caller@example.com',
-					planners: [],
-				} as never,
-			});
+			vi.mocked(checkAuth).mockResolvedValueOnce(
+				makeAuthorized('admin', { _id: mockCallerUserId, name: undefined }),
+			);
 
 			await inviteUser({
 				plannerId,

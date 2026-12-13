@@ -1,6 +1,6 @@
 import type { AccessLevel } from './user.types';
 
-// The settings screen and the member actions share this rule, so what the screen offers can't drift from what the server allows
+// The client and the server both decide by this rule, so what's offered can't drift from what's allowed
 export const canManageMember = (
 	callerIsOwner: boolean,
 	targetLevel: AccessLevel,
