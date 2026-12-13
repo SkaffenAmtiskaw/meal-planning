@@ -103,7 +103,7 @@ describe('updateMemberAccess', () => {
 		});
 	});
 
-	describe('when caller has insufficient permissions', () => {
+	describe('when caller is not an admin or owner', () => {
 		it('prevents read access users from changing access', async () => {
 			vi.mocked(checkAuth).mockResolvedValue({ type: 'unauthorized' });
 

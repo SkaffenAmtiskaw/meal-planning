@@ -240,8 +240,7 @@ describe('inviteUser', () => {
 				ok: false,
 				error: 'Insufficient permissions',
 			});
-			expect(pendingInvites.insertOne).not.toHaveBeenCalled();
-			expect(sendInviteEmail).not.toHaveBeenCalled();
+			expectNothingReadOrWritten();
 		});
 
 		it('prevents owner from inviting as owner', async () => {
@@ -257,8 +256,7 @@ describe('inviteUser', () => {
 				ok: false,
 				error: 'Insufficient permissions',
 			});
-			expect(pendingInvites.insertOne).not.toHaveBeenCalled();
-			expect(sendInviteEmail).not.toHaveBeenCalled();
+			expectNothingReadOrWritten();
 		});
 
 		it('allows owner to invite as admin', async () => {

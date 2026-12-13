@@ -12,7 +12,7 @@ import { planners } from '@/_models/database/planners';
 import { users } from '@/_models/database/users';
 import {
 	type AccessLevel,
-	getAvailableAccessLevels,
+	canGrantAccessLevel,
 	isPlannerMember,
 } from '@/_models/user';
 import { reportError } from '@/_reporting/reportError';
@@ -57,12 +57,7 @@ export const inviteUser = async (
 		return { ok: false, error: 'Unauthorized' };
 	}
 
-	// The browser can send any level, so refuse one the settings screen wouldn't offer the caller
-	if (
-		!getAvailableAccessLevels(authResult.accessLevel === 'owner').includes(
-			accessLevel,
-		)
-	) {
+	if (!canGrantAccessLevel(authResult.accessLevel === 'owner', accessLevel)) {
 		return { ok: false, error: 'Insufficient permissions' };
 	}
 

@@ -1,3 +1,4 @@
+export * from './canGrantAccessLevel';
 export * from './findPlannerMembership';
 export * from './getAvailableAccessLevels';
 export * from './isPlannerMember';

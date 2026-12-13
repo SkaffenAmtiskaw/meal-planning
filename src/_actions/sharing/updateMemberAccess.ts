@@ -4,8 +4,8 @@ import { checkAuth } from '@/_actions/auth/checkAuth';
 import { users } from '@/_models/database/users';
 import {
 	type AccessLevel,
+	canGrantAccessLevel,
 	findPlannerMembership,
-	getAvailableAccessLevels,
 } from '@/_models/user';
 
 export const updateMemberAccess = async (
@@ -49,12 +49,8 @@ export const updateMemberAccess = async (
 		return { ok: false, error: 'Admins cannot modify other admins' };
 	}
 
-	// 6. The browser can send any level, so refuse one the settings screen wouldn't offer the caller
-	if (
-		!getAvailableAccessLevels(callerAccessLevel === 'owner').includes(
-			newAccessLevel,
-		)
-	) {
+	// 6. Refuse a level the caller can't grant
+	if (!canGrantAccessLevel(callerAccessLevel === 'owner', newAccessLevel)) {
 		return { ok: false, error: 'Insufficient permissions' };
 	}
 
