@@ -19,10 +19,14 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 	</CalendarFocusContext.Provider>
 );
 
-const makeView = (found: boolean): CalendarFocusView => ({
-	focusMealTarget: vi.fn(() => found),
-	focusDay: vi.fn(() => found),
-});
+const request = {
+	target: 'moreButton' as const,
+	mealId: 'dinner',
+	date: '2026-09-25',
+	fallbackDate: '2026-09-24',
+};
+
+const makeView = (): CalendarFocusView => ({ focusMeal: vi.fn() });
 
 const registered = (): CalendarFocusView => {
 	const view = value.register.mock.lastCall?.[0] as
@@ -37,34 +41,35 @@ describe('useRegisterCalendarFocus', () => {
 		vi.clearAllMocks();
 	});
 
-	it("asks the view it's given for a meal's target or a day", () => {
-		const view = makeView(true);
+	it("hands a request to the view it's given", () => {
+		const view = makeView();
 		renderHook(() => useRegisterCalendarFocus(view), { wrapper });
 
-		expect(registered().focusMealTarget('moreButton', 'dinner')).toBe(true);
-		expect(registered().focusDay('2026-09-24')).toBe(true);
-		expect(view.focusMealTarget).toHaveBeenCalledWith('moreButton', 'dinner');
-		expect(view.focusDay).toHaveBeenCalledWith('2026-09-24');
+		registered().focusMeal(request);
+
+		expect(view.focusMeal).toHaveBeenCalledWith(request);
 	});
 
-	it('asks the latest view without registering again', () => {
+	it('hands it to the latest view without registering again', () => {
+		const first = makeView();
 		const { rerender } = renderHook(
 			({ view }) => useRegisterCalendarFocus(view),
-			{ wrapper, initialProps: { view: makeView(false) } },
+			{ wrapper, initialProps: { view: first } },
 		);
-		const latest = makeView(true);
+		const latest = makeView();
 
 		rerender({ view: latest });
+		registered().focusMeal(request);
 
 		expect(value.register).toHaveBeenCalledTimes(1);
-		expect(registered().focusMealTarget('card', 'dinner')).toBe(true);
+		expect(latest.focusMeal).toHaveBeenCalledWith(request);
+		expect(first.focusMeal).not.toHaveBeenCalled();
 	});
 
 	it('removes the view once it leaves the screen', () => {
-		const { unmount } = renderHook(
-			() => useRegisterCalendarFocus(makeView(true)),
-			{ wrapper },
-		);
+		const { unmount } = renderHook(() => useRegisterCalendarFocus(makeView()), {
+			wrapper,
+		});
 
 		unmount();
 
@@ -73,7 +78,7 @@ describe('useRegisterCalendarFocus', () => {
 
 	it('does nothing outside a CalendarFocusProvider', () => {
 		expect(() =>
-			renderHook(() => useRegisterCalendarFocus(makeView(true))),
+			renderHook(() => useRegisterCalendarFocus(makeView())),
 		).not.toThrow();
 	});
 });

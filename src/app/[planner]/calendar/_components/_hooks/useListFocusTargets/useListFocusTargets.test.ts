@@ -3,15 +3,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
 	type CalendarFocusView,
+	type MealFocusTargetKind,
 	useRegisterCalendarFocus,
-} from '#calendar/_hooks/useCalendarFocus';
+} from '#calendar/_components/_hooks/useCalendarFocus';
 
 import { useListFocusTargets } from './useListFocusTargets';
 
 vi.mock(
-	'#calendar/_hooks/useCalendarFocus',
+	'#calendar/_components/_hooks/useCalendarFocus',
 	async () =>
-		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarFocus'),
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useCalendarFocus'
+		),
 );
 
 const registered = (): CalendarFocusView => {
@@ -20,11 +23,18 @@ const registered = (): CalendarFocusView => {
 	return view;
 };
 
-// A list with one day holding one meal card with its Edit and ⋯ buttons, and a button outside the list.
+const request = (
+	mealId: string,
+	target: MealFocusTargetKind = 'card',
+	date = '2026-11-24',
+) => ({ target, mealId, date, fallbackDate: '2026-11-23' });
+
+// A list with two days, one holding a meal card with its Edit and ⋯ buttons, and a button outside the list.
 const drawList = () => {
 	document.body.innerHTML = `
 		<div data-testid="region">
 			<ul>
+				<li data-day="2026-11-23" tabindex="-1"></li>
 				<li data-day="2026-11-24" tabindex="-1">
 					<div data-meal-card="meal-1" tabindex="-1">
 						<button data-edit-meal-button="meal-1">Edit</button>
@@ -47,42 +57,50 @@ describe('useListFocusTargets', () => {
 		['card', '[data-meal-card="meal-1"]'],
 		['editButton', '[data-edit-meal-button="meal-1"]'],
 		['moreButton', '[data-more-meal-button="meal-1"]'],
-	] as const)("focuses the meal's %s drawn in the list and reports it found it", (kind, selector) => {
+	] as const)("focuses the meal's %s drawn in the list", (kind, selector) => {
 		renderHook(() => useListFocusTargets(drawList()));
 
-		expect(registered().focusMealTarget(kind, 'meal-1')).toBe(true);
+		registered().focusMeal(request('meal-1', kind));
+
 		expect(document.activeElement).toBe(document.querySelector(selector));
 	});
 
-	it.each([
-		['card', 'meal-missing'],
-		['editButton', 'meal-outside'],
-	] as const)("reports it found no %s when the meal's isn't drawn in the list", (kind, mealId) => {
+	it("focuses the meal's day when the meal isn't drawn in the list", () => {
 		renderHook(() => useListFocusTargets(drawList()));
 
-		expect(registered().focusMealTarget(kind, mealId)).toBe(false);
-		expect(document.activeElement).toBe(document.body);
-	});
+		registered().focusMeal(request('meal-missing'));
 
-	it('focuses a day drawn in the list and reports it found it', () => {
-		renderHook(() => useListFocusTargets(drawList()));
-
-		expect(registered().focusDay('2026-11-24')).toBe(true);
 		expect(document.activeElement).toBe(
 			document.querySelector('[data-day="2026-11-24"]'),
 		);
 	});
 
-	it("reports it found no day that isn't drawn in the list", () => {
+	it('looks for the meal only inside the list', () => {
 		renderHook(() => useListFocusTargets(drawList()));
 
-		expect(registered().focusDay('2026-11-25')).toBe(false);
-		expect(document.activeElement).toBe(document.body);
+		registered().focusMeal(request('meal-outside', 'editButton'));
+
+		expect(document.activeElement).toBe(
+			document.querySelector('[data-day="2026-11-24"]'),
+		);
 	});
 
-	it('finds nothing before the list is drawn', () => {
+	it("focuses the fallback day when the meal's day isn't drawn", () => {
+		renderHook(() => useListFocusTargets(drawList()));
+
+		registered().focusMeal(request('meal-missing', 'card', '2026-11-25'));
+
+		expect(document.activeElement).toBe(
+			document.querySelector('[data-day="2026-11-23"]'),
+		);
+	});
+
+	it('focuses nothing before the list is drawn', () => {
+		drawList();
 		renderHook(() => useListFocusTargets({ current: null }));
 
-		expect(registered().focusDay('2026-11-24')).toBe(false);
+		registered().focusMeal(request('meal-1'));
+
+		expect(document.activeElement).toBe(document.body);
 	});
 });

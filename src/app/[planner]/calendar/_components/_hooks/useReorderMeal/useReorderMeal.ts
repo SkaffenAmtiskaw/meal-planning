@@ -1,7 +1,7 @@
 'use client';
 
+import { useCalendarFocus } from '#calendar/_components/_hooks/useCalendarFocus';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
-import { useCalendarFocus } from '#calendar/_hooks/useCalendarFocus';
 import { reorderMeal } from '@/_actions/calendar';
 import type { ReorderDirection } from '@/_actions/calendar/types';
 import { useAnnounce, useAsyncStatus, useSnackbar } from '@/_hooks';

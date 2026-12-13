@@ -9,8 +9,13 @@ export type MealFocusRequest = {
 	fallbackDate: string;
 };
 
-// What the calendar view on screen can focus. Each reports whether it found its target there.
+// The calendar view on screen, which decides where a focus request lands.
 export type CalendarFocusView = {
+	focusMeal: (request: MealFocusRequest) => void;
+};
+
+// What a view can focus for `focusMealOrDay`. Each reports whether it found its target there.
+export type MealFocusLookups = {
 	focusMealTarget: (kind: MealFocusTargetKind, mealId: string) => boolean;
 	focusDay: (date: string) => boolean;
 };

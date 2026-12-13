@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DateTime } from 'luxon';
 
 import { makeKnownDay, makeUnknownDay } from '#builders/viewerDay';
-import { useRegisterCalendarFocus } from '#calendar/_hooks/useCalendarFocus';
+import { useRegisterCalendarFocus } from '#calendar/_components/_hooks/useCalendarFocus';
 import { useToday } from '@/_hooks';
 
 import { MobileMonthGrid } from './MobileMonthGrid';
@@ -49,9 +49,11 @@ vi.mock('../CalendarContext', async () => ({
 	useCalendarContext: vi.fn(),
 }));
 vi.mock(
-	'#calendar/_hooks/useCalendarFocus',
+	'#calendar/_components/_hooks/useCalendarFocus',
 	async () =>
-		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarFocus'),
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useCalendarFocus'
+		),
 );
 
 interface RenderOptions {

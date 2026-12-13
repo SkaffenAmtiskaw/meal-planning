@@ -4,14 +4,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
 	type MealFocusTargetKind,
 	useCalendarFocus,
-} from '#calendar/_hooks/useCalendarFocus';
+} from '#calendar/_components/_hooks/useCalendarFocus';
 
 import { useMealCloseFocus } from './useMealCloseFocus';
 
 vi.mock(
-	'#calendar/_hooks/useCalendarFocus',
+	'#calendar/_components/_hooks/useCalendarFocus',
 	async () =>
-		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarFocus'),
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useCalendarFocus'
+		),
 );
 
 type Meal = { id: string; date: string } | null;

@@ -6,7 +6,7 @@ import {
 	type MealFocusRequest,
 	type MealFocusTargetKind,
 	useCalendarFocus,
-} from '#calendar/_hooks/useCalendarFocus';
+} from '#calendar/_components/_hooks/useCalendarFocus';
 
 type Meal = { id: string; date: string };
 

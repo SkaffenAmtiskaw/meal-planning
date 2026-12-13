@@ -1,16 +1,17 @@
 /**
- * Shared mock for #calendar/_hooks/useCalendarFocus.
+ * Shared mock for #calendar/_components/_hooks/useCalendarFocus.
  *
  * Usage in a test file:
- *   vi.mock('#calendar/_hooks/useCalendarFocus', async () =>
- *     await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarFocus')
+ *   vi.mock('#calendar/_components/_hooks/useCalendarFocus', async () =>
+ *     await import('#mocks/@app/[planner]/calendar/_components/_hooks/useCalendarFocus')
  *   );
  *
  * `useCalendarFocus` gives a `focusMeal` that does nothing. A test that
  * checks it gives its own:
  *   vi.mocked(useCalendarFocus).mockReturnValue({ focusMeal })
  * `useRegisterCalendarFocus` records the view it's given. The provider only
- * renders its children.
+ * renders its children. `focusMealOrDay` is the real one, so a view's
+ * registered answer can be tested through it.
  */
 
 import { vi } from 'vitest';
@@ -20,7 +21,9 @@ import type { ReactNode } from 'react';
 import type {
 	CalendarFocusView,
 	MealFocusRequest,
-} from '@/app/[planner]/calendar/_hooks/useCalendarFocus/types';
+} from '@/app/[planner]/calendar/_components/_hooks/useCalendarFocus/types';
+
+export { focusMealOrDay } from '@/app/[planner]/calendar/_components/_hooks/useCalendarFocus/focusMealOrDay';
 
 export const useCalendarFocus = vi.fn(() => ({
 	focusMeal: (_request: MealFocusRequest) => {},
