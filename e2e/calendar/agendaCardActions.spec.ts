@@ -48,7 +48,7 @@ test('Move to… on an agenda card takes the meal off the agenda, and Undo puts 
 	});
 
 	await moveToButton(page, MEAL).click();
-	await (await movePickerDay(page, day, later)).click();
+	await (await movePickerDay(page, later)).click();
 
 	await expect(
 		page.getByText(`Moved to ${shortDateLabel(later)}`, { exact: true }),
