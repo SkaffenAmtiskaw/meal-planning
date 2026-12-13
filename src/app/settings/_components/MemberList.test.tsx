@@ -15,7 +15,7 @@ vi.mock('../_utils/canModifyMember', () => ({
 	canModifyMember: (params: unknown) => mockCanModifyMember(params),
 }));
 
-vi.mock('../_utils/getAvailableAccessLevels', () => ({
+vi.mock('@/_models/user', () => ({
 	getAvailableAccessLevels: (viewerIsOwner: boolean) =>
 		mockGetAvailableAccessLevels(viewerIsOwner),
 }));

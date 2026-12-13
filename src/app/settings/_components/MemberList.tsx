@@ -3,12 +3,12 @@
 import { Alert, Grid, Group, Stack, Text } from '@mantine/core';
 
 import type { PlannerMember } from '@/_actions/sharing';
+import { getAvailableAccessLevels } from '@/_models/user';
 
 import { AccessLevelBadge } from './AccessLevelBadge';
 import { MemberActions } from './MemberActions';
 
 import { canModifyMember } from '../_utils/canModifyMember';
-import { getAvailableAccessLevels } from '../_utils/getAvailableAccessLevels';
 
 interface MemberListProps {
 	members: PlannerMember[];

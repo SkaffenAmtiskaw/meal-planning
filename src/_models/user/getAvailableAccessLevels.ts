@@ -1,4 +1,4 @@
-import type { AccessLevel } from '@/_models/user';
+import type { AccessLevel } from './user.types';
 
 export const getAvailableAccessLevels = (
 	viewerIsOwner: boolean,
