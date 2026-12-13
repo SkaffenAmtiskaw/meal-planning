@@ -99,7 +99,19 @@ describe('inviteUser', () => {
 		setupDefaults();
 	});
 
+	const expectNothingReadOrWritten = () => {
+		expect(users.findOne).not.toHaveBeenCalled();
+		expect(pendingInvites.insertOne).not.toHaveBeenCalled();
+		expect(sendInviteEmail).not.toHaveBeenCalled();
+	};
+
 	describe('authentication', () => {
+		it("checks admin access to the invite's planner", async () => {
+			await inviteUser({ plannerId, email: inviteEmail });
+
+			expect(checkAuth).toHaveBeenCalledWith(plannerId, 'admin');
+		});
+
 		it('returns unauthorized when user is not authenticated', async () => {
 			vi.mocked(checkAuth).mockResolvedValueOnce({
 				type: 'unauthenticated' as const,
@@ -114,6 +126,7 @@ describe('inviteUser', () => {
 				ok: false,
 				error: 'Unauthorized',
 			});
+			expectNothingReadOrWritten();
 		});
 
 		it('returns unauthorized when caller lacks admin access', async () => {
@@ -130,6 +143,7 @@ describe('inviteUser', () => {
 				ok: false,
 				error: 'Unauthorized',
 			});
+			expectNothingReadOrWritten();
 		});
 
 		it('returns unauthorized when auth check returns error type, which checkAuth has already reported', async () => {
@@ -148,6 +162,7 @@ describe('inviteUser', () => {
 				error: 'Unauthorized',
 			});
 			expect(reportError).not.toHaveBeenCalled();
+			expectNothingReadOrWritten();
 		});
 
 		it('returns unauthorized and reports when auth check throws', async () => {
@@ -192,6 +207,71 @@ describe('inviteUser', () => {
 				error: 'Invalid email format',
 			});
 			expect(checkAuth).not.toHaveBeenCalled();
+		});
+	});
+
+	describe('access level the caller cannot grant', () => {
+		const mockCaller = (accessLevel: AccessLevel) => {
+			vi.mocked(checkAuth).mockResolvedValueOnce({
+				type: 'authorized' as const,
+				accessLevel,
+				user: {
+					_id: mockCallerUserId,
+					email: 'caller@example.com',
+					name: 'Caller User',
+					planners: [],
+				} as never,
+			});
+		};
+
+		it.each<AccessLevel>([
+			'owner',
+			'admin',
+		])('prevents admin from inviting as %s', async (accessLevel) => {
+			mockCaller('admin');
+
+			const result = await inviteUser({
+				plannerId,
+				email: inviteEmail,
+				accessLevel,
+			});
+
+			expect(result).toEqual({
+				ok: false,
+				error: 'Insufficient permissions',
+			});
+			expectNothingReadOrWritten();
+		});
+
+		it('prevents owner from inviting as owner', async () => {
+			mockCaller('owner');
+
+			const result = await inviteUser({
+				plannerId,
+				email: inviteEmail,
+				accessLevel: 'owner',
+			});
+
+			expect(result).toEqual({
+				ok: false,
+				error: 'Insufficient permissions',
+			});
+			expectNothingReadOrWritten();
+		});
+
+		it('allows owner to invite as admin', async () => {
+			mockCaller('owner');
+
+			const result = await inviteUser({
+				plannerId,
+				email: inviteEmail,
+				accessLevel: 'admin',
+			});
+
+			expect(result).toEqual({ ok: true, data: { inviteId: 'new-id' } });
+			expect(pendingInvites.insertOne).toHaveBeenCalledWith(
+				expect.objectContaining({ accessLevel: 'admin' }),
+			);
 		});
 	});
 

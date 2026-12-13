@@ -51,6 +51,14 @@ describe('updateMemberAccess', () => {
 		vi.resetAllMocks();
 	});
 
+	it("checks admin access to the member's planner", async () => {
+		vi.mocked(checkAuth).mockResolvedValue({ type: 'unauthorized' });
+
+		await updateMemberAccess(plannerId, targetUserEmail, 'write');
+
+		expect(checkAuth).toHaveBeenCalledWith(plannerId, 'admin');
+	});
+
 	describe('when caller is not authenticated', () => {
 		it('returns unauthorized for unauthenticated users', async () => {
 			vi.mocked(checkAuth).mockResolvedValue({ type: 'unauthenticated' });
@@ -95,9 +103,9 @@ describe('updateMemberAccess', () => {
 		});
 	});
 
-	describe('when caller has insufficient permissions', () => {
+	describe('when caller is not an admin or owner', () => {
 		it('prevents read access users from changing access', async () => {
-			vi.mocked(checkAuth).mockResolvedValue(mockAuthorizedUser('read'));
+			vi.mocked(checkAuth).mockResolvedValue({ type: 'unauthorized' });
 
 			const result = await updateMemberAccess(
 				plannerId,
@@ -105,12 +113,13 @@ describe('updateMemberAccess', () => {
 				'write',
 			);
 
-			expect(result).toEqual({ ok: false, error: 'Insufficient permissions' });
+			expect(result).toEqual({ ok: false, error: 'Unauthorized' });
 			expect(users.findOne).not.toHaveBeenCalled();
+			expect(users.updateOne).not.toHaveBeenCalled();
 		});
 
 		it('prevents write access users from changing access', async () => {
-			vi.mocked(checkAuth).mockResolvedValue(mockAuthorizedUser('write'));
+			vi.mocked(checkAuth).mockResolvedValue({ type: 'unauthorized' });
 
 			const result = await updateMemberAccess(
 				plannerId,
@@ -118,8 +127,45 @@ describe('updateMemberAccess', () => {
 				'read',
 			);
 
-			expect(result).toEqual({ ok: false, error: 'Insufficient permissions' });
+			expect(result).toEqual({ ok: false, error: 'Unauthorized' });
 			expect(users.findOne).not.toHaveBeenCalled();
+			expect(users.updateOne).not.toHaveBeenCalled();
+		});
+	});
+
+	describe('when the new access level is one the caller cannot grant', () => {
+		it.each<AccessLevel>([
+			'owner',
+			'admin',
+		])('prevents admin from granting %s', async (newAccessLevel) => {
+			vi.mocked(checkAuth).mockResolvedValue(mockAuthorizedUser('admin'));
+			vi.mocked(users.findOne).mockResolvedValue(mockTargetUser('write'));
+
+			const result = await updateMemberAccess(
+				plannerId,
+				targetUserEmail,
+				newAccessLevel,
+			);
+
+			expect(result).toEqual({
+				ok: false,
+				error: 'Insufficient permissions',
+			});
+			expect(users.updateOne).not.toHaveBeenCalled();
+		});
+
+		it('prevents owner from granting owner', async () => {
+			vi.mocked(checkAuth).mockResolvedValue(mockAuthorizedUser('owner'));
+			vi.mocked(users.findOne).mockResolvedValue(mockTargetUser('write'));
+
+			const result = await updateMemberAccess(
+				plannerId,
+				targetUserEmail,
+				'owner',
+			);
+
+			expect(result).toEqual({ ok: false, error: 'Insufficient permissions' });
+			expect(users.updateOne).not.toHaveBeenCalled();
 		});
 	});
 
