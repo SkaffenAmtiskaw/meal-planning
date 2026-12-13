@@ -217,7 +217,7 @@ describe('updateMemberAccess', () => {
 
 			expect(result).toEqual({
 				ok: false,
-				error: 'Cannot change owner access',
+				error: 'Insufficient permissions',
 			});
 			expect(users.updateOne).not.toHaveBeenCalled();
 		});
@@ -234,7 +234,7 @@ describe('updateMemberAccess', () => {
 
 			expect(result).toEqual({
 				ok: false,
-				error: 'Admins cannot modify other admins',
+				error: 'Insufficient permissions',
 			});
 			expect(users.updateOne).not.toHaveBeenCalled();
 		});
@@ -251,7 +251,7 @@ describe('updateMemberAccess', () => {
 
 			expect(result).toEqual({
 				ok: false,
-				error: 'Cannot change owner access',
+				error: 'Insufficient permissions',
 			});
 			expect(users.updateOne).not.toHaveBeenCalled();
 		});

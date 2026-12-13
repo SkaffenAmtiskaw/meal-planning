@@ -5,6 +5,7 @@ import { users } from '@/_models/database/users';
 import {
 	type AccessLevel,
 	canGrantAccessLevel,
+	canManageMember,
 	findPlannerMembership,
 } from '@/_models/user';
 
@@ -37,24 +38,22 @@ export const updateMemberAccess = async (
 		return { ok: false, error: 'User is not a member of this planner' };
 	}
 
-	const targetCurrentAccess = targetMembership.accessLevel;
-
-	// 4. Cannot change owner's access
-	if (targetCurrentAccess === 'owner') {
-		return { ok: false, error: 'Cannot change owner access' };
+	// 4. Refuse a member the caller can't manage
+	if (
+		!canManageMember(
+			callerAccessLevel === 'owner',
+			targetMembership.accessLevel,
+		)
+	) {
+		return { ok: false, error: 'Insufficient permissions' };
 	}
 
-	// 5. Admin cannot change other admins (only owner can)
-	if (callerAccessLevel === 'admin' && targetCurrentAccess === 'admin') {
-		return { ok: false, error: 'Admins cannot modify other admins' };
-	}
-
-	// 6. Refuse a level the caller can't grant
+	// 5. Refuse a level the caller can't grant
 	if (!canGrantAccessLevel(callerAccessLevel === 'owner', newAccessLevel)) {
 		return { ok: false, error: 'Insufficient permissions' };
 	}
 
-	// 7. Update the access level
+	// 6. Update the access level
 	await users.updateOne(
 		{ _id: targetUser._id, 'planners.planner': plannerId },
 		{ $set: { 'planners.$.accessLevel': newAccessLevel } },

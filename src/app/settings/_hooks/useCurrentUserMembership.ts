@@ -5,7 +5,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { getUser } from '@/_actions/user';
 
 interface UseCurrentUserMembershipResult {
-	email: string | null;
 	isOwner: boolean;
 	loading: boolean;
 	error: string | null;
@@ -14,7 +13,6 @@ interface UseCurrentUserMembershipResult {
 export const useCurrentUserMembership = (
 	plannerId: string,
 ): UseCurrentUserMembershipResult => {
-	const [email, setEmail] = useState<string | null>(null);
 	const [isOwner, setIsOwner] = useState(false);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
@@ -26,19 +24,12 @@ export const useCurrentUserMembership = (
 
 			const currentUser = await getUser();
 
-			if (currentUser) {
-				setEmail(currentUser.email);
-				const currentUserMembership = currentUser.planners.find(
-					(p) => p.planner === plannerId,
-				);
-				setIsOwner(currentUserMembership?.accessLevel === 'owner');
-			} else {
-				setEmail(null);
-				setIsOwner(false);
-			}
+			const currentUserMembership = currentUser?.planners.find(
+				(p) => p.planner === plannerId,
+			);
+			setIsOwner(currentUserMembership?.accessLevel === 'owner');
 		} catch {
 			setError('Failed to load user data');
-			setEmail(null);
 			setIsOwner(false);
 		} finally {
 			setLoading(false);
@@ -50,7 +41,6 @@ export const useCurrentUserMembership = (
 	}, [fetchData]);
 
 	return {
-		email,
 		isOwner,
 		loading,
 		error,

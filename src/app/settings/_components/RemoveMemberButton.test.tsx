@@ -81,7 +81,7 @@ describe('RemoveMemberButton', () => {
 	it('returns error result when removeMember fails with error message', async () => {
 		vi.mocked(removeMember).mockResolvedValueOnce({
 			ok: false,
-			error: 'Cannot remove owner',
+			error: 'Insufficient permissions',
 		});
 
 		render(
@@ -96,24 +96,6 @@ describe('RemoveMemberButton', () => {
 		const { onConfirm } = vi.mocked(ConfirmButton).mock.calls[0][0];
 		const result = await onConfirm();
 
-		expect(result).toEqual({ ok: false, error: 'Cannot remove owner' });
-	});
-
-	it('returns default error when removeMember fails without error message', async () => {
-		vi.mocked(removeMember).mockResolvedValueOnce({ ok: false });
-
-		render(
-			<RemoveMemberButton
-				plannerId={plannerId}
-				memberEmail={memberEmail}
-				memberName={memberName}
-				onRemove={onRemove}
-			/>,
-		);
-
-		const { onConfirm } = vi.mocked(ConfirmButton).mock.calls[0][0];
-		const result = await onConfirm();
-
-		expect(result).toEqual({ ok: false, error: 'Failed to remove member' });
+		expect(result).toEqual({ ok: false, error: 'Insufficient permissions' });
 	});
 });

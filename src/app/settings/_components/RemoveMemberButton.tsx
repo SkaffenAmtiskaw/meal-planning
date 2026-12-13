@@ -24,7 +24,7 @@ export const RemoveMemberButton: React.FC<RemoveMemberButtonProps> = ({
 			if (result.ok) {
 				return { ok: true, data: undefined };
 			}
-			return { ok: false, error: result.error ?? 'Failed to remove member' };
+			return { ok: false, error: result.error };
 		}}
 		onSuccess={onRemove}
 		title={`Remove ${memberName}?`}

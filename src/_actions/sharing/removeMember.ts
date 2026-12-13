@@ -2,19 +2,14 @@
 
 import { checkAuth } from '@/_actions/auth/checkAuth';
 import { users } from '@/_models/database/users';
-import { findPlannerMembership } from '@/_models/user';
+import { canManageMember, findPlannerMembership } from '@/_models/user';
 
 import { removePlannerMembership } from './_utils/removePlannerMembership';
-
-interface RemoveMemberResult {
-	ok: boolean;
-	error?: string;
-}
 
 export const removeMember = async (
 	plannerId: string,
 	memberEmail: string,
-): Promise<RemoveMemberResult> => {
+): Promise<{ ok: true } | { ok: false; error: string }> => {
 	const authResult = await checkAuth(plannerId, 'admin');
 
 	if (authResult.type !== 'authorized') {
@@ -36,8 +31,13 @@ export const removeMember = async (
 		return { ok: false, error: 'User is not a member of this planner' };
 	}
 
-	if (targetMembership.accessLevel === 'owner') {
-		return { ok: false, error: 'Cannot remove owner' };
+	if (
+		!canManageMember(
+			authResult.accessLevel === 'owner',
+			targetMembership.accessLevel,
+		)
+	) {
+		return { ok: false, error: 'Insufficient permissions' };
 	}
 
 	const removalResult = await removePlannerMembership(
@@ -46,7 +46,10 @@ export const removeMember = async (
 	);
 
 	if (!removalResult.ok) {
-		return { ok: false, error: removalResult.error };
+		return {
+			ok: false,
+			error: removalResult.error ?? 'Failed to remove member',
+		};
 	}
 
 	return { ok: true };
