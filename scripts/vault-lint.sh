@@ -6,6 +6,7 @@
 #   it changed. Older notes are brought up to spec when they're worked on, so
 #   unnamed ones aren't checked. The Roadmap gets no per-note checks, because it
 #   has no ^status line or Where It Stands and the whole-vault checks cover it.
+#   Includes text Obsidian would read as an HTML tag.
 # - Whole vault: merge conflicts, broken links, blocked-by entries and Roadmap
 #   status embeds. On the Roadmap, also the markers on Now, Next and Planning
 #   lines, and that the Goals, Next and Planning lists are numbered in order.
@@ -94,6 +95,23 @@ while IFS= read -r note; do
   if [ "$comments" -gt 0 ]; then
     add "$note: $comments line(s) with %% template comments. Remove them if this session worked on the note, not if it only edited it in passing"
   fi
+  # Obsidian reads <word> outside code as an HTML tag, and one never closed stops
+  # the rest of the note rendering. Code, %% comments and \< are safe.
+  awk '
+    FNR == 1 { fence = 0; comment = 0 }
+    /^[ \t]*```/ { fence = !fence; next }
+    fence { next }
+    {
+      line = $0; kept = ""
+      while ((i = index(line, "%%")) > 0) {
+        if (!comment) kept = kept substr(line, 1, i - 1)
+        comment = !comment; line = substr(line, i + 2)
+      }
+      if (!comment) kept = kept line
+      gsub(/`[^`]*`/, "", kept); gsub(/\\</, "", kept)
+      if (match(kept, /<\/?[A-Za-z][^<>]*>/))
+        printf "%s:%d: %s reads as an HTML tag in Obsidian and breaks the rest of the note. Put it in backticks, such as `<date>`, or write \\<date>\n", FILENAME, FNR, substr(kept, RSTART, RLENGTH)
+    }' "$note" >> "$report"
 done < "$tmp/named"
 
 # --- Whole vault ---
