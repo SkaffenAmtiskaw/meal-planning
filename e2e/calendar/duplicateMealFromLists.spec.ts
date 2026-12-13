@@ -13,7 +13,7 @@ import { pickerFor } from './_helpers/mealModal';
 import { mealsOnDay } from './_helpers/mealsOnDay';
 import { openList } from './_helpers/openList';
 import { pastTheList } from './_helpers/pastTheList';
-import { mealPickerDay, pickerDay } from './_helpers/pickerDay';
+import { pagedPickerDay, pickerDay } from './_helpers/pickerDay';
 
 const MEAL = 'Dinner - Meatless';
 const MEALS = ['Lunch', MEAL, 'Dessert'];
@@ -58,7 +58,7 @@ test('Duplicate… in a phone list card’s ⋯ menu opens the Duplicate to shee
 
 	const sheet = await openPhoneDuplicate(page, MEAL);
 	await expect(phoneMoreMenu(page, MEAL)).toBeHidden();
-	await (await mealPickerDay(sheet, tomorrow, later)).click();
+	await (await pagedPickerDay(sheet, later)).click();
 
 	await expect(sheet).toBeHidden();
 	await expect(
@@ -104,7 +104,7 @@ test('Duplicate… from a phone list card to a day past the end of the list stil
 	await openList(page);
 
 	const sheet = await openPhoneDuplicate(page, MEAL);
-	await (await mealPickerDay(sheet, tomorrow, offTheList)).click();
+	await (await pagedPickerDay(sheet, offTheList)).click();
 
 	await expect(
 		page.getByText(`Copied to ${shortDateLabel(offTheList)}`, { exact: true }),

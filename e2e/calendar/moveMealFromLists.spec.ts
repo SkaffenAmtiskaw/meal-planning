@@ -23,7 +23,7 @@ test('Move to… on a desktop list card moves the meal after the meals on its ne
 	await openList(page);
 
 	await moveToButton(page, MEAL).click();
-	await (await movePickerDay(page, tomorrow, later)).click();
+	await (await movePickerDay(page, later)).click();
 
 	await expect(
 		page.getByText(`Moved to ${shortDateLabel(later)}`, { exact: true }),
@@ -57,7 +57,7 @@ test('Move to… on a desktop list card to a day past the end of the list takes 
 	await openList(page);
 
 	await moveToButton(page, MEAL).click();
-	await (await movePickerDay(page, tomorrow, offTheList)).click();
+	await (await movePickerDay(page, offTheList)).click();
 
 	await expect(
 		page.getByText(`Moved to ${shortDateLabel(offTheList)}`, { exact: true }),
@@ -78,7 +78,7 @@ test('the Move to… pill on a phone list card opens the picker as a sheet and m
 	await moveToButton(page, MEAL).click();
 	const sheet = page.getByRole('dialog', { name: 'Move to', exact: true });
 	await expect(sheet).toBeVisible();
-	await (await movePickerDay(page, tomorrow, later)).click();
+	await (await movePickerDay(page, later)).click();
 
 	await expect(sheet).toBeHidden();
 	await expect(

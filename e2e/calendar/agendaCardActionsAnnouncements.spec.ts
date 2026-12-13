@@ -54,7 +54,7 @@ test('a screen reader hears a move from an agenda card confirmed, with focus on 
 		calendar: [mealsOnDay(day, ['Lunch', MEAL])],
 	});
 	await moveToButton(page, MEAL).click();
-	await (await movePickerDay(page, day, later)).focus();
+	await (await movePickerDay(page, later)).focus();
 	const screenReader = await startScreenReader(page);
 
 	await page.keyboard.press('Enter');

@@ -64,7 +64,7 @@ test('a screen reader hears a move from a desktop list card confirmed, with focu
 	});
 	await openList(page);
 	await moveToButton(page, MEAL).click();
-	await (await movePickerDay(page, tomorrow, later)).focus();
+	await (await movePickerDay(page, later)).focus();
 	const screenReader = await startScreenReader(page);
 
 	await page.keyboard.press('Enter');
@@ -93,7 +93,7 @@ test('a screen reader hears focus land on the meal’s old day after a move past
 	});
 	await openList(page);
 	await moveToButton(page, MEAL).click();
-	await (await movePickerDay(page, tomorrow, offTheList)).focus();
+	await (await movePickerDay(page, offTheList)).focus();
 	const screenReader = await startScreenReader(page);
 
 	await page.keyboard.press('Enter');
