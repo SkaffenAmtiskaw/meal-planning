@@ -19,11 +19,10 @@ describe('useCurrentUserMembership', () => {
 
 		expect(result.current.loading).toBe(true);
 		expect(result.current.error).toBeNull();
-		expect(result.current.email).toBeNull();
 		expect(result.current.isOwner).toBe(false);
 	});
 
-	it('fetches user and returns email and ownership status', async () => {
+	it('fetches user and returns ownership status', async () => {
 		vi.mocked(getUser).mockResolvedValue({
 			email: 'alice@example.com',
 			planners: [{ planner: plannerId, accessLevel: 'owner' }],
@@ -35,7 +34,6 @@ describe('useCurrentUserMembership', () => {
 			expect(result.current.loading).toBe(false);
 		});
 
-		expect(result.current.email).toBe('alice@example.com');
 		expect(result.current.isOwner).toBe(true);
 		expect(result.current.error).toBeNull();
 	});
@@ -70,7 +68,7 @@ describe('useCurrentUserMembership', () => {
 		expect(result.current.isOwner).toBe(false);
 	});
 
-	it('sets null email when user is null', async () => {
+	it('calculates isOwner as false when user is null', async () => {
 		vi.mocked(getUser).mockResolvedValue(null as never);
 
 		const { result } = renderHook(() => useCurrentUserMembership(plannerId));
@@ -79,7 +77,6 @@ describe('useCurrentUserMembership', () => {
 			expect(result.current.loading).toBe(false);
 		});
 
-		expect(result.current.email).toBeNull();
 		expect(result.current.isOwner).toBe(false);
 	});
 
@@ -93,7 +90,6 @@ describe('useCurrentUserMembership', () => {
 		});
 
 		expect(result.current.error).toBe('Failed to load user data');
-		expect(result.current.email).toBeNull();
 		expect(result.current.isOwner).toBe(false);
 	});
 

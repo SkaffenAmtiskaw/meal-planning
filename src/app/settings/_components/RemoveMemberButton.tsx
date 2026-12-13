@@ -3,7 +3,6 @@ import { IconTrash } from '@tabler/icons-react';
 
 import { removeMember } from '@/_actions/sharing';
 import { ConfirmButton } from '@/_components';
-import type { ActionResult } from '@/_utils/actionResult';
 
 interface RemoveMemberButtonProps {
 	plannerId: string;
@@ -19,13 +18,7 @@ export const RemoveMemberButton: React.FC<RemoveMemberButtonProps> = ({
 	onRemove,
 }) => (
 	<ConfirmButton
-		onConfirm={async (): Promise<ActionResult> => {
-			const result = await removeMember(plannerId, memberEmail);
-			if (result.ok) {
-				return { ok: true, data: undefined };
-			}
-			return { ok: false, error: result.error ?? 'Failed to remove member' };
-		}}
+		onConfirm={() => removeMember(plannerId, memberEmail)}
 		onSuccess={onRemove}
 		title={`Remove ${memberName}?`}
 		message={`Are you sure you want to remove ${memberEmail} from this planner? This action cannot be undone.`}

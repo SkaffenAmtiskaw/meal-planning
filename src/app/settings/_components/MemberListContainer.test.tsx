@@ -37,7 +37,6 @@ describe('MemberListContainer', () => {
 			refresh: mockRefresh,
 		});
 		vi.mocked(useCurrentUserMembership).mockReturnValue({
-			email: null,
 			isOwner: false,
 			loading: false,
 			error: null,
@@ -56,7 +55,6 @@ describe('MemberListContainer', () => {
 			refresh: mockRefresh,
 		});
 		vi.mocked(useCurrentUserMembership).mockReturnValue({
-			email: null,
 			isOwner: false,
 			loading: true,
 			error: null,
@@ -75,7 +73,6 @@ describe('MemberListContainer', () => {
 			refresh: mockRefresh,
 		});
 		vi.mocked(useCurrentUserMembership).mockReturnValue({
-			email: null,
 			isOwner: false,
 			loading: false,
 			error: null,
@@ -95,7 +92,6 @@ describe('MemberListContainer', () => {
 			refresh: mockRefresh,
 		});
 		vi.mocked(useCurrentUserMembership).mockReturnValue({
-			email: null,
 			isOwner: false,
 			loading: false,
 			error: 'Failed to load user data',
@@ -115,7 +111,6 @@ describe('MemberListContainer', () => {
 			refresh: mockRefresh,
 		});
 		vi.mocked(useCurrentUserMembership).mockReturnValue({
-			email: 'alice@example.com',
 			isOwner: true,
 			loading: false,
 			error: null,
@@ -143,7 +138,6 @@ describe('MemberListContainer', () => {
 			refresh: mockRefresh,
 		});
 		vi.mocked(useCurrentUserMembership).mockReturnValue({
-			email: 'alice@example.com',
 			isOwner: true,
 			loading: false,
 			error: null,
@@ -154,7 +148,6 @@ describe('MemberListContainer', () => {
 		expect(vi.mocked(MemberList)).toHaveBeenCalledWith(
 			expect.objectContaining({
 				members,
-				currentUserEmail: 'alice@example.com',
 				currentUserIsOwner: true,
 				plannerId,
 				updateError: null,
@@ -171,7 +164,6 @@ describe('MemberListContainer', () => {
 			refresh: mockRefresh,
 		});
 		vi.mocked(useCurrentUserMembership).mockReturnValue({
-			email: null,
 			isOwner: false,
 			loading: false,
 			error: null,
@@ -202,7 +194,6 @@ describe('MemberListContainer', () => {
 			refresh: mockRefresh,
 		});
 		vi.mocked(useCurrentUserMembership).mockReturnValue({
-			email: null,
 			isOwner: false,
 			loading: false,
 			error: null,

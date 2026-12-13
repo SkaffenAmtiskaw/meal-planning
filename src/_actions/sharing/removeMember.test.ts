@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { makeAuthorized } from '#builders/authResult';
 import { checkAuth } from '@/_actions/auth/checkAuth';
 import { users } from '@/_models/database/users';
+import type { AccessLevel } from '@/_models/user';
 
 import { removeMember } from './removeMember';
 
@@ -37,6 +39,12 @@ describe('removeMember', () => {
 		],
 	};
 
+	const targetWithLevel = (accessLevel: AccessLevel) =>
+		({
+			...targetUser,
+			planners: [{ planner: plannerId, accessLevel }],
+		}) as never;
+
 	beforeEach(() => {
 		vi.resetAllMocks();
 	});
@@ -47,8 +55,8 @@ describe('removeMember', () => {
 
 		const result = await removeMember(plannerId, memberEmail);
 
-		expect(result).toEqual({ ok: true });
-		expect(checkAuth).toHaveBeenCalledWith(expect.anything(), 'admin');
+		expect(result).toEqual({ ok: true, data: undefined });
+		expect(checkAuth).toHaveBeenCalledWith(plannerId, 'admin');
 		expect(users.findOne).toHaveBeenCalledWith({ email: memberEmail });
 		expect(removePlannerMembership).toHaveBeenCalledWith(
 			targetUserId,
@@ -101,23 +109,50 @@ describe('removeMember', () => {
 		expect(removePlannerMembership).not.toHaveBeenCalled();
 	});
 
-	it('returns error when trying to remove an owner', async () => {
-		const owner = {
-			...targetUser,
-			planners: [
-				{
-					planner: plannerId,
-					accessLevel: 'owner',
-				},
-			],
-		};
-
-		vi.mocked(users.findOne).mockResolvedValue(owner as never);
+	it.each([
+		'owner',
+		'admin',
+	] as const)('refuses an %s caller removing the owner', async (callerLevel) => {
+		vi.mocked(checkAuth).mockResolvedValue(makeAuthorized(callerLevel));
+		vi.mocked(users.findOne).mockResolvedValue(targetWithLevel('owner'));
 
 		const result = await removeMember(plannerId, memberEmail);
 
-		expect(result).toEqual({ ok: false, error: 'Cannot remove owner' });
+		expect(result).toEqual({ ok: false, error: 'Insufficient permissions' });
 		expect(removePlannerMembership).not.toHaveBeenCalled();
+	});
+
+	it('refuses an admin removing another admin', async () => {
+		vi.mocked(checkAuth).mockResolvedValue(makeAuthorized('admin'));
+		vi.mocked(users.findOne).mockResolvedValue(targetWithLevel('admin'));
+
+		const result = await removeMember(plannerId, memberEmail);
+
+		expect(result).toEqual({ ok: false, error: 'Insufficient permissions' });
+		expect(removePlannerMembership).not.toHaveBeenCalled();
+	});
+
+	it('lets the owner remove an admin', async () => {
+		vi.mocked(checkAuth).mockResolvedValue(makeAuthorized('owner'));
+		vi.mocked(users.findOne).mockResolvedValue(targetWithLevel('admin'));
+		vi.mocked(removePlannerMembership).mockResolvedValue({ ok: true });
+
+		const result = await removeMember(plannerId, memberEmail);
+
+		expect(result).toEqual({ ok: true, data: undefined });
+		expect(removePlannerMembership).toHaveBeenCalledWith(
+			targetUserId,
+			plannerId,
+		);
+	});
+
+	it('returns a default error when removePlannerMembership fails without one', async () => {
+		vi.mocked(users.findOne).mockResolvedValue(targetUser as never);
+		vi.mocked(removePlannerMembership).mockResolvedValue({ ok: false });
+
+		const result = await removeMember(plannerId, memberEmail);
+
+		expect(result).toEqual({ ok: false, error: 'Failed to remove member' });
 	});
 
 	it('returns error when removePlannerMembership fails', async () => {

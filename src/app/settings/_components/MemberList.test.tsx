@@ -2,20 +2,19 @@ import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PlannerMember } from '@/_actions/sharing';
+import type { AccessLevel } from '@/_models/user';
 
 import { MemberActions } from './MemberActions';
 import { MemberList } from './MemberList';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
-const mockCanModifyMember = vi.fn();
+const mockCanManageMember = vi.fn();
 const mockGetAvailableAccessLevels = vi.fn();
 
-vi.mock('../_utils/canModifyMember', () => ({
-	canModifyMember: (params: unknown) => mockCanModifyMember(params),
-}));
-
 vi.mock('@/_models/user', () => ({
+	canManageMember: (callerIsOwner: boolean, targetLevel: AccessLevel) =>
+		mockCanManageMember(callerIsOwner, targetLevel),
 	getAvailableAccessLevels: (viewerIsOwner: boolean) =>
 		mockGetAvailableAccessLevels(viewerIsOwner),
 }));
@@ -41,7 +40,7 @@ describe('MemberList', () => {
 
 	beforeEach(() => {
 		vi.clearAllMocks();
-		mockCanModifyMember.mockReturnValue(true);
+		mockCanManageMember.mockReturnValue(true);
 		mockGetAvailableAccessLevels.mockReturnValue(['admin', 'write', 'read']);
 	});
 
@@ -49,7 +48,6 @@ describe('MemberList', () => {
 		render(
 			<MemberList
 				members={mockMembers}
-				currentUserEmail="admin@example.com"
 				currentUserIsOwner={true}
 				plannerId={plannerId}
 				onUpdate={mockOnUpdate}
@@ -66,7 +64,6 @@ describe('MemberList', () => {
 		render(
 			<MemberList
 				members={mockMembers}
-				currentUserEmail="admin@example.com"
 				currentUserIsOwner={true}
 				plannerId={plannerId}
 				onUpdate={mockOnUpdate}
@@ -78,13 +75,31 @@ describe('MemberList', () => {
 		expect(screen.queryByTestId('update-error')).toBeNull();
 	});
 
-	it('hides member actions when user cannot modify member', () => {
-		mockCanModifyMember.mockReturnValue(false);
+	it("asks the shared rule about each member with the current user's ownership and the member's level", () => {
+		render(
+			<MemberList
+				members={mockMembers}
+				currentUserIsOwner={false}
+				plannerId={plannerId}
+				onUpdate={mockOnUpdate}
+				onError={mockOnError}
+				updateError={null}
+			/>,
+		);
+
+		expect(mockCanManageMember.mock.calls).toEqual([
+			[false, 'owner'],
+			[false, 'write'],
+			[false, 'read'],
+		]);
+	});
+
+	it('hides member actions when user cannot manage member', () => {
+		mockCanManageMember.mockReturnValue(false);
 
 		render(
 			<MemberList
 				members={mockMembers}
-				currentUserEmail="admin@example.com"
 				currentUserIsOwner={true}
 				plannerId={plannerId}
 				onUpdate={mockOnUpdate}
@@ -100,13 +115,12 @@ describe('MemberList', () => {
 		}
 	});
 
-	it('shows member actions when user can modify member', () => {
-		mockCanModifyMember.mockReturnValue(true);
+	it('shows member actions when user can manage member', () => {
+		mockCanManageMember.mockReturnValue(true);
 
 		render(
 			<MemberList
 				members={mockMembers}
-				currentUserEmail="admin@example.com"
 				currentUserIsOwner={true}
 				plannerId={plannerId}
 				onUpdate={mockOnUpdate}
@@ -129,7 +143,6 @@ describe('MemberList', () => {
 		render(
 			<MemberList
 				members={mockMembers}
-				currentUserEmail="admin@example.com"
 				currentUserIsOwner={false}
 				plannerId={plannerId}
 				onUpdate={mockOnUpdate}

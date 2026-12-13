@@ -23,7 +23,6 @@ export const MemberListContainer = ({
 		refresh,
 	} = usePlannerMembers(plannerId);
 	const {
-		email: currentUserEmail,
 		isOwner: currentUserIsOwner,
 		loading: userLoading,
 		error: userError,
@@ -57,7 +56,6 @@ export const MemberListContainer = ({
 	return (
 		<MemberList
 			members={members}
-			currentUserEmail={currentUserEmail}
 			currentUserIsOwner={currentUserIsOwner}
 			plannerId={plannerId}
 			onUpdate={handleUpdate}

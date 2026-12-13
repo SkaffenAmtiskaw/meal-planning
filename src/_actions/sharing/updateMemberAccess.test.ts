@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { makeAuthorized } from '#builders/authResult';
 import { checkAuth } from '@/_actions/auth/checkAuth';
 import { users } from '@/_models/database/users';
 import type { AccessLevel } from '@/_models/user';
@@ -19,17 +20,6 @@ describe('updateMemberAccess', () => {
 	const plannerId = '507f1f77bcf86cd799439011';
 	const targetUserEmail = 'target@example.com';
 	const targetUserId = 'target-user-id';
-
-	const mockAuthorizedUser = (accessLevel: AccessLevel) => ({
-		type: 'authorized' as const,
-		accessLevel,
-		user: {
-			_id: 'caller-user-id',
-			email: 'caller@example.com',
-			name: 'Caller User',
-			planners: [],
-		} as never,
-	});
 
 	const mockTargetUser = (
 		accessLevel: AccessLevel,
@@ -138,7 +128,7 @@ describe('updateMemberAccess', () => {
 			'owner',
 			'admin',
 		])('prevents admin from granting %s', async (newAccessLevel) => {
-			vi.mocked(checkAuth).mockResolvedValue(mockAuthorizedUser('admin'));
+			vi.mocked(checkAuth).mockResolvedValue(makeAuthorized('admin'));
 			vi.mocked(users.findOne).mockResolvedValue(mockTargetUser('write'));
 
 			const result = await updateMemberAccess(
@@ -155,7 +145,7 @@ describe('updateMemberAccess', () => {
 		});
 
 		it('prevents owner from granting owner', async () => {
-			vi.mocked(checkAuth).mockResolvedValue(mockAuthorizedUser('owner'));
+			vi.mocked(checkAuth).mockResolvedValue(makeAuthorized('owner'));
 			vi.mocked(users.findOne).mockResolvedValue(mockTargetUser('write'));
 
 			const result = await updateMemberAccess(
@@ -171,7 +161,7 @@ describe('updateMemberAccess', () => {
 
 	describe('when target user is invalid', () => {
 		it('returns error when target user is not found', async () => {
-			vi.mocked(checkAuth).mockResolvedValue(mockAuthorizedUser('owner'));
+			vi.mocked(checkAuth).mockResolvedValue(makeAuthorized('owner'));
 			vi.mocked(users.findOne).mockResolvedValue(null);
 
 			const result = await updateMemberAccess(
@@ -185,7 +175,7 @@ describe('updateMemberAccess', () => {
 		});
 
 		it('prevents changing non-member access', async () => {
-			vi.mocked(checkAuth).mockResolvedValue(mockAuthorizedUser('owner'));
+			vi.mocked(checkAuth).mockResolvedValue(makeAuthorized('owner'));
 			vi.mocked(users.findOne).mockResolvedValue(
 				mockTargetUser('admin', 'other-planner-id'),
 			);
@@ -206,7 +196,7 @@ describe('updateMemberAccess', () => {
 
 	describe('when target access level cannot be changed', () => {
 		it('prevents changing owner access', async () => {
-			vi.mocked(checkAuth).mockResolvedValue(mockAuthorizedUser('owner'));
+			vi.mocked(checkAuth).mockResolvedValue(makeAuthorized('owner'));
 			vi.mocked(users.findOne).mockResolvedValue(mockTargetUser('owner'));
 
 			const result = await updateMemberAccess(
@@ -217,13 +207,13 @@ describe('updateMemberAccess', () => {
 
 			expect(result).toEqual({
 				ok: false,
-				error: 'Cannot change owner access',
+				error: 'Insufficient permissions',
 			});
 			expect(users.updateOne).not.toHaveBeenCalled();
 		});
 
 		it('prevents admin from changing other admin access', async () => {
-			vi.mocked(checkAuth).mockResolvedValue(mockAuthorizedUser('admin'));
+			vi.mocked(checkAuth).mockResolvedValue(makeAuthorized('admin'));
 			vi.mocked(users.findOne).mockResolvedValue(mockTargetUser('admin'));
 
 			const result = await updateMemberAccess(
@@ -234,13 +224,13 @@ describe('updateMemberAccess', () => {
 
 			expect(result).toEqual({
 				ok: false,
-				error: 'Admins cannot modify other admins',
+				error: 'Insufficient permissions',
 			});
 			expect(users.updateOne).not.toHaveBeenCalled();
 		});
 
 		it('prevents admin from changing owner access', async () => {
-			vi.mocked(checkAuth).mockResolvedValue(mockAuthorizedUser('admin'));
+			vi.mocked(checkAuth).mockResolvedValue(makeAuthorized('admin'));
 			vi.mocked(users.findOne).mockResolvedValue(mockTargetUser('owner'));
 
 			const result = await updateMemberAccess(
@@ -251,7 +241,7 @@ describe('updateMemberAccess', () => {
 
 			expect(result).toEqual({
 				ok: false,
-				error: 'Cannot change owner access',
+				error: 'Insufficient permissions',
 			});
 			expect(users.updateOne).not.toHaveBeenCalled();
 		});
@@ -259,7 +249,7 @@ describe('updateMemberAccess', () => {
 
 	describe('when caller has sufficient permissions', () => {
 		it('allows owner to change admin access to write', async () => {
-			vi.mocked(checkAuth).mockResolvedValue(mockAuthorizedUser('owner'));
+			vi.mocked(checkAuth).mockResolvedValue(makeAuthorized('owner'));
 			vi.mocked(users.findOne).mockResolvedValue(mockTargetUser('admin'));
 
 			const result = await updateMemberAccess(
@@ -268,7 +258,7 @@ describe('updateMemberAccess', () => {
 				'write',
 			);
 
-			expect(result).toEqual({ ok: true });
+			expect(result).toEqual({ ok: true, data: undefined });
 			expect(users.updateOne).toHaveBeenCalledWith(
 				{ _id: targetUserId, 'planners.planner': plannerId },
 				{ $set: { 'planners.$.accessLevel': 'write' } },
@@ -276,7 +266,7 @@ describe('updateMemberAccess', () => {
 		});
 
 		it('allows owner to change write access to admin', async () => {
-			vi.mocked(checkAuth).mockResolvedValue(mockAuthorizedUser('owner'));
+			vi.mocked(checkAuth).mockResolvedValue(makeAuthorized('owner'));
 			vi.mocked(users.findOne).mockResolvedValue(mockTargetUser('write'));
 
 			const result = await updateMemberAccess(
@@ -285,7 +275,7 @@ describe('updateMemberAccess', () => {
 				'admin',
 			);
 
-			expect(result).toEqual({ ok: true });
+			expect(result).toEqual({ ok: true, data: undefined });
 			expect(users.updateOne).toHaveBeenCalledWith(
 				{ _id: targetUserId, 'planners.planner': plannerId },
 				{ $set: { 'planners.$.accessLevel': 'admin' } },
@@ -293,7 +283,7 @@ describe('updateMemberAccess', () => {
 		});
 
 		it('allows admin to change write access to read', async () => {
-			vi.mocked(checkAuth).mockResolvedValue(mockAuthorizedUser('admin'));
+			vi.mocked(checkAuth).mockResolvedValue(makeAuthorized('admin'));
 			vi.mocked(users.findOne).mockResolvedValue(mockTargetUser('write'));
 
 			const result = await updateMemberAccess(
@@ -302,7 +292,7 @@ describe('updateMemberAccess', () => {
 				'read',
 			);
 
-			expect(result).toEqual({ ok: true });
+			expect(result).toEqual({ ok: true, data: undefined });
 			expect(users.updateOne).toHaveBeenCalledWith(
 				{ _id: targetUserId, 'planners.planner': plannerId },
 				{ $set: { 'planners.$.accessLevel': 'read' } },
@@ -310,7 +300,7 @@ describe('updateMemberAccess', () => {
 		});
 
 		it('allows admin to change read access to write', async () => {
-			vi.mocked(checkAuth).mockResolvedValue(mockAuthorizedUser('admin'));
+			vi.mocked(checkAuth).mockResolvedValue(makeAuthorized('admin'));
 			vi.mocked(users.findOne).mockResolvedValue(mockTargetUser('read'));
 
 			const result = await updateMemberAccess(
@@ -319,7 +309,7 @@ describe('updateMemberAccess', () => {
 				'write',
 			);
 
-			expect(result).toEqual({ ok: true });
+			expect(result).toEqual({ ok: true, data: undefined });
 			expect(users.updateOne).toHaveBeenCalledWith(
 				{ _id: targetUserId, 'planners.planner': plannerId },
 				{ $set: { 'planners.$.accessLevel': 'write' } },
