@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import type { MealFocusTargetKind } from '#calendar/_components/_hooks/useCalendarFocus';
+
 import { focusMealOrDay } from './focusMealOrDay';
-import type { MealFocusTargetKind } from './types';
 
 const request = (target: MealFocusTargetKind = 'card') => ({
 	target,
@@ -32,7 +33,8 @@ describe('focusMealOrDay', () => {
 			days: ['2026-09-25', '2026-09-24'],
 		});
 
-		expect(focusMealOrDay(lookups, request(target))).toBe(true);
+		focusMealOrDay(lookups, request(target));
+
 		expect(lookups.focusMealTarget).toHaveBeenCalledWith(target, 'dinner');
 		expect(lookups.focusDay).not.toHaveBeenCalled();
 	});
@@ -40,7 +42,8 @@ describe('focusMealOrDay', () => {
 	it("focuses the meal's day when the meal's target isn't found", () => {
 		const lookups = makeLookups({ days: ['2026-09-25', '2026-09-24'] });
 
-		expect(focusMealOrDay(lookups, request())).toBe(true);
+		focusMealOrDay(lookups, request());
+
 		expect(lookups.focusDay).toHaveBeenCalledTimes(1);
 		expect(lookups.focusDay).toHaveBeenCalledWith('2026-09-25');
 	});
@@ -48,14 +51,16 @@ describe('focusMealOrDay', () => {
 	it("focuses the fallback day when the meal's day isn't found", () => {
 		const lookups = makeLookups({ days: ['2026-09-24'] });
 
-		expect(focusMealOrDay(lookups, request())).toBe(true);
+		focusMealOrDay(lookups, request());
+
 		expect(lookups.focusDay).toHaveBeenLastCalledWith('2026-09-24');
 	});
 
-	it('reports nothing focused when none of them is found', () => {
+	it('tries each day once when none of them is found', () => {
 		const lookups = makeLookups();
 
-		expect(focusMealOrDay(lookups, request())).toBe(false);
+		focusMealOrDay(lookups, request());
+
 		expect(lookups.focusDay).toHaveBeenCalledTimes(2);
 	});
 });

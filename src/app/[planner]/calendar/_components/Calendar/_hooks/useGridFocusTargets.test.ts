@@ -1,12 +1,12 @@
 import { renderHook } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DateTime } from 'luxon';
 
-import {
-	type MealFocusTargetKind,
-	useRegisterCalendarFocus,
-} from '#calendar/_components/_hooks/useCalendarFocus';
+import type { MealFocusTargetKind } from '#calendar/_components/_hooks/useCalendarFocus';
+import { focusMealOrDay } from '#calendar/_components/_utils/focusMealOrDay';
+import type { MealFocusLookups } from '#calendar/_components/_utils/types';
+import { registeredView } from '#mocks/@app/[planner]/calendar/_components/_hooks/useCalendarFocus';
 
 import { useGridFocusTargets } from './useGridFocusTargets';
 
@@ -18,12 +18,9 @@ vi.mock(
 		),
 );
 
-// What the hook registers with the page's calendar focus.
-const gridFocus = () => {
-	const grid = vi.mocked(useRegisterCalendarFocus).mock.lastCall?.[0];
-	if (!grid) throw new Error('The grid did not register.');
-	return grid;
-};
+vi.mock('#calendar/_components/_utils/focusMealOrDay', () => ({
+	focusMealOrDay: vi.fn(),
+}));
 
 const days = [
 	DateTime.local(2025, 9, 1),
@@ -31,18 +28,12 @@ const days = [
 	DateTime.local(2025, 9, 3),
 ];
 
-const request = (
-	mealId: string,
-	{
-		target = 'card',
-		date = '2025-09-02',
-		fallbackDate = '2025-09-01',
-	}: {
-		target?: MealFocusTargetKind;
-		date?: string;
-		fallbackDate?: string;
-	} = {},
-) => ({ target, mealId, date, fallbackDate });
+const request = {
+	target: 'card' as MealFocusTargetKind,
+	mealId: 'a',
+	date: '2025-09-02',
+	fallbackDate: '2025-09-01',
+};
 
 // A tab stop whose only drawn meal card is meal 'a', on the second day.
 const tabStop = () => ({
@@ -50,63 +41,62 @@ const tabStop = () => ({
 	drawnMealDay: vi.fn((mealId: string) => (mealId === 'a' ? 1 : undefined)),
 });
 
+// Sends the grid a request, and gives the lookups it answered with.
+const answerWith = (stop: ReturnType<typeof tabStop>): MealFocusLookups => {
+	renderHook(() => useGridFocusTargets(stop, days));
+	registeredView().focusMeal(request);
+	const [lookups, sent] = vi.mocked(focusMealOrDay).mock.lastCall ?? [];
+	expect(sent).toBe(request);
+	if (!lookups) throw new Error('The grid sent no lookups.');
+	return lookups;
+};
+
 describe('useGridFocusTargets', () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+	});
+
 	it("moves the tab stop to a meal's drawn card, with focus", () => {
 		const stop = tabStop();
-		renderHook(() => useGridFocusTargets(stop, days));
 
-		gridFocus().focusMeal(request('a'));
-
-		expect(stop.moveTo).toHaveBeenCalledTimes(1);
-		expect(stop.moveTo).toHaveBeenCalledWith(
+		expect(answerWith(stop).focusMealTarget('card', 'a')).toBe(true);
+		expect(stop.moveTo).toHaveBeenCalledExactlyOnceWith(
 			{ dayIndex: 1, mealId: 'a' },
 			{ focus: true },
 		);
 	});
 
-	it("moves the tab stop to the meal's day when its card isn't drawn", () => {
+	it("finds nothing for a meal whose card isn't drawn", () => {
 		const stop = tabStop();
-		renderHook(() => useGridFocusTargets(stop, days));
 
-		gridFocus().focusMeal(request('b', { date: '2025-09-03' }));
-
-		expect(stop.moveTo).toHaveBeenCalledTimes(1);
-		expect(stop.moveTo).toHaveBeenCalledWith({ dayIndex: 2 }, { focus: true });
+		expect(answerWith(stop).focusMealTarget('card', 'b')).toBe(false);
+		expect(stop.moveTo).not.toHaveBeenCalled();
 	});
 
 	it.each([
 		'editButton',
 		'moreButton',
-	] as const)("moves the tab stop to the meal's day for its %s, since the grids draw only its card", (target) => {
+	] as const)("finds nothing for a meal card's %s, since the grids draw only its card", (kind) => {
 		const stop = tabStop();
-		renderHook(() => useGridFocusTargets(stop, days));
 
-		gridFocus().focusMeal(request('a', { target }));
-
-		expect(stop.moveTo).toHaveBeenCalledTimes(1);
-		expect(stop.moveTo).toHaveBeenCalledWith({ dayIndex: 1 }, { focus: true });
+		expect(answerWith(stop).focusMealTarget(kind, 'a')).toBe(false);
+		expect(stop.moveTo).not.toHaveBeenCalled();
 	});
 
-	it("moves the tab stop to the fallback day when the meal's day isn't on screen", () => {
+	it('moves the tab stop to a day on screen, with focus', () => {
 		const stop = tabStop();
-		renderHook(() => useGridFocusTargets(stop, days));
 
-		gridFocus().focusMeal(
-			request('b', { date: '2025-10-01', fallbackDate: '2025-09-01' }),
+		expect(answerWith(stop).focusDay('2025-09-03')).toBe(true);
+		expect(stop.moveTo).toHaveBeenCalledExactlyOnceWith(
+			{ dayIndex: 2 },
+			{ focus: true },
 		);
-
-		expect(stop.moveTo).toHaveBeenCalledTimes(1);
-		expect(stop.moveTo).toHaveBeenCalledWith({ dayIndex: 0 }, { focus: true });
 	});
 
-	it('moves nothing when neither day is on screen', () => {
+	it("finds nothing for a day that isn't on screen", () => {
 		const stop = tabStop();
-		renderHook(() => useGridFocusTargets(stop, days));
 
-		gridFocus().focusMeal(
-			request('b', { date: '2025-10-01', fallbackDate: '2025-10-02' }),
-		);
-
+		expect(answerWith(stop).focusDay('2025-10-01')).toBe(false);
 		expect(stop.moveTo).not.toHaveBeenCalled();
 	});
 });

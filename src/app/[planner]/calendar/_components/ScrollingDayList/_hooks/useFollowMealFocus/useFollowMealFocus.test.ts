@@ -3,13 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DateTime } from 'luxon';
 
-import {
-	type CalendarFocusView,
-	type MealFocusTargetKind,
-	useRegisterCalendarFocus,
-} from '#calendar/_components/_hooks/useCalendarFocus';
+import { focusMealOrDay } from '#calendar/_components/_utils/focusMealOrDay';
+import { regionFocusLookups } from '#calendar/_components/_utils/regionFocusLookups';
 import { useCalendarContext } from '#calendar/_components/Calendar';
 import type { CalendarContextValue } from '#calendar/_components/Calendar/types';
+import { registeredView } from '#mocks/@app/[planner]/calendar/_components/_hooks/useCalendarFocus';
 
 import { useFollowMealFocus } from './useFollowMealFocus';
 
@@ -21,6 +19,14 @@ vi.mock(
 		),
 );
 
+vi.mock('#calendar/_components/_utils/focusMealOrDay', () => ({
+	focusMealOrDay: vi.fn(),
+}));
+
+vi.mock('#calendar/_components/_utils/regionFocusLookups', () => ({
+	regionFocusLookups: vi.fn(() => lookups),
+}));
+
 vi.mock(
 	'#calendar/_components/Calendar',
 	async () =>
@@ -28,48 +34,23 @@ vi.mock(
 );
 
 const ZONE = 'America/Denver';
-const isLoaded = vi.fn((_day: DateTime) => true);
-const restartAround = vi.fn((_day: DateTime, _onArrive: () => void) => {});
-const scrollToDay = vi.fn();
+const lookups = { focusMealTarget: vi.fn(), focusDay: vi.fn() };
+const isDrawn = vi.fn((_day: DateTime) => true);
+const jumpTo = vi.fn((_day: DateTime, _onArrive: () => void) => {});
+const region = document.createElement('div');
 
-const registered = (): CalendarFocusView => {
-	const view = vi.mocked(useRegisterCalendarFocus).mock.lastCall?.[0];
-	if (!view) throw new Error('No view was registered.');
-	return view;
+const request = {
+	target: 'card' as const,
+	mealId: 'meal-1',
+	date: '2027-06-03',
+	fallbackDate: '2026-12-08',
 };
 
-const request = (
-	mealId: string,
-	target: MealFocusTargetKind = 'card',
-	date = '2027-06-03',
-) => ({ target, mealId, date, fallbackDate: '2026-12-08' });
-
-// A list with the meal's old day and its new day, holding its card with the card's Edit and ⋯ buttons.
-const drawList = () => {
-	document.body.innerHTML = `
-		<div>
-			<ul>
-				<li data-day="2026-12-08" tabindex="-1"></li>
-				<li data-day="2027-06-03" tabindex="-1">
-					<div data-meal-card="meal-1" tabindex="-1">
-						<button data-edit-meal-button="meal-1">Edit</button>
-						<button data-more-meal-button="meal-1">More</button>
-					</div>
-				</li>
-			</ul>
-		</div>
-	`;
-	return { current: document.querySelector<HTMLDivElement>('div') };
-};
-
-const renderFollow = (regionRef = drawList()) =>
+const follow = () => {
 	renderHook(() =>
-		useFollowMealFocus(regionRef, { isLoaded, restartAround }, scrollToDay),
+		useFollowMealFocus({ current: region }, { isDrawn, jumpTo }),
 	);
-
-// Runs the step the latest restart carries, as the range does once the restarted days are drawn.
-const arrive = () => {
-	restartAround.mock.lastCall?.[1]();
+	registeredView().focusMeal(request);
 };
 
 describe('useFollowMealFocus', () => {
@@ -80,97 +61,45 @@ describe('useFollowMealFocus', () => {
 		} as Partial<CalendarContextValue> as CalendarContextValue);
 	});
 
-	describe('on a day the list draws', () => {
-		it.each([
-			['card', '[data-meal-card="meal-1"]'],
-			['editButton', '[data-edit-meal-button="meal-1"]'],
-			['moreButton', '[data-more-meal-button="meal-1"]'],
-		] as const)("focuses the meal's %s, however far from the top, without restarting", (kind, selector) => {
-			renderFollow();
+	it("asks about the request's day in the calendar's time zone", () => {
+		follow();
 
-			registered().focusMeal(request('meal-1', kind));
+		const day = isDrawn.mock.lastCall?.[0];
+		expect(day?.toISODate()).toBe('2027-06-03');
+		expect(day?.zoneName).toBe(ZONE);
+	});
 
-			expect(document.activeElement).toBe(document.querySelector(selector));
-			expect(restartAround).not.toHaveBeenCalled();
-			expect(scrollToDay).not.toHaveBeenCalled();
-		});
+	it('answers in the usual order where the meal is, on a day the list draws', () => {
+		follow();
 
-		it("asks about the request's day in the calendar's time zone", () => {
-			renderFollow();
-
-			registered().focusMeal(request('meal-1'));
-
-			const day = isLoaded.mock.lastCall?.[0];
-			expect(day?.toISODate()).toBe('2027-06-03');
-			expect(day?.zoneName).toBe(ZONE);
-		});
-
-		it("focuses the meal's day when the meal isn't there", () => {
-			renderFollow();
-
-			registered().focusMeal(request('meal-missing'));
-
-			expect(document.activeElement).toBe(
-				document.querySelector('[data-day="2027-06-03"]'),
-			);
-		});
+		expect(regionFocusLookups).toHaveBeenCalledWith(region);
+		expect(focusMealOrDay).toHaveBeenCalledWith(lookups, request);
+		expect(jumpTo).not.toHaveBeenCalled();
 	});
 
 	describe("on a day the list doesn't draw", () => {
 		beforeEach(() => {
-			isLoaded.mockReturnValue(false);
+			isDrawn.mockReturnValue(false);
 		});
 
-		it('restarts the list around the day, and waits for its days to be drawn', () => {
-			renderFollow();
+		it('takes the list to the day, and waits for it to arrive', () => {
+			follow();
 
-			registered().focusMeal(request('meal-1'));
-
-			const day = restartAround.mock.lastCall?.[0];
+			const day = jumpTo.mock.lastCall?.[0];
 			expect(day?.toISODate()).toBe('2027-06-03');
 			expect(day?.zoneName).toBe(ZONE);
-			expect(scrollToDay).not.toHaveBeenCalled();
-			expect(document.activeElement).toBe(document.body);
+			expect(focusMealOrDay).not.toHaveBeenCalled();
 		});
 
-		it('once the days are drawn, puts the day at the top instantly, then focuses the meal without scrolling', () => {
-			const focus = vi.spyOn(HTMLElement.prototype, 'focus');
-			renderFollow();
-			registered().focusMeal(request('meal-1'));
+		it('once the list arrives, answers in the usual order without scrolling', () => {
+			follow();
 
-			arrive();
+			jumpTo.mock.lastCall?.[1]();
 
-			const [day, behavior] = scrollToDay.mock.lastCall ?? [];
-			expect(day?.toISODate()).toBe('2027-06-03');
-			expect(behavior).toBe('instant');
-			expect(document.activeElement).toBe(
-				document.querySelector('[data-meal-card="meal-1"]'),
-			);
-			expect(focus).toHaveBeenCalledWith({ preventScroll: true });
-			expect(scrollToDay.mock.invocationCallOrder[0]).toBeLessThan(
-				focus.mock.invocationCallOrder[0] as number,
-			);
-			focus.mockRestore();
+			expect(regionFocusLookups).toHaveBeenCalledWith(region, {
+				preventScroll: true,
+			});
+			expect(focusMealOrDay).toHaveBeenCalledWith(lookups, request);
 		});
-
-		it("focuses the day once the days are drawn, when the meal isn't there", () => {
-			renderFollow();
-			registered().focusMeal(request('meal-missing'));
-
-			arrive();
-
-			expect(document.activeElement).toBe(
-				document.querySelector('[data-day="2027-06-03"]'),
-			);
-		});
-	});
-
-	it('focuses nothing before the list is drawn', () => {
-		drawList();
-		renderFollow({ current: null });
-
-		registered().focusMeal(request('meal-1'));
-
-		expect(document.activeElement).toBe(document.body);
 	});
 });

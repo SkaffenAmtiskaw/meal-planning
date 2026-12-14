@@ -1,9 +1,7 @@
 import type { DateTime } from 'luxon';
 
-import {
-	focusMealOrDay,
-	useRegisterCalendarFocus,
-} from '#calendar/_components/_hooks/useCalendarFocus';
+import { useRegisterCalendarFocus } from '#calendar/_components/_hooks/useCalendarFocus';
+import { focusMealOrDay } from '#calendar/_components/_utils/focusMealOrDay';
 
 import type { useGridTabStop } from './useGridTabStop';
 
@@ -14,8 +12,8 @@ type GridTabStop = Pick<
 
 /**
  * Lets code outside a calendar grid send focus to a meal's card or a day in
- * that grid, by moving the grid's tab stop there, falling back as
- * `focusMealOrDay` does.
+ * that grid, by moving the grid's tab stop there. A meal the grid doesn't show
+ * leaves focus on its day, else on the day it came from.
  */
 export function useGridFocusTargets(
 	tabStop: GridTabStop,

@@ -14,12 +14,6 @@ export type CalendarFocusView = {
 	focusMeal: (request: MealFocusRequest) => void;
 };
 
-// What a view can focus for `focusMealOrDay`. Each reports whether it found its target there.
-export type MealFocusLookups = {
-	focusMealTarget: (kind: MealFocusTargetKind, mealId: string) => boolean;
-	focusDay: (date: string) => boolean;
-};
-
 export type CalendarFocusValue = {
 	// Sends focus to the meal once the render after this call is done.
 	focusMeal: (request: MealFocusRequest) => void;

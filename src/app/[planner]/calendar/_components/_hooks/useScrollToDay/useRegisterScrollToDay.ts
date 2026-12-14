@@ -27,10 +27,7 @@ export function useRegisterScrollToDay(list: ScrollToDayList): void {
 			return;
 		}
 		return context.register({
-			isNear: (day) => listRef.current.isNear(day),
-			scrollTo: (day, behavior) => listRef.current.scrollTo(day, behavior),
-			restartAround: (day, onArrive) =>
-				listRef.current.restartAround(day, onArrive),
+			scrollToDay: (day) => listRef.current.scrollToDay(day),
 		});
 	}, [context]);
 }

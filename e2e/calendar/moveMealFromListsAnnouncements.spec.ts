@@ -3,7 +3,7 @@ import { DateTime } from 'luxon';
 import { expect, type Page, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { shortDateLabel } from './_helpers/calendarLabels';
-import { listDay } from './_helpers/listDay';
+import { listMealCard } from './_helpers/listMealCard';
 import { movePickerDay, moveToButton } from './_helpers/listMoveTo';
 import { mealOn } from './_helpers/mealOn';
 import { monthsAhead } from './_helpers/monthsAhead';
@@ -19,13 +19,7 @@ const MEAL = 'Baba Yaga Borscht';
 const afterMoveTo = (phrases: string[]) =>
 	phrases.filter((phrase) => !phrase.startsWith(`button, Move to…, ${MEAL}`));
 
-/**
- * The meal's card in a list day. A meal card has no role or name, so a screen
- * reader hears nothing when focus lands on one, and the spec finds the card by
- * its test id and checks focus on it instead.
- */
-const mealCard = (page: Page, date: DateTime) =>
-	listDay(page, date).getByTestId('meal-card').filter({ hasText: MEAL });
+const mealCard = (page: Page, date: DateTime) => listMealCard(page, date, MEAL);
 
 test('a screen reader hears Move to… on a desktop list card by its visible text, then the meal, and its picker by its title', {
 	tag: '@desktop-only',

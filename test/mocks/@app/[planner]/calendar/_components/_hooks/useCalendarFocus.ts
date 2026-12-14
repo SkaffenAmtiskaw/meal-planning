@@ -9,9 +9,9 @@
  * `useCalendarFocus` gives a `focusMeal` that does nothing. A test that
  * checks it gives its own:
  *   vi.mocked(useCalendarFocus).mockReturnValue({ focusMeal })
- * `useRegisterCalendarFocus` records the view it's given. The provider only
- * renders its children. `focusMealOrDay` is the real one, so a view's
- * registered answer can be tested through it.
+ * `useRegisterCalendarFocus` records the view it's given, and
+ * `registeredView()` gives a test the latest one, to send it a request. The
+ * provider only renders its children.
  */
 
 import { vi } from 'vitest';
@@ -23,8 +23,6 @@ import type {
 	MealFocusRequest,
 } from '@/app/[planner]/calendar/_components/_hooks/useCalendarFocus/types';
 
-export { focusMealOrDay } from '@/app/[planner]/calendar/_components/_hooks/useCalendarFocus/focusMealOrDay';
-
 export const useCalendarFocus = vi.fn(() => ({
 	focusMeal: (_request: MealFocusRequest) => {},
 }));
@@ -34,3 +32,10 @@ export const useRegisterCalendarFocus = vi.fn((_view: CalendarFocusView) => {});
 export const CalendarFocusProvider = vi.fn(
 	({ children }: { children: ReactNode }) => children,
 );
+
+// The view the code under test registered last.
+export const registeredView = (): CalendarFocusView => {
+	const view = useRegisterCalendarFocus.mock.lastCall?.[0];
+	if (!view) throw new Error('No view was registered.');
+	return view;
+};

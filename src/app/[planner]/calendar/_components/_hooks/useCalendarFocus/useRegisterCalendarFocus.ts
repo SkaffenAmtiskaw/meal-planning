@@ -7,8 +7,7 @@ import type { CalendarFocusView } from './types';
 
 /**
  * Registers the calendar view on screen with the page's calendar focus, so
- * code outside the view can send focus into it. A view that wants the usual
- * answer passes its lookups to `focusMealOrDay`. Outside a
+ * code outside the view can send focus into it. Outside a
  * CalendarFocusProvider nothing can ask for focus, so it does nothing.
  */
 export function useRegisterCalendarFocus(view: CalendarFocusView): void {

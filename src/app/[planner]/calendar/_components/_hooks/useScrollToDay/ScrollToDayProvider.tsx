@@ -9,9 +9,8 @@ import type { ScrollToDayList } from './types';
 
 /**
  * Lets code outside the calendar list bring a day to the top of the list on
- * screen. A day near the list's top is smooth-scrolled to; any other day
- * restarts the list around it, even one the list draws, since a long smooth
- * scroll draws every day on the way. With no list on screen, nothing happens.
+ * screen. The list decides how it gets there, since only it knows which days
+ * it draws. With no list on screen, nothing happens.
  */
 export function ScrollToDayProvider({ children }: { children: ReactNode }) {
 	const listRef = useRef<ScrollToDayList | null>(null);
@@ -19,15 +18,7 @@ export function ScrollToDayProvider({ children }: { children: ReactNode }) {
 	const value = useMemo(
 		() => ({
 			scrollToDay: (day: DateTime) => {
-				const list = listRef.current;
-				if (!list) {
-					return;
-				}
-				if (list.isNear(day)) {
-					list.scrollTo(day, 'smooth');
-				} else {
-					list.restartAround(day, () => list.scrollTo(day, 'instant'));
-				}
+				listRef.current?.scrollToDay(day);
 			},
 			register: (list: ScrollToDayList) => {
 				listRef.current = list;

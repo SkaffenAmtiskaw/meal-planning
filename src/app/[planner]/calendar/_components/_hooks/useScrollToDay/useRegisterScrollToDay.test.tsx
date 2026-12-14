@@ -22,13 +22,8 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 );
 
 const day = DateTime.local(2027, 6, 3);
-const onArrive = () => {};
 
-const makeList = (near: boolean) => ({
-	isNear: vi.fn(() => near),
-	scrollTo: vi.fn<ScrollToDayList['scrollTo']>(),
-	restartAround: vi.fn<ScrollToDayList['restartAround']>(),
-});
+const makeList = () => ({ scrollToDay: vi.fn((_day: DateTime) => {}) });
 
 const registered = (): ScrollToDayList => {
 	const list = value.register.mock.lastCall?.[0];
@@ -41,36 +36,35 @@ describe('useRegisterScrollToDay', () => {
 		vi.clearAllMocks();
 	});
 
-	it("passes each call on to the list it's given", () => {
-		const list = makeList(true);
+	it("passes the day on to the list it's given", () => {
+		const list = makeList();
 		renderHook(() => useRegisterScrollToDay(list), { wrapper });
 
-		expect(registered().isNear(day)).toBe(true);
-		registered().scrollTo(day, 'smooth');
-		registered().restartAround(day, onArrive);
+		registered().scrollToDay(day);
 
-		expect(list.isNear).toHaveBeenCalledWith(day);
-		expect(list.scrollTo).toHaveBeenCalledWith(day, 'smooth');
-		expect(list.restartAround).toHaveBeenCalledWith(day, onArrive);
+		expect(list.scrollToDay).toHaveBeenCalledWith(day);
 	});
 
 	it('asks the latest list without registering again', () => {
+		const first = makeList();
+		const latest = makeList();
 		const { rerender } = renderHook(
 			({ list }) => useRegisterScrollToDay(list),
-			{ wrapper, initialProps: { list: makeList(false) } },
+			{ wrapper, initialProps: { list: first } },
 		);
 
-		rerender({ list: makeList(true) });
+		rerender({ list: latest });
+		registered().scrollToDay(day);
 
 		expect(value.register).toHaveBeenCalledTimes(1);
-		expect(registered().isNear(day)).toBe(true);
+		expect(latest.scrollToDay).toHaveBeenCalledWith(day);
+		expect(first.scrollToDay).not.toHaveBeenCalled();
 	});
 
 	it('removes the list once it leaves the screen', () => {
-		const { unmount } = renderHook(
-			() => useRegisterScrollToDay(makeList(true)),
-			{ wrapper },
-		);
+		const { unmount } = renderHook(() => useRegisterScrollToDay(makeList()), {
+			wrapper,
+		});
 
 		unmount();
 
@@ -79,7 +73,7 @@ describe('useRegisterScrollToDay', () => {
 
 	it('does nothing outside a ScrollToDayProvider', () => {
 		expect(() =>
-			renderHook(() => useRegisterScrollToDay(makeList(true))),
+			renderHook(() => useRegisterScrollToDay(makeList())),
 		).not.toThrow();
 	});
 });

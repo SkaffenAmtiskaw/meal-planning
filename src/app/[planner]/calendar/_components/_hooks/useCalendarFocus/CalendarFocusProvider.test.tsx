@@ -1,4 +1,4 @@
-import { act, render } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { useContext } from 'react';
@@ -16,19 +16,12 @@ const request = {
 
 const makeView = (): CalendarFocusView => ({ focusMeal: vi.fn() });
 
-const renderProvider = () => {
-	let value: CalendarFocusValue | null = null;
-	function Reader() {
-		value = useContext(CalendarFocusContext);
-		return null;
-	}
-	render(
-		<CalendarFocusProvider>
-			<Reader />
-		</CalendarFocusProvider>,
-	);
-	if (!value) throw new Error('The provider gave no value.');
-	return value as CalendarFocusValue;
+const renderProvider = (): CalendarFocusValue => {
+	const { result } = renderHook(() => useContext(CalendarFocusContext), {
+		wrapper: CalendarFocusProvider,
+	});
+	if (!result.current) throw new Error('The provider gave no value.');
+	return result.current;
 };
 
 const focus = (value: CalendarFocusValue) =>

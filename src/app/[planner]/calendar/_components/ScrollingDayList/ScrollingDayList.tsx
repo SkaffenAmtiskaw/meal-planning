@@ -6,7 +6,6 @@ import { Box } from '@mantine/core';
 
 import type { DateTime } from 'luxon';
 
-import { useRegisterScrollToDay } from '#calendar/_components/_hooks/useScrollToDay';
 import { useCalendarContext } from '#calendar/_components/Calendar';
 import { useHoldTopItem, useScrollToItem } from '@/_hooks';
 
@@ -15,6 +14,7 @@ import styles from './ScrollingDayList.module.css';
 import { ListEdgeSentinel } from './_components/ListEdgeSentinel/ListEdgeSentinel';
 import { ScrollingDayListItem } from './_components/ScrollingDayListItem/ScrollingDayListItem';
 import { useFollowMealFocus } from './_hooks/useFollowMealFocus/useFollowMealFocus';
+import { useFollowScrollToDay } from './_hooks/useFollowScrollToDay/useFollowScrollToDay';
 import { getListWindow } from './_hooks/useListRange/getListWindow';
 import { isInListWindow } from './_hooks/useListRange/isInListWindow';
 import { useListRange } from './_hooks/useListRange/useListRange';
@@ -55,7 +55,7 @@ export function ScrollingDayList({
 }: ScrollingDayListProps): ReactElement {
 	const { selectedDate } = useCalendarContext();
 	const regionRef = useRef<HTMLDivElement>(null);
-	const { days, isLoaded, extendStart, extendEnd, extendEndTo, restartAround } =
+	const { days, isDrawn, extendStart, extendEnd, extendEndTo, restartAround } =
 		useListRange(selectedDate);
 	const { itemRef, scrollTo, canScrollTo, items } = useScrollToItem<string>(
 		regionRef,
@@ -86,23 +86,20 @@ export function ScrollingDayList({
 	 * A restart can land on the scroll position the list already had, which
 	 * fires no scroll, so the day at the top is found again once it arrives.
 	 */
-	const restartAndRecheck = (day: DateTime, onArrive: () => void) => {
+	const jumpTo = (day: DateTime, onArrive?: () => void) => {
 		restartAround(day, () => {
-			onArrive();
+			scrollToDay(day, 'instant');
+			onArrive?.();
 			recheckTopDay();
 		});
 	};
-	useRegisterScrollToDay({
+	useFollowScrollToDay({
 		isNear: (day) =>
 			canScrollTo(day.toISODate() as string) && isInListWindow(day, topDay),
-		restartAround: restartAndRecheck,
 		scrollTo: scrollToDay,
+		jumpTo,
 	});
-	useFollowMealFocus(
-		regionRef,
-		{ isLoaded, restartAround: restartAndRecheck },
-		scrollToDay,
-	);
+	useFollowMealFocus(regionRef, { isDrawn, jumpTo });
 
 	return (
 		<Box ref={regionRef} flex={1} mih={0} className={styles.scrollRegion}>

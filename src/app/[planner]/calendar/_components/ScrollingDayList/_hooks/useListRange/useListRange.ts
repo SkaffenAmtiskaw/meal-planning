@@ -7,6 +7,7 @@ import type { DateTime } from 'luxon';
 import { getDaysBetween } from '@/_utils/getDaysBetween';
 
 import { getListWindow } from './getListWindow';
+import { isInDaySpan } from './isInDaySpan';
 import type { DaySpan } from './types';
 
 // How many days an end moves on each time the list reaches it.
@@ -16,7 +17,7 @@ interface ListRange {
 	// The days the list draws, in order.
 	days: DateTime[];
 	// Whether the list draws the day, anywhere between its first day and its last.
-	isLoaded: (day: DateTime) => boolean;
+	isDrawn: (day: DateTime) => boolean;
 	// Draws another batch of days before the first day, then runs onDrawn once they're drawn.
 	extendStart: (onDrawn: () => void) => void;
 	// Draws another batch of days after the last day.
@@ -50,10 +51,7 @@ export function useListRange(openingDay: DateTime): ListRange {
 	// Set with the change that carries it, so the next render that draws a change is the one that draws it.
 	const waitingStep = useRef<WaitingStep | null>(null);
 
-	const isLoaded = (day: DateTime): boolean => {
-		const date = day.startOf('day');
-		return date >= range.start && date <= range.end;
-	};
+	const isDrawn = (day: DateTime): boolean => isInDaySpan(day, range);
 
 	const extendStart = useCallback((onDrawn: () => void): void => {
 		if (waitingStep.current?.from !== 'restart') {
@@ -101,7 +99,7 @@ export function useListRange(openingDay: DateTime): ListRange {
 
 	return {
 		days,
-		isLoaded,
+		isDrawn,
 		extendStart,
 		extendEnd,
 		extendEndTo,
