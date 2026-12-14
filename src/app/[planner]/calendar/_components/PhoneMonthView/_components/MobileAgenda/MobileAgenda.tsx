@@ -5,7 +5,6 @@ import type { ReactElement } from 'react';
 
 import { Group, Paper, ScrollArea, Stack, Text } from '@mantine/core';
 
-import { useListFocusTargets } from '#calendar/_components/_hooks/useListFocusTargets/useListFocusTargets';
 import { FOCUS_MARKERS } from '#calendar/_components/_utils/focusMarkers';
 import { getMealNeighbours } from '#calendar/_components/_utils/getMealNeighbours';
 import { useCalendarContext } from '#calendar/_components/Calendar';
@@ -16,6 +15,8 @@ import { formatDate } from '@/_utils/formatDate';
 
 import styles from './MobileAgenda.module.css';
 
+import { useAgendaFocusTargets } from './_hooks/useAgendaFocusTargets/useAgendaFocusTargets';
+
 interface MobileAgendaProps {
 	plannerId: string;
 }
@@ -24,7 +25,7 @@ export function MobileAgenda({ plannerId }: MobileAgendaProps): ReactElement {
 	const { selectedDate } = useCalendarContext();
 	const dayMeals = useDayMeals(selectedDate);
 	const viewportRef = useRef<HTMLDivElement>(null);
-	useListFocusTargets(viewportRef);
+	useAgendaFocusTargets(viewportRef);
 
 	const today = useTodayOrThrow();
 	const isToday = selectedDate.hasSame(today, 'day');

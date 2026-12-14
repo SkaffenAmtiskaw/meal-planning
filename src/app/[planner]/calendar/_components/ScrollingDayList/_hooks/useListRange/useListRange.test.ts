@@ -54,6 +54,32 @@ describe('useListRange', () => {
 		expect(drawnEnds()).toEqual(['2027-04-04', '2027-04-06']);
 	});
 
+	it.each([
+		[
+			'the first day, at any time of day',
+			DateTime.local(2027, 4, 4, 18, 30),
+			true,
+		],
+		['the last day', DateTime.local(2027, 4, 6), true],
+		['the day before the first', DateTime.local(2027, 4, 3), false],
+		['the day after the last', DateTime.local(2027, 4, 7), false],
+	])('finds %s loaded: %s', (_name, day, loaded) => {
+		const { result } = renderHook(() => useListRange(opening));
+
+		expect(result.current.isLoaded(day)).toBe(loaded);
+	});
+
+	it('finds the days of a restarted range loaded, and the days it left not', () => {
+		const { result } = renderHook(() => useListRange(opening));
+
+		act(() => {
+			result.current.restartAround(far, () => {});
+		});
+
+		expect(result.current.isLoaded(far)).toBe(true);
+		expect(result.current.isLoaded(opening)).toBe(false);
+	});
+
 	it('restarts with both ends around the day it is given', () => {
 		const { result } = renderHook(() => useListRange(opening));
 

@@ -8,7 +8,6 @@ import { listDay } from './_helpers/listDay';
 import { fillMealForm, saveMealForm } from './_helpers/mealForm';
 import { mealOn } from './_helpers/mealOn';
 import { openList } from './_helpers/openList';
-import { pastTheList } from './_helpers/pastTheList';
 
 const MEAL = 'Dinner - Meatless';
 const RENAMED = 'Taco Night';
@@ -43,24 +42,6 @@ test('Edit on a desktop list card saves the meal from its form, and the card sho
 	await expect(
 		listDay(page, later).getByRole('button', { name: `Edit ${RENAMED}` }),
 	).toBeFocused();
-});
-
-test('a save that moves a meal past the end of the desktop list takes its card off the list, with focus on the day it was on', {
-	tag: '@desktop-only',
-}, async ({ context, page }) => {
-	const tomorrow = DateTime.now().plus({ days: 1 });
-	await openPlannerCalendar(page, context, {
-		calendar: mealOn(tomorrow, MEAL),
-	});
-	await openList(page);
-
-	await editButton(page, MEAL).click();
-	await fillMealForm(page, { date: pastTheList().toISODate() }, 'Edit Meal');
-	await saveMealForm(page, 'Edit Meal');
-
-	await expect(page.getByText('Changes saved.', { exact: true })).toBeVisible();
-	await expect(page.getByText(MEAL)).toHaveCount(0);
-	await expect(listDay(page, tomorrow)).toBeFocused();
 });
 
 test('Cancel with unsaved changes on a desktop list card asks first, and Discard changes leaves the meal as it was', {

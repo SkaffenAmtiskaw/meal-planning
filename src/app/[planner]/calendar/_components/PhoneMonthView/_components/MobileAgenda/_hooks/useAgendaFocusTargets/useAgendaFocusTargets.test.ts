@@ -7,7 +7,7 @@ import {
 	useRegisterCalendarFocus,
 } from '#calendar/_components/_hooks/useCalendarFocus';
 
-import { useListFocusTargets } from './useListFocusTargets';
+import { useAgendaFocusTargets } from './useAgendaFocusTargets';
 
 vi.mock(
 	'#calendar/_components/_hooks/useCalendarFocus',
@@ -29,8 +29,8 @@ const request = (
 	date = '2026-11-24',
 ) => ({ target, mealId, date, fallbackDate: '2026-11-23' });
 
-// A list with two days, one holding a meal card with its Edit and ⋯ buttons, and a button outside the list.
-const drawList = () => {
+// An agenda's region with two days, one holding a meal card with its Edit and ⋯ buttons, and a button outside it.
+const drawAgenda = () => {
 	document.body.innerHTML = `
 		<div data-testid="region">
 			<ul>
@@ -48,7 +48,7 @@ const drawList = () => {
 	return { current: document.querySelector<HTMLDivElement>('div') };
 };
 
-describe('useListFocusTargets', () => {
+describe('useAgendaFocusTargets', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 	});
@@ -57,16 +57,16 @@ describe('useListFocusTargets', () => {
 		['card', '[data-meal-card="meal-1"]'],
 		['editButton', '[data-edit-meal-button="meal-1"]'],
 		['moreButton', '[data-more-meal-button="meal-1"]'],
-	] as const)("focuses the meal's %s drawn in the list", (kind, selector) => {
-		renderHook(() => useListFocusTargets(drawList()));
+	] as const)("focuses the meal's %s drawn in the agenda", (kind, selector) => {
+		renderHook(() => useAgendaFocusTargets(drawAgenda()));
 
 		registered().focusMeal(request('meal-1', kind));
 
 		expect(document.activeElement).toBe(document.querySelector(selector));
 	});
 
-	it("focuses the meal's day when the meal isn't drawn in the list", () => {
-		renderHook(() => useListFocusTargets(drawList()));
+	it("focuses the meal's day when the meal isn't drawn in the agenda", () => {
+		renderHook(() => useAgendaFocusTargets(drawAgenda()));
 
 		registered().focusMeal(request('meal-missing'));
 
@@ -75,8 +75,8 @@ describe('useListFocusTargets', () => {
 		);
 	});
 
-	it('looks for the meal only inside the list', () => {
-		renderHook(() => useListFocusTargets(drawList()));
+	it('looks for the meal only inside the agenda', () => {
+		renderHook(() => useAgendaFocusTargets(drawAgenda()));
 
 		registered().focusMeal(request('meal-outside', 'editButton'));
 
@@ -86,7 +86,7 @@ describe('useListFocusTargets', () => {
 	});
 
 	it("focuses the fallback day when the meal's day isn't drawn", () => {
-		renderHook(() => useListFocusTargets(drawList()));
+		renderHook(() => useAgendaFocusTargets(drawAgenda()));
 
 		registered().focusMeal(request('meal-missing', 'card', '2026-11-25'));
 
@@ -95,9 +95,9 @@ describe('useListFocusTargets', () => {
 		);
 	});
 
-	it('focuses nothing before the list is drawn', () => {
-		drawList();
-		renderHook(() => useListFocusTargets({ current: null }));
+	it('focuses nothing before the agenda is drawn', () => {
+		drawAgenda();
+		renderHook(() => useAgendaFocusTargets({ current: null }));
 
 		registered().focusMeal(request('meal-1'));
 

@@ -15,6 +15,8 @@ const EXTEND_DAYS = 21;
 interface ListRange {
 	// The days the list draws, in order.
 	days: DateTime[];
+	// Whether the list draws the day, anywhere between its first day and its last.
+	isLoaded: (day: DateTime) => boolean;
 	// Draws another batch of days before the first day, then runs onDrawn once they're drawn.
 	extendStart: (onDrawn: () => void) => void;
 	// Draws another batch of days after the last day.
@@ -47,6 +49,11 @@ export function useListRange(openingDay: DateTime): ListRange {
 	const days = getDaysBetween(range.start, range.end);
 	// Set with the change that carries it, so the next render that draws a change is the one that draws it.
 	const waitingStep = useRef<WaitingStep | null>(null);
+
+	const isLoaded = (day: DateTime): boolean => {
+		const date = day.startOf('day');
+		return date >= range.start && date <= range.end;
+	};
 
 	const extendStart = useCallback((onDrawn: () => void): void => {
 		if (waitingStep.current?.from !== 'restart') {
@@ -92,5 +99,12 @@ export function useListRange(openingDay: DateTime): ListRange {
 		step?.run();
 	});
 
-	return { days, extendStart, extendEnd, extendEndTo, restartAround };
+	return {
+		days,
+		isLoaded,
+		extendStart,
+		extendEnd,
+		extendEndTo,
+		restartAround,
+	};
 }

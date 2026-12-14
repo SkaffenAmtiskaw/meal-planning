@@ -6,7 +6,6 @@ import { Box } from '@mantine/core';
 
 import type { DateTime } from 'luxon';
 
-import { useListFocusTargets } from '#calendar/_components/_hooks/useListFocusTargets/useListFocusTargets';
 import { useRegisterScrollToDay } from '#calendar/_components/_hooks/useScrollToDay';
 import { useCalendarContext } from '#calendar/_components/Calendar';
 import { useHoldTopItem, useScrollToItem } from '@/_hooks';
@@ -15,6 +14,7 @@ import styles from './ScrollingDayList.module.css';
 
 import { ListEdgeSentinel } from './_components/ListEdgeSentinel/ListEdgeSentinel';
 import { ScrollingDayListItem } from './_components/ScrollingDayListItem/ScrollingDayListItem';
+import { useFollowMealFocus } from './_hooks/useFollowMealFocus/useFollowMealFocus';
 import { getListWindow } from './_hooks/useListRange/getListWindow';
 import { isInListWindow } from './_hooks/useListRange/isInListWindow';
 import { useListRange } from './_hooks/useListRange/useListRange';
@@ -46,8 +46,8 @@ interface ScrollingDayListProps {
  * drawn above them. As it scrolls, the day at the top becomes the selected day.
  * Each list draws its own day through `renderDay`. While it shows, code
  * outside the list can bring a day to its top, restarting the days around one
- * far from its top, and send focus to a meal or a day in it. Only draw it once
- * the viewer's day is known.
+ * far from its top, and send focus to a meal, taking the list to a day it
+ * doesn't draw. Only draw it once the viewer's day is known.
  */
 export function ScrollingDayList({
 	listClassName,
@@ -55,7 +55,7 @@ export function ScrollingDayList({
 }: ScrollingDayListProps): ReactElement {
 	const { selectedDate } = useCalendarContext();
 	const regionRef = useRef<HTMLDivElement>(null);
-	const { days, extendStart, extendEnd, extendEndTo, restartAround } =
+	const { days, isLoaded, extendStart, extendEnd, extendEndTo, restartAround } =
 		useListRange(selectedDate);
 	const { itemRef, scrollTo, canScrollTo, items } = useScrollToItem<string>(
 		regionRef,
@@ -82,21 +82,27 @@ export function ScrollingDayList({
 			getListWindow(topDay).end.plus({ days: ROOM_BELOW_WINDOW_DAYS }),
 		);
 	}, [topDay, extendEndTo]);
+	/**
+	 * A restart can land on the scroll position the list already had, which
+	 * fires no scroll, so the day at the top is found again once it arrives.
+	 */
+	const restartAndRecheck = (day: DateTime, onArrive: () => void) => {
+		restartAround(day, () => {
+			onArrive();
+			recheckTopDay();
+		});
+	};
 	useRegisterScrollToDay({
 		isNear: (day) =>
 			canScrollTo(day.toISODate() as string) && isInListWindow(day, topDay),
-		/**
-		 * A restart can land on the scroll position the list already had, which
-		 * fires no scroll, so the day at the top is found again once it arrives.
-		 */
-		restartAround: (day, onArrive) =>
-			restartAround(day, () => {
-				onArrive();
-				recheckTopDay();
-			}),
+		restartAround: restartAndRecheck,
 		scrollTo: scrollToDay,
 	});
-	useListFocusTargets(regionRef);
+	useFollowMealFocus(
+		regionRef,
+		{ isLoaded, restartAround: restartAndRecheck },
+		scrollToDay,
+	);
 
 	return (
 		<Box ref={regionRef} flex={1} mih={0} className={styles.scrollRegion}>
