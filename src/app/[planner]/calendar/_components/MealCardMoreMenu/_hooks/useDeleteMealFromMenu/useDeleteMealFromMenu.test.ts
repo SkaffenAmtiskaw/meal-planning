@@ -2,17 +2,19 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { makeCalendarMeal } from '#builders/calendarMeal';
+import { useCalendarFocus } from '#calendar/_components/_hooks/useCalendarFocus';
 import { useDeleteMeal } from '#calendar/_components/_hooks/useDeleteMeal';
-import { useCalendarFocus } from '#calendar/_hooks/useCalendarFocus';
 import { useSnackbar } from '@/_hooks';
 
 import { useDeleteMealFromMenu } from './useDeleteMealFromMenu';
 
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 vi.mock(
-	'#calendar/_hooks/useCalendarFocus',
+	'#calendar/_components/_hooks/useCalendarFocus',
 	async () =>
-		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarFocus'),
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useCalendarFocus'
+		),
 );
 vi.mock(
 	'#calendar/_components/_hooks/useDeleteMeal',

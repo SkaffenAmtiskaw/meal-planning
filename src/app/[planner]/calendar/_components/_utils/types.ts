@@ -1,3 +1,4 @@
+import type { MealFocusTargetKind } from '#calendar/_components/_hooks/useCalendarFocus';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 
 import type { FOCUS_MARKERS } from './focusMarkers';
@@ -23,3 +24,9 @@ export type ShownDishSource =
 	| { kind: 'none' };
 
 export type DishSourceKind = ShownDishSource['kind'];
+
+// What a view can focus when it answers a focus request. Each reports whether it found its target there.
+export type MealFocusLookups = {
+	focusMealTarget: (kind: MealFocusTargetKind, mealId: string) => boolean;
+	focusDay: (date: string) => boolean;
+};

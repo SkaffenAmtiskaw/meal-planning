@@ -2,6 +2,7 @@
 
 import type { ReactElement } from 'react';
 
+import { CalendarFocusProvider } from '#calendar/_components/_hooks/useCalendarFocus';
 import { ScrollToDayProvider } from '#calendar/_components/_hooks/useScrollToDay';
 import type { SavedItem } from '@/_actions/library/types';
 import { AnnounceProvider, SnackbarProvider } from '@/_hooks';
@@ -11,7 +12,6 @@ import { CalendarViewContent } from './CalendarViewContent';
 
 import { CalendarProvider } from '../Calendar';
 import { CalendarModals } from '../CalendarModal';
-import { CalendarFocusProvider } from '../../_hooks/useCalendarFocus';
 import { CalendarDaysProvider } from '../../_hooks/useCalendarMeals';
 import { CalendarModalProvider } from '../../_hooks/useCalendarModal';
 import { PlannerSavedItemsProvider } from '../../_hooks/usePlannerSavedItems';

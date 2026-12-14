@@ -1,14 +1,16 @@
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useCalendarFocus } from '#calendar/_hooks/useCalendarFocus';
+import { useCalendarFocus } from '#calendar/_components/_hooks/useCalendarFocus';
 
 import { useMealFocusReturn } from './useMealFocusReturn';
 
 vi.mock(
-	'#calendar/_hooks/useCalendarFocus',
+	'#calendar/_components/_hooks/useCalendarFocus',
 	async () =>
-		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarFocus'),
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useCalendarFocus'
+		),
 );
 
 const focusMeal = vi.fn();

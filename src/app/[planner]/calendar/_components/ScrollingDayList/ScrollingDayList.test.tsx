@@ -3,10 +3,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DateTime } from 'luxon';
 
-import {
-	type ScrollToDayList,
-	useRegisterScrollToDay,
-} from '#calendar/_components/_hooks/useScrollToDay';
 import { useCalendarContext } from '#calendar/_components/Calendar';
 import type { CalendarContextValue } from '#calendar/_components/Calendar/types';
 import {
@@ -18,6 +14,8 @@ import {
 
 import { ScrollingDayList } from './ScrollingDayList';
 
+import { useFollowMealFocus } from './_hooks/useFollowMealFocus/useFollowMealFocus';
+import { useFollowScrollToDay } from './_hooks/useFollowScrollToDay/useFollowScrollToDay';
 import { useListRange } from './_hooks/useListRange/useListRange';
 import { useOpenOnDay } from './_hooks/useOpenOnDay/useOpenOnDay';
 import { useTopDaySelection } from './_hooks/useTopDaySelection/useTopDaySelection';
@@ -43,20 +41,13 @@ vi.mock('./_hooks/useTopDaySelection/useTopDaySelection', () => ({
 	useTopDaySelection: vi.fn(),
 }));
 
-vi.mock(
-	'#calendar/_components/_hooks/useScrollToDay',
-	async () =>
-		await import(
-			'#mocks/@app/[planner]/calendar/_components/_hooks/useScrollToDay'
-		),
-);
+vi.mock('./_hooks/useFollowScrollToDay/useFollowScrollToDay', () => ({
+	useFollowScrollToDay: vi.fn(),
+}));
 
-vi.mock(
-	'#calendar/_components/_hooks/useListFocusTargets/useListFocusTargets',
-	() => ({
-		useListFocusTargets: vi.fn(),
-	}),
-);
+vi.mock('./_hooks/useFollowMealFocus/useFollowMealFocus', () => ({
+	useFollowMealFocus: vi.fn(),
+}));
 
 const selectedDate = DateTime.local(2024, 10, 15);
 const days = [14, 15, 16].map((day) => DateTime.local(2024, 10, day));
@@ -64,6 +55,7 @@ const itemRef = vi.fn((key: string) => Object.assign(vi.fn(), { key }));
 const scrollTo = vi.fn<ScrollToItem<string>['scrollTo']>();
 const canScrollTo = vi.fn<ScrollToItem<string>['canScrollTo']>(() => true);
 const restartAround = vi.fn();
+const isDrawn = vi.fn();
 const extendStart = vi.fn();
 const extendEnd = vi.fn();
 const extendEndTo = vi.fn();
@@ -88,9 +80,10 @@ const markerWatch = (side: 'before' | 'after') => {
 	return { marker: watch[0], reach: watch[1] };
 };
 
-const registeredList = (): ScrollToDayList => {
-	const list = vi.mocked(useRegisterScrollToDay).mock.lastCall?.[0];
-	if (!list) throw new Error('No list was registered.');
+// What the list gives its answer to a request to bring a day to its top.
+const dayFollowing = () => {
+	const list = vi.mocked(useFollowScrollToDay).mock.lastCall?.[0];
+	if (!list) throw new Error('The list did not follow scroll requests.');
 	return list;
 };
 
@@ -102,6 +95,7 @@ describe('ScrollingDayList', () => {
 		} as Partial<CalendarContextValue> as CalendarContextValue);
 		vi.mocked(useListRange).mockReturnValue({
 			days,
+			isDrawn,
 			extendStart,
 			extendEnd,
 			extendEndTo,
@@ -116,29 +110,45 @@ describe('ScrollingDayList', () => {
 		});
 	});
 
-	it('registers the list, reaching each day by its ISO date', () => {
+	it('scrolls to each day by its ISO date', () => {
 		render(<ScrollingDayList renderDay={() => null} />);
 
-		const list = registeredList();
-		list.scrollTo(days[2] as DateTime, 'smooth');
+		dayFollowing().scrollTo(days[2] as DateTime, 'smooth');
 		expect(scrollTo).toHaveBeenCalledWith('2024-10-16', 'smooth');
 	});
 
-	it('finds the day at the top again once a restart has arrived, since a jump to the same scroll position fires no scroll', () => {
+	it('jumps to a day by restarting around it, then scrolling to it at once, running the step and finding the day at the top again, since a jump to the same scroll position fires no scroll', () => {
 		const far = DateTime.local(2027, 3, 15);
 		const onArrive = vi.fn();
 		render(<ScrollingDayList renderDay={() => null} />);
 
-		registeredList().restartAround(far, onArrive);
-		expect(restartAround).toHaveBeenCalledWith(far, expect.any(Function));
-		expect(recheckTopDay).not.toHaveBeenCalled();
-		restartAround.mock.lastCall?.[1]();
+		dayFollowing().jumpTo(far);
+		const [, followFocus] = vi.mocked(useFollowMealFocus).mock.lastCall ?? [];
+		followFocus?.jumpTo(far, onArrive);
+		expect(restartAround).toHaveBeenCalledTimes(2);
+		expect(restartAround).toHaveBeenLastCalledWith(far, expect.any(Function));
+		expect(scrollTo).not.toHaveBeenCalled();
 
-		expect(onArrive).toHaveBeenCalledOnce();
+		restartAround.mock.calls[0]?.[1]();
+		expect(scrollTo).toHaveBeenCalledExactlyOnceWith('2027-03-15', 'instant');
 		expect(recheckTopDay).toHaveBeenCalledOnce();
-		expect(onArrive.mock.invocationCallOrder[0]).toBeLessThan(
-			recheckTopDay.mock.invocationCallOrder[0] as number,
+
+		restartAround.mock.calls[1]?.[1]();
+		expect(onArrive).toHaveBeenCalledOnce();
+		expect(scrollTo.mock.invocationCallOrder[1]).toBeLessThan(
+			onArrive.mock.invocationCallOrder[0] as number,
 		);
+		expect(onArrive.mock.invocationCallOrder[0]).toBeLessThan(
+			recheckTopDay.mock.invocationCallOrder[1] as number,
+		);
+	});
+
+	it("follows a meal's focus in its region, with the range's drawn days", () => {
+		render(<ScrollingDayList renderDay={() => null} />);
+		const [regionRef, list] = vi.mocked(useFollowMealFocus).mock.lastCall ?? [];
+
+		expect(regionRef?.current).toBeInstanceOf(HTMLDivElement);
+		expect(list?.isDrawn).toBe(isDrawn);
 	});
 
 	describe('isNear', () => {
@@ -152,21 +162,21 @@ describe('ScrollingDayList', () => {
 		it('finds a day near when it can scroll to it and it sits in the window around the top day', () => {
 			render(<ScrollingDayList renderDay={() => null} />);
 
-			expect(registeredList().isNear(DateTime.local(2027, 3, 20))).toBe(true);
+			expect(dayFollowing().isNear(DateTime.local(2027, 3, 20))).toBe(true);
 			expect(canScrollTo).toHaveBeenCalledWith('2027-03-20');
 		});
 
 		it('finds a day it can scroll to outside the window around the top day far', () => {
 			render(<ScrollingDayList renderDay={() => null} />);
 
-			expect(registeredList().isNear(DateTime.local(2027, 4, 5))).toBe(false);
+			expect(dayFollowing().isNear(DateTime.local(2027, 4, 5))).toBe(false);
 		});
 
 		it("finds a day inside the window that it can't scroll to the top far", () => {
 			canScrollTo.mockReturnValueOnce(false);
 			render(<ScrollingDayList renderDay={() => null} />);
 
-			expect(registeredList().isNear(DateTime.local(2027, 3, 20))).toBe(false);
+			expect(dayFollowing().isNear(DateTime.local(2027, 3, 20))).toBe(false);
 		});
 	});
 
@@ -221,6 +231,7 @@ describe('ScrollingDayList', () => {
 
 		vi.mocked(useListRange).mockReturnValue({
 			days: [...days, DateTime.local(2024, 10, 17)],
+			isDrawn,
 			extendStart,
 			extendEnd,
 			extendEndTo,
@@ -259,6 +270,7 @@ describe('ScrollingDayList', () => {
 
 		vi.mocked(useListRange).mockReturnValue({
 			days: [DateTime.local(2024, 10, 13), ...days],
+			isDrawn,
 			extendStart,
 			extendEnd,
 			extendEndTo,

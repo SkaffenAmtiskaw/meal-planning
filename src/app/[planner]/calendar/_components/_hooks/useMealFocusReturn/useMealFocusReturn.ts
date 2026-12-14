@@ -2,7 +2,7 @@
 
 import { useRef } from 'react';
 
-import { useCalendarFocus } from '#calendar/_hooks/useCalendarFocus';
+import { useCalendarFocus } from '#calendar/_components/_hooks/useCalendarFocus';
 
 import type { MealFocusReturn } from './types';
 

@@ -1,9 +1,9 @@
 'use client';
 
+import { useCalendarFocus } from '#calendar/_components/_hooks/useCalendarFocus';
 import { useDeleteMeal } from '#calendar/_components/_hooks/useDeleteMeal';
 import type { MealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/types';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
-import { useCalendarFocus } from '#calendar/_hooks/useCalendarFocus';
 import { useSnackbar } from '@/_hooks';
 
 type Options = {

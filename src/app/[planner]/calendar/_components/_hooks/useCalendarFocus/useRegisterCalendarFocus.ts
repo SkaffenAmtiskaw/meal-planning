@@ -1,6 +1,6 @@
 'use client';
 
-import { useContext, useEffect, useRef } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef } from 'react';
 
 import { CalendarFocusContext } from './CalendarFocusContext';
 import type { CalendarFocusView } from './types';
@@ -12,18 +12,22 @@ import type { CalendarFocusView } from './types';
  */
 export function useRegisterCalendarFocus(view: CalendarFocusView): void {
 	const context = useContext(CalendarFocusContext);
-	// Read when focus is asked for, so the view's latest days and cards are used.
+	/**
+	 * Read when focus is asked for, so the view's latest days and cards are
+	 * used. An effect writes the ref, because React doesn't allow writing one
+	 * during render.
+	 */
 	const viewRef = useRef(view);
-	viewRef.current = view;
+	useLayoutEffect(() => {
+		viewRef.current = view;
+	});
 
 	useEffect(() => {
 		if (!context) {
 			return;
 		}
 		return context.register({
-			focusMealTarget: (kind, mealId) =>
-				viewRef.current.focusMealTarget(kind, mealId),
-			focusDay: (date) => viewRef.current.focusDay(date),
+			focusMeal: (request) => viewRef.current.focusMeal(request),
 		});
 	}, [context]);
 }

@@ -7,9 +7,10 @@ import type { CalendarFocusView, MealFocusRequest } from './types';
 
 /**
  * Lets code outside the calendar view send focus to a meal's card or one of
- * its card's buttons. If that isn't drawn, focus goes to the meal's day, then to the
- * fallback day, and the dates shown never change. The request waits for the
- * render after it, so a meal that just moved is found where it is now.
+ * its card's buttons. The view on screen decides where the request lands, such
+ * as on the meal's day when the meal isn't drawn, and whether to change the
+ * days it shows first. The request waits for the render after it, so a meal
+ * that just moved is found where it is now.
  */
 export function CalendarFocusProvider({ children }: { children: ReactNode }) {
 	const viewRef = useRef<CalendarFocusView | null>(null);
@@ -20,12 +21,7 @@ export function CalendarFocusProvider({ children }: { children: ReactNode }) {
 			return;
 		}
 		setRequest(null);
-		const view = viewRef.current;
-		if (view) {
-			view.focusMealTarget(request.target, request.mealId) ||
-				view.focusDay(request.date) ||
-				view.focusDay(request.fallbackDate);
-		}
+		viewRef.current?.focusMeal(request);
 	}, [request]);
 
 	const value = useMemo(

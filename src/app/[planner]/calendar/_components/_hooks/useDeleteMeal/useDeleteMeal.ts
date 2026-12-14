@@ -1,7 +1,7 @@
 'use client';
 
+import { useCalendarFocus } from '#calendar/_components/_hooks/useCalendarFocus';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
-import { useCalendarFocus } from '#calendar/_hooks/useCalendarFocus';
 import { deleteMeal, restoreMeal } from '@/_actions/calendar';
 import { useAsyncStatus, useUndoBar } from '@/_hooks';
 

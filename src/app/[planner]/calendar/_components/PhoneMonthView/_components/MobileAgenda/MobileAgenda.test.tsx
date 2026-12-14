@@ -5,7 +5,6 @@ import { DateTime } from 'luxon';
 
 import { makeCalendarMeal } from '#builders/calendarMeal';
 import { makeKnownDay } from '#builders/viewerDay';
-import { useListFocusTargets } from '#calendar/_components/_hooks/useListFocusTargets/useListFocusTargets';
 import {
 	type CalendarMeal,
 	useCalendarContext,
@@ -15,6 +14,8 @@ import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
 import { useToday } from '@/_hooks';
 
 import { MobileAgenda } from './MobileAgenda';
+
+import { useAgendaFocusTargets } from './_hooks/useAgendaFocusTargets/useAgendaFocusTargets';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
@@ -28,12 +29,9 @@ vi.mock(
 	async () =>
 		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarMeals'),
 );
-vi.mock(
-	'#calendar/_components/_hooks/useListFocusTargets/useListFocusTargets',
-	() => ({
-		useListFocusTargets: vi.fn(),
-	}),
-);
+vi.mock('./_hooks/useAgendaFocusTargets/useAgendaFocusTargets', () => ({
+	useAgendaFocusTargets: vi.fn(),
+}));
 vi.mock('#calendar/_components/PhoneMealCard/PhoneMealCard', () => ({
 	PhoneMealCard: vi.fn(() => <div data-testid="meal-card" />),
 }));
@@ -149,7 +147,7 @@ describe('MobileAgenda', () => {
 	it('lets code outside the agenda send focus to a meal or the day in it', () => {
 		renderAgenda({ meals: [makeCalendarMeal({ id: '1' })] });
 
-		const region = vi.mocked(useListFocusTargets).mock.lastCall?.[0].current;
+		const region = vi.mocked(useAgendaFocusTargets).mock.lastCall?.[0].current;
 		expect(region).toBe(screen.getByTestId('scroll-area'));
 		expect(region?.contains(screen.getByTestId('meal-card'))).toBe(true);
 	});

@@ -22,12 +22,14 @@ vi.mock('../_utils/getMonthGridDates', () => ({
 	getMonthGridDates: vi.fn(),
 }));
 vi.mock(
-	'#calendar/_hooks/useCalendarFocus',
+	'#calendar/_components/_hooks/useCalendarFocus',
 	async () =>
-		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarFocus'),
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useCalendarFocus'
+		),
 );
 
-import { useRegisterCalendarFocus } from '#calendar/_hooks/useCalendarFocus';
+import { useRegisterCalendarFocus } from '#calendar/_components/_hooks/useCalendarFocus';
 
 import { getMonthGridDates } from '../_utils/getMonthGridDates';
 
