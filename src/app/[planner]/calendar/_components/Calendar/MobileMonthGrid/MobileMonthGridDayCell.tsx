@@ -5,6 +5,7 @@ import { Box, Center, Group, Paper, Stack } from '@mantine/core';
 import type { DateTime } from 'luxon';
 
 import { NumberMark } from '@/_components';
+import { TAG_COLORS } from '@/_theme/colors';
 import { formatDate } from '@/_utils/formatDate';
 
 import type { MobileMonthGridMeal } from './types';
@@ -71,8 +72,7 @@ export function MobileMonthGridDayCell({
 						<Box
 							key={meal.id}
 							className={styles.dot}
-							// The dot takes its meal's tag color, which is data rather than a theme color.
-							style={{ backgroundColor: meal.color }}
+							bg={TAG_COLORS[meal.color].border}
 							aria-hidden
 						/>
 					))}

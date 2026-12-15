@@ -61,7 +61,7 @@ export function MonthGridDayCell({
 					{visibleMeals.map((meal) => {
 						const mealProps = getMealProps(meal.id);
 						return (
-							// biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: Wrapper just prevents event propagation
+							// biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: a click on a meal mustn't also reach the day's click, which moves the tab stop to the day
 							<div key={meal.id} onClick={(e) => e.stopPropagation()}>
 								{renderMeal(meal, mealProps)}
 							</div>

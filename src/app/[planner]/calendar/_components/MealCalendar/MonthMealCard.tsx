@@ -27,7 +27,6 @@ export function MonthMealCard({
 			type="button"
 			w="100%"
 			p="xs"
-			radius="md"
 			ta="left"
 			tabIndex={tabIndex}
 			ref={ref}

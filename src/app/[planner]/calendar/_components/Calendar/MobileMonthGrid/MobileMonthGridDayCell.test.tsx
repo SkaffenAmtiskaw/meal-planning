@@ -3,10 +3,13 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { DateTime } from 'luxon';
 
+import { TAG_COLORS } from '@/_theme/colors';
+
 import { MobileMonthGridDayCell } from './MobileMonthGridDayCell';
 import type { MobileMonthGridMeal } from './types';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
+vi.mock('@/_theme/colors', async () => await import('#mocks/@/_theme/colors'));
 vi.mock(
 	'@/_components',
 	async () => await import('#mocks/@/_components/NumberMark'),
@@ -98,13 +101,13 @@ describe('MobileMonthGridDayCell', () => {
 		).toBe('false');
 	});
 
-	it('shows up to 3 dots in their meals’ colors', () => {
+	it('shows up to 3 dots in their meals’ tag border colors', () => {
 		renderCell({
 			meals: [
-				{ id: '1', date: '2024-03-15', color: '#FF0000' },
-				{ id: '2', date: '2024-03-15', color: '#00FF00' },
-				{ id: '3', date: '2024-03-15', color: '#0000FF' },
-				{ id: '4', date: '2024-03-15', color: '#FFFF00' },
+				{ id: '1', date: '2024-03-15', color: 'honey' },
+				{ id: '2', date: '2024-03-15', color: 'fern' },
+				{ id: '3', date: '2024-03-15', color: 'steel' },
+				{ id: '4', date: '2024-03-15', color: 'slate' },
 			],
 		});
 
@@ -113,15 +116,11 @@ describe('MobileMonthGridDayCell', () => {
 			.querySelectorAll('[aria-hidden="true"]');
 
 		expect(dots).toHaveLength(3);
-		expect((dots[0] as HTMLElement).style.backgroundColor).toBe(
-			'rgb(255, 0, 0)',
-		);
-		expect((dots[1] as HTMLElement).style.backgroundColor).toBe(
-			'rgb(0, 255, 0)',
-		);
-		expect((dots[2] as HTMLElement).style.backgroundColor).toBe(
-			'rgb(0, 0, 255)',
-		);
+		expect([...dots].map((dot) => dot.getAttribute('bg'))).toEqual([
+			TAG_COLORS.honey.border,
+			TAG_COLORS.fern.border,
+			TAG_COLORS.steel.border,
+		]);
 	});
 
 	it('shows no dots on a day without meals', () => {
@@ -135,7 +134,7 @@ describe('MobileMonthGridDayCell', () => {
 	});
 
 	it('names the cell with its date and meal count', () => {
-		renderCell({ meals: [{ id: '1', date: '2024-03-15', color: '#FF0000' }] });
+		renderCell({ meals: [{ id: '1', date: '2024-03-15', color: 'honey' }] });
 
 		expect(
 			screen.getByTestId('mobile-day-cell').getAttribute('aria-label'),
