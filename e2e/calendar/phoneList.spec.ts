@@ -3,6 +3,7 @@ import { DateTime } from 'luxon';
 import { expect, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { dayFullName } from './_helpers/calendarLabels';
+import { listDay } from './_helpers/listDay';
 import { mealOn } from './_helpers/mealOn';
 
 const SEEDED_MEAL = "Demeter's Harvest Bread";
@@ -19,7 +20,7 @@ test("adds a meal from a day's add button in the phone list", {
 	await page.getByText('List', { exact: true }).click();
 
 	const fullDate = dayFullName(day);
-	const section = page.getByRole('listitem', { name: fullDate });
+	const section = listDay(page, day);
 	await expect(section).toContainText(SEEDED_MEAL);
 
 	await section
