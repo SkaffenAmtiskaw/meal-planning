@@ -6,7 +6,7 @@ import {
 	useCalendarFocus,
 } from '#calendar/_components/_hooks/useCalendarFocus';
 
-import { useMealCloseFocus } from './useMealCloseFocus';
+import { type Meal as FocusMeal, useMealCloseFocus } from './useMealCloseFocus';
 
 vi.mock(
 	'#calendar/_components/_hooks/useCalendarFocus',
@@ -16,7 +16,7 @@ vi.mock(
 		),
 );
 
-type Meal = { id: string; date: string } | null;
+type Meal = FocusMeal | null;
 
 const focusMeal = vi.fn();
 const close = vi.fn();
@@ -107,6 +107,34 @@ describe('useMealCloseFocus', () => {
 			mealId: 'meal-1',
 			date: '2026-12-05',
 			fallbackDate: '2026-12-01',
+		});
+	});
+
+	it("a close from a click sends the meal's day, not the click", () => {
+		const { result } = renderFocus({ id: 'meal-1', date: '2026-11-29' });
+		const handleClose: (...args: unknown[]) => void =
+			result.current.handleClose;
+
+		act(() => handleClose({ type: 'click' }));
+		act(() => result.current.onExitTransitionEnd());
+
+		expect(focusMeal).toHaveBeenCalledWith(
+			expect.objectContaining({ date: '2026-11-29' }),
+		);
+	});
+
+	it('a close after a save closes the modal and sends focus to the day it saved, falling back on the meal as it was', () => {
+		const { result } = renderFocus({ id: 'meal-1', date: '2026-11-29' });
+
+		act(() => result.current.closeAfterSave('2027-06-03'));
+		expect(close).toHaveBeenCalledOnce();
+		act(() => result.current.onExitTransitionEnd());
+
+		expect(focusMeal).toHaveBeenCalledWith({
+			target: 'card',
+			mealId: 'meal-1',
+			date: '2027-06-03',
+			fallbackDate: '2026-11-29',
 		});
 	});
 

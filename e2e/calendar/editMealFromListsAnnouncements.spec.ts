@@ -4,7 +4,10 @@ import { expect, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { shortDateLabel } from './_helpers/calendarLabels';
 import { listDay } from './_helpers/listDay';
+import { listEditButton } from './_helpers/listEditButton';
+import { fillMealForm } from './_helpers/mealForm';
 import { mealOn } from './_helpers/mealOn';
+import { monthsAhead } from './_helpers/monthsAhead';
 import { openList } from './_helpers/openList';
 import { tomorrowListItem } from './_helpers/tomorrowListItem';
 
@@ -55,6 +58,28 @@ test('a screen reader hears "Changes saved." once a desktop list save closes the
 	await expect(
 		page.getByRole('button', { name: `Edit ${RENAMED}` }),
 	).toBeFocused();
+});
+
+test('a screen reader hears "Changes saved." once a desktop list save to a day months away closes the form, then the meal\'s Edit button there as focus lands on it', {
+	tag: '@desktop-only',
+}, async ({ context, page }) => {
+	const tomorrow = DateTime.now().plus({ days: 1 });
+	const far = monthsAhead();
+	await openPlannerCalendar(page, context, {
+		calendar: mealOn(tomorrow, MEAL),
+	});
+	await openList(page);
+	await page.getByRole('button', { name: `Edit ${MEAL}` }).click();
+	await fillMealForm(page, { date: far.toISODate() }, 'Edit Meal');
+	await page.getByRole('button', { name: 'Save changes' }).focus();
+	const screenReader = await startScreenReader(page);
+
+	await page.keyboard.press('Enter');
+	// "Changes saved." comes first, because focus waits for the list to restart around the far day.
+	await expect
+		.poll(() => screenReader.spokenPhrases())
+		.toEqual(['polite: Changes saved.', `button, Edit ${MEAL}`]);
+	await expect(listEditButton(page, far, MEAL)).toBeFocused();
 });
 
 test("a screen reader hears a delete from a desktop list's form confirmed, with focus on the meal's day, then the Undo, with focus on its card", {
