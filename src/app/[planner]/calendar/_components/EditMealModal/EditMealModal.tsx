@@ -14,7 +14,8 @@ import { MealEditForm } from '../MealEditForm/MealEditForm';
 /**
  * Opens straight on the edit form for a meal, by its id, with no read view
  * first. A save closes it with a bar saying so. Once it has closed, focus goes
- * to the meal's Edit button on the day it was saved to.
+ * to the meal's Edit button on the day it was saved to. Cancel, delete and the
+ * box's own close send it to the meal's day as it is now.
  */
 export function EditMealModal({
 	data,

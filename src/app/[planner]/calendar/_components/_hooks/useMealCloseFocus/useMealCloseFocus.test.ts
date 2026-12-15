@@ -6,7 +6,7 @@ import {
 	useCalendarFocus,
 } from '#calendar/_components/_hooks/useCalendarFocus';
 
-import { useMealCloseFocus } from './useMealCloseFocus';
+import { type Meal as FocusMeal, useMealCloseFocus } from './useMealCloseFocus';
 
 vi.mock(
 	'#calendar/_components/_hooks/useCalendarFocus',
@@ -16,7 +16,7 @@ vi.mock(
 		),
 );
 
-type Meal = { id: string; date: string } | null;
+type Meal = FocusMeal | null;
 
 const focusMeal = vi.fn();
 const close = vi.fn();

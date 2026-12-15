@@ -8,12 +8,12 @@ import {
 	useCalendarFocus,
 } from '#calendar/_components/_hooks/useCalendarFocus';
 
-type Meal = { id: string; date: string };
+export type Meal = { id: string; date: string };
 
 /**
  * Sends focus to the meal's card or Edit button on the calendar once the modal
- * has closed, wherever the meal is now, falling back on its day and then its
- * date when this open began. Pass `handleClose` as the modal's close,
+ * has closed, else to the meal's day, else to the day it was on when this open
+ * began. Pass `handleClose` as the modal's close,
  * `closeAfterSave` to a save that may have moved the meal, and
  * `onExitTransitionEnd` to its box, because Mantine's focus trap holds focus
  * until the box has closed.
@@ -27,7 +27,8 @@ export const useMealCloseFocus = (
 
 	/**
 	 * Read when the modal closes, so the meal as last drawn is used. An effect
-	 * writes the ref, because React doesn't allow writing one during render.
+	 * writes the ref, because React doesn't allow writing one during render. A
+	 * layout effect, so the ref is current before a click can close the modal.
 	 */
 	const request = useRef<MealFocusRequest | null>(null);
 	useLayoutEffect(() => {

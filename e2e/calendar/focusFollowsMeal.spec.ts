@@ -6,6 +6,7 @@ import { shortDateLabel } from './_helpers/calendarLabels';
 import { isAtListTop } from './_helpers/isAtListTop';
 import { lastDrawnDay } from './_helpers/lastDrawnDay';
 import { listDay } from './_helpers/listDay';
+import { listEditButton } from './_helpers/listEditButton';
 import { listMealCard } from './_helpers/listMealCard';
 import { movePickerDay, moveToButton } from './_helpers/listMoveTo';
 import { fillMealForm, saveMealForm } from './_helpers/mealForm';
@@ -18,7 +19,7 @@ const MEAL = "Hermes' Winged Wrap";
 const mealCard = (page: Page, date: DateTime) => listMealCard(page, date, MEAL);
 
 const editButton = (page: Page, date: DateTime) =>
-	listDay(page, date).getByRole('button', { name: `Edit ${MEAL}` });
+	listEditButton(page, date, MEAL);
 
 const editDateTo = async (page: Page, from: DateTime, to: DateTime<true>) => {
 	await editButton(page, from).click();

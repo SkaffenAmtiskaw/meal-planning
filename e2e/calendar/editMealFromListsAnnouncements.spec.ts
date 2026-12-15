@@ -3,7 +3,7 @@ import { DateTime } from 'luxon';
 import { expect, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { dayFullName, shortDateLabel } from './_helpers/calendarLabels';
-import { listDay } from './_helpers/listDay';
+import { listEditButton } from './_helpers/listEditButton';
 import { fillMealForm } from './_helpers/mealForm';
 import { mealOn } from './_helpers/mealOn';
 import { monthsAhead } from './_helpers/monthsAhead';
@@ -59,7 +59,7 @@ test('a screen reader hears "Changes saved." once a desktop list save closes the
 	).toBeFocused();
 });
 
-test("a screen reader hears a desktop list save to a day months away the same as a nearby one, with focus on the meal's Edit button there", {
+test('a screen reader hears "Changes saved." once a desktop list save to a day months away closes the form, then the meal\'s Edit button there as focus lands on it', {
 	tag: '@desktop-only',
 }, async ({ context, page }) => {
 	const tomorrow = DateTime.now().plus({ days: 1 });
@@ -74,13 +74,11 @@ test("a screen reader hears a desktop list save to a day months away the same as
 	const screenReader = await startScreenReader(page);
 
 	await page.keyboard.press('Enter');
-	// Either order: focus waits for the list to restart, and with transitions on it waits for the modal's fade even on a nearby save.
+	// "Changes saved." comes first, because focus waits for the list to restart around the far day.
 	await expect
-		.poll(async () => (await screenReader.spokenPhrases()).sort())
-		.toEqual([`button, Edit ${MEAL}`, 'polite: Changes saved.'].sort());
-	await expect(
-		listDay(page, far).getByRole('button', { name: `Edit ${MEAL}` }),
-	).toBeFocused();
+		.poll(() => screenReader.spokenPhrases())
+		.toEqual(['polite: Changes saved.', `button, Edit ${MEAL}`]);
+	await expect(listEditButton(page, far, MEAL)).toBeFocused();
 });
 
 test("a screen reader hears a delete from a desktop list's form confirmed, with focus on the meal's day, then the Undo, with focus on its card", {
