@@ -45,7 +45,10 @@ Save the list, and mark each match as you handle it.
 ## 3. Keep or Delete
 The note is needed by every open story with a Content match. If a Content match is in an archived note, the stories in that note's `kept-for` need this note.
 
-1. Settle each archived note the script listed with no `kept-for`, since it doesn't say which stories need this note. Ask the user which open stories it's kept for, and write their answer into its `kept-for`. If they name none, that note needs its own `/close`, which the end of step 5 sets up.
+1. Settle each archived note the script listed with no `kept-for`. What to do depends on the note:
+   - **If it has its own Roadmap line:** it's waiting for its own `/close`, which the end of step 5 sets up once no open story needs a note. So no story needs this note through it, and there's nothing to settle.
+   - **Otherwise, if it has a Content match:** it doesn't say which stories need this note. Ask the user which open stories it's kept for, and write their answer into its `kept-for`. If they name none, that note needs its own `/close`, which the end of step 5 sets up.
+   - **Otherwise:** it only mentions this note, or this note links to it, so it doesn't bear on whether this note is kept, and there's nothing to settle.
 2. Go through the open stories that need this note. What to do depends on the case:
    - **If another open story needs the same content,** the content can't move, because a design stays in one copy. Keep this note for the story without asking.
    - **Otherwise,** ask the user which they want: keep this note for the story, or move the content the story relies on into the story's own note, so the story no longer needs this one. Step 5 makes the move.
