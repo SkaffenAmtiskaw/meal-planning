@@ -1,12 +1,11 @@
 import type { ReactElement } from 'react';
 
-import { Box, Center, Group, Stack, UnstyledButton } from '@mantine/core';
+import { Box, Center, Group, Paper, Stack } from '@mantine/core';
 
-import clsx from 'clsx';
 import type { DateTime } from 'luxon';
 
 import { NumberMark } from '@/_components';
-import focusClasses from '@/_theme/focus.module.css';
+import { TAG_COLORS } from '@/_theme/colors';
 import { formatDate } from '@/_utils/formatDate';
 
 import type { MobileMonthGridMeal } from './types';
@@ -36,9 +35,15 @@ export function MobileMonthGridDayCell({
 	onSelect,
 }: MobileMonthGridDayCellProps): ReactElement {
 	return (
-		<UnstyledButton
+		<Paper
+			component="button"
+			type="button"
 			data-testid="mobile-day-cell"
-			className={clsx(focusClasses.focusRing, styles.dayCell)}
+			w="100%"
+			p={0}
+			bd={0}
+			bg="transparent"
+			className={styles.dayCell}
 			aria-label={`${formatDate(day, 'monthDay')}, ${meals.length} meals`}
 			aria-pressed={isSelected}
 			aria-current={isToday ? 'date' : undefined}
@@ -67,13 +72,12 @@ export function MobileMonthGridDayCell({
 						<Box
 							key={meal.id}
 							className={styles.dot}
-							// The dot takes its meal's tag color, which is data rather than a theme color.
-							style={{ backgroundColor: meal.color }}
+							bg={TAG_COLORS[meal.color].border}
 							aria-hidden
 						/>
 					))}
 				</Group>
 			</Stack>
-		</UnstyledButton>
+		</Paper>
 	);
 }

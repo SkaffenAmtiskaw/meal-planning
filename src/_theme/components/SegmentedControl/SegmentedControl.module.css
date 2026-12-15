@@ -1,0 +1,4 @@
+/* Mantine draws the ring on the selected option's edge, where it merges into the fill, and has no prop for its offset, so it moves out as far as Mantine's ring does on other controls. */
+.label {
+	outline-offset: calc(0.125rem * var(--mantine-scale));
+}

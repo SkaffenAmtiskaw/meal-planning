@@ -21,6 +21,8 @@ import { closeButtonDefaults } from './components/CloseButton/CloseButton';
 import { indicatorDefaults } from './components/Indicator/Indicator';
 import { inputDefaults, inputWrapperDefaults } from './components/Input/Input';
 import { navLinkDefaults } from './components/NavLink/NavLink';
+import { paperDefaults } from './components/Paper/Paper';
+import { segmentedControlDefaults } from './components/SegmentedControl/SegmentedControl';
 import { variantColorResolver } from './variantColorResolver/variantColorResolver';
 
 export const theme = createTheme({
@@ -68,6 +70,7 @@ export const theme = createTheme({
 			}),
 		},
 		NavLink: navLinkDefaults,
+		Paper: paperDefaults,
 		Anchor: {
 			// Links and text are both navy, so the underline is what marks a link.
 			defaultProps: {
@@ -79,14 +82,6 @@ export const theme = createTheme({
 				c: 'navy.5',
 			},
 		},
-		SegmentedControl: {
-			/**
-			 * Without a color, the selected option is a white pill with black text. Mantine's
-			 * grey track and labels stay.
-			 */
-			defaultProps: (theme: MantineTheme) => ({
-				color: theme.primaryColor,
-			}),
-		},
+		SegmentedControl: segmentedControlDefaults,
 	},
 });

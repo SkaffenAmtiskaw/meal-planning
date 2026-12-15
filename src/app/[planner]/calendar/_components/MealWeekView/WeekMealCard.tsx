@@ -1,9 +1,8 @@
-import type { ReactElement } from 'react';
+import type { ReactElement, Ref } from 'react';
 
 import { Box, Paper, Text } from '@mantine/core';
 
 import { TAG_COLORS } from '@/_theme/colors';
-import focusClasses from '@/_theme/focus.module.css';
 
 import type { CalendarMeal } from '../Calendar';
 import { DishLink } from '../DishLink/DishLink';
@@ -13,7 +12,7 @@ interface WeekMealCardProps {
 	plannerId: string;
 	onClick?: () => void;
 	tabIndex?: number;
-	ref?: React.Ref<HTMLButtonElement>;
+	ref?: Ref<HTMLButtonElement>;
 }
 
 export function WeekMealCard({
@@ -33,7 +32,6 @@ export function WeekMealCard({
 			w="100%"
 			ta="left"
 			data-testid="week-meal-card"
-			className={focusClasses.focusRing}
 			bg={bg}
 			bd={`1px solid ${border}`}
 			// The card opens its meal, so it shows the pointer, but Mantine has no prop for the cursor.

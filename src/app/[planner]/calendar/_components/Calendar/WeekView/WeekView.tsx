@@ -4,10 +4,7 @@ import { type ReactElement, useMemo } from 'react';
 
 import { Box, Divider, Flex, Paper, Skeleton, Stack } from '@mantine/core';
 
-import clsx from 'clsx';
-
 import { useToday } from '@/_hooks';
-import focusClasses from '@/_theme/focus.module.css';
 import { formatDate } from '@/_utils/formatDate';
 
 import { useWeekViewKeyboard } from './useWeekViewKeyboard';
@@ -63,11 +60,13 @@ export function WeekView({
 					const dayProps = getDayProps(index);
 
 					return (
-						<Box
+						<Paper
 							key={isoDate}
 							role="gridcell"
 							p="xs"
-							className={clsx(styles.dayColumn, focusClasses.focusRing)}
+							radius={0}
+							bg="transparent"
+							className={styles.dayColumn}
 							data-testid="week-day-column"
 							aria-label={ariaLabel}
 							aria-current={isToday ? 'date' : undefined}
@@ -88,7 +87,6 @@ export function WeekView({
 											) : (
 												<Paper
 													data-testid="week-meal"
-													className={focusClasses.focusRing}
 													tabIndex={mealProps.tabIndex}
 													ref={mealProps.ref}
 													role="button"
@@ -101,7 +99,7 @@ export function WeekView({
 									);
 								})}
 							</Stack>
-						</Box>
+						</Paper>
 					);
 				})}
 			</Skeleton>

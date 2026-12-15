@@ -35,6 +35,7 @@ function renderCell(
 			meals={[]}
 			dayProps={dayProps()}
 			getMealProps={mealProps}
+			renderMeal={(meal) => <span>{meal.name}</span>}
 			{...overrides}
 		/>,
 	);

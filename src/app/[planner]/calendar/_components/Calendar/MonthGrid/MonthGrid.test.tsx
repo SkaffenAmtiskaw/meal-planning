@@ -33,6 +33,10 @@ import { useRegisterCalendarFocus } from '#calendar/_components/_hooks/useCalend
 
 import { getMonthGridDates } from '../_utils/getMonthGridDates';
 
+function renderMealName(meal: MonthGridMeal) {
+	return <span>{meal.name}</span>;
+}
+
 function NextMonthButton() {
 	const { goToNext } = useCalendarContext();
 	return <button onClick={goToNext}>Next</button>;
@@ -71,7 +75,7 @@ describe('MonthGrid', () => {
 
 		render(
 			<CalendarProvider initialDate={today}>
-				<MonthGrid />
+				<MonthGrid renderMeal={renderMealName} />
 			</CalendarProvider>,
 		);
 
@@ -91,7 +95,7 @@ describe('MonthGrid', () => {
 
 		render(
 			<CalendarProvider initialDate={today}>
-				<MonthGrid />
+				<MonthGrid renderMeal={renderMealName} />
 			</CalendarProvider>,
 		);
 
@@ -109,7 +113,7 @@ describe('MonthGrid', () => {
 
 		render(
 			<CalendarProvider initialDate={utcDay}>
-				<MonthGrid />
+				<MonthGrid renderMeal={renderMealName} />
 			</CalendarProvider>,
 		);
 
@@ -129,7 +133,7 @@ describe('MonthGrid', () => {
 
 		render(
 			<CalendarProvider initialDate={DateTime.local(2024, 3, 1)}>
-				<MonthGrid />
+				<MonthGrid renderMeal={renderMealName} />
 			</CalendarProvider>,
 		);
 
@@ -143,7 +147,7 @@ describe('MonthGrid', () => {
 
 		render(
 			<CalendarProvider initialDate={DateTime.local(2024, 3, 1)}>
-				<MonthGrid />
+				<MonthGrid renderMeal={renderMealName} />
 			</CalendarProvider>,
 		);
 
@@ -169,7 +173,7 @@ describe('MonthGrid', () => {
 
 		render(
 			<CalendarProvider initialDate={initialDate}>
-				<MonthGrid />
+				<MonthGrid renderMeal={renderMealName} />
 			</CalendarProvider>,
 		);
 
@@ -198,7 +202,7 @@ describe('MonthGrid', () => {
 
 		render(
 			<CalendarProvider initialDate={DateTime.local(2024, 3, 15)}>
-				<MonthGrid />
+				<MonthGrid renderMeal={renderMealName} />
 				<NextMonthButton />
 			</CalendarProvider>,
 		);
@@ -257,7 +261,7 @@ describe('MonthGrid', () => {
 
 		render(
 			<CalendarProvider initialDate={initialDate}>
-				<MonthGrid />
+				<MonthGrid renderMeal={renderMealName} />
 			</CalendarProvider>,
 		);
 
@@ -302,7 +306,7 @@ describe('MonthGrid keyboard navigation', () => {
 
 		render(
 			<CalendarProvider initialDate={today}>
-				<MonthGrid />
+				<MonthGrid renderMeal={renderMealName} />
 			</CalendarProvider>,
 		);
 
@@ -324,7 +328,7 @@ describe('MonthGrid keyboard navigation', () => {
 
 		render(
 			<CalendarProvider initialDate={today}>
-				<MonthGrid />
+				<MonthGrid renderMeal={renderMealName} />
 			</CalendarProvider>,
 		);
 
@@ -353,7 +357,11 @@ describe('MonthGrid keyboard navigation', () => {
 
 		render(
 			<CalendarProvider initialDate={today}>
-				<MonthGrid meals={meals} onMealClick={onMealClick} />
+				<MonthGrid
+					meals={meals}
+					renderMeal={renderMealName}
+					onMealClick={onMealClick}
+				/>
 			</CalendarProvider>,
 		);
 
@@ -514,7 +522,7 @@ describe('MonthGrid keyboard navigation', () => {
 
 		render(
 			<CalendarProvider initialDate={today}>
-				<MonthGrid />
+				<MonthGrid renderMeal={renderMealName} />
 			</CalendarProvider>,
 		);
 
@@ -535,7 +543,7 @@ describe('MonthGrid keyboard navigation', () => {
 
 		render(
 			<CalendarProvider initialDate={today}>
-				<MonthGrid />
+				<MonthGrid renderMeal={renderMealName} />
 			</CalendarProvider>,
 		);
 
@@ -556,7 +564,7 @@ describe('MonthGrid keyboard navigation', () => {
 
 		render(
 			<CalendarProvider initialDate={today}>
-				<MonthGrid />
+				<MonthGrid renderMeal={renderMealName} />
 			</CalendarProvider>,
 		);
 
@@ -577,7 +585,7 @@ describe('MonthGrid keyboard navigation', () => {
 
 		render(
 			<CalendarProvider initialDate={today}>
-				<MonthGrid />
+				<MonthGrid renderMeal={renderMealName} />
 			</CalendarProvider>,
 		);
 
@@ -597,7 +605,7 @@ describe('MonthGrid keyboard navigation', () => {
 
 		render(
 			<CalendarProvider initialDate={today}>
-				<MonthGrid />
+				<MonthGrid renderMeal={renderMealName} />
 			</CalendarProvider>,
 		);
 
@@ -617,7 +625,7 @@ describe('MonthGrid keyboard navigation', () => {
 
 		render(
 			<CalendarProvider initialDate={today}>
-				<MonthGrid />
+				<MonthGrid renderMeal={renderMealName} />
 			</CalendarProvider>,
 		);
 
@@ -710,7 +718,7 @@ describe('MonthGrid keyboard navigation', () => {
 		expect(() =>
 			render(
 				<CalendarProvider initialDate={DateTime.local(2024, 3, 15)}>
-					<MonthGrid />
+					<MonthGrid renderMeal={renderMealName} />
 				</CalendarProvider>,
 			),
 		).toThrow('days array cannot be empty');

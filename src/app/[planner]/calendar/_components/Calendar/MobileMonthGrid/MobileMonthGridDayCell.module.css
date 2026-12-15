@@ -9,7 +9,7 @@
 	min-height: var(--dot-size);
 }
 
-/* Mantine has no component that accepts an arbitrary tag-color hex and renders only a small dot; the tag palette is a domain token, so the dot background uses it directly. */
+/* The dot is sized by --dot-size, which the dot row's height also reads, so the two can't drift apart. */
 .dot {
 	width: var(--dot-size);
 	height: var(--dot-size);

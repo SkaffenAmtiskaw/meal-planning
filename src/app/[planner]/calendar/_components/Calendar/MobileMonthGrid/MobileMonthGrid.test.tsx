@@ -212,9 +212,9 @@ describe('MobileMonthGrid', () => {
 
 	it('gives each cell only its own day’s meals', () => {
 		const meals: MobileMonthGridMeal[] = [
-			{ id: '1', date: '2024-03-15', color: '#FF0000' },
-			{ id: '2', date: '2024-03-10', color: '#00FF00' },
-			{ id: '3', date: '2024-03-15', color: '#0000FF' },
+			{ id: '1', date: '2024-03-15', color: 'honey' },
+			{ id: '2', date: '2024-03-10', color: 'fern' },
+			{ id: '3', date: '2024-03-15', color: 'steel' },
 		];
 
 		renderGrid({ selectedDate: DateTime.local(2024, 3, 15), meals });
