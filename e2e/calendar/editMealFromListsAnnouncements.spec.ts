@@ -3,7 +3,10 @@ import { DateTime } from 'luxon';
 import { expect, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { dayFullName, shortDateLabel } from './_helpers/calendarLabels';
+import { listDay } from './_helpers/listDay';
+import { fillMealForm } from './_helpers/mealForm';
 import { mealOn } from './_helpers/mealOn';
+import { monthsAhead } from './_helpers/monthsAhead';
 import { openList } from './_helpers/openList';
 import { tomorrowListItem } from './_helpers/tomorrowListItem';
 
@@ -53,6 +56,30 @@ test('a screen reader hears "Changes saved." once a desktop list save closes the
 		.toEqual([`button, Edit ${RENAMED}`, 'polite: Changes saved.']);
 	await expect(
 		page.getByRole('button', { name: `Edit ${RENAMED}` }),
+	).toBeFocused();
+});
+
+test("a screen reader hears a desktop list save to a day months away the same as a nearby one, with focus on the meal's Edit button there", {
+	tag: '@desktop-only',
+}, async ({ context, page }) => {
+	const tomorrow = DateTime.now().plus({ days: 1 });
+	const far = monthsAhead();
+	await openPlannerCalendar(page, context, {
+		calendar: mealOn(tomorrow, MEAL),
+	});
+	await openList(page);
+	await page.getByRole('button', { name: `Edit ${MEAL}` }).click();
+	await fillMealForm(page, { date: far.toISODate() }, 'Edit Meal');
+	await page.getByRole('button', { name: 'Save changes' }).focus();
+	const screenReader = await startScreenReader(page);
+
+	await page.keyboard.press('Enter');
+	// Either order: focus waits for the list to restart, and with transitions on it waits for the modal's fade even on a nearby save.
+	await expect
+		.poll(async () => (await screenReader.spokenPhrases()).sort())
+		.toEqual([`button, Edit ${MEAL}`, 'polite: Changes saved.'].sort());
+	await expect(
+		listDay(page, far).getByRole('button', { name: `Edit ${MEAL}` }),
 	).toBeFocused();
 });
 

@@ -12,6 +12,7 @@ import {
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { MealDate } from '#calendar/_components/MealDate/MealDate';
 import { MealForm } from '#calendar/_components/MealForm';
+import type { MealInput } from '@/_actions/calendar/types';
 import {
 	ConfirmModal,
 	ModalShellHeader,
@@ -29,7 +30,8 @@ type Props = {
 	plannerId: string;
 	// What the form starts from. Changes are still tracked against the meal as stored.
 	initialValues: MealValues;
-	onSuccess: () => void;
+	// Gets the meal as it was saved, which the calendar may not show yet.
+	onSuccess: (saved: MealInput) => void;
 	onCancel: () => void;
 	// Runs once the meal is deleted, with no discard question, since Undo brings the meal back as last saved.
 	onDeleted: () => void;

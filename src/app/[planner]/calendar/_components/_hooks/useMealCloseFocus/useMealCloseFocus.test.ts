@@ -110,6 +110,34 @@ describe('useMealCloseFocus', () => {
 		});
 	});
 
+	it("a close from a click sends the meal's day, not the click", () => {
+		const { result } = renderFocus({ id: 'meal-1', date: '2026-11-29' });
+		const handleClose: (...args: unknown[]) => void =
+			result.current.handleClose;
+
+		act(() => handleClose({ type: 'click' }));
+		act(() => result.current.onExitTransitionEnd());
+
+		expect(focusMeal).toHaveBeenCalledWith(
+			expect.objectContaining({ date: '2026-11-29' }),
+		);
+	});
+
+	it('a close after a save closes the modal and sends focus to the day it saved, falling back on the meal as it was', () => {
+		const { result } = renderFocus({ id: 'meal-1', date: '2026-11-29' });
+
+		act(() => result.current.closeAfterSave('2027-06-03'));
+		expect(close).toHaveBeenCalledOnce();
+		act(() => result.current.onExitTransitionEnd());
+
+		expect(focusMeal).toHaveBeenCalledWith({
+			target: 'card',
+			mealId: 'meal-1',
+			date: '2027-06-03',
+			fallbackDate: '2026-11-29',
+		});
+	});
+
 	it('sends focus only once for one close', () => {
 		const { result } = renderFocus({ id: 'meal-1', date: '2026-11-29' });
 

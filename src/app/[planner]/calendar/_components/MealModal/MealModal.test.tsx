@@ -49,6 +49,7 @@ vi.mock(
 vi.mock('../_hooks/useMealCloseFocus/useMealCloseFocus', () => ({
 	useMealCloseFocus: vi.fn(() => ({
 		handleClose: vi.fn(),
+		closeAfterSave: vi.fn(),
 		onExitTransitionEnd: vi.fn(),
 	})),
 }));
@@ -162,7 +163,13 @@ describe('MealModal', () => {
 		startEditing();
 		vi.mocked(MealReadView).mockClear();
 
-		act(() => editFormProps()?.onSuccess());
+		act(() =>
+			editFormProps()?.onSuccess({
+				date: '2026-11-29',
+				mealName: 'Dinner - Meatless',
+				dishes: [],
+			}),
+		);
 
 		expect(shellProps()?.size).toBe(680);
 		expect(readViewProps()?.focusEdit).toBe(true);
@@ -173,6 +180,7 @@ describe('MealModal', () => {
 		const handleClose = vi.fn();
 		vi.mocked(useMealCloseFocus).mockReturnValue({
 			handleClose,
+			closeAfterSave: vi.fn(),
 			onExitTransitionEnd: vi.fn(),
 		});
 		startEditing();
@@ -189,6 +197,7 @@ describe('MealModal', () => {
 		const onExitTransitionEnd = vi.fn();
 		vi.mocked(useMealCloseFocus).mockReturnValue({
 			handleClose: vi.fn(),
+			closeAfterSave: vi.fn(),
 			onExitTransitionEnd,
 		});
 		startEditing();

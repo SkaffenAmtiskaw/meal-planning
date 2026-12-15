@@ -11,7 +11,7 @@ import type { MealEditRunning } from './types';
 type Options = {
 	plannerId: string;
 	meal: CalendarMeal;
-	onSaved: () => void;
+	onSaved: (saved: MealInput) => void;
 	onDeleted: () => void;
 };
 
