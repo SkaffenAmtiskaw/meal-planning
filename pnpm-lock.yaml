@@ -26,10 +26,10 @@ importers:
         version: 9.9.0(react@19.3.1)
       '@posthog/next':
         specifier: 0.11.1
-        version: 0.11.1(@types/react@19.3.3)(next@16.5.0(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.65.2)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 0.11.1(@types/react@19.3.3)(next@16.5.0(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.65.2)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@posthog/nextjs-config':
         specifier: 1.14.2
-        version: 1.14.2(next@16.5.0(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.65.2)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(posthog-js@1.457.11(@types/react@19.3.3)(react@19.3.1))(webpack@5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11)))
+        version: 1.14.2(next@16.5.0(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.65.2)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(posthog-js@1.457.11(@types/react@19.3.3)(react@19.3.1))(webpack@5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.12)))
       '@t3-oss/env-nextjs':
         specifier: 0.13.11
         version: 0.13.11(typescript@5.9.3)(zod@4.6.7)
@@ -38,7 +38,7 @@ importers:
         version: 3.55.0(react@19.3.1)
       better-auth:
         specifier: 1.7.29
-        version: 1.7.29(mongodb@7.10.0)(next@16.5.0(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.65.2)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@4.1.12)
+        version: 1.7.29(mongodb@7.10.0)(next@16.5.0(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.65.2)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@4.1.12)
       clsx:
         specifier: 2.1.1
         version: 2.1.1
@@ -50,7 +50,7 @@ importers:
         version: 7.10.0
       next:
         specifier: 16.5.0
-        version: 16.5.0(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.65.2)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2)
+        version: 16.5.0(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.65.2)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2)
       posthog-js:
         specifier: 1.457.11
         version: 1.457.11(@types/react@19.3.3)(react@19.3.1)
@@ -95,8 +95,8 @@ importers:
         specifier: 3.7.6
         version: 3.7.6
       '@types/node':
-        specifier: 26.6.11
-        version: 26.6.11
+        specifier: 26.6.12
+        version: 26.6.12
       '@types/react':
         specifier: 19.3.3
         version: 19.3.3
@@ -105,7 +105,7 @@ importers:
         version: 19.3.0(@types/react@19.3.3)
       '@vitejs/plugin-react':
         specifier: 5.1.4
-        version: 5.1.4(supports-color@8.1.1)(vite@7.3.7(@types/node@26.6.11)(less@4.9.1(supports-color@8.1.1))(sass@1.108.2)(stylus@0.62.0(supports-color@8.1.1))(sugarss@5.0.1(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15))
+        version: 5.1.4(supports-color@8.1.1)(vite@7.3.7(@types/node@26.6.12)(less@4.9.1(supports-color@8.1.1))(sass@1.108.2)(stylus@0.62.0(supports-color@8.1.1))(sugarss@5.0.1(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15))
       '@vitest/coverage-v8':
         specifier: 4.1.2
         version: 4.1.2(vitest@4.1.12)
@@ -138,7 +138,7 @@ importers:
         version: 5.3.1(supports-color@8.1.1)(typescript@5.9.3)
       vitest:
         specifier: 4.1.12
-        version: 4.1.12(@types/node@26.6.11)(@vitest/coverage-v8@4.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@7.3.7(@types/node@26.6.11)(less@4.9.1(supports-color@8.1.1))(sass@1.108.2)(stylus@0.62.0(supports-color@8.1.1))(sugarss@5.0.1(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15))
+        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@7.3.7(@types/node@26.6.12)(less@4.9.1(supports-color@8.1.1))(sass@1.108.2)(stylus@0.62.0(supports-color@8.1.1))(sugarss@5.0.1(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15))
 
 packages:
 
@@ -1407,8 +1407,8 @@ packages:
   '@types/luxon@3.7.6':
     resolution: {integrity: sha512-6KSjliQAXK8ZLgFQO4B7iE4Rpf/B3rItzCFuXezBY/XIAGxOdLd7vRNK9/StRPwiS/yJsVbB7HKpW46B8tcEuQ==}
 
-  '@types/node@26.6.11':
-    resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
+  '@types/node@26.6.12':
+    resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
 
   '@types/postcss-modules-local-by-default@4.0.2':
     resolution: {integrity: sha512-CtYCcD+L+trB3reJPny+bKWKMzPfxEyQpKIwit7kErnOexf5/faaGpkFy4I5AwbV4hp1sk7/aTg0tt0B67VkLQ==}
@@ -3836,11 +3836,11 @@ snapshots:
   '@posthog/hog-windows-x64@1.1.1':
     optional: true
 
-  '@posthog/next@0.11.1(@types/react@19.3.3)(next@16.5.0(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.65.2)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@posthog/next@0.11.1(@types/react@19.3.3)(next@16.5.0(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.65.2)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@posthog/core': 1.69.2
       '@posthog/react': 1.11.3(@types/react@19.3.3)(posthog-js@1.457.11(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
-      next: 16.5.0(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.65.2)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2)
+      next: 16.5.0(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.65.2)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2)
       posthog-js: 1.457.11(@types/react@19.3.3)(react@19.3.1)
       posthog-node: 5.74.0
       react: 19.3.1
@@ -3852,12 +3852,12 @@ snapshots:
       - preact-render-to-string
       - rxjs
 
-  '@posthog/nextjs-config@1.14.2(next@16.5.0(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.65.2)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(posthog-js@1.457.11(@types/react@19.3.3)(react@19.3.1))(webpack@5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11)))':
+  '@posthog/nextjs-config@1.14.2(next@16.5.0(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.65.2)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(posthog-js@1.457.11(@types/react@19.3.3)(react@19.3.1))(webpack@5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.12)))':
     dependencies:
       '@posthog/plugin-utils': 2.2.1
-      '@posthog/webpack-plugin': 1.10.2(webpack@5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11)))
+      '@posthog/webpack-plugin': 1.10.2(webpack@5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.12)))
       hog: 1.1.1
-      next: 16.5.0(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.65.2)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2)
+      next: 16.5.0(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.65.2)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2)
       posthog-js: 1.457.11(@types/react@19.3.3)(react@19.3.1)
       semver: 7.8.6
     transitivePeerDependencies:
@@ -3883,12 +3883,12 @@ snapshots:
 
   '@posthog/types@1.428.2': {}
 
-  '@posthog/webpack-plugin@1.10.2(webpack@5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11)))':
+  '@posthog/webpack-plugin@1.10.2(webpack@5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.12)))':
     dependencies:
       '@posthog/core': 1.73.1
       '@posthog/plugin-utils': 2.2.1
       hog: 1.1.1
-      webpack: 5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))
+      webpack: 5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.12))
 
   '@rolldown/pluginutils@1.0.0-rc.3': {}
 
@@ -4056,7 +4056,7 @@ snapshots:
 
   '@types/jsdom@30.0.0':
     dependencies:
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
       '@types/tough-cookie': 4.0.5
       parse5: 8.0.0
       undici-types: 8.14.0
@@ -4065,7 +4065,7 @@ snapshots:
 
   '@types/luxon@3.7.6': {}
 
-  '@types/node@26.6.11':
+  '@types/node@26.6.12':
     dependencies:
       undici-types: 8.9.0
 
@@ -4096,7 +4096,7 @@ snapshots:
     dependencies:
       '@types/webidl-conversions': 7.0.3
 
-  '@vitejs/plugin-react@5.1.4(supports-color@8.1.1)(vite@7.3.7(@types/node@26.6.11)(less@4.9.1(supports-color@8.1.1))(sass@1.108.2)(stylus@0.62.0(supports-color@8.1.1))(sugarss@5.0.1(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15))':
+  '@vitejs/plugin-react@5.1.4(supports-color@8.1.1)(vite@7.3.7(@types/node@26.6.12)(less@4.9.1(supports-color@8.1.1))(sass@1.108.2)(stylus@0.62.0(supports-color@8.1.1))(sugarss@5.0.1(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15))':
     dependencies:
       '@babel/core': 7.29.7(supports-color@8.1.1)
       '@babel/plugin-transform-react-jsx-self': 7.27.1(@babel/core@7.29.7(supports-color@8.1.1))
@@ -4104,7 +4104,7 @@ snapshots:
       '@rolldown/pluginutils': 1.0.0-rc.3
       '@types/babel__core': 7.20.5
       react-refresh: 0.18.0
-      vite: 7.3.7(@types/node@26.6.11)(less@4.9.1(supports-color@8.1.1))(sass@1.108.2)(stylus@0.62.0(supports-color@8.1.1))(sugarss@5.0.1(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)
+      vite: 7.3.7(@types/node@26.6.12)(less@4.9.1(supports-color@8.1.1))(sass@1.108.2)(stylus@0.62.0(supports-color@8.1.1))(sugarss@5.0.1(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)
     transitivePeerDependencies:
       - supports-color
 
@@ -4120,7 +4120,7 @@ snapshots:
       obug: 2.1.1
       std-env: 4.0.0
       tinyrainbow: 3.1.0
-      vitest: 4.1.12(@types/node@26.6.11)(@vitest/coverage-v8@4.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@7.3.7(@types/node@26.6.11)(less@4.9.1(supports-color@8.1.1))(sass@1.108.2)(stylus@0.62.0(supports-color@8.1.1))(sugarss@5.0.1(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15))
+      vitest: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@7.3.7(@types/node@26.6.12)(less@4.9.1(supports-color@8.1.1))(sass@1.108.2)(stylus@0.62.0(supports-color@8.1.1))(sugarss@5.0.1(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15))
 
   '@vitest/expect@4.1.12':
     dependencies:
@@ -4131,13 +4131,13 @@ snapshots:
       chai: 6.3.0
       tinyrainbow: 3.2.0
 
-  '@vitest/mocker@4.1.12(vite@7.3.7(@types/node@26.6.11)(less@4.9.1(supports-color@8.1.1))(sass@1.108.2)(stylus@0.62.0(supports-color@8.1.1))(sugarss@5.0.1(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15))':
+  '@vitest/mocker@4.1.12(vite@7.3.7(@types/node@26.6.12)(less@4.9.1(supports-color@8.1.1))(sass@1.108.2)(stylus@0.62.0(supports-color@8.1.1))(sugarss@5.0.1(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15))':
     dependencies:
       '@vitest/spy': 4.1.12
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 7.3.7(@types/node@26.6.11)(less@4.9.1(supports-color@8.1.1))(sass@1.108.2)(stylus@0.62.0(supports-color@8.1.1))(sugarss@5.0.1(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)
+      vite: 7.3.7(@types/node@26.6.12)(less@4.9.1(supports-color@8.1.1))(sass@1.108.2)(stylus@0.62.0(supports-color@8.1.1))(sugarss@5.0.1(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)
 
   '@vitest/pretty-format@4.1.12':
     dependencies:
@@ -4345,7 +4345,7 @@ snapshots:
       is-alphanumerical: 2.0.1
       is-decimal: 2.0.1
 
-  better-auth@1.7.29(mongodb@7.10.0)(next@16.5.0(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.65.2)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@4.1.12):
+  better-auth@1.7.29(mongodb@7.10.0)(next@16.5.0(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.65.2)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@4.1.12):
     dependencies:
       '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5)
       '@better-auth/drizzle-adapter': 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)
@@ -4366,10 +4366,10 @@ snapshots:
       zod: 4.6.7
     optionalDependencies:
       mongodb: 7.10.0
-      next: 16.5.0(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.65.2)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2)
+      next: 16.5.0(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.65.2)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      vitest: 4.1.12(@types/node@26.6.11)(@vitest/coverage-v8@4.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@7.3.7(@types/node@26.6.11)(less@4.9.1(supports-color@8.1.1))(sass@1.108.2)(stylus@0.62.0(supports-color@8.1.1))(sugarss@5.0.1(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15))
+      vitest: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@7.3.7(@types/node@26.6.12)(less@4.9.1(supports-color@8.1.1))(sass@1.108.2)(stylus@0.62.0(supports-color@8.1.1))(sugarss@5.0.1(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15))
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
@@ -4705,7 +4705,7 @@ snapshots:
 
   jest-worker@27.5.1:
     dependencies:
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
       merge-stream: 2.0.0
       supports-color: 8.1.1
 
@@ -4868,16 +4868,16 @@ snapshots:
 
   minimist@1.2.8: {}
 
-  minimizer-webpack-plugin@5.14.1(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))(webpack@5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))):
+  minimizer-webpack-plugin@5.14.1(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.12))(webpack@5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.12))):
     dependencies:
       jest-worker: 27.5.1
-      schema-utils: 4.8.5(webpack@5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11)))
+      schema-utils: 4.8.5(webpack@5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.12)))
       terser: 5.51.4
-      webpack: 5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))
+      webpack: 5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.12))
     optionalDependencies:
       esbuild: 0.28.2
       postcss: 8.5.34
-      sharp: 0.35.6(@types/node@26.6.11)
+      sharp: 0.35.6(@types/node@26.6.12)
 
   mongodb-connection-string-url@7.0.3:
     dependencies:
@@ -4961,7 +4961,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  next@16.5.0(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.65.2)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2):
+  next@16.5.0(@babel/core@7.29.7(supports-color@8.1.1))(@playwright/test@1.65.2)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2):
     dependencies:
       '@next/env': 16.5.0
       '@next/safe-image-optimization': 0.0.5
@@ -4983,7 +4983,7 @@ snapshots:
       '@next/swc-win32-x64-msvc': 16.5.0
       '@playwright/test': 1.65.2
       sass: 1.108.2
-      sharp: 0.35.6(@types/node@26.6.11)
+      sharp: 0.35.6(@types/node@26.6.12)
     transitivePeerDependencies:
       - '@babel/core'
       - '@next/safe-image-optimization-wasm32'
@@ -5299,14 +5299,14 @@ snapshots:
 
   scheduler@0.28.0: {}
 
-  schema-utils@4.8.5(webpack@5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))):
+  schema-utils@4.8.5(webpack@5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.12))):
     dependencies:
       '@types/json-schema': 7.0.15
       ajv: 8.20.0
       ajv-formats: 3.0.1
       ajv-keywords: 5.1.0(ajv@8.20.0)
     optionalDependencies:
-      webpack: 5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))
+      webpack: 5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.12))
 
   semver@6.3.1: {}
 
@@ -5318,7 +5318,7 @@ snapshots:
 
   set-cookie-parser@3.2.3: {}
 
-  sharp@0.35.6(@types/node@26.6.11):
+  sharp@0.35.6(@types/node@26.6.12):
     dependencies:
       '@img/colour': 1.1.0
       detect-libc: 2.1.2
@@ -5349,7 +5349,7 @@ snapshots:
       '@img/sharp-win32-arm64': 0.35.6
       '@img/sharp-win32-ia32': 0.35.6
       '@img/sharp-win32-x64': 0.35.6
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
     optional: true
 
   shebang-command@2.0.0:
@@ -5582,7 +5582,7 @@ snapshots:
 
   util-deprecate@1.0.2: {}
 
-  vite@7.3.7(@types/node@26.6.11)(less@4.9.1(supports-color@8.1.1))(sass@1.108.2)(stylus@0.62.0(supports-color@8.1.1))(sugarss@5.0.1(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15):
+  vite@7.3.7(@types/node@26.6.12)(less@4.9.1(supports-color@8.1.1))(sass@1.108.2)(stylus@0.62.0(supports-color@8.1.1))(sugarss@5.0.1(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15):
     dependencies:
       esbuild: 0.28.2
       fdir: 6.5.0(picomatch@4.0.7)
@@ -5591,7 +5591,7 @@ snapshots:
       rollup: 4.68.8
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
       fsevents: 2.3.3
       less: 4.9.1(supports-color@8.1.1)
       sass: 1.108.2
@@ -5600,10 +5600,10 @@ snapshots:
       terser: 5.51.4
       tsx: 4.23.15
 
-  vitest@4.1.12(@types/node@26.6.11)(@vitest/coverage-v8@4.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@7.3.7(@types/node@26.6.11)(less@4.9.1(supports-color@8.1.1))(sass@1.108.2)(stylus@0.62.0(supports-color@8.1.1))(sugarss@5.0.1(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)):
+  vitest@4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@7.3.7(@types/node@26.6.12)(less@4.9.1(supports-color@8.1.1))(sass@1.108.2)(stylus@0.62.0(supports-color@8.1.1))(sugarss@5.0.1(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)):
     dependencies:
       '@vitest/expect': 4.1.12
-      '@vitest/mocker': 4.1.12(vite@7.3.7(@types/node@26.6.11)(less@4.9.1(supports-color@8.1.1))(sass@1.108.2)(stylus@0.62.0(supports-color@8.1.1))(sugarss@5.0.1(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15))
+      '@vitest/mocker': 4.1.12(vite@7.3.7(@types/node@26.6.12)(less@4.9.1(supports-color@8.1.1))(sass@1.108.2)(stylus@0.62.0(supports-color@8.1.1))(sugarss@5.0.1(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15))
       '@vitest/pretty-format': 4.1.12
       '@vitest/runner': 4.1.12
       '@vitest/snapshot': 4.1.12
@@ -5620,10 +5620,10 @@ snapshots:
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
       tinyrainbow: 3.2.0
-      vite: 7.3.7(@types/node@26.6.11)(less@4.9.1(supports-color@8.1.1))(sass@1.108.2)(stylus@0.62.0(supports-color@8.1.1))(sugarss@5.0.1(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)
+      vite: 7.3.7(@types/node@26.6.12)(less@4.9.1(supports-color@8.1.1))(sass@1.108.2)(stylus@0.62.0(supports-color@8.1.1))(sugarss@5.0.1(postcss@8.5.34))(terser@5.51.4)(tsx@4.23.15)
       why-is-node-running: 2.3.0
     optionalDependencies:
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
       '@vitest/coverage-v8': 4.1.2(vitest@4.1.12)
       jsdom: 31.0.1(@noble/hashes@2.4.0)
     transitivePeerDependencies:
@@ -5645,7 +5645,7 @@ snapshots:
 
   webpack-sources@3.7.1: {}
 
-  webpack@5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11)):
+  webpack@5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.12)):
     dependencies:
       '@types/estree': 1.0.10
       '@types/json-schema': 7.0.15
@@ -5659,8 +5659,8 @@ snapshots:
       events: 3.3.0
       graceful-fs: 4.2.12
       mime-db: 1.54.0
-      minimizer-webpack-plugin: 5.14.1(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))(webpack@5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11)))
-      schema-utils: 4.8.5(webpack@5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11)))
+      minimizer-webpack-plugin: 5.14.1(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.12))(webpack@5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.12)))
+      schema-utils: 4.8.5(webpack@5.112.2(esbuild@0.28.2)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.12)))
       tapable: 2.3.4
       watchpack: 2.6.4
       webpack-sources: 3.7.1
