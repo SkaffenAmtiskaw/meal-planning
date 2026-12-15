@@ -17,7 +17,7 @@ export type MonthGridMealRenderProps = MealKeyboardProps;
 
 export interface MonthGridProps {
 	meals?: MonthGridMeal[];
-	renderMeal?: (
+	renderMeal: (
 		meal: MonthGridMeal,
 		props: MonthGridMealRenderProps,
 	) => React.ReactNode;

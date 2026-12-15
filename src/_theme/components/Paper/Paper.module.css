@@ -1,0 +1,8 @@
+/**
+ * Cards and cells are Papers, and they can sit so close together, such as the calendar's cells 1px apart, that their
+ * neighbors would hide part of Mantine's outer focus outline. So a focusable Paper draws its ring inside its edge.
+ */
+.root:focus-visible {
+	box-shadow: inset 0 0 0 2px var(--mantine-primary-color-filled);
+	outline: none;
+}

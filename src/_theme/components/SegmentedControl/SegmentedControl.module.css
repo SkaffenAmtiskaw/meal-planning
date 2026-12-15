@@ -1,0 +1,7 @@
+/*
+ * Mantine draws the focus ring on the selected option's edge, where it merges into the option's primary-color fill.
+ * Mantine has no prop for the ring's offset, so it moves 2px out here, as on every other control.
+ */
+.label {
+	outline-offset: 2px;
+}

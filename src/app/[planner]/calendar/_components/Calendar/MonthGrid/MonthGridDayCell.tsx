@@ -5,7 +5,6 @@ import { Center, Paper, Stack, Text } from '@mantine/core';
 import type { DateTime } from 'luxon';
 
 import { NumberMark } from '@/_components';
-import focusClasses from '@/_theme/focus.module.css';
 import { formatDate } from '@/_utils/formatDate';
 
 import type { DayKeyboardProps, MonthGridMeal, MonthGridProps } from './types';
@@ -21,7 +20,7 @@ interface MonthGridDayCellProps {
 	meals: MonthGridMeal[];
 	dayProps: DayKeyboardProps;
 	getMealProps: (mealId: string) => MealKeyboardProps;
-	renderMeal?: MonthGridProps['renderMeal'];
+	renderMeal: MonthGridProps['renderMeal'];
 }
 
 export function MonthGridDayCell({
@@ -47,7 +46,6 @@ export function MonthGridDayCell({
 			data-testid="day-cell"
 			p="xs"
 			radius={0}
-			className={focusClasses.focusRing}
 			mih={100}
 			aria-label={ariaLabel}
 			aria-current={isToday ? 'date' : undefined}
@@ -65,17 +63,7 @@ export function MonthGridDayCell({
 						return (
 							// biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: Wrapper just prevents event propagation
 							<div key={meal.id} onClick={(e) => e.stopPropagation()}>
-								{renderMeal ? (
-									renderMeal(meal, mealProps)
-								) : (
-									<div
-										tabIndex={mealProps.tabIndex}
-										ref={mealProps.ref}
-										className={focusClasses.focusRing}
-									>
-										<Text size="xs">{meal.name}</Text>
-									</div>
-								)}
+								{renderMeal(meal, mealProps)}
 							</div>
 						);
 					})}
