@@ -72,7 +72,7 @@
     "postcss": "^8.5.35",
     "postcss-custom-media": "12.0.4",
     "postcss-preset-mantine": "1.18.0",
-    "tsx": "4.23.15",
+    "tsx": "4.23.16",
     "typescript": "5.9.3",
     "typescript-plugin-css-modules": "5.3.1",
     "vitest": "4.1.12"
