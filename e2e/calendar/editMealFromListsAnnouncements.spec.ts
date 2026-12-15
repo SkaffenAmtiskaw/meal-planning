@@ -2,7 +2,8 @@ import { DateTime } from 'luxon';
 
 import { expect, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
-import { dayFullName, shortDateLabel } from './_helpers/calendarLabels';
+import { shortDateLabel } from './_helpers/calendarLabels';
+import { listDay } from './_helpers/listDay';
 import { mealOn } from './_helpers/mealOn';
 import { openList } from './_helpers/openList';
 import { tomorrowListItem } from './_helpers/tomorrowListItem';
@@ -76,9 +77,7 @@ test("a screen reader hears a delete from a desktop list's form confirmed, with 
 			// The reader runs the bar's message and its button together.
 			`polite: Deleted ${MEAL}Undo`,
 		]);
-	await expect(
-		page.getByRole('listitem', { name: dayFullName(tomorrow) }),
-	).toBeFocused();
+	await expect(listDay(page, tomorrow)).toBeFocused();
 
 	await page.getByRole('button', { name: 'Undo' }).focus();
 	await screenReader.clearSpokenPhrases();
@@ -87,9 +86,5 @@ test("a screen reader hears a delete from a desktop list's form confirmed, with 
 		.poll(() => screenReader.spokenPhrases())
 		// A list card has no role or name, so moving focus onto it is heard as nothing.
 		.toEqual([`polite: Restored ${MEAL}`]);
-	await expect(
-		page
-			.getByRole('listitem', { name: dayFullName(tomorrow) })
-			.locator(':focus'),
-	).toContainText(MEAL);
+	await expect(listDay(page, tomorrow).locator(':focus')).toContainText(MEAL);
 });
