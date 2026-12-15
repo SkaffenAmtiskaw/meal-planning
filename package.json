@@ -69,7 +69,7 @@
     "jsdom": "31.0.1",
     "lefthook": "2.3.3",
     "mongodb-memory-server": "11.4.0",
-    "postcss": "^8.5.34",
+    "postcss": "^8.5.35",
     "postcss-custom-media": "12.0.4",
     "postcss-preset-mantine": "1.18.0",
     "tsx": "4.23.15",
