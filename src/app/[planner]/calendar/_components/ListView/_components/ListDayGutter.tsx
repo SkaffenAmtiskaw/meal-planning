@@ -38,14 +38,7 @@ export function ListDayGutter({
 	addMealButton,
 }: ListDayGutterProps): ReactElement {
 	return (
-		<Box
-			className={styles.gutter}
-			pos="sticky"
-			top={8}
-			w={82}
-			flex="none"
-			pr={12}
-		>
+		<Box className={styles.gutter} pos="sticky" top={8} flex="none" pr={12}>
 			<Box
 				className={styles.gutterContent}
 				style={{ '--button-column-width': rem(GUTTER_BUTTON_SIZE) }}
