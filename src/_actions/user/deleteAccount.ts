@@ -7,7 +7,9 @@ import { auth } from '@/_auth';
 import { deleteAuthUser } from '@/_auth/users';
 import { sendAccountDeletionEmail } from '@/_email';
 import { users } from '@/_models/database/users';
+import { reportError } from '@/_reporting/reportError';
 import type { ActionResult } from '@/_utils/actionResult';
+import { catchify } from '@/_utils/catchify';
 
 export const deleteAccount = async (): Promise<ActionResult> => {
 	const session = await auth.api.getSession({ headers: await headers() });
@@ -33,7 +35,11 @@ export const deleteAccount = async (): Promise<ActionResult> => {
 
 	await deleteAuthUser(auth, email);
 
-	await sendAccountDeletionEmail({ email });
+	// The account is already gone, so a lost confirmation email doesn't make the deletion fail.
+	const [, sendError] = await catchify(() =>
+		sendAccountDeletionEmail({ email }),
+	);
+	if (sendError) await reportError(sendError);
 
 	return { ok: true, data: undefined };
 };

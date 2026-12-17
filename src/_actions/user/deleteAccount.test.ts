@@ -6,6 +6,7 @@ import { deleteAuthUser } from '@/_auth/users';
 import { sendAccountDeletionEmail } from '@/_email';
 import { users } from '@/_models/database/users';
 import type { PlannerMembership } from '@/_models/user';
+import { reportError } from '@/_reporting/reportError';
 
 import { deleteAccount } from './deleteAccount';
 
@@ -33,6 +34,11 @@ vi.mock('@/_auth/users', async () => await import('#mocks/@/_auth/users'));
 vi.mock('@/_email', () => ({
 	sendAccountDeletionEmail: vi.fn(),
 }));
+
+vi.mock(
+	'@/_reporting/reportError',
+	async () => await import('#mocks/@/_reporting/reportError'),
+);
 
 const mockSession = {
 	user: { id: 'ba-user-id', email: 'user@example.com' },
@@ -178,6 +184,18 @@ describe('deleteAccount', () => {
 			expect(sendAccountDeletionEmail).toHaveBeenCalledWith({
 				email: 'user@example.com',
 			});
+		});
+
+		it('reports a failed send once and still succeeds, since the account is already gone', async () => {
+			setupSuccess();
+			const error = new Error('Send refused');
+			vi.mocked(sendAccountDeletionEmail).mockRejectedValueOnce(error);
+
+			const result = await deleteAccount();
+
+			expect(result).toEqual({ ok: true, data: undefined });
+			expect(reportError).toHaveBeenCalledTimes(1);
+			expect(reportError).toHaveBeenCalledWith(error);
 		});
 	});
 

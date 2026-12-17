@@ -7,6 +7,8 @@ import { sendResetPasswordEmail, sendVerificationEmail } from '@/_email';
 import { rawDatabase } from '@/_models/database/connection';
 import { env } from '@/env';
 
+import { reportHookFailures } from './reportHookFailures';
+
 export const auth = betterAuth({
 	database: mongodbAdapter(rawDatabase),
 	/**
@@ -36,11 +38,11 @@ export const auth = betterAuth({
 	emailAndPassword: {
 		enabled: true,
 		requireEmailVerification: true,
-		sendResetPassword: sendResetPasswordEmail,
+		sendResetPassword: reportHookFailures(sendResetPasswordEmail),
 	},
 	emailVerification: {
 		sendOnSignUp: true,
 		autoSignInAfterVerification: true,
-		sendVerificationEmail,
+		sendVerificationEmail: reportHookFailures(sendVerificationEmail),
 	},
 });
