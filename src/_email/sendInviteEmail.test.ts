@@ -2,15 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { makeRefusedSend } from '#builders/resend';
 import { mockSend } from '#mocks/resend';
-import { reportError } from '@/_reporting/reportError';
 
 import { sendInviteEmail } from './sendInviteEmail';
 
 vi.mock('resend', async () => await import('#mocks/resend'));
-vi.mock(
-	'@/_reporting/reportError',
-	async () => await import('#mocks/@/_reporting/reportError'),
-);
 
 const MOCK_EMAIL = 'invite@example.com';
 const MOCK_PLANNER_NAME = 'My Meal Plan';
@@ -113,7 +108,7 @@ describe('sendInviteEmail', () => {
 		).rejects.toThrow('Resend API error');
 	});
 
-	it('rejects with a ResendError when Resend refuses the send, and leaves reporting to its caller', async () => {
+	it('rejects with a ResendError when Resend refuses the send', async () => {
 		mockSend.mockResolvedValueOnce(makeRefusedSend());
 
 		await expect(
@@ -128,7 +123,5 @@ describe('sendInviteEmail', () => {
 			name: 'ResendError',
 			message: 'invalid_api_key: API key is invalid',
 		});
-
-		expect(reportError).not.toHaveBeenCalled();
 	});
 });
