@@ -1,6 +1,5 @@
 import { Resend } from 'resend';
 
-import { reportError } from '@/_reporting/reportError';
 import { env } from '@/env';
 
 import { resendError } from './_utils/resendError';
@@ -19,5 +18,5 @@ export const sendAccountDeletionEmail = async ({ email }: Options) => {
 		html: '<p>Your account and all associated data have been permanently deleted.</p>',
 	});
 
-	if (error) await reportError(resendError(error));
+	if (error) throw resendError(error);
 };

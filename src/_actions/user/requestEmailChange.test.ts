@@ -4,6 +4,7 @@ import { auth } from '@/_auth';
 import { findAuthUser } from '@/_auth/users';
 import { sendEmailChangeEmail } from '@/_email';
 import { users } from '@/_models/database/users';
+import { reportError } from '@/_reporting/reportError';
 import { env } from '@/env';
 
 import { requestEmailChange } from './requestEmailChange';
@@ -28,6 +29,11 @@ vi.mock(
 vi.mock('@/_email', () => ({
 	sendEmailChangeEmail: vi.fn(),
 }));
+
+vi.mock(
+	'@/_reporting/reportError',
+	async () => await import('#mocks/@/_reporting/reportError'),
+);
 
 const mockSession = { user: { email: 'current@example.com' } };
 
@@ -221,6 +227,25 @@ describe('requestEmailChange', () => {
 				newEmail: 'new@example.com',
 				url: `${env.BETTER_AUTH_URL}/verify-email-change?token=${storedToken}`,
 			});
+		});
+
+		test('returns an error, reports once and stores nothing when the email fails to send', async () => {
+			vi.mocked(auth.api.getSession).mockResolvedValueOnce(
+				mockSession as never,
+			);
+			givenUser(makeMockUser());
+			const error = new Error('Send refused');
+			vi.mocked(sendEmailChangeEmail).mockRejectedValueOnce(error);
+
+			const result = await requestEmailChange('new@example.com');
+
+			expect(result).toEqual({
+				ok: false,
+				error: "We couldn't send the confirmation email. Please try again.",
+			});
+			expect(reportError).toHaveBeenCalledTimes(1);
+			expect(reportError).toHaveBeenCalledWith(error);
+			expect(users.updateOne).not.toHaveBeenCalled();
 		});
 
 		test('checks, stores and sends a new email typed with capitals in lowercase', async () => {

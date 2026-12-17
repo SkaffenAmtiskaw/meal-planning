@@ -117,7 +117,38 @@ export const inviteUser = async (
 
 	const plannerName = planner?.name ?? 'Meal Planner';
 
-	// 9. Create PendingInvite document
+	// 9. Determine email type and URL based on whether user exists
+	const emailType: InviteEmailType = existingUser
+		? 'existing_user'
+		: 'new_user';
+
+	// 10. Different URLs for new vs existing users
+	// New users go to /invite for registration flow
+	// Existing users go to / to handle invite in-app
+	const acceptUrl = existingUser
+		? `${env.BETTER_AUTH_URL}/`
+		: `${env.BETTER_AUTH_URL}/invite?token=${token}`;
+
+	// 11. Send before saving, so a failed send leaves no pending invite to block a retry
+	const [, emailError] = await catchify(() =>
+		sendInviteEmail({
+			email,
+			plannerName,
+			inviterName: callerUser.name || 'Someone',
+			acceptUrl,
+			type: emailType,
+		}),
+	);
+
+	if (emailError) {
+		await reportError(emailError);
+		return {
+			ok: false,
+			error: "We couldn't send the invitation email. Please try again.",
+		};
+	}
+
+	// 12. Create PendingInvite document
 	const inviteId = newId();
 	const [, createError] = await catchify(() =>
 		pendingInvites.insertOne({
@@ -134,34 +165,6 @@ export const inviteUser = async (
 	if (createError) {
 		await reportError(createError);
 		return { ok: false, error: createError.message };
-	}
-
-	// 10. Determine email type and URL based on whether user exists
-	const emailType: InviteEmailType = existingUser
-		? 'existing_user'
-		: 'new_user';
-
-	// 11. Different URLs for new vs existing users
-	// New users go to /invite for registration flow
-	// Existing users go to / to handle invite in-app
-	const acceptUrl = existingUser
-		? `${env.BETTER_AUTH_URL}/`
-		: `${env.BETTER_AUTH_URL}/invite?token=${token}`;
-
-	// 12. Call sendInviteEmail
-	const [, emailError] = await catchify(() =>
-		sendInviteEmail({
-			email,
-			plannerName,
-			inviterName: callerUser.name || 'Someone',
-			acceptUrl,
-			type: emailType,
-		}),
-	);
-
-	if (emailError) {
-		await reportError(emailError);
-		return { ok: false, error: emailError.message };
 	}
 
 	// 13. Return success with inviteId

@@ -1,6 +1,5 @@
 import { Resend } from 'resend';
 
-import { reportError } from '@/_reporting/reportError';
 import { escapeHtml } from '@/_utils/escapeHtml';
 import { env } from '@/env';
 
@@ -47,5 +46,5 @@ export const sendInviteEmail = async ({
 		html,
 	});
 
-	if (error) await reportError(resendError(error));
+	if (error) throw resendError(error);
 };

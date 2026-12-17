@@ -173,6 +173,7 @@ describe('inviteUser', () => {
 				error: 'Unauthorized',
 			});
 			expect(reportError).toHaveBeenCalledWith(error);
+			expectNothingReadOrWritten();
 		});
 
 		it('returns unauthorized without reporting when plannerId is invalid', async () => {
@@ -186,6 +187,7 @@ describe('inviteUser', () => {
 				error: 'Unauthorized',
 			});
 			expect(reportError).not.toHaveBeenCalled();
+			expectNothingReadOrWritten();
 		});
 	});
 
@@ -456,9 +458,24 @@ describe('inviteUser', () => {
 
 			expect(result).toEqual({
 				ok: false,
-				error: 'Email service failed',
+				error: "We couldn't send the invitation email. Please try again.",
 			});
+			expect(reportError).toHaveBeenCalledTimes(1);
 			expect(reportError).toHaveBeenCalledWith(error);
+			expect(pendingInvites.insertOne).not.toHaveBeenCalled();
+		});
+
+		it('sends the email before it saves the pending invite', async () => {
+			await inviteUser({
+				plannerId,
+				email: inviteEmail,
+			});
+
+			expect(
+				vi.mocked(sendInviteEmail).mock.invocationCallOrder[0],
+			).toBeLessThan(
+				vi.mocked(pendingInvites.insertOne).mock.invocationCallOrder[0],
+			);
 		});
 
 		it('uses default name when caller has no name', async () => {

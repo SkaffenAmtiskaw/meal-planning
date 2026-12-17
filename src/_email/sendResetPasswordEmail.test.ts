@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 import { makeRefusedSend } from '#builders/resend';
 import { mockSend, resendConstructor } from '#mocks/resend';
@@ -35,32 +35,20 @@ describe('send reset password email', () => {
 		);
 	});
 
-	describe('reporting', () => {
-		const options = {
-			user: { email: 'foo@bar.com' },
-			url: 'https://foo.com/reset',
-		};
+	test('rejects with a ResendError when Resend refuses the send, and leaves reporting to its caller', async () => {
+		vi.mocked(reportError).mockClear();
+		mockSend.mockResolvedValueOnce(makeRefusedSend());
 
-		beforeEach(() => {
-			vi.mocked(reportError).mockClear();
+		await expect(
+			sendResetPasswordEmail({
+				user: { email: 'foo@bar.com' },
+				url: 'https://foo.com/reset',
+			}),
+		).rejects.toMatchObject({
+			name: 'ResendError',
+			message: 'invalid_api_key: API key is invalid',
 		});
 
-		test('reports the error Resend returns, and resolves', async () => {
-			mockSend.mockResolvedValueOnce(makeRefusedSend());
-
-			await expect(sendResetPasswordEmail(options)).resolves.toBeUndefined();
-
-			expect(reportError).toHaveBeenCalledWith(
-				expect.objectContaining({
-					message: 'invalid_api_key: API key is invalid',
-				}),
-			);
-		});
-
-		test('reports nothing when the send succeeds', async () => {
-			await sendResetPasswordEmail(options);
-
-			expect(reportError).not.toHaveBeenCalled();
-		});
+		expect(reportError).not.toHaveBeenCalled();
 	});
 });

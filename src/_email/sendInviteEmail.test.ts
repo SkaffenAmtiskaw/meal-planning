@@ -113,7 +113,7 @@ describe('sendInviteEmail', () => {
 		).rejects.toThrow('Resend API error');
 	});
 
-	it('reports the error Resend returns, and resolves', async () => {
+	it('rejects with a ResendError when Resend refuses the send, and leaves reporting to its caller', async () => {
 		mockSend.mockResolvedValueOnce(makeRefusedSend());
 
 		await expect(
@@ -124,22 +124,9 @@ describe('sendInviteEmail', () => {
 				acceptUrl: MOCK_ACCEPT_URL,
 				type: 'existing_user',
 			}),
-		).resolves.toBeUndefined();
-
-		expect(reportError).toHaveBeenCalledWith(
-			expect.objectContaining({
-				message: 'invalid_api_key: API key is invalid',
-			}),
-		);
-	});
-
-	it('reports nothing when the send succeeds', async () => {
-		await sendInviteEmail({
-			email: MOCK_EMAIL,
-			plannerName: MOCK_PLANNER_NAME,
-			inviterName: MOCK_INVITER_NAME,
-			acceptUrl: MOCK_ACCEPT_URL,
-			type: 'existing_user',
+		).rejects.toMatchObject({
+			name: 'ResendError',
+			message: 'invalid_api_key: API key is invalid',
 		});
 
 		expect(reportError).not.toHaveBeenCalled();
