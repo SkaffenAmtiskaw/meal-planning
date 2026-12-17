@@ -1,7 +1,6 @@
 /* Mantine's style props have no align-self. The gutter sits at the top of its row instead of stretching, so its sticky position has room to keep the date in view while a tall day scrolls. */
 .gutter {
 	align-self: flex-start;
-	box-sizing: border-box;
 }
 
 /* A two-column grid puts the date right-aligned in a first column as wide as the day number and the add button in a second column the button's size, which Mantine's layout props cannot express. The button's column keeps its width on a day without the button, so every day's date sits in the same place. */
@@ -11,7 +10,6 @@
 	column-gap: 4px;
 	row-gap: 2px;
 	align-items: center;
-	width: 100%;
 }
 
 /* Mantine has no grid-column prop; this keeps the labels and the day number in the date column. */
