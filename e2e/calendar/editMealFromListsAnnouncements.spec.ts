@@ -4,12 +4,13 @@ import { expect, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { shortDateLabel } from './_helpers/calendarLabels';
 import { listDay } from './_helpers/listDay';
+import { listDayHeading } from './_helpers/listDayHeading';
+import { listDayHeadingPhrase } from './_helpers/listDayHeadingPhrase';
 import { listEditButton } from './_helpers/listEditButton';
 import { fillMealForm } from './_helpers/mealForm';
 import { mealOn } from './_helpers/mealOn';
 import { monthsAhead } from './_helpers/monthsAhead';
 import { openList } from './_helpers/openList';
-import { tomorrowListItem } from './_helpers/tomorrowListItem';
 
 const MEAL = "Rapunzel's Rampion Salad";
 const RENAMED = 'Taco Night';
@@ -98,11 +99,11 @@ test("a screen reader hears a delete from a desktop list's form confirmed, with 
 	await expect
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([
-			tomorrowListItem(tomorrow),
+			listDayHeadingPhrase(tomorrow),
 			// The reader runs the bar's message and its button together.
 			`polite: Deleted ${MEAL}Undo`,
 		]);
-	await expect(listDay(page, tomorrow)).toBeFocused();
+	await expect(listDayHeading(page, tomorrow)).toBeFocused();
 
 	await page.getByRole('button', { name: 'Undo' }).focus();
 	await screenReader.clearSpokenPhrases();

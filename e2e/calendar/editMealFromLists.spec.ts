@@ -5,6 +5,7 @@ import { newId } from '#factories/id';
 import { expect, type Page, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { listDay } from './_helpers/listDay';
+import { listDayHeading } from './_helpers/listDayHeading';
 import { fillMealForm, saveMealForm } from './_helpers/mealForm';
 import { mealOn } from './_helpers/mealOn';
 import { openList } from './_helpers/openList';
@@ -119,7 +120,7 @@ test('Delete meal on the phone edit sheet deletes the meal at once, even with un
 		page.getByText(`Deleted ${MEAL}`, { exact: true }),
 	).toBeVisible();
 	await expect(day.getByText(MEAL)).toHaveCount(0);
-	await expect(day).toBeFocused();
+	await expect(listDayHeading(page, tomorrow)).toBeFocused();
 
 	await page.getByRole('button', { name: 'Undo' }).click();
 

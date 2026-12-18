@@ -13,9 +13,8 @@ interface PhoneDayLabelProps {
 
 /**
  * A phone list day's short label, such as "SAT 21 NOV". Today's is navy inside
- * the today ring and marked as the current date, as every calendar view marks
- * today. Every other day's is a muted badge with no fill, so its text has
- * today's type and sits where today's does inside the ring. Both are spans,
+ * the today ring. Every other day's is a muted badge with no fill, so its text
+ * has today's type and sits where today's does inside the ring. Both are spans,
  * because a heading can hold only inline elements.
  */
 export function PhoneDayLabel({
@@ -26,7 +25,7 @@ export function PhoneDayLabel({
 
 	if (isToday) {
 		return (
-			<Badge component="span" variant="ring" size="lg" aria-current="date">
+			<Badge component="span" variant="ring" size="lg">
 				{label}
 			</Badge>
 		);

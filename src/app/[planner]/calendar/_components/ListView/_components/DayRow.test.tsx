@@ -29,6 +29,16 @@ vi.mock(
 		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarMeals'),
 );
 
+vi.mock('#calendar/_components/ListDayHeading/ListDayHeading', () => ({
+	ListDayHeading: vi.fn(
+		({ isToday, children }: { isToday: boolean; children: ReactNode }) => (
+			<div data-testid="day-heading" data-today={String(isToday)}>
+				{children}
+			</div>
+		),
+	),
+}));
+
 vi.mock('./ListMealCard', () => ({
 	ListMealCard: vi.fn(({ meal }: { meal: CalendarMeal }) => (
 		<div data-testid="meal-card" data-meal-id={meal.id} />
@@ -95,9 +105,12 @@ describe('DayRow', () => {
 		});
 	});
 
-	it('marks the date as today on today', () => {
+	it('marks the heading and the date as today on today', () => {
 		renderRow(date);
 
+		expect(screen.getByTestId('day-heading').getAttribute('data-today')).toBe(
+			'true',
+		);
 		expect(screen.getByTestId('day-date').getAttribute('data-today')).toBe(
 			'true',
 		);
@@ -106,6 +119,9 @@ describe('DayRow', () => {
 	it('does not mark any other day as today', () => {
 		renderRow();
 
+		expect(screen.getByTestId('day-heading').getAttribute('data-today')).toBe(
+			'false',
+		);
 		expect(screen.getByTestId('day-date').getAttribute('data-today')).toBe(
 			'false',
 		);

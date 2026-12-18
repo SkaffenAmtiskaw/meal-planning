@@ -1,4 +1,4 @@
-import type { AriaAttributes, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import { type MantineSize, Text } from '@mantine/core';
 
@@ -6,7 +6,7 @@ import clsx from 'clsx';
 
 import classes from './NumberMark.module.css';
 
-interface NumberMarkProps extends AriaAttributes {
+interface NumberMarkProps {
 	children: ReactNode;
 	ring?: boolean;
 	filled?: boolean;
@@ -20,7 +20,6 @@ export function NumberMark({
 	filled = false,
 	muted = false,
 	size = 'sm',
-	...ariaProps
 }: NumberMarkProps) {
 	return (
 		<Text
@@ -33,7 +32,6 @@ export function NumberMark({
 				ring && classes.ring,
 				filled && classes.filled,
 			)}
-			{...ariaProps}
 		>
 			{children}
 		</Text>

@@ -5,6 +5,7 @@ import { Text } from '@mantine/core';
 import type { DateTime } from 'luxon';
 
 import { getMealNeighbours } from '#calendar/_components/_utils/getMealNeighbours';
+import { ListDayHeading } from '#calendar/_components/ListDayHeading/ListDayHeading';
 import { PhoneMealCard } from '#calendar/_components/PhoneMealCard/PhoneMealCard';
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
 import { useTodayOrThrow } from '@/_hooks';
@@ -26,13 +27,16 @@ export function PhoneDaySection({
 }: PhoneDaySectionProps): ReactElement {
 	const today = useTodayOrThrow();
 	const meals = useDayMeals(date);
+	const isToday = date.hasSame(today, 'day');
 
 	return (
 		<PhoneDayFrame
 			header={
 				<PhoneDayHeader
 					label={
-						<PhoneDayLabel date={date} isToday={date.hasSame(today, 'day')} />
+						<ListDayHeading date={date} isToday={isToday}>
+							<PhoneDayLabel date={date} isToday={isToday} />
+						</ListDayHeading>
 					}
 					addMealButton={<AddMealForDayButton date={date} />}
 				/>

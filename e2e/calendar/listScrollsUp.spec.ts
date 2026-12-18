@@ -37,14 +37,15 @@ test('scrolling the list up reaches a meal before the days it opened with', asyn
 		const list = day.parentElement as HTMLElement;
 		(list.parentElement as HTMLElement).scrollTop = 0;
 		const first = list.firstElementChild as HTMLElement;
+		const heading = first.querySelector('[data-day]') as HTMLElement;
 		return {
-			isoDate: first.dataset.day as string,
+			isoDate: heading.dataset.day as string,
 			top: first.getBoundingClientRect().top,
 		};
 	});
 	const heldDay = listDay(page, DateTime.fromISO(before.isoDate));
 	// A batch above has been drawn once another day is first.
-	await expect(page.locator('li[data-day]').first()).not.toHaveAttribute(
+	await expect(page.locator('li [data-day]').first()).not.toHaveAttribute(
 		'data-day',
 		before.isoDate,
 	);

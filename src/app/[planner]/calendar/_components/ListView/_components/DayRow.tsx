@@ -6,6 +6,7 @@ import { Box, Flex, Stack } from '@mantine/core';
 
 import type { DateTime } from 'luxon';
 
+import { ListDayHeading } from '#calendar/_components/ListDayHeading/ListDayHeading';
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
 import { useCalendarModal } from '#calendar/_hooks/useCalendarModal';
 import { useTodayOrThrow } from '@/_hooks';
@@ -40,7 +41,11 @@ export function DayRow({ date, plannerId }: DayRowProps): ReactElement {
 			data-day-row
 		>
 			<ListDayGutter
-				heading={<ListDayDate date={date} isToday={isToday} />}
+				heading={
+					<ListDayHeading date={date} isToday={isToday}>
+						<ListDayDate date={date} isToday={isToday} />
+					</ListDayHeading>
+				}
 				addMealButton={<AddMealGutterButton onClick={handleAddMeal} />}
 			/>
 			<Box className={styles.meals} flex={1} miw={0} mih={40} pl={14}>

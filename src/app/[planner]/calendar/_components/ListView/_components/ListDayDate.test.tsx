@@ -12,20 +12,20 @@ vi.mock(
 );
 
 describe('ListDayDate', () => {
-	it('neither rings nor marks another day as the current date', () => {
-		render(<ListDayDate date={DateTime.local(2024, 6, 15)} isToday={false} />);
-
-		const mark = screen.getByTestId('number-mark-15');
-		expect(mark.getAttribute('data-ring')).toBe('false');
-		expect(mark.getAttribute('aria-current')).toBeNull();
-	});
-
-	it('rings today and marks it as the current date', () => {
+	it('rings today', () => {
 		render(<ListDayDate date={DateTime.local(2024, 6, 15)} isToday />);
 
-		const mark = screen.getByTestId('number-mark-15');
-		expect(mark.getAttribute('data-ring')).toBe('true');
-		expect(mark.getAttribute('aria-current')).toBe('date');
+		expect(screen.getByTestId('number-mark-15').getAttribute('data-ring')).toBe(
+			'true',
+		);
+	});
+
+	it('does not ring any other day', () => {
+		render(<ListDayDate date={DateTime.local(2024, 6, 15)} isToday={false} />);
+
+		expect(screen.getByTestId('number-mark-15').getAttribute('data-ring')).toBe(
+			'false',
+		);
 	});
 
 	it('shows the month abbreviation on the first of the month', () => {

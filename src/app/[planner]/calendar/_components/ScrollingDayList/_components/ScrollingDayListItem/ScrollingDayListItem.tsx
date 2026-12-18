@@ -4,9 +4,6 @@ import { memo, type ReactNode, type RefCallback } from 'react';
 
 import type { DateTime } from 'luxon';
 
-import { FOCUS_MARKERS } from '#calendar/_components/_utils/focusMarkers';
-import { formatDate } from '@/_utils/formatDate';
-
 interface ScrollingDayListItemProps {
 	day: DateTime;
 	// Registers the item, so the list can measure it and scroll to it.
@@ -36,15 +33,5 @@ export const ScrollingDayListItem = memo(function ScrollingDayListItem({
 	itemRef,
 	renderDay,
 }: ScrollingDayListItemProps) {
-	return (
-		// Focus lands on the day, named with its date, when the meal it was sent to has left the list.
-		<li
-			ref={itemRef}
-			{...{ [FOCUS_MARKERS.day]: day.toISODate() }}
-			aria-label={formatDate(day, 'weekdayMonthDay')}
-			tabIndex={-1}
-		>
-			{renderDay(day)}
-		</li>
-	);
+	return <li ref={itemRef}>{renderDay(day)}</li>;
 }, areItemPropsEqual);

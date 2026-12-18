@@ -39,11 +39,7 @@ export function ListDayDate({ date, isToday }: ListDayDateProps): ReactElement {
 	return (
 		<Flex component="span" direction="column" align="flex-end" gap={LINE_GAP}>
 			<SmallLabel>{formatDate(date, 'shortWeekday')}</SmallLabel>
-			<NumberMark
-				size="xl"
-				ring={isToday}
-				aria-current={isToday ? 'date' : undefined}
-			>
+			<NumberMark size="xl" ring={isToday}>
 				{date.day}
 			</NumberMark>
 			{date.day === 1 && (

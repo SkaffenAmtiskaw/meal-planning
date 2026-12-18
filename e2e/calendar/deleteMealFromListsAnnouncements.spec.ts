@@ -3,10 +3,11 @@ import { DateTime } from 'luxon';
 import { expect, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { listDay } from './_helpers/listDay';
+import { listDayHeading } from './_helpers/listDayHeading';
+import { listDayHeadingPhrase } from './_helpers/listDayHeadingPhrase';
 import { moreButton, phoneMoreMenu } from './_helpers/listMoreMenu';
 import { mealOn } from './_helpers/mealOn';
 import { openList } from './_helpers/openList';
-import { tomorrowListItem } from './_helpers/tomorrowListItem';
 
 const MEAL = 'Dinner - Meatless';
 
@@ -26,11 +27,11 @@ test('a screen reader hears a delete from a desktop list card’s ⋯ menu confi
 	await expect
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([
-			tomorrowListItem(tomorrow),
+			listDayHeadingPhrase(tomorrow),
 			// The reader runs the bar's message and its button together.
 			`polite: Deleted ${MEAL}Undo`,
 		]);
-	await expect(listDay(page, tomorrow)).toBeFocused();
+	await expect(listDayHeading(page, tomorrow)).toBeFocused();
 
 	await page.getByRole('button', { name: 'Undo' }).focus();
 	await screenReader.clearSpokenPhrases();
@@ -59,8 +60,8 @@ test('a screen reader hears a delete from a phone list card’s ⋯ menu sheet c
 	await page.keyboard.press('Enter');
 	await expect
 		.poll(() => screenReader.spokenPhrases())
-		.toEqual([tomorrowListItem(tomorrow), `polite: Deleted ${MEAL}Undo`]);
-	await expect(listDay(page, tomorrow)).toBeFocused();
+		.toEqual([listDayHeadingPhrase(tomorrow), `polite: Deleted ${MEAL}Undo`]);
+	await expect(listDayHeading(page, tomorrow)).toBeFocused();
 
 	await page.getByRole('button', { name: 'Undo' }).focus();
 	await screenReader.clearSpokenPhrases();
