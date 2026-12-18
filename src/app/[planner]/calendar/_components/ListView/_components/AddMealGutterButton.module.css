@@ -14,3 +14,10 @@
 	opacity: 1;
 	transform: translateX(0) scale(1);
 }
+
+/* The theme's respectReducedMotion reaches only Mantine's own transitions, so this one is turned off here. */
+@media (prefers-reduced-motion: reduce) {
+	.button {
+		transition: none;
+	}
+}
