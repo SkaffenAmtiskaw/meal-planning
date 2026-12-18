@@ -7,3 +7,27 @@
 .meals {
 	border-left: 1px solid var(--mantine-color-chalk-3);
 }
+
+/* Mantine has no prop that hides a button until its parent is hovered, so the reveal is set here. */
+.addButton {
+	opacity: 0;
+	transform: translateX(-4px) scale(0.9);
+	transition:
+		opacity 130ms ease,
+		transform 130ms ease;
+}
+
+/* Focus on the day's heading leaves the button hidden, because code moves focus there, such as after a delete, and the button would animate in each time. */
+.row:hover .addButton,
+.addButton:focus,
+.row:has(.meals :focus) .addButton {
+	opacity: 1;
+	transform: translateX(0) scale(1);
+}
+
+/* The theme's respectReducedMotion reaches only Mantine's own transitions, so this one is turned off here. */
+@media (prefers-reduced-motion: reduce) {
+	.addButton {
+		transition: none;
+	}
+}

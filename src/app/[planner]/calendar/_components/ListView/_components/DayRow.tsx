@@ -34,19 +34,19 @@ export function DayRow({ date, plannerId }: DayRowProps): ReactElement {
 	};
 
 	return (
-		<Flex
-			className={styles.row}
-			py={14}
-			// AddMealGutterButton's stylesheet shows the button while this row is hovered or focused.
-			data-day-row
-		>
+		<Flex className={styles.row} py={14}>
 			<ListDayGutter
 				heading={
 					<ListDayHeading date={date} isToday={isToday}>
 						<ListDayDate date={date} isToday={isToday} />
 					</ListDayHeading>
 				}
-				addMealButton={<AddMealGutterButton onClick={handleAddMeal} />}
+				addMealButton={
+					<AddMealGutterButton
+						className={styles.addButton}
+						onClick={handleAddMeal}
+					/>
+				}
 			/>
 			<Box className={styles.meals} flex={1} miw={0} mih={40} pl={14}>
 				<Stack gap="xs">
