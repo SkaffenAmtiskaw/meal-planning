@@ -1,7 +1,5 @@
 import { DateTime } from 'luxon';
 
-import { newId } from '#factories/id';
-
 import { expect, type Page, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { listDay } from './_helpers/listDay';
@@ -76,27 +74,15 @@ test('a read-only member Tabs from a desktop list day’s heading straight to it
 }, async ({ context, page }) => {
 	const tomorrow = DateTime.now().plus({ days: 1 });
 	const dish = 'Pomegranate Salad';
-	const [day] = mealOn(tomorrow, MEAL);
 	await openPlannerCalendar(page, context, {
 		accessLevel: 'read',
-		calendar: [
+		// A read-only member's card has no buttons, so a linked dish gives Tab somewhere to land.
+		calendar: mealOn(tomorrow, MEAL, [
 			{
-				...day,
-				meals: [
-					{
-						...day.meals[0],
-						// A read-only member's card has no buttons, so a linked dish gives Tab somewhere to land.
-						dishes: [
-							{
-								_id: newId(),
-								name: dish,
-								source: { url: 'https://example.com/pomegranate-salad' },
-							},
-						],
-					},
-				],
+				name: dish,
+				source: { url: 'https://example.com/pomegranate-salad' },
 			},
-		],
+		]),
 	});
 	await openList(page);
 

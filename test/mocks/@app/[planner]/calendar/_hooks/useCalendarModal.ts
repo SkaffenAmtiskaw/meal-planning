@@ -10,6 +10,9 @@
  * that checks what's opened gives the hook its own `open`:
  *   vi.mocked(useCalendarModal).mockReturnValue({ ...value, open })
  *
+ * `useOpenAddMealOnDay` returns a fresh stub, so a test that checks a click
+ * gives the hook its own.
+ *
  * The provider only renders its children.
  */
 
@@ -26,6 +29,8 @@ export const useCalendarModal = vi.fn(
 		close: vi.fn(),
 	}),
 );
+
+export const useOpenAddMealOnDay = vi.fn((): (() => void) => vi.fn());
 
 export const CalendarModalProvider = vi.fn(
 	({ children }: { children: ReactNode }) => children,

@@ -10,12 +10,13 @@ import { useCanWrite } from '@/app/[planner]/_components';
 import { MobileAddMealButton } from './MobileAddMealButton';
 
 import { useCalendarContext } from '../Calendar';
-import { useCalendarModal } from '../../_hooks/useCalendarModal';
+import {
+	useCalendarModal,
+	useOpenAddMealOnDay,
+} from '../../_hooks/useCalendarModal';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
-
-const mockOpen = vi.fn();
 
 vi.mock(
 	'@/app/[planner]/_components',
@@ -39,11 +40,6 @@ describe('MobileAddMealButton', () => {
 
 	beforeEach(() => {
 		vi.resetAllMocks();
-		vi.mocked(useCalendarModal).mockReturnValue({
-			state: { type: null, data: null },
-			open: mockOpen,
-			close: vi.fn(),
-		});
 		vi.mocked(useCalendarContext).mockReturnValue({
 			selectedDate,
 		} as ReturnType<typeof useCalendarContext>);
@@ -71,31 +67,16 @@ describe('MobileAddMealButton', () => {
 		expect(button.hasAttribute('disabled')).toBe(true);
 	});
 
-	it('opens the add_meal modal with the selected date when clicked', () => {
-		render(<MobileAddMealButton />);
-
-		fireEvent.click(screen.getByTestId('mobile-add-meal-button'));
-
-		expect(mockOpen).toHaveBeenCalledTimes(1);
-		expect(mockOpen).toHaveBeenCalledWith('add_meal', {
-			initialDate: '2024-06-15',
-		});
-	});
-
-	it('falls back to undefined when the selected date has no ISO representation', () => {
-		const noIsoDate = DateTime.local(2024, 6, 15);
-		vi.spyOn(noIsoDate, 'toISODate').mockReturnValue(null);
-		vi.mocked(useCalendarContext).mockReturnValue({
-			selectedDate: noIsoDate,
-		} as ReturnType<typeof useCalendarContext>);
+	it('opens Add Meal on the selected day when clicked', () => {
+		const openAddMeal = vi.fn();
+		vi.mocked(useOpenAddMealOnDay).mockReturnValueOnce(openAddMeal);
 
 		render(<MobileAddMealButton />);
 
 		fireEvent.click(screen.getByTestId('mobile-add-meal-button'));
 
-		expect(mockOpen).toHaveBeenCalledWith('add_meal', {
-			initialDate: undefined,
-		});
+		expect(useOpenAddMealOnDay).toHaveBeenCalledWith(selectedDate);
+		expect(openAddMeal).toHaveBeenCalledTimes(1);
 	});
 
 	it('does not render for read-only users', () => {
@@ -108,7 +89,7 @@ describe('MobileAddMealButton', () => {
 
 	it('does not render while a modal is open', () => {
 		vi.mocked(useCalendarModal).mockReturnValue({
-			open: mockOpen,
+			open: vi.fn(),
 			state: { type: 'add_meal', data: { initialDate: '2024-06-15' } },
 			close: vi.fn(),
 		} as ReturnType<typeof useCalendarModal>);

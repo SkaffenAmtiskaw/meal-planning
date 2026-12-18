@@ -33,22 +33,21 @@ test('scrolling the list up reaches a meal before the days it opened with', asyn
 	 * added above, so this shows the list holding the top day in place. The day
 	 * is measured in the same task as the jump, before the batch can be drawn.
 	 */
-	const before = await listDay(page, now).evaluate((day) => {
+	const firstHeading = page.getByRole('heading', { level: 2 }).first();
+	const before = await firstHeading.evaluate((heading) => {
+		const day = heading.closest('li') as HTMLElement;
 		const list = day.parentElement as HTMLElement;
 		(list.parentElement as HTMLElement).scrollTop = 0;
-		const first = list.firstElementChild as HTMLElement;
-		const heading = first.querySelector('[data-day]') as HTMLElement;
 		return {
-			isoDate: heading.dataset.day as string,
-			top: first.getBoundingClientRect().top,
+			name: heading.getAttribute('aria-label') as string,
+			top: day.getBoundingClientRect().top,
 		};
 	});
-	const heldDay = listDay(page, DateTime.fromISO(before.isoDate));
+	const heldDay = page.getByRole('listitem').filter({
+		has: page.getByRole('heading', { name: before.name, exact: true }),
+	});
 	// A batch above has been drawn once another day is first.
-	await expect(page.locator('li [data-day]').first()).not.toHaveAttribute(
-		'data-day',
-		before.isoDate,
-	);
+	await expect(firstHeading).not.toHaveAccessibleName(before.name);
 	const after = await heldDay.evaluate(
 		(day) => day.getBoundingClientRect().top,
 	);

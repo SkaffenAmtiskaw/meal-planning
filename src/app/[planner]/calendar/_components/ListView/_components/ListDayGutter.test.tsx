@@ -8,6 +8,6 @@ vi.mock('./ListDayDate', () => ({ DAY_NUMBER_CENTER: '0px' }));
 
 describe('ListDayGutter', () => {
 	it('renders (coverage only, no logic)', () => {
-		render(<ListDayGutter heading="Sat 15" />);
+		render(<ListDayGutter heading="Sat 15" addMealButton="+" />);
 	});
 });

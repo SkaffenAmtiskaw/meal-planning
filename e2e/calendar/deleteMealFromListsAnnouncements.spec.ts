@@ -2,9 +2,9 @@ import { DateTime } from 'luxon';
 
 import { expect, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
-import { listDay } from './_helpers/listDay';
 import { listDayHeading } from './_helpers/listDayHeading';
 import { listDayHeadingPhrase } from './_helpers/listDayHeadingPhrase';
+import { listMealCard } from './_helpers/listMealCard';
 import { moreButton, phoneMoreMenu } from './_helpers/listMoreMenu';
 import { mealOn } from './_helpers/mealOn';
 import { openList } from './_helpers/openList';
@@ -40,7 +40,7 @@ test('a screen reader hears a delete from a desktop list card’s ⋯ menu confi
 		.poll(() => screenReader.spokenPhrases())
 		// A list card has no role or name, so moving focus onto it is heard as nothing.
 		.toEqual([`polite: Restored ${MEAL}`]);
-	await expect(listDay(page, tomorrow).locator(':focus')).toContainText(MEAL);
+	await expect(listMealCard(page, tomorrow, MEAL)).toBeFocused();
 });
 
 test('a screen reader hears a delete from a phone list card’s ⋯ menu sheet confirmed, with focus on the meal’s day, then the Undo, with focus on its card', {
@@ -69,5 +69,5 @@ test('a screen reader hears a delete from a phone list card’s ⋯ menu sheet c
 	await expect
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([`polite: Restored ${MEAL}`]);
-	await expect(listDay(page, tomorrow).locator(':focus')).toContainText(MEAL);
+	await expect(listMealCard(page, tomorrow, MEAL)).toBeFocused();
 });

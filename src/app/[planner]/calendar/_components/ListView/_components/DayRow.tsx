@@ -8,7 +8,6 @@ import type { DateTime } from 'luxon';
 
 import { ListDayHeading } from '#calendar/_components/ListDayHeading/ListDayHeading';
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
-import { useCalendarModal } from '#calendar/_hooks/useCalendarModal';
 import { useTodayOrThrow } from '@/_hooks';
 
 import { AddMealGutterButton } from './AddMealGutterButton';
@@ -26,12 +25,7 @@ interface DayRowProps {
 export function DayRow({ date, plannerId }: DayRowProps): ReactElement {
 	const today = useTodayOrThrow();
 	const meals = useDayMeals(date);
-	const { open } = useCalendarModal();
 	const isToday = date.hasSame(today, 'day');
-
-	const handleAddMeal = (): void => {
-		open('add_meal', { initialDate: date.toISODate() ?? undefined });
-	};
 
 	return (
 		<Flex className={styles.row} py={14}>
@@ -42,10 +36,7 @@ export function DayRow({ date, plannerId }: DayRowProps): ReactElement {
 					</ListDayHeading>
 				}
 				addMealButton={
-					<AddMealGutterButton
-						className={styles.addButton}
-						onClick={handleAddMeal}
-					/>
+					<AddMealGutterButton date={date} className={styles.addButton} />
 				}
 			/>
 			<Box className={styles.meals} flex={1} miw={0} mih={40} pl={14}>
@@ -55,7 +46,7 @@ export function DayRow({ date, plannerId }: DayRowProps): ReactElement {
 							<ListMealCard key={meal.id} meal={meal} plannerId={plannerId} />
 						))
 					) : (
-						<AddMealRow onClick={handleAddMeal} />
+						<AddMealRow date={date} />
 					)}
 				</Stack>
 			</Box>

@@ -9,10 +9,10 @@ import styles from './ListDayGutter.module.css';
 const BUTTON_SIZE = rem(GUTTER_BUTTON_SIZE);
 
 interface ListDayGutterProps {
-	/** The day's label. */
+	/** The day's heading, with its label inside. */
 	heading: ReactNode;
-	/** Shown beside the day number, such as the add-meal button. */
-	addMealButton?: ReactNode;
+	/** Shown beside the day number. */
+	addMealButton: ReactNode;
 }
 
 /**

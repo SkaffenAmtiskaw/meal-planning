@@ -10,13 +10,17 @@ import { formatDate } from '@/_utils/formatDate';
 import { useCanWrite } from '@/app/[planner]/_components';
 
 import { useCalendarContext } from '../Calendar';
-import { useCalendarModal } from '../../_hooks/useCalendarModal';
+import {
+	useCalendarModal,
+	useOpenAddMealOnDay,
+} from '../../_hooks/useCalendarModal';
 
 // The phone calendar's floating Add Meal button, which opens Add Meal with the selected day filled in.
 export function MobileAddMealButton(): ReactElement | null {
 	const canWrite = useCanWrite();
 	const { selectedDate } = useCalendarContext();
-	const { open, state } = useCalendarModal();
+	const { state } = useCalendarModal();
+	const openAddMeal = useOpenAddMealOnDay(selectedDate);
 	const { isKnown } = useToday();
 	// The selected day starts on today, so until today is known the button can't say which day it adds to.
 	const dayIsKnown = isKnown('day');
@@ -54,11 +58,7 @@ export function MobileAddMealButton(): ReactElement | null {
 						? `Add meal for ${formatDate(selectedDate, 'weekdayMonthDay')}`
 						: undefined
 				}
-				onClick={() =>
-					open('add_meal', {
-						initialDate: selectedDate.toISODate() ?? undefined,
-					})
-				}
+				onClick={openAddMeal}
 			>
 				Add Meal
 			</Button>

@@ -15,6 +15,11 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
 		 * the rings match.
 		 */
 		'--ring-width': '1.5px',
+		/**
+		 * How many times its own font size a day number's circle is, which fits two digits. Anything
+		 * lined up with the number works out the circle's size from it.
+		 */
+		'--number-mark-scale': '2',
 		// The color of muted text, such as a section label, for a `c` prop or a CSS module.
 		'--text-muted': MUTED_TEXT,
 		/**

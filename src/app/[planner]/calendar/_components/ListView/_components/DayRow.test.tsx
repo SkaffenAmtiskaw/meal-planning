@@ -7,7 +7,6 @@ import { DateTime } from 'luxon';
 
 import { makeCalendarMeal } from '#builders/calendarMeal';
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
-import { useCalendarModal } from '#calendar/_hooks/useCalendarModal';
 import { useTodayOrThrow } from '@/_hooks';
 
 import { DayRow } from './DayRow';
@@ -16,12 +15,6 @@ import type { CalendarMeal } from '../../Calendar';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
-
-vi.mock(
-	'#calendar/_hooks/useCalendarModal',
-	async () =>
-		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarModal'),
-);
 
 vi.mock(
 	'#calendar/_hooks/useCalendarMeals',
@@ -69,20 +62,13 @@ vi.mock('./ListDayGutter', () => ({
 }));
 
 vi.mock('./AddMealGutterButton', () => ({
-	AddMealGutterButton: vi.fn(({ onClick }) => (
-		<button type="button" data-testid="gutter-trigger" onClick={onClick} />
-	)),
+	AddMealGutterButton: vi.fn(() => null),
 }));
 
 vi.mock('./AddMealRow', () => ({
-	AddMealRow: vi.fn(({ onClick }) => (
-		<button type="button" data-testid="ghost-trigger" onClick={onClick}>
-			Add meal
-		</button>
-	)),
+	AddMealRow: vi.fn(() => <div data-testid="add-meal-row" />),
 }));
 
-const open = vi.fn();
 const date = DateTime.local(2024, 6, 15);
 const otherDay = DateTime.local(2024, 6, 10);
 
@@ -90,19 +76,14 @@ function createMeal(id: string): CalendarMeal {
 	return makeCalendarMeal({ id, name: `Meal ${id}` });
 }
 
-function renderRow(today: DateTime = otherDay, rowDate: DateTime = date) {
+function renderRow(today: DateTime = otherDay) {
 	vi.mocked(useTodayOrThrow).mockReturnValue(today);
-	return render(<DayRow date={rowDate} plannerId="planner-1" />);
+	return render(<DayRow date={date} plannerId="planner-1" />);
 }
 
 describe('DayRow', () => {
 	beforeEach(() => {
 		vi.resetAllMocks();
-		vi.mocked(useCalendarModal).mockReturnValue({
-			state: { type: null, data: null },
-			open,
-			close: vi.fn(),
-		});
 	});
 
 	it('marks the heading and the date as today on today', () => {
@@ -154,54 +135,17 @@ describe('DayRow', () => {
 		expect(screen.queryByTestId('meal-card')).toBeNull();
 	});
 
-	describe('add meal triggers', () => {
-		it('calls open with add_meal and the ISO date when the gutter trigger is clicked', () => {
-			renderRow();
+	it('offers the "Add meal" button on a day with no meals', () => {
+		renderRow();
 
-			screen.getByTestId('gutter-trigger').click();
+		expect(screen.getByTestId('add-meal-row')).toBeDefined();
+	});
 
-			expect(open).toHaveBeenCalledWith('add_meal', {
-				initialDate: '2024-06-15',
-			});
-		});
+	it('does not offer the "Add meal" button on a day with meals', () => {
+		vi.mocked(useDayMeals).mockReturnValue([createMeal('meal-1')]);
 
-		it('falls back to undefined when the date has no ISO representation', () => {
-			const noIsoDate = DateTime.local(2024, 6, 15);
-			vi.spyOn(noIsoDate, 'toISODate').mockReturnValue(null);
+		renderRow();
 
-			renderRow(otherDay, noIsoDate);
-
-			screen.getByTestId('gutter-trigger').click();
-
-			expect(open).toHaveBeenCalledWith('add_meal', {
-				initialDate: undefined,
-			});
-		});
-
-		it('calls open with add_meal and the ISO date when the ghost trigger is clicked', () => {
-			renderRow();
-
-			screen.getByTestId('ghost-trigger').click();
-
-			expect(open).toHaveBeenCalledWith('add_meal', {
-				initialDate: '2024-06-15',
-			});
-		});
-
-		it('renders both triggers when there are no meals', () => {
-			renderRow();
-
-			expect(screen.getByTestId('gutter-trigger')).toBeDefined();
-			expect(screen.getByTestId('ghost-trigger')).toBeDefined();
-		});
-
-		it('does not render the ghost trigger when the day has meals', () => {
-			vi.mocked(useDayMeals).mockReturnValue([createMeal('meal-1')]);
-
-			renderRow();
-
-			expect(screen.getByTestId('meal-card')).toBeDefined();
-			expect(screen.queryByTestId('ghost-trigger')).toBeNull();
-		});
+		expect(screen.queryByTestId('add-meal-row')).toBeNull();
 	});
 });

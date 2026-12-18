@@ -8,14 +8,15 @@ import { NumberMark } from '@/_components';
 import { formatDate } from '@/_utils/formatDate';
 
 const LINE_GAP = rem(2);
+const SMALL_LABEL_SIZE = 'xs';
+const NUMBER_SIZE = 'xl';
 
 /**
  * How far the middle of the day number is below the label's top, so a control
  * beside the label can line up with the number. It adds the weekday's line
- * height, the gap under it and half the number's circle, which is two of the
- * number's font size tall.
+ * height, the gap under it and half the number's circle.
  */
-export const DAY_NUMBER_CENTER = `(var(--mantine-font-size-xs) * var(--mantine-line-height-xs) + ${LINE_GAP} + var(--mantine-font-size-xl))`;
+export const DAY_NUMBER_CENTER = `(var(--mantine-font-size-${SMALL_LABEL_SIZE}) * var(--mantine-line-height-${SMALL_LABEL_SIZE}) + ${LINE_GAP} + var(--mantine-font-size-${NUMBER_SIZE}) * var(--number-mark-scale) / 2)`;
 
 interface ListDayDateProps {
 	date: DateTime;
@@ -24,7 +25,13 @@ interface ListDayDateProps {
 
 function SmallLabel({ children }: { children: ReactNode }): ReactElement {
 	return (
-		<Text span size="xs" fw={700} c="var(--text-muted)" tt="uppercase">
+		<Text
+			span
+			size={SMALL_LABEL_SIZE}
+			fw={700}
+			c="var(--text-muted)"
+			tt="uppercase"
+		>
 			{children}
 		</Text>
 	);
@@ -39,7 +46,7 @@ export function ListDayDate({ date, isToday }: ListDayDateProps): ReactElement {
 	return (
 		<Flex component="span" direction="column" align="flex-end" gap={LINE_GAP}>
 			<SmallLabel>{formatDate(date, 'shortWeekday')}</SmallLabel>
-			<NumberMark size="xl" ring={isToday}>
+			<NumberMark size={NUMBER_SIZE} ring={isToday}>
 				{date.day}
 			</NumberMark>
 			{date.day === 1 && (
