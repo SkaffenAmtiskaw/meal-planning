@@ -13,18 +13,16 @@ describe('PhoneDayLabel', () => {
 	it("rings today's label and marks it as the current date", () => {
 		render(<PhoneDayLabel date={date} isToday />);
 
-		const badge = screen.getByTestId('phone-day-today');
-		expect(badge.getAttribute('data-variant')).toBe('ring');
-		expect(badge.getAttribute('aria-current')).toBe('date');
-		expect(badge.textContent).toBe('Sat 21 Nov');
+		const label = screen.getByText('Sat 21 Nov');
+		expect(label.getAttribute('data-variant')).toBe('ring');
+		expect(label.getAttribute('aria-current')).toBe('date');
 	});
 
 	it('shows any other day without the ring or the current-date mark', () => {
 		render(<PhoneDayLabel date={date} isToday={false} />);
 
-		expect(screen.queryByTestId('phone-day-today')).toBeNull();
-		const label = screen.getByTestId('phone-day-label');
+		const label = screen.getByText('Sat 21 Nov');
+		expect(label.getAttribute('data-variant')).not.toBe('ring');
 		expect(label.getAttribute('aria-current')).toBeNull();
-		expect(label.textContent).toBe('Sat 21 Nov');
 	});
 });

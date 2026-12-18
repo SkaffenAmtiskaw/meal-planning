@@ -12,6 +12,7 @@ import { useTodayOrThrow } from '@/_hooks';
 
 import { AddMealGutterButton } from './AddMealGutterButton';
 import { AddMealRow } from './AddMealRow';
+import { ListDayDate } from './ListDayDate';
 import { ListDayGutter } from './ListDayGutter';
 import { ListMealCard } from './ListMealCard';
 import styles from './DayRow.module.css';
@@ -39,8 +40,7 @@ export function DayRow({ date, plannerId }: DayRowProps): ReactElement {
 			data-day-row
 		>
 			<ListDayGutter
-				date={date}
-				isToday={isToday}
+				heading={<ListDayDate date={date} isToday={isToday} />}
 				addMealButton={<AddMealGutterButton onClick={handleAddMeal} />}
 			/>
 			<Box className={styles.meals} flex={1} miw={0} mih={40} pl={14}>

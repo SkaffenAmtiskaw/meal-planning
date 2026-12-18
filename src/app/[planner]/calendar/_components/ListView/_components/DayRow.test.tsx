@@ -35,16 +35,23 @@ vi.mock('./ListMealCard', () => ({
 	)),
 }));
 
+vi.mock('./ListDayDate', () => ({
+	ListDayDate: vi.fn(({ isToday }: { isToday: boolean }) => (
+		<span data-testid="day-date" data-today={String(isToday)} />
+	)),
+}));
+
 vi.mock('./ListDayGutter', () => ({
 	ListDayGutter: vi.fn(
 		({
-			isToday,
+			heading,
 			addMealButton,
 		}: {
-			isToday: boolean;
+			heading: ReactNode;
 			addMealButton?: ReactNode;
 		}) => (
-			<div data-testid="day-gutter" data-today={String(isToday)}>
+			<div>
+				{heading}
 				{addMealButton}
 			</div>
 		),
@@ -88,18 +95,18 @@ describe('DayRow', () => {
 		});
 	});
 
-	it('tells the gutter the day is today when date is today', () => {
+	it('marks the date as today on today', () => {
 		renderRow(date);
 
-		expect(screen.getByTestId('day-gutter').getAttribute('data-today')).toBe(
+		expect(screen.getByTestId('day-date').getAttribute('data-today')).toBe(
 			'true',
 		);
 	});
 
-	it('tells the gutter the day is not today for other days', () => {
+	it('does not mark any other day as today', () => {
 		renderRow();
 
-		expect(screen.getByTestId('day-gutter').getAttribute('data-today')).toBe(
+		expect(screen.getByTestId('day-date').getAttribute('data-today')).toBe(
 			'false',
 		);
 	});
