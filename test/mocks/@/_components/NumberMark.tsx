@@ -1,4 +1,4 @@
-import type { AriaAttributes, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 /**
  * Stands in for `NumberMark` when a test mocks `@/_components`, so a caller's test checks which
@@ -10,8 +10,7 @@ export function NumberMark({
 	filled = false,
 	muted = false,
 	size,
-	...ariaProps
-}: AriaAttributes & {
+}: {
 	children: ReactNode;
 	ring?: boolean;
 	filled?: boolean;
@@ -25,7 +24,6 @@ export function NumberMark({
 			data-filled={String(filled)}
 			data-muted={String(muted)}
 			data-size={size}
-			{...ariaProps}
 		>
 			{children}
 		</span>

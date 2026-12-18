@@ -3,13 +3,14 @@ import { DateTime } from 'luxon';
 import { expect, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { shortDateLabel } from './_helpers/calendarLabels';
-import { listDay } from './_helpers/listDay';
+import { listDayHeading } from './_helpers/listDayHeading';
+import { listDayHeadingPhrase } from './_helpers/listDayHeadingPhrase';
 import { listEditButton } from './_helpers/listEditButton';
+import { listMealCard } from './_helpers/listMealCard';
 import { fillMealForm } from './_helpers/mealForm';
 import { mealOn } from './_helpers/mealOn';
 import { monthsAhead } from './_helpers/monthsAhead';
 import { openList } from './_helpers/openList';
-import { tomorrowListItem } from './_helpers/tomorrowListItem';
 
 const MEAL = "Rapunzel's Rampion Salad";
 const RENAMED = 'Taco Night';
@@ -25,7 +26,7 @@ test('a screen reader hears focus move into the Edit Meal form from a desktop li
 		calendar: mealOn(tomorrow, MEAL),
 	});
 	await openList(page);
-	await page.getByRole('button', { name: `Edit ${MEAL}` }).focus();
+	await listEditButton(page, tomorrow, MEAL).focus();
 
 	const screenReader = await startScreenReader(page);
 	await page.keyboard.press('Enter');
@@ -46,7 +47,7 @@ test('a screen reader hears "Changes saved." once a desktop list save closes the
 		calendar: mealOn(tomorrow, MEAL),
 	});
 	await openList(page);
-	await page.getByRole('button', { name: `Edit ${MEAL}` }).click();
+	await listEditButton(page, tomorrow, MEAL).click();
 	await page.getByRole('textbox', { name: 'Meal name' }).fill(RENAMED);
 	await page.getByRole('button', { name: 'Save changes' }).focus();
 	const screenReader = await startScreenReader(page);
@@ -55,9 +56,7 @@ test('a screen reader hears "Changes saved." once a desktop list save closes the
 	await expect
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([`button, Edit ${RENAMED}`, 'polite: Changes saved.']);
-	await expect(
-		page.getByRole('button', { name: `Edit ${RENAMED}` }),
-	).toBeFocused();
+	await expect(listEditButton(page, tomorrow, RENAMED)).toBeFocused();
 });
 
 test('a screen reader hears "Changes saved." once a desktop list save to a day months away closes the form, then the meal\'s Edit button there as focus lands on it', {
@@ -69,7 +68,7 @@ test('a screen reader hears "Changes saved." once a desktop list save to a day m
 		calendar: mealOn(tomorrow, MEAL),
 	});
 	await openList(page);
-	await page.getByRole('button', { name: `Edit ${MEAL}` }).click();
+	await listEditButton(page, tomorrow, MEAL).click();
 	await fillMealForm(page, { date: far.toISODate() }, 'Edit Meal');
 	await page.getByRole('button', { name: 'Save changes' }).focus();
 	const screenReader = await startScreenReader(page);
@@ -90,7 +89,7 @@ test("a screen reader hears a delete from a desktop list's form confirmed, with 
 		calendar: mealOn(tomorrow, MEAL),
 	});
 	await openList(page);
-	await page.getByRole('button', { name: `Edit ${MEAL}` }).click();
+	await listEditButton(page, tomorrow, MEAL).click();
 	await page.getByRole('button', { name: 'Delete meal' }).focus();
 	const screenReader = await startScreenReader(page);
 
@@ -98,11 +97,11 @@ test("a screen reader hears a delete from a desktop list's form confirmed, with 
 	await expect
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([
-			tomorrowListItem(tomorrow),
+			listDayHeadingPhrase(tomorrow),
 			// The reader runs the bar's message and its button together.
 			`polite: Deleted ${MEAL}Undo`,
 		]);
-	await expect(listDay(page, tomorrow)).toBeFocused();
+	await expect(listDayHeading(page, tomorrow)).toBeFocused();
 
 	await page.getByRole('button', { name: 'Undo' }).focus();
 	await screenReader.clearSpokenPhrases();
@@ -111,5 +110,5 @@ test("a screen reader hears a delete from a desktop list's form confirmed, with 
 		.poll(() => screenReader.spokenPhrases())
 		// A list card has no role or name, so moving focus onto it is heard as nothing.
 		.toEqual([`polite: Restored ${MEAL}`]);
-	await expect(listDay(page, tomorrow).locator(':focus')).toContainText(MEAL);
+	await expect(listMealCard(page, tomorrow, MEAL)).toBeFocused();
 });

@@ -2,17 +2,3 @@
 .gutter {
 	align-self: flex-start;
 }
-
-/* A two-column grid puts the date right-aligned in a first column as wide as the day number and the add button in a second column the button's size, which Mantine's layout props cannot express. The button's column keeps its width on a day without the button, so every day's date sits in the same place. */
-.gutterContent {
-	display: grid;
-	grid-template-columns: max-content var(--button-column-width);
-	column-gap: 4px;
-	row-gap: 2px;
-	align-items: center;
-}
-
-/* Mantine has no grid-column prop; this keeps the labels and the day number in the date column. */
-.dateColumn {
-	grid-column: 1;
-}

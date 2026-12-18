@@ -4,8 +4,8 @@
 	align-items: center;
 	justify-content: center;
 	box-sizing: border-box;
-	width: 2em;
-	height: 2em;
+	width: calc(var(--number-mark-scale) * 1em);
+	height: calc(var(--number-mark-scale) * 1em);
 	padding: 0.1em;
 	border: var(--ring-width) solid transparent;
 	border-radius: 50%;

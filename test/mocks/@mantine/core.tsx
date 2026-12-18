@@ -326,12 +326,14 @@ export const Text = vi.fn(
 		'data-testid': testId,
 		c,
 		span,
+		inherit,
 		...props
 	}: WithChildren & {
 		c?: string;
 		size?: string;
 		fw?: number;
 		span?: boolean;
+		inherit?: boolean;
 		[key: string]: unknown;
 	}) => (
 		<p data-testid={testId} data-c={c} {...props}>
@@ -384,13 +386,11 @@ export const Badge = vi.fn(
 	({
 		children,
 		'data-testid': testId,
-		'aria-current': ariaCurrent,
 		color,
 		variant,
 		style,
 		className,
 	}: WithChildren & {
-		'aria-current'?: React.AriaAttributes['aria-current'];
 		color?: string;
 		variant?: string;
 		style?: React.CSSProperties;
@@ -398,7 +398,6 @@ export const Badge = vi.fn(
 	}) => (
 		<span
 			data-testid={testId ?? 'badge'}
-			aria-current={ariaCurrent}
 			data-color={color}
 			data-variant={variant}
 			className={className}

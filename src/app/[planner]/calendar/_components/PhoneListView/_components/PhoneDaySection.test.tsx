@@ -1,9 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { ReactNode } from 'react';
+
 import { DateTime } from 'luxon';
 
 import { makeCalendarMeal } from '#builders/calendarMeal';
+import { ListDayHeading } from '#calendar/_components/ListDayHeading/ListDayHeading';
 import { PhoneMealCard } from '#calendar/_components/PhoneMealCard/PhoneMealCard';
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
 import { useTodayOrThrow } from '@/_hooks';
@@ -21,6 +24,12 @@ vi.mock(
 	async () =>
 		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarMeals'),
 );
+
+vi.mock('#calendar/_components/ListDayHeading/ListDayHeading', () => ({
+	ListDayHeading: vi.fn(({ children }: { children: ReactNode }) => (
+		<div>{children}</div>
+	)),
+}));
 
 vi.mock('#calendar/_components/PhoneMealCard/PhoneMealCard', () => ({
 	PhoneMealCard: vi.fn(({ meal }: { meal: CalendarMeal }) => (
@@ -88,9 +97,10 @@ describe('PhoneDaySection', () => {
 		expect(screen.queryByTestId('meal-card')).toBeNull();
 	});
 
-	it('marks the label as today on today', () => {
+	it('marks the heading and the label as today on today', () => {
 		render(<PhoneDaySection date={date} plannerId="p1" />);
 
+		expect(vi.mocked(ListDayHeading).mock.lastCall?.[0].isToday).toBe(true);
 		expect(vi.mocked(PhoneDayLabel).mock.lastCall?.[0].isToday).toBe(true);
 	});
 
@@ -99,6 +109,7 @@ describe('PhoneDaySection', () => {
 
 		render(<PhoneDaySection date={date} plannerId="p1" />);
 
+		expect(vi.mocked(ListDayHeading).mock.lastCall?.[0].isToday).toBe(false);
 		expect(vi.mocked(PhoneDayLabel).mock.lastCall?.[0].isToday).toBe(false);
 	});
 });

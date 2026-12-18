@@ -2,9 +2,12 @@ import { DateTime } from 'luxon';
 
 import { newId } from '#factories/id';
 
-import { expect, type Page, test } from '../_fixtures';
+import { expect, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { listDay } from './_helpers/listDay';
+import { listDayHeading } from './_helpers/listDayHeading';
+import { listEditButton } from './_helpers/listEditButton';
+import { listMealCard } from './_helpers/listMealCard';
 import { fillMealForm, saveMealForm } from './_helpers/mealForm';
 import { mealOn } from './_helpers/mealOn';
 import { openList } from './_helpers/openList';
@@ -13,9 +16,6 @@ const MEAL = 'Dinner - Meatless';
 const RENAMED = 'Taco Night';
 
 const dish = (name: string) => ({ _id: newId(), name });
-
-const editButton = (page: Page, name: string) =>
-	page.getByRole('button', { name: `Edit ${name}` });
 
 test('Edit on a desktop list card saves the meal from its form, and the card shows under its new day with focus on its Edit button', {
 	tag: '@desktop-only',
@@ -27,7 +27,7 @@ test('Edit on a desktop list card saves the meal from its form, and the card sho
 	});
 	await openList(page);
 
-	await editButton(page, MEAL).click();
+	await listEditButton(page, tomorrow, MEAL).click();
 	await fillMealForm(
 		page,
 		{ date: later.toISODate(), name: RENAMED },
@@ -39,9 +39,7 @@ test('Edit on a desktop list card saves the meal from its form, and the card sho
 	await expect(page.getByText('Changes saved.', { exact: true })).toBeVisible();
 	await expect(listDay(page, later)).toContainText(RENAMED);
 	await expect(listDay(page, tomorrow)).not.toContainText(RENAMED);
-	await expect(
-		listDay(page, later).getByRole('button', { name: `Edit ${RENAMED}` }),
-	).toBeFocused();
+	await expect(listEditButton(page, later, RENAMED)).toBeFocused();
 });
 
 test('Cancel with unsaved changes on a desktop list card asks first, and Discard changes leaves the meal as it was', {
@@ -53,7 +51,7 @@ test('Cancel with unsaved changes on a desktop list card asks first, and Discard
 	});
 	await openList(page);
 
-	await editButton(page, MEAL).click();
+	await listEditButton(page, tomorrow, MEAL).click();
 	await fillMealForm(page, { name: RENAMED }, 'Edit Meal');
 	await page.getByRole('button', { name: 'Cancel' }).click();
 	const question = page.getByRole('dialog', {
@@ -64,7 +62,7 @@ test('Cancel with unsaved changes on a desktop list card asks first, and Discard
 	await expect(page.getByRole('dialog', { name: 'Edit Meal' })).toBeHidden();
 	await expect(listDay(page, tomorrow)).toContainText(MEAL);
 	await expect(page.getByText(RENAMED)).toHaveCount(0);
-	await expect(editButton(page, MEAL)).toBeFocused();
+	await expect(listEditButton(page, tomorrow, MEAL)).toBeFocused();
 });
 
 test('the Edit pill on a phone list card saves the meal from the phone edit sheet', {
@@ -76,14 +74,14 @@ test('the Edit pill on a phone list card saves the meal from the phone edit shee
 	});
 	await openList(page);
 
-	await editButton(page, MEAL).click();
+	await listEditButton(page, tomorrow, MEAL).click();
 	await fillMealForm(page, { name: RENAMED }, 'Edit Meal');
 	await saveMealForm(page, 'Edit Meal');
 
 	await expect(page.getByRole('dialog', { name: 'Edit Meal' })).toBeHidden();
 	await expect(page.getByText('Changes saved.', { exact: true })).toBeVisible();
 	await expect(listDay(page, tomorrow)).toContainText(RENAMED);
-	await expect(editButton(page, RENAMED)).toBeFocused();
+	await expect(listEditButton(page, tomorrow, RENAMED)).toBeFocused();
 });
 
 test('Delete meal on the phone edit sheet deletes the meal at once, even with unsaved changes, and Undo puts it back as saved, in its old place', {
@@ -105,7 +103,7 @@ test('Delete meal on the phone edit sheet deletes the meal at once, even with un
 	await openList(page);
 	const day = listDay(page, tomorrow);
 
-	await editButton(page, MEAL).click();
+	await listEditButton(page, tomorrow, MEAL).click();
 	const sheet = page.getByRole('dialog', { name: 'Edit Meal' });
 	// A dish name would open its search list, which closes on the tap and moves Delete meal out from under it.
 	await sheet.getByRole('textbox', { name: 'Meal name' }).fill(RENAMED);
@@ -119,7 +117,7 @@ test('Delete meal on the phone edit sheet deletes the meal at once, even with un
 		page.getByText(`Deleted ${MEAL}`, { exact: true }),
 	).toBeVisible();
 	await expect(day.getByText(MEAL)).toHaveCount(0);
-	await expect(day).toBeFocused();
+	await expect(listDayHeading(page, tomorrow)).toBeFocused();
 
 	await page.getByRole('button', { name: 'Undo' }).click();
 
@@ -129,5 +127,5 @@ test('Delete meal on the phone edit sheet deletes the meal at once, even with un
 	await expect(day).toHaveText(/Lunch[\s\S]*Dinner - Meatless[\s\S]*Dessert/);
 	await expect(day.getByText('Refried Beans')).toBeVisible();
 	await expect(day.getByText(RENAMED)).toHaveCount(0);
-	await expect(day.locator(':focus')).toContainText(MEAL);
+	await expect(listMealCard(page, tomorrow, MEAL)).toBeFocused();
 });

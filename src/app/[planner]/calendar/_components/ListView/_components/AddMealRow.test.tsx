@@ -1,6 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { DateTime } from 'luxon';
+
+import { useOpenAddMealOnDay } from '#calendar/_hooks/useCalendarModal';
 import { useCanWrite } from '@/app/[planner]/_components';
 
 import { AddMealRow } from './AddMealRow';
@@ -12,25 +15,35 @@ vi.mock(
 	async () => await import('#mocks/@/app/[planner]/_components'),
 );
 
+vi.mock(
+	'#calendar/_hooks/useCalendarModal',
+	async () =>
+		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarModal'),
+);
+
+const date = DateTime.local(2026, 11, 21);
+
 describe('AddMealRow', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 	});
 
-	it('calls onClick when clicked', () => {
-		const onClick = vi.fn();
+	it('opens Add Meal on its day when clicked', () => {
+		const openAddMeal = vi.fn();
+		vi.mocked(useOpenAddMealOnDay).mockReturnValueOnce(openAddMeal);
 
-		render(<AddMealRow onClick={onClick} />);
+		render(<AddMealRow date={date} />);
 
 		screen.getByRole('button', { name: 'Add meal' }).click();
 
-		expect(onClick).toHaveBeenCalledTimes(1);
+		expect(useOpenAddMealOnDay).toHaveBeenCalledWith(date);
+		expect(openAddMeal).toHaveBeenCalledTimes(1);
 	});
 
 	it('is hidden from read-only members', () => {
 		vi.mocked(useCanWrite).mockReturnValueOnce(false);
 
-		render(<AddMealRow onClick={vi.fn()} />);
+		render(<AddMealRow date={date} />);
 
 		expect(screen.queryByRole('button')).toBeNull();
 	});

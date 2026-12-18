@@ -1,63 +1,41 @@
 import type { ReactElement, ReactNode } from 'react';
 
-import { Box, rem, Text } from '@mantine/core';
-
-import type { DateTime } from 'luxon';
-
-import { NumberMark } from '@/_components';
-import { formatDate } from '@/_utils/formatDate';
+import { Box, Flex, rem } from '@mantine/core';
 
 import { GUTTER_BUTTON_SIZE } from './_constants';
+import { DAY_NUMBER_CENTER } from './ListDayDate';
 import styles from './ListDayGutter.module.css';
 
+const BUTTON_SIZE = rem(GUTTER_BUTTON_SIZE);
+
 interface ListDayGutterProps {
-	date: DateTime;
-	isToday: boolean;
-	/** Shown beside the date, such as the add-meal button. */
-	addMealButton?: ReactNode;
+	/** The day's heading, with its label inside. */
+	heading: ReactNode;
+	/** Shown beside the day number. */
+	addMealButton: ReactNode;
 }
 
-function GutterLabel({ children }: { children: ReactNode }): ReactElement {
-	return (
-		<Text
-			className={styles.dateColumn}
-			ta="right"
-			size="xs"
-			fw={700}
-			c="var(--text-muted)"
-			tt="uppercase"
-		>
-			{children}
-		</Text>
-	);
-}
-
+/**
+ * Lays out a desktop list day's label with its add-meal button level with the
+ * day number. The button's column keeps its width on a day without the button,
+ * so every day's date sits in the same place.
+ */
 export function ListDayGutter({
-	date,
-	isToday,
+	heading,
 	addMealButton,
 }: ListDayGutterProps): ReactElement {
 	return (
 		<Box className={styles.gutter} pos="sticky" top={8} flex="none" pr={12}>
-			<Box
-				className={styles.gutterContent}
-				style={{ '--button-column-width': rem(GUTTER_BUTTON_SIZE) }}
-			>
-				<GutterLabel>{formatDate(date, 'shortWeekday')}</GutterLabel>
-				<Box className={styles.dateColumn} ta="right">
-					<NumberMark
-						size="xl"
-						ring={isToday}
-						aria-current={isToday ? 'date' : undefined}
-					>
-						{date.day}
-					</NumberMark>
-				</Box>
-				{date.day === 1 && (
-					<GutterLabel>{formatDate(date, 'shortMonth')}</GutterLabel>
-				)}
-				{addMealButton}
-			</Box>
+			<Flex align="flex-start" gap={4}>
+				{heading}
+				<Flex
+					flex="none"
+					w={BUTTON_SIZE}
+					mt={`calc(${DAY_NUMBER_CENTER} - ${BUTTON_SIZE} / 2)`}
+				>
+					{addMealButton}
+				</Flex>
+			</Flex>
 		</Box>
 	);
 }

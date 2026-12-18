@@ -1,7 +1,5 @@
 import { DateTime } from 'luxon';
 
-import { newId } from '#factories/id';
-
 import { expect, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { monthCellName, weekCellName } from './_helpers/calendarLabels';
@@ -17,17 +15,9 @@ test('read-only member sees meals and no write controls on desktop', {
 	tag: '@desktop-only',
 }, async ({ context, page }) => {
 	const now = DateTime.now();
-	const [day] = mealOn(now, MEAL_NAME);
 	await openPlannerCalendar(page, context, {
 		accessLevel: 'read',
-		calendar: [
-			{
-				...day,
-				meals: [
-					{ ...day.meals[0], dishes: [{ _id: newId(), name: DISH_NAME }] },
-				],
-			},
-		],
+		calendar: mealOn(now, MEAL_NAME, [{ name: DISH_NAME }]),
 	});
 
 	const monthToday = page.getByRole('gridcell', {
