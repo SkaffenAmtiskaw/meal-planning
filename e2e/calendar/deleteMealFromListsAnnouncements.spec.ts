@@ -32,6 +32,10 @@ test('a screen reader hears a delete from a desktop list card’s ⋯ menu confi
 			`polite: Deleted ${MEAL}Undo`,
 		]);
 	await expect(listDayHeading(page, tomorrow)).toBeFocused();
+	await expect(listDayHeading(page, tomorrow)).toHaveCSS(
+		'outline-style',
+		'none',
+	);
 
 	await page.getByRole('button', { name: 'Undo' }).focus();
 	await screenReader.clearSpokenPhrases();
@@ -62,6 +66,10 @@ test('a screen reader hears a delete from a phone list card’s ⋯ menu sheet c
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([listDayHeadingPhrase(tomorrow), `polite: Deleted ${MEAL}Undo`]);
 	await expect(listDayHeading(page, tomorrow)).toBeFocused();
+	await expect(listDayHeading(page, tomorrow)).toHaveCSS(
+		'outline-style',
+		'none',
+	);
 
 	await page.getByRole('button', { name: 'Undo' }).focus();
 	await screenReader.clearSpokenPhrases();
