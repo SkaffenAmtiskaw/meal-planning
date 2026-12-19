@@ -2,9 +2,8 @@ import type { BetterAuthPlugin } from 'better-auth';
 import { createAuthEndpoint } from 'better-auth/api';
 import { z } from 'zod';
 
-import { getAuthUserEmailStatus } from '@/_auth/users';
-
 import { reportAuthFailures } from './reportAuthFailures';
+import { getAuthUserEmailStatus } from './users';
 
 const PATH = '/check-email-status';
 
