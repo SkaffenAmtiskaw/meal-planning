@@ -1,12 +1,24 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { Paper } from '@mantine/core';
+
+import { DateTime } from 'luxon';
+
 import { MonthGridDayMeals } from './MonthGridDayMeals';
+import { MoreMealsButton } from './MoreMealsButton';
 import type { MonthGridMeal } from './types';
 
 import type { ItemKeyboardProps } from '../_hooks/types';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
+vi.mock('./MoreMealsButton', () => ({
+	MoreMealsButton: vi.fn(({ count }: { count: number }) => (
+		<button type="button">+{count} more</button>
+	)),
+}));
+
+const DAY = DateTime.local(2024, 3, 15);
 
 function itemProps(): ItemKeyboardProps {
 	return { tabIndex: -1, ref: vi.fn() };
@@ -25,6 +37,7 @@ function renderMeals(
 ) {
 	return render(
 		<MonthGridDayMeals
+			day={DAY}
 			meals={[]}
 			getItemProps={itemProps}
 			renderMeal={(meal) => <span>{meal.name}</span>}
@@ -66,22 +79,39 @@ describe('MonthGridDayMeals', () => {
 		expect(renderMeal).toHaveBeenCalledWith(meals[1], propsById[2]);
 	});
 
-	it('keeps a click on a meal from reaching the day', () => {
+	it('gives the button keyboard props under an id of its own for the day', () => {
+		const props = itemProps();
+		const getItemProps = vi.fn(() => props);
+
+		renderMeals({ meals: makeMeals(3), getItemProps });
+
+		expect(getItemProps).toHaveBeenCalledWith('more-2024-03-15');
+		expect(vi.mocked(MoreMealsButton).mock.lastCall?.[0]).toEqual({
+			day: DAY,
+			count: 1,
+			...props,
+		});
+	});
+
+	it('keeps a click on a meal or the button from reaching the day, but not one beside them', () => {
 		const onDayClick = vi.fn();
 		render(
-			<button type="button" onClick={onDayClick}>
+			<Paper data-testid="day" onClick={onDayClick}>
 				<MonthGridDayMeals
+					day={DAY}
 					meals={makeMeals(3)}
 					getItemProps={itemProps}
 					renderMeal={(meal) => <span>{meal.name}</span>}
 				/>
-			</button>,
+			</Paper>,
 		);
 
 		fireEvent.click(screen.getByText('Meal A'));
+		fireEvent.click(screen.getByText('+1 more'));
 		expect(onDayClick).not.toHaveBeenCalled();
 
-		fireEvent.click(screen.getByText('+1 more'));
+		// The space beside the items belongs to the stack that holds them.
+		fireEvent.click(screen.getByTestId('day').firstElementChild as Element);
 		expect(onDayClick).toHaveBeenCalledOnce();
 	});
 });

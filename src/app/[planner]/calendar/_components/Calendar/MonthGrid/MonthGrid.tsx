@@ -70,6 +70,7 @@ export function MonthGrid({ meals, renderMeal, onMealClick }: MonthGridProps) {
 								dayProps={getDayProps(dayIndex)}
 							>
 								<MonthGridDayMeals
+									day={day}
 									meals={dayMeals}
 									getItemProps={(itemId) => getItemProps(dayIndex, itemId)}
 									renderMeal={renderMeal}
