@@ -2,37 +2,38 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { reportError } from '@/_reporting/reportError';
 
-import { reportHookFailures } from './reportHookFailures';
+import { reportAuthFailures } from './reportAuthFailures';
 
 vi.mock(
 	'@/_reporting/reportError',
 	async () => await import('#mocks/@/_reporting/reportError'),
 );
 
-describe('reportHookFailures', () => {
+describe('reportAuthFailures', () => {
 	const data = { user: { email: 'user@example.com' }, url: 'https://foo.com' };
 
 	beforeEach(() => {
 		vi.mocked(reportError).mockClear();
 	});
 
-	it('reports a failed hook once and rethrows its error', async () => {
+	it('reports a failure once and rethrows its error', async () => {
 		const error = new Error('Send refused');
-		const hook = reportHookFailures(vi.fn().mockRejectedValueOnce(error));
+		const send = reportAuthFailures(vi.fn().mockRejectedValueOnce(error));
 
-		await expect(hook(data)).rejects.toBe(error);
+		await expect(send(data)).rejects.toBe(error);
 
 		expect(reportError).toHaveBeenCalledTimes(1);
 		expect(reportError).toHaveBeenCalledWith(error);
 	});
 
-	it('passes its arguments to the hook and reports nothing when it works', async () => {
-		const send = vi.fn().mockResolvedValueOnce(undefined);
+	it('passes on its arguments and the result, and reports nothing when it works', async () => {
+		const lookUp = vi.fn().mockResolvedValueOnce('found');
 		const request = new Request('https://app.example.com');
 
-		await reportHookFailures(send)(data, request);
+		const result = await reportAuthFailures(lookUp)(data, request);
 
-		expect(send).toHaveBeenCalledWith(data, request);
+		expect(result).toBe('found');
+		expect(lookUp).toHaveBeenCalledWith(data, request);
 		expect(reportError).not.toHaveBeenCalled();
 	});
 });

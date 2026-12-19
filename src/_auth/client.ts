@@ -3,6 +3,8 @@ import { createAuthClient } from 'better-auth/react';
 
 import { env } from '@/env';
 
+import { emailStatusClient } from './emailStatusClient';
+
 export const client = createAuthClient({
 	plugins: [
 		oneTapClient({
@@ -10,5 +12,6 @@ export const client = createAuthClient({
 			autoSelect: true,
 			context: 'signin',
 		}),
+		emailStatusClient(),
 	],
 });
