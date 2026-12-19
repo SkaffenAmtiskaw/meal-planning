@@ -60,8 +60,8 @@ const server = createServer(async (request, response) => {
 	}
 
 	const { test, authCookies } = await auth.$context;
-	const found = await findAuthUser(auth, seeded.email);
-	if (!found) {
+	const user = await findAuthUser(auth, seeded.email);
+	if (!user) {
 		sendPage(
 			response,
 			404,
@@ -71,7 +71,7 @@ const server = createServer(async (request, response) => {
 		return;
 	}
 
-	const [session] = await test.getCookies({ userId: found.user.id });
+	const [session] = await test.getCookies({ userId: user.id });
 
 	// No Domain, so the cookie belongs to the host the link was opened on and reaches the dev server
 	// on its own port.

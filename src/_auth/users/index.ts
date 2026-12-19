@@ -6,4 +6,5 @@ export { addAuthUserPassword } from './addPassword';
 export { changeAuthUserEmail } from './changeEmail';
 export { deleteAuthUser } from './delete';
 export { findAuthUser } from './find';
+export { getAuthUserEmailStatus } from './getEmailStatus';
 export { linkAuthUserAccount } from './linkAccount';

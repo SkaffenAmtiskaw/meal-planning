@@ -1,6 +1,6 @@
 import { Anchor, Center, Stack, Text, Title } from '@mantine/core';
 
-import { checkEmailStatus } from '@/_actions/auth';
+import { getEmailStatus } from '@/_actions/auth/getEmailStatus';
 import { verifyEmailChange } from '@/_actions/user';
 import { users } from '@/_models/database/users';
 
@@ -64,7 +64,7 @@ const VerifyEmailChangePage = async ({
 
 	const currentEmail = user.email;
 	const newEmail = pendingChange.email;
-	const emailStatus = await checkEmailStatus(currentEmail);
+	const emailStatus = await getEmailStatus(currentEmail);
 
 	if (emailStatus === 'social-only') {
 		return (

@@ -1,6 +1,6 @@
 import { Box, Divider, SimpleGrid, Stack, Text, Title } from '@mantine/core';
 
-import { checkEmailStatus } from '@/_actions/auth';
+import { getEmailStatus } from '@/_actions/auth/getEmailStatus';
 import { getUser } from '@/_actions/user';
 
 import { ChangeEmailForm } from './ChangeEmailForm';
@@ -11,7 +11,7 @@ import { InvitesSettings } from './InvitesSettings';
 
 export const UserSettings = async ({ email }: { email: string }) => {
 	const [emailStatus, user] = await Promise.all([
-		checkEmailStatus(email),
+		getEmailStatus(email),
 		getUser(),
 	]);
 
@@ -55,14 +55,7 @@ export const UserSettings = async ({ email }: { email: string }) => {
 			</Stack>
 
 			<Divider mt="xl" />
-			<Box
-				mt="lg"
-				p="md"
-				style={{
-					border: '1px solid var(--mantine-color-red-6)',
-					borderRadius: 'var(--mantine-radius-md)',
-				}}
-			>
+			<Box mt="lg" p="md" bd="1px solid red.6" bdrs="md">
 				<Stack>
 					<Title order={3}>Danger Zone</Title>
 					<DeleteAccountForm />
