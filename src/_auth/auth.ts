@@ -44,7 +44,11 @@ export const auth = betterAuth({
 		sendResetPassword: reportAuthFailures(sendResetPasswordEmail),
 	},
 	emailVerification: {
-		sendOnSignUp: true,
+		/**
+		 * better-auth hides a failed sign-up send from the browser, so the browser asks for the email itself after
+		 * sign-up. It's set rather than left out, because it defaults to `requireEmailVerification`.
+		 */
+		sendOnSignUp: false,
 		autoSignInAfterVerification: true,
 		sendVerificationEmail: reportAuthFailures(sendVerificationEmail),
 	},

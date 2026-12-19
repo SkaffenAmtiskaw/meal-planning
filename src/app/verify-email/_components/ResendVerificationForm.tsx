@@ -4,28 +4,14 @@ import { useState } from 'react';
 
 import { Alert, Button, Stack, TextInput } from '@mantine/core';
 
-import { client } from '@/_auth/client';
+import { useSendVerificationEmail } from '../../_hooks/useSendVerificationEmail/useSendVerificationEmail';
 
 export const ResendVerificationForm = () => {
 	const [email, setEmail] = useState('');
 	const [sent, setSent] = useState(false);
-	const [error, setError] = useState<string | null>(null);
+	const { send, error } = useSendVerificationEmail();
 
-	const handleResend = async () => {
-		setError(null);
-		const result = await client.sendVerificationEmail({
-			email,
-			callbackURL: '/verify-email',
-		});
-		if (result.error) {
-			setError(
-				result.error.message ??
-					'Could not resend verification email. Please try again.',
-			);
-		} else {
-			setSent(true);
-		}
-	};
+	const handleResend = async () => setSent(await send(email));
 
 	if (sent) {
 		return (
