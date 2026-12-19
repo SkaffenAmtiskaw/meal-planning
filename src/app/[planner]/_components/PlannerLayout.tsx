@@ -2,7 +2,7 @@
 
 import { useParams } from 'next/navigation';
 
-import { AppShell, AppShellMain, AppShellNavbar } from '@mantine/core';
+import { AppShell } from '@mantine/core';
 
 import { ToggleProvider, useToggleContext } from './ToggleContext';
 import { useLastOpenedPlanner } from './useLastOpenedPlanner';
@@ -11,11 +11,9 @@ import { HEADER_HEIGHT } from '../../_constants';
 
 type Props = {
 	children: React.ReactNode;
-	navbar?: React.ReactNode;
-	header?: React.ReactNode;
 };
 
-const PlannerLayoutContent = ({ children, navbar, header }: Props) => {
+const PlannerLayoutContent = ({ children }: Props) => {
 	const { opened } = useToggleContext();
 	const { planner } = useParams();
 
@@ -36,19 +34,15 @@ const PlannerLayoutContent = ({ children, navbar, header }: Props) => {
 				width: 300,
 			}}
 		>
-			{header}
-			<AppShellNavbar>{navbar}</AppShellNavbar>
-			<AppShellMain h="100%">{children}</AppShellMain>
+			{children}
 		</AppShell>
 	);
 };
 
-export const PlannerLayout = ({ children, navbar, header }: Props) => {
+export const PlannerLayout = ({ children }: Props) => {
 	return (
 		<ToggleProvider>
-			<PlannerLayoutContent navbar={navbar} header={header}>
-				{children}
-			</PlannerLayoutContent>
+			<PlannerLayoutContent>{children}</PlannerLayoutContent>
 		</ToggleProvider>
 	);
 };

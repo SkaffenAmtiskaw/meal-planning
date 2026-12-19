@@ -20,6 +20,10 @@ vi.mock('@/app/_components/Header', () => ({
 	Header: ({ children }: { children?: React.ReactNode }) => children || null,
 }));
 
+vi.mock('@/app/_components/PageFrame', () => ({
+	PageFrame: ({ children }: { children: React.ReactNode }) => children,
+}));
+
 vi.mock('./_components', async () => {
 	const React = await import('react');
 	return {
