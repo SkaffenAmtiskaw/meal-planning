@@ -17,5 +17,6 @@ export const useAgendaFocusTargets = (
 	useRegisterCalendarFocus({
 		focusMeal: (request) =>
 			focusMealOrDay(regionFocusLookups(regionRef.current), request),
+		focusDay: (date) => regionFocusLookups(regionRef.current).focusDay(date),
 	});
 };

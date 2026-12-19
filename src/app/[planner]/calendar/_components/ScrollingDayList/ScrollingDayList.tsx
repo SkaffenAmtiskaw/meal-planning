@@ -13,8 +13,8 @@ import styles from './ScrollingDayList.module.css';
 
 import { ListEdgeSentinel } from './_components/ListEdgeSentinel/ListEdgeSentinel';
 import { ScrollingDayListItem } from './_components/ScrollingDayListItem/ScrollingDayListItem';
-import { useFollowMealFocus } from './_hooks/useFollowMealFocus/useFollowMealFocus';
 import { useFollowScrollToDay } from './_hooks/useFollowScrollToDay/useFollowScrollToDay';
+import { useListFocusTargets } from './_hooks/useListFocusTargets/useListFocusTargets';
 import { getListWindow } from './_hooks/useListRange/getListWindow';
 import { isInListWindow } from './_hooks/useListRange/isInListWindow';
 import { useListRange } from './_hooks/useListRange/useListRange';
@@ -46,8 +46,8 @@ interface ScrollingDayListProps {
  * drawn above them. As it scrolls, the day at the top becomes the selected day.
  * Each list draws its own day through `renderDay`. While it shows, code
  * outside the list can bring a day to its top, restarting the days around one
- * far from its top, and send focus to a meal, taking the list to a day it
- * doesn't draw. Only draw it once the viewer's day is known.
+ * far from its top, and send focus to a meal or a day, taking the list to a
+ * day it doesn't draw. Only draw it once the viewer's day is known.
  */
 export function ScrollingDayList({
 	listClassName,
@@ -99,7 +99,7 @@ export function ScrollingDayList({
 		scrollTo: scrollToDay,
 		jumpTo,
 	});
-	useFollowMealFocus(regionRef, { isDrawn, jumpTo });
+	useListFocusTargets(regionRef, { isDrawn, scrollTo: scrollToDay, jumpTo });
 
 	return (
 		<Box ref={regionRef} flex={1} mih={0} className={styles.scrollRegion}>

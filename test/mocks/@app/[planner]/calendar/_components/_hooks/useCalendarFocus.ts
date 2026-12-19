@@ -6,9 +6,9 @@
  *     await import('#mocks/@app/[planner]/calendar/_components/_hooks/useCalendarFocus')
  *   );
  *
- * `useCalendarFocus` gives a `focusMeal` that does nothing. A test that
- * checks it gives its own:
- *   vi.mocked(useCalendarFocus).mockReturnValue({ focusMeal })
+ * `useCalendarFocus` gives a `focusMeal` and a `focusDay` that do nothing. A
+ * test that checks one gives its own for both:
+ *   vi.mocked(useCalendarFocus).mockReturnValue({ focusMeal, focusDay: vi.fn() })
  * `useRegisterCalendarFocus` records the view it's given, and
  * `registeredView()` gives a test the latest one, to send it a request. The
  * provider only renders its children.
@@ -25,6 +25,7 @@ import type {
 
 export const useCalendarFocus = vi.fn(() => ({
 	focusMeal: (_request: MealFocusRequest) => {},
+	focusDay: (_date: string) => {},
 }));
 
 export const useRegisterCalendarFocus = vi.fn((_view: CalendarFocusView) => {});

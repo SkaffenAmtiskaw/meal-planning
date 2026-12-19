@@ -67,7 +67,10 @@ describe('useDeleteMeal', () => {
 	beforeEach(() => {
 		vi.resetAllMocks();
 		vi.mocked(useSnackbar).mockReturnValue({ show });
-		vi.mocked(useCalendarFocus).mockReturnValue({ focusMeal });
+		vi.mocked(useCalendarFocus).mockReturnValue({
+			focusMeal,
+			focusDay: vi.fn(),
+		});
 	});
 
 	it('deletes the meal from its planner', async () => {

@@ -10,6 +10,7 @@ import type { CalendarFocusView } from './types';
 const unregister = vi.fn();
 const value = {
 	focusMeal: vi.fn(),
+	focusDay: vi.fn(),
 	register: vi.fn((_view: CalendarFocusView) => unregister),
 };
 
@@ -26,7 +27,10 @@ const request = {
 	fallbackDate: '2026-09-24',
 };
 
-const makeView = (): CalendarFocusView => ({ focusMeal: vi.fn() });
+const makeView = (): CalendarFocusView => ({
+	focusMeal: vi.fn(),
+	focusDay: vi.fn(),
+});
 
 const registered = (): CalendarFocusView => {
 	const view = value.register.mock.lastCall?.[0] as
@@ -46,8 +50,10 @@ describe('useRegisterCalendarFocus', () => {
 		renderHook(() => useRegisterCalendarFocus(view), { wrapper });
 
 		registered().focusMeal(request);
+		registered().focusDay('2026-09-25');
 
 		expect(view.focusMeal).toHaveBeenCalledWith(request);
+		expect(view.focusDay).toHaveBeenCalledWith('2026-09-25');
 	});
 
 	it('hands it to the latest view without registering again', () => {

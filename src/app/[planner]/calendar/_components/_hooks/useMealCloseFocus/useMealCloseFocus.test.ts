@@ -30,7 +30,10 @@ const renderFocus = (meal: Meal, target: MealFocusTargetKind = 'card') =>
 describe('useMealCloseFocus', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		vi.mocked(useCalendarFocus).mockReturnValue({ focusMeal });
+		vi.mocked(useCalendarFocus).mockReturnValue({
+			focusMeal,
+			focusDay: vi.fn(),
+		});
 	});
 
 	it('closes the modal', () => {

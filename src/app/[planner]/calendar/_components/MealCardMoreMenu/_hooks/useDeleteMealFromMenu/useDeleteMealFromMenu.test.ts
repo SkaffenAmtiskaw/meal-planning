@@ -44,7 +44,10 @@ describe('useDeleteMealFromMenu', () => {
 	beforeEach(() => {
 		vi.resetAllMocks();
 		vi.mocked(useSnackbar).mockReturnValue({ show });
-		vi.mocked(useCalendarFocus).mockReturnValue({ focusMeal });
+		vi.mocked(useCalendarFocus).mockReturnValue({
+			focusMeal,
+			focusDay: vi.fn(),
+		});
 		vi.mocked(useDeleteMeal).mockReturnValue({
 			deleteMeal,
 			deleting: false,

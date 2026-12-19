@@ -14,7 +14,10 @@ const request = {
 	fallbackDate: '2026-09-24',
 };
 
-const makeView = (): CalendarFocusView => ({ focusMeal: vi.fn() });
+const makeView = (): CalendarFocusView => ({
+	focusMeal: vi.fn(),
+	focusDay: vi.fn(),
+});
 
 const renderProvider = (): CalendarFocusValue => {
 	const { result } = renderHook(() => useContext(CalendarFocusContext), {
@@ -39,6 +42,21 @@ describe('CalendarFocusProvider', () => {
 
 		expect(view.focusMeal).toHaveBeenCalledTimes(1);
 		expect(view.focusMeal).toHaveBeenCalledWith(request);
+		expect(view.focusDay).not.toHaveBeenCalled();
+	});
+
+	it("hands a day's date to the view on screen after the render", () => {
+		const value = renderProvider();
+		const view = makeView();
+		value.register(view);
+
+		act(() => {
+			value.focusDay('2026-09-25');
+			expect(view.focusDay).not.toHaveBeenCalled();
+		});
+
+		expect(view.focusDay).toHaveBeenCalledExactlyOnceWith('2026-09-25');
+		expect(view.focusMeal).not.toHaveBeenCalled();
 	});
 
 	it('does nothing while no view is on screen', () => {

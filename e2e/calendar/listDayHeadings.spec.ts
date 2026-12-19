@@ -1,7 +1,8 @@
 import { DateTime } from 'luxon';
 
-import { expect, type Page, startScreenReader, test } from '../_fixtures';
+import { expect, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
+import { gutterAddButton } from './_helpers/gutterAddButton';
 import { listDay } from './_helpers/listDay';
 import { listDayHeading } from './_helpers/listDayHeading';
 import { listDayHeadingPhrase } from './_helpers/listDayHeadingPhrase';
@@ -10,10 +11,6 @@ import { mealOn } from './_helpers/mealOn';
 import { openList } from './_helpers/openList';
 
 const MEAL = "Persephone's Spring Supper";
-
-// The + has no accessible name, so it's found as the day's first button.
-const gutterAddButton = (page: Page, date: DateTime) =>
-	listDay(page, date).getByRole('button').first();
 
 for (const accessLevel of ['owner', 'read'] as const) {
 	test(`with ${accessLevel} access, each list day is a heading read with its full date, and today's is read as the current date`, async ({

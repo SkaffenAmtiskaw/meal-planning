@@ -19,7 +19,10 @@ const days = { date: '2026-09-25', fallbackDate: '2026-09-24' };
 describe('useMealFocusReturn', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		vi.mocked(useCalendarFocus).mockReturnValue({ focusMeal });
+		vi.mocked(useCalendarFocus).mockReturnValue({
+			focusMeal,
+			focusDay: vi.fn(),
+		});
 	});
 
 	// The button's ref is set only while the button is drawn.
