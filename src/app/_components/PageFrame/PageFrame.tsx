@@ -1,7 +1,7 @@
 import { AppShellNavbar } from '@mantine/core';
 
-import { MainContent } from '../MainContent';
-import { SkipLink } from '../SkipLink';
+import { MainContent } from './_components/MainContent';
+import { SkipLink } from './_components/SkipLink';
 
 type Props = {
 	header: React.ReactNode;

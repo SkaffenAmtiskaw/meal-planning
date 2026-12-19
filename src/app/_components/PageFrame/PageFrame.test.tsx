@@ -7,11 +7,11 @@ import { PageFrame } from './PageFrame';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
-vi.mock('../MainContent', () => ({
+vi.mock('./_components/MainContent', () => ({
 	MainContent: ({ children }: { children: React.ReactNode }) => children,
 }));
 
-vi.mock('../SkipLink', () => ({ SkipLink: () => null }));
+vi.mock('./_components/SkipLink', () => ({ SkipLink: () => null }));
 
 describe('PageFrame', () => {
 	beforeEach(() => {
