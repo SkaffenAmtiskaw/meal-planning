@@ -44,9 +44,7 @@ export function MobileAgenda({ plannerId }: MobileAgendaProps): ReactElement {
 				<Stack gap="sm" className={styles.stack}>
 					<Group justify="space-between">
 						<AgendaHeading date={selectedDate} isToday={isToday} />
-						<Text c="var(--text-muted)" tt="uppercase">
-							{mealCountLabel}
-						</Text>
+						<Text c="var(--text-muted)">{mealCountLabel}</Text>
 					</Group>
 
 					{dayMeals.length > 0 ? (

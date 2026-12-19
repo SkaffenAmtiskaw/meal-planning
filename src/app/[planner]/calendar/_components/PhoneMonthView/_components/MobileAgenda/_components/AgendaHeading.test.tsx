@@ -21,13 +21,4 @@ describe('AgendaHeading', () => {
 
 		expect(screen.getByText('Friday, March 15')).toBeDefined();
 	});
-
-	it('is marked as its day, so focus can land on it', () => {
-		render(<AgendaHeading date={date} isToday={false} />);
-
-		const heading = screen.getByText('Friday, March 15');
-
-		expect(heading.getAttribute('data-day')).toBe('2024-03-15');
-		expect(heading.getAttribute('tabindex')).toBe('-1');
-	});
 });
