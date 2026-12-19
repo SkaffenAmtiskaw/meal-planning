@@ -78,6 +78,8 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 	};
 
 	const dismiss = () => {
+		// The user has moved on, so a result that arrives later mustn't take focus.
+		pressedRef.current = null;
 		current?.returnFocus?.();
 		setCurrent(null);
 	};
