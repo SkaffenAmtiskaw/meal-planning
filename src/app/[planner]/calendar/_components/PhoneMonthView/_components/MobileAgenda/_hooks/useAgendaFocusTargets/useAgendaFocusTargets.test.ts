@@ -48,4 +48,14 @@ describe('useAgendaFocusTargets', () => {
 		expect(regionFocusLookups).toHaveBeenCalledWith(agenda);
 		expect(focusMealOrDay).toHaveBeenCalledWith(lookups, request);
 	});
+
+	it("answers a request for a day by focusing it in the agenda's region", () => {
+		const agenda = document.createElement('div');
+		renderHook(() => useAgendaFocusTargets({ current: agenda }));
+
+		registeredView().focusDay('2026-11-24');
+
+		expect(regionFocusLookups).toHaveBeenCalledWith(agenda);
+		expect(lookups.focusDay).toHaveBeenCalledExactlyOnceWith('2026-11-24');
+	});
 });

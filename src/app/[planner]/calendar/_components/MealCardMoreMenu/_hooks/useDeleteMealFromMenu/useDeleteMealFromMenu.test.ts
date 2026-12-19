@@ -2,8 +2,8 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { makeCalendarMeal } from '#builders/calendarMeal';
-import { useCalendarFocus } from '#calendar/_components/_hooks/useCalendarFocus';
 import { useDeleteMeal } from '#calendar/_components/_hooks/useDeleteMeal';
+import { focusMeal } from '#mocks/@app/[planner]/calendar/_components/_hooks/useCalendarFocus';
 import { useSnackbar } from '@/_hooks';
 
 import { useDeleteMealFromMenu } from './useDeleteMealFromMenu';
@@ -27,7 +27,6 @@ vi.mock(
 const plannerId = 'planner-1';
 const meal = makeCalendarMeal({ id: 'dinner', date: '2026-11-22' });
 const returnFocus = vi.fn();
-const focusMeal = vi.fn();
 const show = vi.fn();
 const deleteMeal = vi.fn();
 
@@ -44,7 +43,6 @@ describe('useDeleteMealFromMenu', () => {
 	beforeEach(() => {
 		vi.resetAllMocks();
 		vi.mocked(useSnackbar).mockReturnValue({ show });
-		vi.mocked(useCalendarFocus).mockReturnValue({ focusMeal });
 		vi.mocked(useDeleteMeal).mockReturnValue({
 			deleteMeal,
 			deleting: false,

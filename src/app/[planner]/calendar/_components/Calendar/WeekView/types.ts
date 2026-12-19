@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import type { MealKeyboardProps } from '../_hooks/types';
+import type { ItemKeyboardProps } from '../_hooks/types';
 
 export interface WeekViewMeal {
 	id: string;
@@ -11,6 +11,5 @@ export interface WeekViewMeal {
 
 export interface WeekViewProps {
 	meals?: WeekViewMeal[];
-	renderMeal?: (meal: WeekViewMeal, props: MealKeyboardProps) => ReactNode;
-	onMealClick?: (meal: WeekViewMeal) => void;
+	renderMeal: (meal: WeekViewMeal, props: ItemKeyboardProps) => ReactNode;
 }

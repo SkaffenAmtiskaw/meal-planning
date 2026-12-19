@@ -26,16 +26,8 @@ export function MealWeekView({ plannerId }: MealWeekViewProps) {
 		[open],
 	);
 
-	const handleMealClick = useCallback(
-		(meal: WeekViewMeal) => openMeal(meal.id),
-		[openMeal],
-	);
-
 	const renderMeal = useCallback(
-		(
-			meal: WeekViewMeal,
-			props: Parameters<NonNullable<WeekViewProps['renderMeal']>>[1],
-		) => {
+		(meal: WeekViewMeal, props: Parameters<WeekViewProps['renderMeal']>[1]) => {
 			const calendarMeal = mealMap.get(meal.id);
 			if (!calendarMeal) return null;
 
@@ -52,11 +44,5 @@ export function MealWeekView({ plannerId }: MealWeekViewProps) {
 		[mealMap, openMeal, plannerId],
 	);
 
-	return (
-		<WeekView
-			meals={meals}
-			renderMeal={renderMeal}
-			onMealClick={handleMealClick}
-		/>
-	);
+	return <WeekView meals={meals} renderMeal={renderMeal} />;
 }
