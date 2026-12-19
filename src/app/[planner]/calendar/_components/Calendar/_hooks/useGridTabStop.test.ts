@@ -29,8 +29,9 @@ describe('useGridTabStop', () => {
 			useGridTabStop({ days, initialFocusIndex: null }),
 		);
 
-		expect(result.current.stop).toBeNull();
-		expect(result.current.dayTabIndex(0)).toBe(-1);
+		expect(days.map((_, index) => result.current.dayTabIndex(index))).toEqual([
+			-1, -1, -1,
+		]);
 	});
 
 	it('starts the tab stop on the initial day', () => {
@@ -151,7 +152,8 @@ describe('useGridTabStop', () => {
 
 		rerender({ days: [...days] });
 
-		expect(result.current.stop).toEqual({ dayIndex: 0 });
+		expect(result.current.dayTabIndex(0)).toBe(0);
+		expect(result.current.itemProps(2, 'a').tabIndex).toBe(-1);
 	});
 
 	it("gives the day a meal's card is drawn under", () => {
@@ -179,6 +181,7 @@ describe('useGridTabStop', () => {
 
 		rerender({ initialFocusIndex: 2 });
 
-		expect(result.current.stop).toEqual({ dayIndex: 2 });
+		expect(result.current.dayTabIndex(2)).toBe(0);
+		expect(result.current.dayTabIndex(0)).toBe(-1);
 	});
 });

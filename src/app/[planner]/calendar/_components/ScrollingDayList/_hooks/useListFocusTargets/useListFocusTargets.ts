@@ -13,6 +13,8 @@ import { useCalendarContext } from '#calendar/_components/Calendar';
 interface FocusableList {
 	// Whether the list draws the day, anywhere between its first day and its last.
 	isDrawn: (day: DateTime) => boolean;
+	// Whether the list draws the day with enough below it to scroll it to the top.
+	canScrollTo: (day: DateTime) => boolean;
 	// Scrolls a day the list draws to its top.
 	scrollTo: (day: DateTime, behavior: ScrollBehavior) => void;
 	// Takes the list to the day, with the day at its top, then runs onArrive.
@@ -56,7 +58,7 @@ export function useListFocusTargets(
 			const focusHeading = () => {
 				lookupsWithoutScroll().focusDay(date);
 			};
-			if (list.isDrawn(day)) {
+			if (list.canScrollTo(day)) {
 				list.scrollTo(day, 'instant');
 				focusHeading();
 				return;

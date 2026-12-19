@@ -1,3 +1,5 @@
+'use client';
+
 import { Box, Stack } from '@mantine/core';
 
 import type { DateTime } from 'luxon';

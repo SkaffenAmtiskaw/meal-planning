@@ -89,7 +89,6 @@ export function useGridTabStop({ days, initialFocusIndex }: Options) {
 	);
 
 	return {
-		stop,
 		moveTo,
 		drawnItemIds,
 		drawnItemAt,

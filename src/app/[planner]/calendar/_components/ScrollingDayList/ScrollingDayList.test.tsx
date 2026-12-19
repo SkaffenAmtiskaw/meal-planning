@@ -150,6 +150,8 @@ describe('ScrollingDayList', () => {
 
 		expect(regionRef?.current).toBeInstanceOf(HTMLDivElement);
 		expect(list?.isDrawn).toBe(isDrawn);
+		expect(list?.canScrollTo(days[2] as DateTime)).toBe(true);
+		expect(canScrollTo).toHaveBeenCalledWith('2024-10-16');
 		list?.scrollTo(days[2] as DateTime, 'instant');
 		expect(scrollTo).toHaveBeenCalledWith('2024-10-16', 'instant');
 	});

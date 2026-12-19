@@ -1,10 +1,8 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-	type MealFocusTargetKind,
-	useCalendarFocus,
-} from '#calendar/_components/_hooks/useCalendarFocus';
+import type { MealFocusTargetKind } from '#calendar/_components/_hooks/useCalendarFocus';
+import { focusMeal } from '#mocks/@app/[planner]/calendar/_components/_hooks/useCalendarFocus';
 
 import { type Meal as FocusMeal, useMealCloseFocus } from './useMealCloseFocus';
 
@@ -18,7 +16,6 @@ vi.mock(
 
 type Meal = FocusMeal | null;
 
-const focusMeal = vi.fn();
 const close = vi.fn();
 
 const renderFocus = (meal: Meal, target: MealFocusTargetKind = 'card') =>
@@ -30,10 +27,6 @@ const renderFocus = (meal: Meal, target: MealFocusTargetKind = 'card') =>
 describe('useMealCloseFocus', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		vi.mocked(useCalendarFocus).mockReturnValue({
-			focusMeal,
-			focusDay: vi.fn(),
-		});
 	});
 
 	it('closes the modal', () => {

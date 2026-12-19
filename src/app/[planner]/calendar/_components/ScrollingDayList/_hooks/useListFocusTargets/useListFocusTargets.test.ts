@@ -36,6 +36,7 @@ vi.mock(
 const ZONE = 'America/Denver';
 const lookups = { focusMealTarget: vi.fn(), focusDay: vi.fn() };
 const isDrawn = vi.fn((_day: DateTime) => true);
+const canScrollTo = vi.fn((_day: DateTime) => true);
 const scrollTo = vi.fn((_day: DateTime, _behavior: ScrollBehavior) => {});
 const jumpTo = vi.fn((_day: DateTime, _onArrive: () => void) => {});
 const region = document.createElement('div');
@@ -50,7 +51,10 @@ const request = {
 // The view the list registers, to send it a request.
 const listView = () => {
 	renderHook(() =>
-		useListFocusTargets({ current: region }, { isDrawn, scrollTo, jumpTo }),
+		useListFocusTargets(
+			{ current: region },
+			{ isDrawn, canScrollTo, scrollTo, jumpTo },
+		),
 	);
 	return registeredView();
 };
@@ -64,6 +68,7 @@ describe('useListFocusTargets', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		isDrawn.mockReturnValue(true);
+		canScrollTo.mockReturnValue(true);
 		vi.mocked(useCalendarContext).mockReturnValue({
 			selectedDate: DateTime.local(2026, 12, 6, { zone: ZONE }),
 		} as Partial<CalendarContextValue> as CalendarContextValue);
@@ -111,9 +116,10 @@ describe('useListFocusTargets', () => {
 	});
 
 	describe('focusDay', () => {
-		it('brings a day the list draws to its top at once, then focuses it without scrolling', () => {
+		it('brings a day the list can scroll to its top there at once, then focuses it without scrolling', () => {
 			listView().focusDay('2027-06-03');
 
+			expectRequestedDay(canScrollTo.mock.lastCall?.[0]);
 			const [day, behavior] = scrollTo.mock.lastCall ?? [];
 			expectRequestedDay(day);
 			expect(behavior).toBe('instant');
@@ -127,8 +133,9 @@ describe('useListFocusTargets', () => {
 			expect(jumpTo).not.toHaveBeenCalled();
 		});
 
-		it("takes the list to a day it doesn't draw, and focuses it without scrolling once the list arrives", () => {
-			isDrawn.mockReturnValue(false);
+		// Such as a drawn day with too little below it to reach the top.
+		it("takes the list to a day it can't scroll to its top, and focuses it without scrolling once the list arrives", () => {
+			canScrollTo.mockReturnValue(false);
 			listView().focusDay('2027-06-03');
 
 			const [day, onArrive] = jumpTo.mock.lastCall ?? [];

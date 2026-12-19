@@ -34,8 +34,11 @@ const ROOM_BELOW_WINDOW_DAYS = 21;
 interface ScrollingDayListProps {
 	// The layout of the list that holds the days.
 	listClassName?: string;
-	// Draws one day's content. The list draws the item around it, and measures that item to scroll to the day.
-	// Keep it the same function while what it draws stays the same, since each drawn day draws again when it changes.
+	/**
+	 * Draws one day's content. The list draws the item around it, and measures
+	 * that item to scroll to the day. Keep it the same function while what it
+	 * draws stays the same, since each drawn day draws again when it changes.
+	 */
 	renderDay: (date: DateTime) => ReactNode;
 }
 
@@ -65,6 +68,8 @@ export function ScrollingDayList({
 	const scrollToDay = (day: DateTime, behavior: ScrollBehavior) => {
 		scrollTo(day.toISODate() as string, behavior);
 	};
+	const canScrollToDay = (day: DateTime) =>
+		canScrollTo(day.toISODate() as string);
 	useOpenOnDay(scrollToDay, selectedDate);
 	const { topDay, recheckTopDay } = useTopDaySelection(
 		regionRef,
@@ -94,12 +99,16 @@ export function ScrollingDayList({
 		});
 	};
 	useFollowScrollToDay({
-		isNear: (day) =>
-			canScrollTo(day.toISODate() as string) && isInListWindow(day, topDay),
+		isNear: (day) => canScrollToDay(day) && isInListWindow(day, topDay),
 		scrollTo: scrollToDay,
 		jumpTo,
 	});
-	useListFocusTargets(regionRef, { isDrawn, scrollTo: scrollToDay, jumpTo });
+	useListFocusTargets(regionRef, {
+		isDrawn,
+		canScrollTo: canScrollToDay,
+		scrollTo: scrollToDay,
+		jumpTo,
+	});
 
 	return (
 		<Box ref={regionRef} flex={1} mih={0} className={styles.scrollRegion}>

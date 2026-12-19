@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { makeCalendarMeal } from '#builders/calendarMeal';
-import { useCalendarFocus } from '#calendar/_components/_hooks/useCalendarFocus';
+import { focusMeal } from '#mocks/@app/[planner]/calendar/_components/_hooks/useCalendarFocus';
 import { deleteMeal, restoreMeal } from '@/_actions/calendar';
 import { type UndoBar, useSnackbar, useUndoBar } from '@/_hooks';
 
@@ -31,7 +31,6 @@ const stored = {
 	dishes: [{ _id: 'beans', name: 'Refried Beans' }],
 };
 const onDeleted = vi.fn();
-const focusMeal = vi.fn();
 const show = vi.fn();
 
 const renderDelete = () =>
@@ -67,10 +66,6 @@ describe('useDeleteMeal', () => {
 	beforeEach(() => {
 		vi.resetAllMocks();
 		vi.mocked(useSnackbar).mockReturnValue({ show });
-		vi.mocked(useCalendarFocus).mockReturnValue({
-			focusMeal,
-			focusDay: vi.fn(),
-		});
 	});
 
 	it('deletes the meal from its planner', async () => {

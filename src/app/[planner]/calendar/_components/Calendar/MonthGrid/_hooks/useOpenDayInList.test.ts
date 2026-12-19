@@ -3,7 +3,7 @@ import { expect, it, vi } from 'vitest';
 
 import { DateTime } from 'luxon';
 
-import { useCalendarFocus } from '#calendar/_components/_hooks/useCalendarFocus';
+import { focusDay } from '#mocks/@app/[planner]/calendar/_components/_hooks/useCalendarFocus';
 
 import { useOpenDayInList } from './useOpenDayInList';
 
@@ -22,7 +22,6 @@ vi.mock(
 it('shows the list at the day, and asks for focus on it', () => {
 	const setSelectedDate = vi.fn();
 	const setViewType = vi.fn();
-	const focusDay = vi.fn();
 	vi.mocked(useCalendarContext).mockReturnValue({
 		selectedDate: DateTime.local(2024, 3, 15),
 		viewType: 'month',
@@ -31,7 +30,6 @@ it('shows the list at the day, and asks for focus on it', () => {
 		goToPrevious: vi.fn(),
 		goToNext: vi.fn(),
 	});
-	vi.mocked(useCalendarFocus).mockReturnValue({ focusMeal: vi.fn(), focusDay });
 	const { result } = renderHook(() => useOpenDayInList());
 	const day = DateTime.local(2024, 4, 2);
 
