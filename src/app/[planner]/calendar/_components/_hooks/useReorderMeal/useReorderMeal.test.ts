@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { makeCalendarMeal } from '#builders/calendarMeal';
-import { useCalendarFocus } from '#calendar/_components/_hooks/useCalendarFocus';
+import { focusMeal } from '#mocks/@app/[planner]/calendar/_components/_hooks/useCalendarFocus';
 import { reorderMeal } from '@/_actions/calendar';
 import { useAnnounce, useSnackbar } from '@/_hooks';
 
@@ -28,7 +28,6 @@ const meal = makeCalendarMeal({
 	date: '2026-09-27',
 });
 const show = vi.fn();
-const focusMeal = vi.fn();
 const announce = vi.mocked(useAnnounce)();
 
 const focusOnMoreButton = {
@@ -56,7 +55,6 @@ describe('useReorderMeal', () => {
 	beforeEach(() => {
 		vi.resetAllMocks();
 		vi.mocked(useSnackbar).mockReturnValue({ show });
-		vi.mocked(useCalendarFocus).mockReturnValue({ focusMeal });
 	});
 
 	it('saves the move in the direction chosen', async () => {

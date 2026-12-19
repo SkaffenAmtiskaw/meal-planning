@@ -29,8 +29,9 @@ describe('useGridTabStop', () => {
 			useGridTabStop({ days, initialFocusIndex: null }),
 		);
 
-		expect(result.current.stop).toBeNull();
-		expect(result.current.dayTabIndex(0)).toBe(-1);
+		expect(days.map((_, index) => result.current.dayTabIndex(index))).toEqual([
+			-1, -1, -1,
+		]);
 	});
 
 	it('starts the tab stop on the initial day', () => {
@@ -42,18 +43,18 @@ describe('useGridTabStop', () => {
 		expect(result.current.dayTabIndex(0)).toBe(-1);
 	});
 
-	it('makes the meal card the tab stop instead of its day', () => {
+	it('makes the item the tab stop instead of its day', () => {
 		const { result } = renderHook(() =>
 			useGridTabStop({ days, initialFocusIndex: 1 }),
 		);
 
 		act(() => {
-			result.current.moveTo({ dayIndex: 1, mealId: 'b' }, { focus: false });
+			result.current.moveTo({ dayIndex: 1, itemId: 'b' }, { focus: false });
 		});
 
 		expect(result.current.dayTabIndex(1)).toBe(-1);
-		expect(result.current.mealProps(1, 'b').tabIndex).toBe(0);
-		expect(result.current.mealProps(1, 'a').tabIndex).toBe(-1);
+		expect(result.current.itemProps(1, 'b').tabIndex).toBe(0);
+		expect(result.current.itemProps(1, 'a').tabIndex).toBe(-1);
 	});
 
 	it('moves focus to the new stop after the render when asked', () => {
@@ -63,7 +64,7 @@ describe('useGridTabStop', () => {
 		const day = attached();
 		const card = attached();
 		result.current.dayRef(2)(day);
-		result.current.mealProps(1, 'a').ref(card);
+		result.current.itemProps(1, 'a').ref(card);
 
 		act(() => {
 			result.current.moveTo({ dayIndex: 2 }, { focus: true });
@@ -71,7 +72,7 @@ describe('useGridTabStop', () => {
 		expect(document.activeElement).toBe(day);
 
 		act(() => {
-			result.current.moveTo({ dayIndex: 1, mealId: 'a' }, { focus: true });
+			result.current.moveTo({ dayIndex: 1, itemId: 'a' }, { focus: true });
 		});
 		expect(document.activeElement).toBe(card);
 	});
@@ -91,7 +92,7 @@ describe('useGridTabStop', () => {
 		expect(document.activeElement).not.toBe(day);
 	});
 
-	it("lists a day's drawn meal cards in document order", () => {
+	it("lists a day's drawn items in document order", () => {
 		const { result } = renderHook(() =>
 			useGridTabStop({ days, initialFocusIndex: 0 }),
 		);
@@ -99,29 +100,45 @@ describe('useGridTabStop', () => {
 		const second = attached();
 		const third = attached();
 		const otherDay = attached();
-		// Partly out of order, as a card put back among others mounts after them.
-		result.current.mealProps(1, 'second').ref(second);
-		result.current.mealProps(1, 'third').ref(third);
-		result.current.mealProps(2, 'other').ref(otherDay);
-		result.current.mealProps(1, 'first').ref(first);
+		// Partly out of order, as an item put back among others mounts after them.
+		result.current.itemProps(1, 'second').ref(second);
+		result.current.itemProps(1, 'third').ref(third);
+		result.current.itemProps(2, 'other').ref(otherDay);
+		result.current.itemProps(1, 'first').ref(first);
 
-		expect(result.current.drawnMealIds(1)).toEqual([
+		expect(result.current.drawnItemIds(1)).toEqual([
 			'first',
 			'second',
 			'third',
 		]);
 	});
 
-	it('forgets a meal card once it is no longer drawn', () => {
+	it('finds the drawn item an element belongs to', () => {
 		const { result } = renderHook(() =>
 			useGridTabStop({ days, initialFocusIndex: 0 }),
 		);
-		result.current.mealProps(1, 'a').ref(attached());
-		result.current.mealProps(1, 'b').ref(attached());
+		const day = attached();
+		const card = attached();
+		const linkInCard = document.createElement('a');
+		card.append(linkInCard);
+		result.current.dayRef(1)(day);
+		result.current.itemProps(1, 'a').ref(card);
 
-		result.current.mealProps(1, 'a').ref(null);
+		expect(result.current.drawnItemAt(card)).toBe('a');
+		expect(result.current.drawnItemAt(linkInCard)).toBe('a');
+		expect(result.current.drawnItemAt(day)).toBeUndefined();
+	});
 
-		expect(result.current.drawnMealIds(1)).toEqual(['b']);
+	it('forgets an item once it is no longer drawn', () => {
+		const { result } = renderHook(() =>
+			useGridTabStop({ days, initialFocusIndex: 0 }),
+		);
+		result.current.itemProps(1, 'a').ref(attached());
+		result.current.itemProps(1, 'b').ref(attached());
+
+		result.current.itemProps(1, 'a').ref(null);
+
+		expect(result.current.drawnItemIds(1)).toEqual(['b']);
 	});
 
 	it('starts over on the initial day when the days change', () => {
@@ -130,19 +147,20 @@ describe('useGridTabStop', () => {
 			{ initialProps: { days } },
 		);
 		act(() => {
-			result.current.moveTo({ dayIndex: 2, mealId: 'a' }, { focus: false });
+			result.current.moveTo({ dayIndex: 2, itemId: 'a' }, { focus: false });
 		});
 
 		rerender({ days: [...days] });
 
-		expect(result.current.stop).toEqual({ dayIndex: 0 });
+		expect(result.current.dayTabIndex(0)).toBe(0);
+		expect(result.current.itemProps(2, 'a').tabIndex).toBe(-1);
 	});
 
 	it("gives the day a meal's card is drawn under", () => {
 		const { result } = renderHook(() =>
 			useGridTabStop({ days, initialFocusIndex: 0 }),
 		);
-		result.current.mealProps(1, 'a').ref(attached());
+		result.current.itemProps(1, 'a').ref(attached());
 
 		expect(result.current.drawnMealDay('a')).toBe(1);
 	});
@@ -163,6 +181,7 @@ describe('useGridTabStop', () => {
 
 		rerender({ initialFocusIndex: 2 });
 
-		expect(result.current.stop).toEqual({ dayIndex: 2 });
+		expect(result.current.dayTabIndex(2)).toBe(0);
+		expect(result.current.dayTabIndex(0)).toBe(-1);
 	});
 });

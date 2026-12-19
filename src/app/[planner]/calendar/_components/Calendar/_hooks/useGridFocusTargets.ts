@@ -19,6 +19,14 @@ export function useGridFocusTargets(
 	tabStop: GridTabStop,
 	days: DateTime[],
 ): void {
+	const focusDay = (date: string): boolean => {
+		const dayIndex = days.findIndex((day) => day.toISODate() === date);
+		if (dayIndex !== -1) {
+			tabStop.moveTo({ dayIndex }, { focus: true });
+		}
+		return dayIndex !== -1;
+	};
+
 	useRegisterCalendarFocus({
 		focusMeal: (request) =>
 			focusMealOrDay(
@@ -28,19 +36,14 @@ export function useGridFocusTargets(
 						const dayIndex =
 							kind === 'card' ? tabStop.drawnMealDay(mealId) : undefined;
 						if (dayIndex !== undefined) {
-							tabStop.moveTo({ dayIndex, mealId }, { focus: true });
+							tabStop.moveTo({ dayIndex, itemId: mealId }, { focus: true });
 						}
 						return dayIndex !== undefined;
 					},
-					focusDay: (date) => {
-						const dayIndex = days.findIndex((day) => day.toISODate() === date);
-						if (dayIndex !== -1) {
-							tabStop.moveTo({ dayIndex }, { focus: true });
-						}
-						return dayIndex !== -1;
-					},
+					focusDay,
 				},
 				request,
 			),
+		focusDay,
 	});
 }

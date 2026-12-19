@@ -61,7 +61,7 @@ describe('useGridFocusTargets', () => {
 
 		expect(answerWith(stop).focusMealTarget('card', 'a')).toBe(true);
 		expect(stop.moveTo).toHaveBeenCalledExactlyOnceWith(
-			{ dayIndex: 1, mealId: 'a' },
+			{ dayIndex: 1, itemId: 'a' },
 			{ focus: true },
 		);
 	});
@@ -98,5 +98,17 @@ describe('useGridFocusTargets', () => {
 
 		expect(answerWith(stop).focusDay('2025-10-01')).toBe(false);
 		expect(stop.moveTo).not.toHaveBeenCalled();
+	});
+
+	it('answers a request for a day by moving the tab stop to it, with focus', () => {
+		const stop = tabStop();
+		renderHook(() => useGridFocusTargets(stop, days));
+
+		registeredView().focusDay('2025-09-03');
+
+		expect(stop.moveTo).toHaveBeenCalledExactlyOnceWith(
+			{ dayIndex: 2 },
+			{ focus: true },
+		);
 	});
 });

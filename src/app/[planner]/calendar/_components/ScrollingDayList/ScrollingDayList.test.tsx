@@ -14,8 +14,8 @@ import {
 
 import { ScrollingDayList } from './ScrollingDayList';
 
-import { useFollowMealFocus } from './_hooks/useFollowMealFocus/useFollowMealFocus';
 import { useFollowScrollToDay } from './_hooks/useFollowScrollToDay/useFollowScrollToDay';
+import { useListFocusTargets } from './_hooks/useListFocusTargets/useListFocusTargets';
 import { useListRange } from './_hooks/useListRange/useListRange';
 import { useOpenOnDay } from './_hooks/useOpenOnDay/useOpenOnDay';
 import { useTopDaySelection } from './_hooks/useTopDaySelection/useTopDaySelection';
@@ -45,8 +45,8 @@ vi.mock('./_hooks/useFollowScrollToDay/useFollowScrollToDay', () => ({
 	useFollowScrollToDay: vi.fn(),
 }));
 
-vi.mock('./_hooks/useFollowMealFocus/useFollowMealFocus', () => ({
-	useFollowMealFocus: vi.fn(),
+vi.mock('./_hooks/useListFocusTargets/useListFocusTargets', () => ({
+	useListFocusTargets: vi.fn(),
 }));
 
 const selectedDate = DateTime.local(2024, 10, 15);
@@ -123,8 +123,8 @@ describe('ScrollingDayList', () => {
 		render(<ScrollingDayList renderDay={() => null} />);
 
 		dayFollowing().jumpTo(far);
-		const [, followFocus] = vi.mocked(useFollowMealFocus).mock.lastCall ?? [];
-		followFocus?.jumpTo(far, onArrive);
+		const [, focusable] = vi.mocked(useListFocusTargets).mock.lastCall ?? [];
+		focusable?.jumpTo(far, onArrive);
 		expect(restartAround).toHaveBeenCalledTimes(2);
 		expect(restartAround).toHaveBeenLastCalledWith(far, expect.any(Function));
 		expect(scrollTo).not.toHaveBeenCalled();
@@ -143,12 +143,17 @@ describe('ScrollingDayList', () => {
 		);
 	});
 
-	it("follows a meal's focus in its region, with the range's drawn days", () => {
+	it("answers focus requests in its region, with the range's drawn days and its own scroll", () => {
 		render(<ScrollingDayList renderDay={() => null} />);
-		const [regionRef, list] = vi.mocked(useFollowMealFocus).mock.lastCall ?? [];
+		const [regionRef, list] =
+			vi.mocked(useListFocusTargets).mock.lastCall ?? [];
 
 		expect(regionRef?.current).toBeInstanceOf(HTMLDivElement);
 		expect(list?.isDrawn).toBe(isDrawn);
+		expect(list?.canScrollTo(days[2] as DateTime)).toBe(true);
+		expect(canScrollTo).toHaveBeenCalledWith('2024-10-16');
+		list?.scrollTo(days[2] as DateTime, 'instant');
+		expect(scrollTo).toHaveBeenCalledWith('2024-10-16', 'instant');
 	});
 
 	describe('isNear', () => {

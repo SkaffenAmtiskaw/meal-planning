@@ -1,7 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useCalendarFocus } from '#calendar/_components/_hooks/useCalendarFocus';
+import { focusMeal } from '#mocks/@app/[planner]/calendar/_components/_hooks/useCalendarFocus';
 
 import { useMealFocusReturn } from './useMealFocusReturn';
 
@@ -13,13 +13,11 @@ vi.mock(
 		),
 );
 
-const focusMeal = vi.fn();
 const days = { date: '2026-09-25', fallbackDate: '2026-09-24' };
 
 describe('useMealFocusReturn', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		vi.mocked(useCalendarFocus).mockReturnValue({ focusMeal });
 	});
 
 	// The button's ref is set only while the button is drawn.

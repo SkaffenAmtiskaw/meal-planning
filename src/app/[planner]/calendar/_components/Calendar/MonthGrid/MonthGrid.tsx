@@ -7,6 +7,7 @@ import { Box, Paper, SimpleGrid, Skeleton, Text } from '@mantine/core';
 import { useToday } from '@/_hooks';
 
 import { MonthGridDayCell } from './MonthGridDayCell';
+import { MonthGridDayMeals } from './MonthGridDayMeals';
 import { useMonthGridKeyboard } from './useMonthGridKeyboard';
 import type { MonthGridMeal, MonthGridProps } from './types';
 
@@ -34,7 +35,7 @@ export function MonthGrid({ meals, renderMeal, onMealClick }: MonthGridProps) {
 		return map;
 	}, [meals]);
 
-	const { getDayProps, getMealProps, tabStop } = useMonthGridKeyboard({
+	const { getDayProps, getItemProps, tabStop } = useMonthGridKeyboard({
 		days,
 		mealsByDate,
 		onMealClick,
@@ -58,17 +59,23 @@ export function MonthGrid({ meals, renderMeal, onMealClick }: MonthGridProps) {
 				<SimpleGrid cols={7} spacing={GRID_LINE_WIDTH} role="grid">
 					{days.map((day, dayIndex) => {
 						const isoDate = day.toISODate() as string;
+						const dayMeals = mealsByDate.get(isoDate) ?? [];
 						return (
 							<MonthGridDayCell
 								key={isoDate}
 								day={day}
 								isToday={today !== null && day.hasSame(today, 'day')}
 								isCurrentMonth={day.hasSame(selectedDate, 'month')}
-								meals={mealsByDate.get(isoDate) ?? []}
+								mealCount={dayMeals.length}
 								dayProps={getDayProps(dayIndex)}
-								getMealProps={(mealId) => getMealProps(dayIndex, mealId)}
-								renderMeal={renderMeal}
-							/>
+							>
+								<MonthGridDayMeals
+									day={day}
+									meals={dayMeals}
+									getItemProps={(itemId) => getItemProps(dayIndex, itemId)}
+									renderMeal={renderMeal}
+								/>
+							</MonthGridDayCell>
 						);
 					})}
 				</SimpleGrid>
