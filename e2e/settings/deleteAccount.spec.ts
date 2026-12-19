@@ -26,12 +26,21 @@ test('a confirmed delete signs the user out, removes the account and sends the d
 	const email = await latestEmailTo(user.email);
 	expect(email.subject).toBe('Your Meal Planner account has been deleted');
 
-	// The email is free to sign up with again. better-auth answers a sign-up for a taken email as if it
-	// worked, without sending the verification email, so the check waits for that email.
+	/**
+	 * The email is free to sign up with again. better-auth answers a sign-up for a taken email as if it worked, and
+	 * sends a verification email only to an unverified account. The deleted account was verified, so a verification
+	 * email shows that the sign-up created a new one.
+	 */
+	const headers = { origin: new URL(page.url()).origin };
 	const signUp = await page.request.post('/api/auth/sign-up/email', {
 		data: { email: user.email, password: PASSWORD, name: user.name },
-		headers: { origin: new URL(page.url()).origin },
+		headers,
 	});
 	expect(signUp.ok()).toBe(true);
+	const send = await page.request.post('/api/auth/send-verification-email', {
+		data: { email: user.email },
+		headers,
+	});
+	expect(send.ok()).toBe(true);
 	await expect.poll(async () => (await emailsTo(user.email)).length).toBe(2);
 });

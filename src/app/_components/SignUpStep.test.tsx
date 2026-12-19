@@ -5,6 +5,8 @@ import { client } from '@/_auth/client';
 
 import { SignUpStep } from './SignUpStep';
 
+import { useSendVerificationEmail } from '../_hooks/useSendVerificationEmail/useSendVerificationEmail';
+
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
 vi.mock('./AuthLayout', () => ({
@@ -25,6 +27,14 @@ vi.mock('./AuthLayout', () => ({
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 
 vi.mock('@/_auth/client', async () => await import('#mocks/@/_auth/client'));
+
+vi.mock(
+	'../_hooks/useSendVerificationEmail/useSendVerificationEmail',
+	async () =>
+		await import(
+			'#mocks/@/app/_hooks/useSendVerificationEmail/useSendVerificationEmail'
+		),
+);
 
 const onSignedUp = vi.fn();
 
@@ -54,7 +64,14 @@ describe('SignUpStep', () => {
 		vi.clearAllMocks();
 	});
 
-	it('creates the account, then hands the email to onSignedUp', async () => {
+	it.each([
+		{ result: 'sent', sent: true },
+		{ result: 'not sent', sent: false },
+	])('creates the account and sends its verification email, then tells onSignedUp it was $result', async ({
+		sent,
+	}) => {
+		const { send } = vi.mocked(useSendVerificationEmail)();
+		vi.mocked(send).mockResolvedValueOnce(sent);
 		renderStep();
 
 		submit({ name: ' Test User ', password: 'password123' });
@@ -63,11 +80,11 @@ describe('SignUpStep', () => {
 			email: 'new@example.com',
 			password: 'password123',
 			name: 'Test User',
-			callbackURL: '/verify-email',
 		});
 		await waitFor(() => {
-			expect(onSignedUp).toHaveBeenCalledWith('new@example.com');
+			expect(onSignedUp).toHaveBeenCalledWith('new@example.com', sent);
 		});
+		expect(send).toHaveBeenCalledWith('new@example.com');
 	});
 
 	it('defaults name to "New User" when empty', () => {

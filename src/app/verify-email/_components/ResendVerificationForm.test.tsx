@@ -9,19 +9,15 @@ vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
 vi.mock(
 	'../../_hooks/useSendVerificationEmail/useSendVerificationEmail',
-	() => ({ useSendVerificationEmail: vi.fn() }),
+	async () =>
+		await import(
+			'#mocks/@/app/_hooks/useSendVerificationEmail/useSendVerificationEmail'
+		),
 );
-
-const send = vi.fn();
 
 describe('ResendVerificationForm', () => {
 	beforeEach(() => {
 		vi.resetAllMocks();
-		vi.mocked(useSendVerificationEmail).mockReturnValue({
-			send,
-			loading: false,
-			error: null,
-		});
 	});
 
 	test('clicking resend sends to the entered email', () => {
@@ -32,12 +28,11 @@ describe('ResendVerificationForm', () => {
 		});
 		fireEvent.click(screen.getByTestId('resend-button'));
 
+		const { send } = vi.mocked(useSendVerificationEmail)();
 		expect(send).toHaveBeenCalledWith('user@example.com');
 	});
 
 	test('shows success alert in place of the form after successful resend', async () => {
-		send.mockResolvedValueOnce(true);
-
 		render(<ResendVerificationForm />);
 
 		fireEvent.click(screen.getByTestId('resend-button'));
@@ -49,7 +44,8 @@ describe('ResendVerificationForm', () => {
 	});
 
 	test('shows the error and keeps the form when resend fails', async () => {
-		send.mockResolvedValueOnce(false);
+		const { send } = vi.mocked(useSendVerificationEmail)();
+		vi.mocked(send).mockResolvedValueOnce(false);
 		vi.mocked(useSendVerificationEmail).mockReturnValue({
 			send,
 			loading: false,

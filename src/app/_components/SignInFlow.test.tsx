@@ -44,13 +44,31 @@ vi.mock('./AuthLayout', () => ({
 	)),
 }));
 
-// Clicking the step signs up.
+// Each button signs up, with the verification email sent or not.
 vi.mock('./SignUpStep', () => ({
 	SignUpStep: vi.fn(({ email, onSignedUp }) => (
+		<div data-testid="sign-up-step">
+			<button
+				type="button"
+				data-testid="sign-up-sent"
+				onClick={() => onSignedUp(email, true)}
+			/>
+			<button
+				type="button"
+				data-testid="sign-up-not-sent"
+				onClick={() => onSignedUp(email, false)}
+			/>
+		</div>
+	)),
+}));
+
+// Clicking the step sends the email.
+vi.mock('./EmailNotSentStep', () => ({
+	EmailNotSentStep: vi.fn(({ email, onSent }) => (
 		<button
 			type="button"
-			data-testid="sign-up-step"
-			onClick={() => onSignedUp(email)}
+			data-testid="email-not-sent-step"
+			onClick={() => onSent(email)}
 		/>
 	)),
 }));
@@ -341,7 +359,7 @@ describe('SignInFlow', () => {
 			expect(screen.queryByTestId('continue-button')).toBeNull();
 		});
 
-		it('transitions to email-sent step on successful sign up', async () => {
+		it('transitions to email-sent step when sign up sends the email', async () => {
 			render(<SignInFlow />);
 
 			fireEvent.change(screen.getByTestId('email-input'), {
@@ -351,7 +369,29 @@ describe('SignInFlow', () => {
 
 			await waitFor(() => screen.getByTestId('sign-up-step'));
 
-			fireEvent.click(screen.getByTestId('sign-up-step'));
+			fireEvent.click(screen.getByTestId('sign-up-sent'));
+
+			expect(screen.getByTestId('email-sent-alert').textContent).toContain(
+				'new@example.com',
+			);
+			expect(screen.queryByTestId('email-not-sent-step')).toBeNull();
+		});
+
+		it('transitions to email-not-sent step when the email fails to send, then to email-sent once it sends', async () => {
+			render(<SignInFlow />);
+
+			fireEvent.change(screen.getByTestId('email-input'), {
+				target: { value: 'new@example.com' },
+			});
+			fireEvent.click(screen.getByTestId('continue-button'));
+
+			await waitFor(() => screen.getByTestId('sign-up-step'));
+
+			fireEvent.click(screen.getByTestId('sign-up-not-sent'));
+
+			expect(screen.queryByTestId('email-sent-alert')).toBeNull();
+
+			fireEvent.click(screen.getByTestId('email-not-sent-step'));
 
 			expect(screen.getByTestId('email-sent-alert').textContent).toContain(
 				'new@example.com',

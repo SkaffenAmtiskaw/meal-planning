@@ -17,6 +17,7 @@ import {
 	AuthLayoutSocialSection,
 	AuthLayoutSubmitButton,
 } from './AuthLayout';
+import { EmailNotSentStep } from './EmailNotSentStep';
 import { SignUpStep } from './SignUpStep';
 import './GoogleButton.css';
 
@@ -26,6 +27,7 @@ type Step =
 	| { type: 'has-password'; email: string }
 	| { type: 'social-only'; email: string }
 	| { type: 'email-sent'; email: string }
+	| { type: 'email-not-sent'; email: string }
 	| { type: 'forgot-password-sent'; email: string };
 
 export const SignInFlow: React.FC = () => {
@@ -195,7 +197,17 @@ export const SignInFlow: React.FC = () => {
 					<SignUpStep
 						email={step.email}
 						onChangeEmail={resetToIdle}
-						onSignedUp={(email) => setStep({ type: 'email-sent', email })}
+						onSignedUp={(email, sent) =>
+							setStep({ type: sent ? 'email-sent' : 'email-not-sent', email })
+						}
+					/>
+				);
+
+			case 'email-not-sent':
+				return (
+					<EmailNotSentStep
+						email={step.email}
+						onSent={(email) => setStep({ type: 'email-sent', email })}
 					/>
 				);
 

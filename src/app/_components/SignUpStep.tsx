@@ -15,10 +15,12 @@ import {
 	AuthLayoutSubmitButton,
 } from './AuthLayout';
 
+import { useSendVerificationEmail } from '../_hooks/useSendVerificationEmail/useSendVerificationEmail';
+
 interface SignUpStepProps {
 	email: string;
 	onChangeEmail: () => void;
-	onSignedUp: (email: string) => void;
+	onSignedUp: (email: string, sent: boolean) => void;
 }
 
 export const SignUpStep: React.FC<SignUpStepProps> = ({
@@ -29,6 +31,7 @@ export const SignUpStep: React.FC<SignUpStepProps> = ({
 	const [name, setName] = useState('');
 	const [password, setPassword] = useState('');
 	const { loading, error, run } = useAsyncButton();
+	const { send } = useSendVerificationEmail();
 
 	const handleSignUp = () =>
 		run(async () => {
@@ -40,14 +43,13 @@ export const SignUpStep: React.FC<SignUpStepProps> = ({
 				email,
 				password,
 				name: name.trim() || DEFAULT_USER_NAME,
-				callbackURL: '/verify-email',
 			});
 			if (result.error) {
 				throw new Error(
 					result.error.message ?? 'Could not create account. Please try again.',
 				);
 			}
-			onSignedUp(email);
+			onSignedUp(email, await send(email));
 		});
 
 	return (
