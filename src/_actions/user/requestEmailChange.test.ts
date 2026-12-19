@@ -128,10 +128,7 @@ describe('requestEmailChange', () => {
 			vi.mocked(auth.api.getSession).mockResolvedValueOnce(
 				mockSession as never,
 			);
-			vi.mocked(findAuthUser).mockResolvedValueOnce({
-				user: {},
-				accounts: [],
-			} as never);
+			vi.mocked(findAuthUser).mockResolvedValueOnce({ id: 'ba-user-id' });
 
 			const result = await requestEmailChange('taken@example.com');
 

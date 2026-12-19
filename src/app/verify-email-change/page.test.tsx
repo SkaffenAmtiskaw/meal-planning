@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { checkEmailStatus } from '@/_actions/auth';
+import { getEmailStatus } from '@/_actions/auth/getEmailStatus';
 import { verifyEmailChange } from '@/_actions/user';
 import { users } from '@/_models/database/users';
 
@@ -12,7 +12,7 @@ vi.mock(
 	async () => await import('#mocks/@/_models/database/users'),
 );
 
-vi.mock('@/_actions/auth', async () => await import('#mocks/@/_actions/auth'));
+vi.mock('@/_actions/auth/getEmailStatus', () => ({ getEmailStatus: vi.fn() }));
 
 vi.mock('@/_actions/user', async () => await import('#mocks/@/_actions/user'));
 
@@ -105,7 +105,7 @@ describe('VerifyEmailChangePage', () => {
 
 	it('shows set-password form for SSO-only users with token', async () => {
 		givenUserFindOneReturns(makeMockUser());
-		vi.mocked(checkEmailStatus).mockResolvedValueOnce('social-only');
+		vi.mocked(getEmailStatus).mockResolvedValueOnce('social-only');
 
 		render(
 			await VerifyEmailChangePage({
@@ -113,9 +113,7 @@ describe('VerifyEmailChangePage', () => {
 			}),
 		);
 
-		expect(vi.mocked(checkEmailStatus)).toHaveBeenCalledWith(
-			'user@example.com',
-		);
+		expect(vi.mocked(getEmailStatus)).toHaveBeenCalledWith('user@example.com');
 		const form = screen.getByTestId('set-password-form');
 		expect(form).toBeDefined();
 		expect(form.getAttribute('data-token')).toBe('valid-token');
@@ -123,7 +121,7 @@ describe('VerifyEmailChangePage', () => {
 
 	it('shows expired link when verifyEmailChange action fails', async () => {
 		givenUserFindOneReturns(makeMockUser());
-		vi.mocked(checkEmailStatus).mockResolvedValueOnce('has-password');
+		vi.mocked(getEmailStatus).mockResolvedValueOnce('has-password');
 		vi.mocked(verifyEmailChange).mockResolvedValueOnce({
 			ok: false,
 			error: 'This link is invalid or has expired.',
@@ -135,15 +133,13 @@ describe('VerifyEmailChangePage', () => {
 			}),
 		);
 
-		expect(vi.mocked(checkEmailStatus)).toHaveBeenCalledWith(
-			'user@example.com',
-		);
+		expect(vi.mocked(getEmailStatus)).toHaveBeenCalledWith('user@example.com');
 		expect(screen.getByTestId('expired-title')).toBeDefined();
 	});
 
 	it('shows success message with new email on successful change', async () => {
 		givenUserFindOneReturns(makeMockUser());
-		vi.mocked(checkEmailStatus).mockResolvedValueOnce('has-password');
+		vi.mocked(getEmailStatus).mockResolvedValueOnce('has-password');
 
 		render(
 			await VerifyEmailChangePage({
@@ -151,9 +147,7 @@ describe('VerifyEmailChangePage', () => {
 			}),
 		);
 
-		expect(vi.mocked(checkEmailStatus)).toHaveBeenCalledWith(
-			'user@example.com',
-		);
+		expect(vi.mocked(getEmailStatus)).toHaveBeenCalledWith('user@example.com');
 		expect(vi.mocked(verifyEmailChange)).toHaveBeenCalledWith('valid-token');
 		expect(screen.getByTestId('success-title')).toBeDefined();
 		expect(screen.getByTestId('success-message').textContent).toContain(
