@@ -1,32 +1,30 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
-
-import { client } from '@/_auth/client';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { ResendVerificationForm } from './ResendVerificationForm';
 
+import { useSendVerificationEmail } from '../../_hooks/useSendVerificationEmail/useSendVerificationEmail';
+
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
-vi.mock('@/_auth/client', async () => await import('#mocks/@/_auth/client'));
+vi.mock(
+	'../../_hooks/useSendVerificationEmail/useSendVerificationEmail',
+	() => ({ useSendVerificationEmail: vi.fn() }),
+);
+
+const send = vi.fn();
 
 describe('ResendVerificationForm', () => {
-	afterEach(() => {
+	beforeEach(() => {
 		vi.resetAllMocks();
-	});
-
-	test('renders email input and resend button', () => {
-		render(<ResendVerificationForm />);
-
-		expect(screen.getByTestId('resend-email-input')).toBeDefined();
-		expect(screen.getByTestId('resend-button')).toBeDefined();
-	});
-
-	test('clicking resend calls sendVerificationEmail with entered email', async () => {
-		vi.mocked(client.sendVerificationEmail).mockResolvedValueOnce({
-			data: { status: true },
+		vi.mocked(useSendVerificationEmail).mockReturnValue({
+			send,
+			loading: false,
 			error: null,
 		});
+	});
 
+	test('clicking resend sends to the entered email', () => {
 		render(<ResendVerificationForm />);
 
 		fireEvent.change(screen.getByTestId('resend-email-input'), {
@@ -34,19 +32,11 @@ describe('ResendVerificationForm', () => {
 		});
 		fireEvent.click(screen.getByTestId('resend-button'));
 
-		await waitFor(() => {
-			expect(client.sendVerificationEmail).toHaveBeenCalledWith({
-				email: 'user@example.com',
-				callbackURL: '/verify-email',
-			});
-		});
+		expect(send).toHaveBeenCalledWith('user@example.com');
 	});
 
-	test('shows success alert after successful resend', async () => {
-		vi.mocked(client.sendVerificationEmail).mockResolvedValueOnce({
-			data: { status: true },
-			error: null,
-		});
+	test('shows success alert in place of the form after successful resend', async () => {
+		send.mockResolvedValueOnce(true);
 
 		render(<ResendVerificationForm />);
 
@@ -55,37 +45,26 @@ describe('ResendVerificationForm', () => {
 		await waitFor(() => {
 			expect(screen.getByTestId('resend-success-alert')).toBeDefined();
 		});
+		expect(screen.queryByTestId('resend-button')).toBeNull();
 	});
 
-	test('shows error alert when resend fails with message', async () => {
-		vi.mocked(client.sendVerificationEmail).mockResolvedValueOnce({
-			data: null,
-			error: { message: 'User not found' },
+	test('shows the error and keeps the form when resend fails', async () => {
+		send.mockResolvedValueOnce(false);
+		vi.mocked(useSendVerificationEmail).mockReturnValue({
+			send,
+			loading: false,
+			error: 'User not found',
 		});
 
 		render(<ResendVerificationForm />);
 
 		fireEvent.click(screen.getByTestId('resend-button'));
+		await waitFor(() => expect(send).toHaveResolvedWith(false));
 
-		await waitFor(() => {
-			expect(screen.getByTestId('resend-error-alert')).toBeDefined();
-		});
-	});
-
-	test('shows fallback error message when error has no message', async () => {
-		vi.mocked(client.sendVerificationEmail).mockResolvedValueOnce({
-			data: null,
-			error: { message: undefined },
-		});
-
-		render(<ResendVerificationForm />);
-
-		fireEvent.click(screen.getByTestId('resend-button'));
-
-		await waitFor(() => {
-			expect(screen.getByTestId('resend-error-alert').textContent).toContain(
-				'Could not resend verification email. Please try again.',
-			);
-		});
+		expect(screen.getByTestId('resend-error-alert').textContent).toBe(
+			'User not found',
+		);
+		expect(screen.queryByTestId('resend-success-alert')).toBeNull();
+		expect(screen.getByTestId('resend-button')).toBeDefined();
 	});
 });

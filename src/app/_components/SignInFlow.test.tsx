@@ -44,6 +44,17 @@ vi.mock('./AuthLayout', () => ({
 	)),
 }));
 
+// Clicking the step signs up.
+vi.mock('./SignUpStep', () => ({
+	SignUpStep: vi.fn(({ email, onSignedUp }) => (
+		<button
+			type="button"
+			data-testid="sign-up-step"
+			onClick={() => onSignedUp(email)}
+		/>
+	)),
+}));
+
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 
 vi.mock('@/_auth/client', async () => await import('#mocks/@/_auth/client'));
@@ -308,12 +319,12 @@ describe('SignInFlow', () => {
 	});
 
 	describe('new step', () => {
-		it('displays name and password inputs and hides email/SSO after checkEmailStatus returns new', async () => {
+		it('displays the sign-up step and hides email/SSO after checkEmailStatus returns new', async () => {
 			render(<SignInFlow />);
 
 			// Initial state
 			expect(screen.getByTestId('email-input')).toBeDefined();
-			expect(screen.queryByTestId('create-password-input')).toBeNull();
+			expect(screen.queryByTestId('sign-up-step')).toBeNull();
 
 			// Trigger transition
 			fireEvent.change(screen.getByTestId('email-input'), {
@@ -322,89 +333,12 @@ describe('SignInFlow', () => {
 			fireEvent.click(screen.getByTestId('continue-button'));
 
 			// Wait for transition
-			await waitFor(() => screen.getByTestId('name-input'));
-
-			// New step elements
-			expect(screen.getByTestId('name-input')).toBeDefined();
-			expect(screen.getByTestId('create-password-input')).toBeDefined();
-			expect(screen.getByTestId('create-account-button')).toBeDefined();
-			expect(screen.getByTestId('email-display')).toBeDefined();
+			await waitFor(() => screen.getByTestId('sign-up-step'));
 
 			// Idle step elements should be gone
 			expect(screen.queryByTestId('email-input')).toBeNull();
 			expect(screen.queryByTestId('google-sign-in-button')).toBeNull();
 			expect(screen.queryByTestId('continue-button')).toBeNull();
-		});
-
-		it('calls client.signUp.email on submit', async () => {
-			render(<SignInFlow />);
-
-			fireEvent.change(screen.getByTestId('email-input'), {
-				target: { value: 'new@example.com' },
-			});
-			fireEvent.click(screen.getByTestId('continue-button'));
-
-			await waitFor(() => screen.getByTestId('name-input'));
-
-			fireEvent.change(screen.getByTestId('name-input'), {
-				target: { value: 'Test User' },
-			});
-			fireEvent.change(screen.getByTestId('create-password-input'), {
-				target: { value: 'password123' },
-			});
-			fireEvent.click(screen.getByTestId('create-account-button'));
-
-			expect(client.signUp.email).toHaveBeenCalledWith({
-				email: 'new@example.com',
-				password: 'password123',
-				name: 'Test User',
-				callbackURL: '/verify-email',
-			});
-		});
-
-		it('displays error when password < 8 chars', async () => {
-			render(<SignInFlow />);
-
-			fireEvent.change(screen.getByTestId('email-input'), {
-				target: { value: 'new@example.com' },
-			});
-			fireEvent.click(screen.getByTestId('continue-button'));
-
-			await waitFor(() => screen.getByTestId('name-input'));
-
-			fireEvent.change(screen.getByTestId('create-password-input'), {
-				target: { value: 'short' },
-			});
-			fireEvent.click(screen.getByTestId('create-account-button'));
-
-			await waitFor(() => {
-				expect(screen.getByTestId('signup-error-alert').textContent).toContain(
-					'Password must be at least 8 characters',
-				);
-			});
-			expect(client.signUp.email).not.toHaveBeenCalled();
-		});
-
-		it('defaults name to "New User" when empty', async () => {
-			render(<SignInFlow />);
-
-			fireEvent.change(screen.getByTestId('email-input'), {
-				target: { value: 'new@example.com' },
-			});
-			fireEvent.click(screen.getByTestId('continue-button'));
-
-			await waitFor(() => screen.getByTestId('create-password-input'));
-
-			fireEvent.change(screen.getByTestId('create-password-input'), {
-				target: { value: 'password123' },
-			});
-			fireEvent.click(screen.getByTestId('create-account-button'));
-
-			await waitFor(() => {
-				expect(client.signUp.email).toHaveBeenCalledWith(
-					expect.objectContaining({ name: 'New User' }),
-				);
-			});
 		});
 
 		it('transitions to email-sent step on successful sign up', async () => {
@@ -415,70 +349,13 @@ describe('SignInFlow', () => {
 			});
 			fireEvent.click(screen.getByTestId('continue-button'));
 
-			await waitFor(() => screen.getByTestId('create-password-input'));
+			await waitFor(() => screen.getByTestId('sign-up-step'));
 
-			fireEvent.change(screen.getByTestId('create-password-input'), {
-				target: { value: 'password123' },
-			});
-			fireEvent.click(screen.getByTestId('create-account-button'));
+			fireEvent.click(screen.getByTestId('sign-up-step'));
 
-			await waitFor(() => {
-				expect(screen.getByTestId('email-sent-alert')).toBeDefined();
-			});
-		});
-
-		it('displays error when sign up fails with custom message', async () => {
-			vi.mocked(client.signUp.email).mockResolvedValueOnce({
-				data: null,
-				error: { message: 'Email already in use' },
-			});
-
-			render(<SignInFlow />);
-
-			fireEvent.change(screen.getByTestId('email-input'), {
-				target: { value: 'new@example.com' },
-			});
-			fireEvent.click(screen.getByTestId('continue-button'));
-
-			await waitFor(() => screen.getByTestId('create-password-input'));
-
-			fireEvent.change(screen.getByTestId('create-password-input'), {
-				target: { value: 'password123' },
-			});
-			fireEvent.click(screen.getByTestId('create-account-button'));
-
-			await waitFor(() => {
-				expect(screen.getByTestId('signup-error-alert').textContent).toContain(
-					'Email already in use',
-				);
-			});
-		});
-
-		it('displays default error message when sign up error has no message', async () => {
-			vi.mocked(client.signUp.email).mockResolvedValueOnce({
-				data: null,
-				error: { message: undefined },
-			});
-
-			render(<SignInFlow />);
-
-			fireEvent.change(screen.getByTestId('email-input'), {
-				target: { value: 'new@example.com' },
-			});
-			fireEvent.click(screen.getByTestId('continue-button'));
-
-			await waitFor(() => screen.getByTestId('create-password-input'));
-
-			fireEvent.change(screen.getByTestId('create-password-input'), {
-				target: { value: 'password123' },
-			});
-			fireEvent.click(screen.getByTestId('create-account-button'));
-
-			await waitFor(() => {
-				expect(screen.getByTestId('signup-error-alert').textContent).toContain(
-					'Could not create account. Please try again.',
-				);
-			});
+			expect(screen.getByTestId('email-sent-alert').textContent).toContain(
+				'new@example.com',
+			);
 		});
 	});
 

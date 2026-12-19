@@ -7,7 +7,6 @@ import { Button, PasswordInput, TextInput } from '@mantine/core';
 import { client } from '@/_auth/client';
 import { GoogleLogoSVG } from '@/_components/GoogleLogoSVG';
 import { useAsyncButton } from '@/_hooks';
-import { DEFAULT_USER_NAME } from '@/_models/user';
 
 import {
 	AuthLayoutAlert,
@@ -18,9 +17,8 @@ import {
 	AuthLayoutSocialSection,
 	AuthLayoutSubmitButton,
 } from './AuthLayout';
+import { SignUpStep } from './SignUpStep';
 import './GoogleButton.css';
-
-// No props needed - component is self-contained
 
 type Step =
 	| { type: 'idle' }
@@ -33,14 +31,11 @@ type Step =
 export const SignInFlow: React.FC = () => {
 	const [email, setEmail] = useState('');
 	const [password, setPassword] = useState('');
-	const [name, setName] = useState('');
 	const [step, setStep] = useState<Step>({ type: 'idle' });
-	const [signupError, setSignupError] = useState<string | null>(null);
 
 	const continueBtn = useAsyncButton();
 	const googleBtn = useAsyncButton();
 	const signInBtn = useAsyncButton();
-	const signUpBtn = useAsyncButton();
 	const forgotPasswordBtn = useAsyncButton();
 
 	const signInWithGoogle = () =>
@@ -92,11 +87,8 @@ export const SignInFlow: React.FC = () => {
 	const resetToIdle = () => {
 		setStep({ type: 'idle' });
 		setPassword('');
-		setName('');
-		setSignupError(null);
 	};
 
-	// Render different content based on step
 	const renderContent = () => {
 		switch (step.type) {
 			case 'idle':
@@ -198,76 +190,14 @@ export const SignInFlow: React.FC = () => {
 					</>
 				);
 
-			case 'new': {
-				// Define handleSignUp inside the case block so TypeScript can narrow step type
-				const handleSignUp = () =>
-					signUpBtn.run(async () => {
-						setSignupError(null);
-
-						const trimmedName = name.trim();
-
-						if (password.length < 8) {
-							throw new Error('Password must be at least 8 characters');
-						}
-
-						// TypeScript narrows step type here because we're inside case 'new'
-						const currentEmail = step.email;
-						const result = await client.signUp.email({
-							email: currentEmail,
-							password,
-							name: trimmedName || DEFAULT_USER_NAME,
-							callbackURL: '/verify-email',
-						});
-						if (result.error) {
-							throw new Error(
-								result.error.message ??
-									'Could not create account. Please try again.',
-							);
-						}
-						setStep({ type: 'email-sent', email: currentEmail });
-					});
-
+			case 'new':
 				return (
-					<>
-						<AuthLayoutEmailDisplay
-							email={step.email}
-							onChangeEmail={resetToIdle}
-							data-testid="email-display"
-						/>
-						<AuthLayoutFormSection>
-							<TextInput
-								data-testid="name-input"
-								label="Name (optional)"
-								placeholder={DEFAULT_USER_NAME}
-								value={name}
-								onChange={(e) => setName(e.currentTarget.value)}
-								w="100%"
-							/>
-							<PasswordInput
-								data-testid="create-password-input"
-								label="Create a password"
-								placeholder="At least 8 characters"
-								value={password}
-								onChange={(e) => setPassword(e.currentTarget.value)}
-								w="100%"
-							/>
-							{(signupError || signUpBtn.error) && (
-								<AuthLayoutAlert color="red" data-testid="signup-error-alert">
-									{signupError || signUpBtn.error}
-								</AuthLayoutAlert>
-							)}
-							<AuthLayoutSubmitButton
-								data-testid="create-account-button"
-								loading={signUpBtn.loading}
-								onClick={handleSignUp}
-								type="button"
-							>
-								Create Account
-							</AuthLayoutSubmitButton>
-						</AuthLayoutFormSection>
-					</>
+					<SignUpStep
+						email={step.email}
+						onChangeEmail={resetToIdle}
+						onSignedUp={(email) => setStep({ type: 'email-sent', email })}
+					/>
 				);
-			}
 
 			case 'social-only':
 				return (
