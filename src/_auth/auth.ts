@@ -7,7 +7,8 @@ import { sendResetPasswordEmail, sendVerificationEmail } from '@/_email';
 import { rawDatabase } from '@/_models/database/connection';
 import { env } from '@/env';
 
-import { reportHookFailures } from './reportHookFailures';
+import { emailStatus } from './emailStatus';
+import { reportAuthFailures } from './reportAuthFailures';
 
 export const auth = betterAuth({
 	database: mongodbAdapter(rawDatabase),
@@ -20,7 +21,9 @@ export const auth = betterAuth({
 	 *   the session only once the cache has run out. The cache is also how long a session ended on the server, such
 	 *   as by a password reset, keeps working in another browser.
 	 */
-	plugins: [oneTap(), admin(), nextCookies()],
+	plugins: [oneTap(), admin(), emailStatus(), nextCookies()],
+	// Each Vercel instance has its own memory, so counts kept there would let a visitor past a limit by reaching several.
+	rateLimit: { storage: 'database' },
 	session: {
 		expiresIn: 60 * 60 * 24 * 30,
 		updateAge: 60 * 60 * 24,
@@ -38,11 +41,11 @@ export const auth = betterAuth({
 	emailAndPassword: {
 		enabled: true,
 		requireEmailVerification: true,
-		sendResetPassword: reportHookFailures(sendResetPasswordEmail),
+		sendResetPassword: reportAuthFailures(sendResetPasswordEmail),
 	},
 	emailVerification: {
 		sendOnSignUp: true,
 		autoSignInAfterVerification: true,
-		sendVerificationEmail: reportHookFailures(sendVerificationEmail),
+		sendVerificationEmail: reportAuthFailures(sendVerificationEmail),
 	},
 });

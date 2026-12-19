@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { checkEmailStatus } from '@/_actions/auth';
+import { getEmailStatus } from '@/_actions/auth/getEmailStatus';
 import { getUser } from '@/_actions/user';
 
 import { ChangeEmailForm } from './ChangeEmailForm';
@@ -9,7 +9,7 @@ import { ChangeNameForm } from './ChangeNameForm';
 import { ChangePasswordForm } from './ChangePasswordForm';
 import { UserSettings } from './UserSettings';
 
-vi.mock('@/_actions/auth', async () => await import('#mocks/@/_actions/auth'));
+vi.mock('@/_actions/auth/getEmailStatus', () => ({ getEmailStatus: vi.fn() }));
 vi.mock('@/_actions/user', async () => await import('#mocks/@/_actions/user'));
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
@@ -39,7 +39,7 @@ describe('UserSettings', () => {
 	});
 
 	it('should pass user name to ChangeNameForm', async () => {
-		vi.mocked(checkEmailStatus).mockResolvedValueOnce('has-password');
+		vi.mocked(getEmailStatus).mockResolvedValueOnce('has-password');
 		vi.mocked(getUser).mockResolvedValueOnce({ name: 'Ariel' } as never);
 
 		render(await UserSettings({ email: 'user@example.com' }));
@@ -51,7 +51,7 @@ describe('UserSettings', () => {
 	});
 
 	it('should pass "New User" to ChangeNameForm when user is null', async () => {
-		vi.mocked(checkEmailStatus).mockResolvedValueOnce('has-password');
+		vi.mocked(getEmailStatus).mockResolvedValueOnce('has-password');
 		vi.mocked(getUser).mockResolvedValueOnce(null as never);
 
 		render(await UserSettings({ email: 'user@example.com' }));
@@ -63,7 +63,7 @@ describe('UserSettings', () => {
 	});
 
 	it('should pass current email to ChangeEmailForm', async () => {
-		vi.mocked(checkEmailStatus).mockResolvedValueOnce('has-password');
+		vi.mocked(getEmailStatus).mockResolvedValueOnce('has-password');
 		vi.mocked(getUser).mockResolvedValueOnce({ name: 'Test User' } as never);
 
 		render(await UserSettings({ email: 'user@example.com' }));
@@ -77,7 +77,7 @@ describe('UserSettings', () => {
 	it('should transform and pass pending email change to ChangeEmailForm', async () => {
 		const futureDate = new Date(Date.now() + 1000 * 60 * 60 * 24);
 
-		vi.mocked(checkEmailStatus).mockResolvedValueOnce('has-password');
+		vi.mocked(getEmailStatus).mockResolvedValueOnce('has-password');
 		vi.mocked(getUser).mockResolvedValueOnce({
 			name: 'Test User',
 			pendingEmailChange: {
@@ -102,7 +102,7 @@ describe('UserSettings', () => {
 	});
 
 	it('should pass undefined pendingEmailChange when user is null', async () => {
-		vi.mocked(checkEmailStatus).mockResolvedValueOnce('has-password');
+		vi.mocked(getEmailStatus).mockResolvedValueOnce('has-password');
 		vi.mocked(getUser).mockResolvedValueOnce(null as never);
 
 		render(await UserSettings({ email: 'user@example.com' }));
@@ -117,7 +117,7 @@ describe('UserSettings', () => {
 	});
 
 	it('should render ChangePasswordForm when user has a password', async () => {
-		vi.mocked(checkEmailStatus).mockResolvedValueOnce('has-password');
+		vi.mocked(getEmailStatus).mockResolvedValueOnce('has-password');
 		vi.mocked(getUser).mockResolvedValueOnce(null as never);
 
 		render(await UserSettings({ email: 'user@example.com' }));
@@ -129,7 +129,7 @@ describe('UserSettings', () => {
 	});
 
 	it('should render social-only message when user does not have a password', async () => {
-		vi.mocked(checkEmailStatus).mockResolvedValueOnce('social-only');
+		vi.mocked(getEmailStatus).mockResolvedValueOnce('social-only');
 		vi.mocked(getUser).mockResolvedValueOnce(null as never);
 
 		render(await UserSettings({ email: 'user@example.com' }));

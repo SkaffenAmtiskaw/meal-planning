@@ -4,7 +4,6 @@ import { useState } from 'react';
 
 import { Button, PasswordInput, TextInput } from '@mantine/core';
 
-import { checkEmailStatus } from '@/_actions/auth';
 import { client } from '@/_auth/client';
 import { GoogleLogoSVG } from '@/_components/GoogleLogoSVG';
 import { useAsyncButton } from '@/_hooks';
@@ -51,8 +50,14 @@ export const SignInFlow: React.FC = () => {
 
 	const handleContinue = () =>
 		continueBtn.run(async () => {
-			const status = await checkEmailStatus(email);
-			setStep({ type: status, email });
+			const result = await client.checkEmailStatus({ email });
+			if (result.error) {
+				throw new Error(
+					result.error.message ??
+						'Could not check this email. Please try again.',
+				);
+			}
+			setStep({ type: result.data.status, email });
 		});
 
 	const handleSignIn = () =>

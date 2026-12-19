@@ -191,7 +191,7 @@ The app stores its data in MongoDB. Each stored document's shape is defined once
 > [!NOTE]
 > better-auth's setup gets the raw handle rather than a client of its own, so the app keeps one connection. Without a client, better-auth runs no transactions, which the E2E tests' standalone MongoDB server can't run.
 
-**better-auth's data goes through `src/_auth/`.** better-auth owns its collections (`user`, `account`, `session` and `verification`) and their shape, and they keep the ObjectIds it gives them. The app never handles those ids, because it links each of its users to a better-auth user by email. App code reaches the collections only through the functions in `src/_auth/` that reach better-auth's data, so better-auth stays the only code that knows how its data is stored. Those functions use better-auth's internal adapter only through one file there, which exports a layer holding the few operations the app needs.
+**better-auth's data goes through `src/_auth/`.** better-auth owns its collections (`user`, `account`, `session`, `verification` and `rateLimit`) and their shape, and they keep the ObjectIds it gives them. The app never handles those ids, because it links each of its users to a better-auth user by email. App code reaches the collections only through the functions in `src/_auth/` that reach better-auth's data, so better-auth stays the only code that knows how its data is stored. Those functions use better-auth's internal adapter only through one file there, which exports a layer holding the few operations the app needs.
 
 > [!NOTE]
 > The internal adapter, `auth.$context.internalAdapter`, isn't part of better-auth's public API, so an upgrade may change it. Keeping every use in that one file means an upgrade touches only that file.

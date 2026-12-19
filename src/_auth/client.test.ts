@@ -18,7 +18,7 @@ describe('auth client', () => {
 		mockCreateAuthClient.mockClear();
 	});
 
-	test('creates auth client with one tap plugin', async () => {
+	test('creates auth client with the one tap and email status plugins', async () => {
 		const mockPlugin = { name: 'oneTap' };
 		mockOneTapClient.mockReturnValue(mockPlugin);
 
@@ -31,7 +31,7 @@ describe('auth client', () => {
 		});
 
 		expect(mockCreateAuthClient).toHaveBeenCalledWith({
-			plugins: [mockPlugin],
+			plugins: [mockPlugin, expect.objectContaining({ id: 'email-status' })],
 		});
 	});
 

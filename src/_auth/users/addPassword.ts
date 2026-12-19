@@ -1,3 +1,5 @@
+import { PASSWORD_PROVIDER_ID } from './_constants';
+
 import { authAdapter } from '../_adapter/adapter';
 import type { AuthInstance } from '../_adapter/types';
 
@@ -16,7 +18,7 @@ export const addAuthUserPassword = async (
 
 	await adapter.linkAccount({
 		userId: found.user.id,
-		providerId: 'credential',
+		providerId: PASSWORD_PROVIDER_ID,
 		accountId: found.user.id,
 		password: await adapter.hashPassword(password),
 	});

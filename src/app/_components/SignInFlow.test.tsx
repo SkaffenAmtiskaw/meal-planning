@@ -1,7 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { checkEmailStatus } from '@/_actions/auth';
 import { client } from '@/_auth/client';
 
 import { SignInFlow } from './SignInFlow';
@@ -47,8 +46,6 @@ vi.mock('./AuthLayout', () => ({
 
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 
-vi.mock('@/_actions/auth', async () => await import('#mocks/@/_actions/auth'));
-
 vi.mock('@/_auth/client', async () => await import('#mocks/@/_auth/client'));
 
 describe('SignInFlow', () => {
@@ -78,13 +75,30 @@ describe('SignInFlow', () => {
 			});
 			fireEvent.click(screen.getByTestId('continue-button'));
 
-			expect(checkEmailStatus).toHaveBeenCalledWith('user@example.com');
+			expect(client.checkEmailStatus).toHaveBeenCalledWith({
+				email: 'user@example.com',
+			});
 		});
 
-		it('displays error when checkEmailStatus fails', async () => {
-			vi.mocked(checkEmailStatus).mockRejectedValueOnce(
-				new Error('DB failure'),
-			);
+		it.each([
+			{
+				refusal: 'the refusal message when the check is rate limited',
+				message: 'Too many requests. Please try again later.',
+				shown: 'Too many requests. Please try again later.',
+			},
+			{
+				refusal: 'a default message when the failed check has none',
+				message: undefined,
+				shown: 'Could not check this email. Please try again.',
+			},
+		])('displays $refusal, and stays on the email step', async ({
+			message,
+			shown,
+		}) => {
+			vi.mocked(client.checkEmailStatus).mockResolvedValueOnce({
+				data: null,
+				error: { message },
+			});
 
 			render(<SignInFlow />);
 
@@ -94,10 +108,11 @@ describe('SignInFlow', () => {
 			fireEvent.click(screen.getByTestId('continue-button'));
 
 			await waitFor(() => {
-				expect(
-					screen.getByTestId('continue-error-alert').textContent,
-				).toContain('DB failure');
+				expect(screen.getByTestId('continue-error-alert').textContent).toBe(
+					shown,
+				);
 			});
+			expect(screen.getByTestId('email-input')).toBeDefined();
 		});
 
 		it('calls client.signIn.social when Google button clicked', () => {
@@ -111,7 +126,10 @@ describe('SignInFlow', () => {
 
 	describe('has-password step', () => {
 		beforeEach(() => {
-			vi.mocked(checkEmailStatus).mockResolvedValueOnce('has-password');
+			vi.mocked(client.checkEmailStatus).mockResolvedValueOnce({
+				data: { status: 'has-password' },
+				error: null,
+			});
 		});
 
 		it('displays password input and hides email/SSO after checkEmailStatus returns has-password', async () => {
@@ -466,7 +484,10 @@ describe('SignInFlow', () => {
 
 	describe('social-only step', () => {
 		beforeEach(() => {
-			vi.mocked(checkEmailStatus).mockResolvedValueOnce('social-only');
+			vi.mocked(client.checkEmailStatus).mockResolvedValueOnce({
+				data: { status: 'social-only' },
+				error: null,
+			});
 		});
 
 		it('displays social-only warning and hides email/SSO after checkEmailStatus returns social-only', async () => {
