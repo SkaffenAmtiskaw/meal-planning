@@ -11,6 +11,8 @@ vi.mock('../MainContent', () => ({
 	MainContent: ({ children }: { children: React.ReactNode }) => children,
 }));
 
+vi.mock('../SkipLink', () => ({ SkipLink: () => null }));
+
 describe('PageFrame', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
