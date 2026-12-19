@@ -5,16 +5,15 @@ import type { ReactElement } from 'react';
 
 import { Group, Paper, ScrollArea, Stack, Text } from '@mantine/core';
 
-import { FOCUS_MARKERS } from '#calendar/_components/_utils/focusMarkers';
 import { getMealNeighbours } from '#calendar/_components/_utils/getMealNeighbours';
 import { useCalendarContext } from '#calendar/_components/Calendar';
 import { PhoneMealCard } from '#calendar/_components/PhoneMealCard/PhoneMealCard';
 import { useDayMeals } from '#calendar/_hooks/useCalendarMeals';
 import { useTodayOrThrow } from '@/_hooks';
-import { formatDate } from '@/_utils/formatDate';
 
 import styles from './MobileAgenda.module.css';
 
+import { AgendaHeading } from './_components/AgendaHeading';
 import { useAgendaFocusTargets } from './_hooks/useAgendaFocusTargets/useAgendaFocusTargets';
 
 interface MobileAgendaProps {
@@ -36,8 +35,6 @@ export function MobileAgenda({ plannerId }: MobileAgendaProps): ReactElement {
 		viewportRef.current?.scrollTo?.({ top: 0 });
 	}, [isoDate]);
 
-	const dateLabel = formatDate(selectedDate, 'weekdayMonthDay');
-	const headerLabel = isToday ? `Today · ${dateLabel}` : dateLabel;
 	const mealCountLabel =
 		dayMeals.length === 1 ? '1 MEAL' : `${dayMeals.length} MEALS`;
 
@@ -46,19 +43,8 @@ export function MobileAgenda({ plannerId }: MobileAgendaProps): ReactElement {
 			<ScrollArea h="100%" scrollbars="y" type="auto" viewportRef={viewportRef}>
 				<Stack gap="sm" className={styles.stack}>
 					<Group justify="space-between">
-						{/* Only the day on show is marked, so focus sent to a meal that left it lands here, and a screen reader hears it by its date. */}
-						<Text
-							component="h2"
-							aria-live="polite"
-							fw={700}
-							{...{ [FOCUS_MARKERS.day]: isoDate }}
-							tabIndex={-1}
-						>
-							{headerLabel}
-						</Text>
-						<Text c="var(--text-muted)" tt="uppercase">
-							{mealCountLabel}
-						</Text>
+						<AgendaHeading date={selectedDate} isToday={isToday} />
+						<Text c="var(--text-muted)">{mealCountLabel}</Text>
 					</Group>
 
 					{dayMeals.length > 0 ? (

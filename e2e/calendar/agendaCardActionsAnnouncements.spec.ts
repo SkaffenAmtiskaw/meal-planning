@@ -66,6 +66,7 @@ test('a screen reader hears a move from an agenda card confirmed, with focus on 
 			`polite: Moved to ${shortDateLabel(later)}Undo`,
 		]);
 	await expect(agendaHeading(page, day)).toBeFocused();
+	await expect(agendaHeading(page, day)).toHaveCSS('outline-style', 'none');
 
 	await page.getByRole('button', { name: 'Undo' }).focus();
 	await screenReader.clearSpokenPhrases();

@@ -35,6 +35,7 @@ export function ListDayHeading({
 			// Focus sent to the day, such as after its last meal is deleted, lands here.
 			{...{ [FOCUS_MARKERS.day]: date.toISODate() }}
 			tabIndex={-1}
+			className="mantine-focus-never"
 		>
 			{children}
 		</Text>

@@ -15,6 +15,7 @@ import { useToday } from '@/_hooks';
 
 import { MobileAgenda } from './MobileAgenda';
 
+import { AgendaHeading } from './_components/AgendaHeading';
 import { useAgendaFocusTargets } from './_hooks/useAgendaFocusTargets/useAgendaFocusTargets';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
@@ -31,6 +32,9 @@ vi.mock(
 );
 vi.mock('./_hooks/useAgendaFocusTargets/useAgendaFocusTargets', () => ({
 	useAgendaFocusTargets: vi.fn(),
+}));
+vi.mock('./_components/AgendaHeading', () => ({
+	AgendaHeading: vi.fn(() => <div data-testid="agenda-heading" />),
 }));
 vi.mock('#calendar/_components/PhoneMealCard/PhoneMealCard', () => ({
 	PhoneMealCard: vi.fn(() => <div data-testid="meal-card" />),
@@ -63,30 +67,27 @@ describe('MobileAgenda', () => {
 		vi.resetAllMocks();
 	});
 
-	it('renders the long-form date in the header', () => {
-		renderAgenda({ selectedDate: DateTime.local(2024, 3, 15) });
+	it.each([
+		{ day: 'today', selectedDate: DateTime.local(2024, 3, 15), isToday: true },
+		{
+			day: 'another day',
+			selectedDate: DateTime.local(2024, 3, 16),
+			isToday: false,
+		},
+	])('heads the agenda with isToday $isToday when $day is selected', ({
+		selectedDate,
+		isToday,
+	}) => {
+		vi.mocked(useToday).mockReturnValue(
+			makeKnownDay(DateTime.local(2024, 3, 15)),
+		);
 
-		expect(screen.getByText('Friday, March 15')).toBeDefined();
-	});
-
-	it('prefixes the header with "Today · " when the selected date is today', () => {
-		const today = DateTime.local(2024, 3, 15);
-
-		vi.mocked(useToday).mockReturnValue(makeKnownDay(today));
-		renderAgenda({ selectedDate: today });
-
-		expect(screen.getByText('Today · Friday, March 15')).toBeDefined();
-	});
-
-	it('does not prefix the header when the selected date is not today', () => {
-		const today = DateTime.local(2024, 3, 15);
-		const selectedDate = DateTime.local(2024, 3, 16);
-
-		vi.mocked(useToday).mockReturnValue(makeKnownDay(today));
 		renderAgenda({ selectedDate });
 
-		expect(screen.queryByText('Today · Saturday, March 16')).toBeNull();
-		expect(screen.getByText('Saturday, March 16')).toBeDefined();
+		expect(vi.mocked(AgendaHeading).mock.lastCall?.[0]).toEqual({
+			date: selectedDate,
+			isToday,
+		});
 	});
 
 	it('renders the singular meal count', () => {
@@ -150,15 +151,6 @@ describe('MobileAgenda', () => {
 		const region = vi.mocked(useAgendaFocusTargets).mock.lastCall?.[0].current;
 		expect(region).toBe(screen.getByTestId('scroll-area'));
 		expect(region?.contains(screen.getByTestId('meal-card'))).toBe(true);
-	});
-
-	it('marks the heading as the selected day, so focus can land on it', () => {
-		renderAgenda({ selectedDate: DateTime.local(2024, 3, 15) });
-
-		const heading = screen.getByText('Friday, March 15');
-
-		expect(heading.getAttribute('data-day')).toBe('2024-03-15');
-		expect(heading.getAttribute('tabindex')).toBe('-1');
 	});
 
 	it('resets scroll to top when the selected date changes', () => {
