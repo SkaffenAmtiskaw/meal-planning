@@ -19,7 +19,6 @@ import { getWeekDates } from '../_utils/getWeekDates';
 export function WeekView({
 	meals = [],
 	renderMeal,
-	onMealClick,
 }: WeekViewProps): ReactElement {
 	const { selectedDate } = useCalendarContext();
 	const days = useMemo(() => getWeekDates(selectedDate), [selectedDate]);
@@ -37,10 +36,9 @@ export function WeekView({
 		return grouped;
 	}, [meals]);
 
-	const { getDayProps, getMealProps, tabStop } = useWeekViewKeyboard({
+	const { getDayProps, getItemProps, tabStop } = useWeekViewKeyboard({
 		days,
 		mealsByDate,
-		onMealClick,
 		selectedDate,
 	});
 	useGridFocusTargets(tabStop, days);
@@ -77,27 +75,11 @@ export function WeekView({
 							</Box>
 							<Divider my="xs" />
 							<Stack gap="xs">
-								{dayMeals.map((meal) => {
-									const mealProps = getMealProps(index, meal.id);
-
-									return (
-										<Box key={meal.id} onClick={(e) => e.stopPropagation()}>
-											{renderMeal ? (
-												renderMeal(meal, mealProps)
-											) : (
-												<Paper
-													data-testid="week-meal"
-													tabIndex={mealProps.tabIndex}
-													ref={mealProps.ref}
-													role="button"
-													onClick={() => onMealClick?.(meal)}
-												>
-													{meal.name}
-												</Paper>
-											)}
-										</Box>
-									);
-								})}
+								{dayMeals.map((meal) => (
+									<Box key={meal.id} onClick={(e) => e.stopPropagation()}>
+										{renderMeal(meal, getItemProps(index, meal.id))}
+									</Box>
+								))}
 							</Stack>
 						</Paper>
 					);

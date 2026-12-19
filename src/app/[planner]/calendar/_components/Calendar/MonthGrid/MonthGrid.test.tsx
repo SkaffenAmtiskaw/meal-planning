@@ -672,43 +672,6 @@ describe('MonthGrid keyboard navigation', () => {
 		expect(meal1.getAttribute('tabindex')).toBe('-1');
 	});
 
-	it('calls onMealClick when Enter is pressed on a meal in meal mode', () => {
-		const today = DateTime.local(2024, 3, 15);
-		vi.mocked(useToday).mockReturnValue(makeKnownDay(today));
-
-		vi.mocked(getMonthGridDates).mockReturnValue([
-			DateTime.local(2024, 3, 14),
-			DateTime.local(2024, 3, 15),
-			DateTime.local(2024, 3, 16),
-		]);
-
-		const meals: MonthGridMeal[] = [
-			{ id: '1', date: '2024-03-15', name: 'MealA' },
-			{ id: '2', date: '2024-03-15', name: 'MealB' },
-		];
-
-		const onMealClick = vi.fn();
-		const renderMeal = createRenderMealMock();
-
-		render(
-			<CalendarProvider initialDate={today}>
-				<MonthGrid
-					meals={meals}
-					onMealClick={onMealClick}
-					renderMeal={renderMeal}
-				/>
-			</CalendarProvider>,
-		);
-
-		const dayCells = screen.getAllByTestId('day-cell');
-		fireEvent.keyDown(dayCells[1], { key: 'Enter' });
-
-		const meal1 = screen.getByTestId('meal-1');
-		fireEvent.keyDown(meal1, { key: 'Enter' });
-
-		expect(onMealClick).toHaveBeenCalledWith(meals[0]);
-	});
-
 	it('throws when days array is empty', () => {
 		const today = DateTime.local(2024, 3, 15);
 		vi.mocked(useToday).mockReturnValue(makeKnownDay(today));

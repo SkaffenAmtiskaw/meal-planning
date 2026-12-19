@@ -8,6 +8,7 @@ import { useRegisterCalendarFocus } from '#calendar/_components/_hooks/useCalend
 import { useToday } from '@/_hooks';
 
 import { WeekView } from './WeekView';
+import type { WeekViewMeal } from './types';
 
 import { useCalendarContext } from '../CalendarContext';
 import { CalendarProvider } from '../CalendarProvider';
@@ -35,6 +36,10 @@ vi.mock(
 		),
 );
 
+function renderMealName(meal: WeekViewMeal) {
+	return <span data-testid="week-meal">{meal.name}</span>;
+}
+
 function NextWeekButton() {
 	const { goToNext } = useCalendarContext();
 	return <button onClick={goToNext}>Next</button>;
@@ -59,7 +64,7 @@ describe('WeekView', () => {
 
 		render(
 			<CalendarProvider initialDate={initialDate} initialView="week">
-				<WeekView />
+				<WeekView renderMeal={renderMealName} />
 			</CalendarProvider>,
 		);
 
@@ -72,7 +77,7 @@ describe('WeekView', () => {
 
 		render(
 			<CalendarProvider initialDate={initialDate} initialView="week">
-				<WeekView />
+				<WeekView renderMeal={renderMealName} />
 			</CalendarProvider>,
 		);
 
@@ -93,7 +98,7 @@ describe('WeekView', () => {
 
 		render(
 			<CalendarProvider initialDate={initialDate} initialView="week">
-				<WeekView />
+				<WeekView renderMeal={renderMealName} />
 			</CalendarProvider>,
 		);
 
@@ -122,7 +127,7 @@ describe('WeekView', () => {
 
 		render(
 			<CalendarProvider initialDate={today} initialView="week">
-				<WeekView />
+				<WeekView renderMeal={renderMealName} />
 			</CalendarProvider>,
 		);
 
@@ -151,7 +156,7 @@ describe('WeekView', () => {
 
 		render(
 			<CalendarProvider initialDate={utcDay} initialView="week">
-				<WeekView />
+				<WeekView renderMeal={renderMealName} />
 			</CalendarProvider>,
 		);
 
@@ -172,7 +177,7 @@ describe('WeekView', () => {
 
 		render(
 			<CalendarProvider initialDate={DateTime.local(2024, 9, 15)}>
-				<WeekView />
+				<WeekView renderMeal={renderMealName} />
 			</CalendarProvider>,
 		);
 
@@ -186,7 +191,7 @@ describe('WeekView', () => {
 
 		render(
 			<CalendarProvider initialDate={DateTime.local(2024, 9, 15)}>
-				<WeekView />
+				<WeekView renderMeal={renderMealName} />
 			</CalendarProvider>,
 		);
 
@@ -219,7 +224,7 @@ describe('WeekView', () => {
 
 		render(
 			<CalendarProvider initialDate={initialDate} initialView="week">
-				<WeekView />
+				<WeekView renderMeal={renderMealName} />
 				<NextWeekButton />
 			</CalendarProvider>,
 		);
@@ -253,7 +258,7 @@ describe('WeekView', () => {
 
 		render(
 			<CalendarProvider initialDate={initialDate} initialView="week">
-				<WeekView meals={meals} />
+				<WeekView meals={meals} renderMeal={renderMealName} />
 			</CalendarProvider>,
 		);
 
@@ -270,7 +275,7 @@ describe('WeekView', () => {
 		expect(within(columns[6]).queryByTestId('week-meal')).toBeNull();
 	});
 
-	it('uses renderMeal when provided', () => {
+	it('gives each meal it draws its keyboard props', () => {
 		const initialDate = DateTime.local(2024, 9, 18);
 		vi.mocked(getWeekDates).mockReturnValue([
 			DateTime.local(2024, 9, 15),
@@ -305,50 +310,29 @@ describe('WeekView', () => {
 		);
 	});
 
-	it('calls onMealClick when a default meal is clicked', () => {
-		const initialDate = DateTime.local(2024, 9, 18);
+	it('moves the tab stop to a clicked day, but not for a click on its meal', () => {
+		const today = DateTime.local(2024, 9, 18);
+		vi.mocked(useToday).mockReturnValue(makeKnownDay(today));
 		vi.mocked(getWeekDates).mockReturnValue([
-			DateTime.local(2024, 9, 15),
-			DateTime.local(2024, 9, 16),
-			DateTime.local(2024, 9, 17),
 			DateTime.local(2024, 9, 18),
 			DateTime.local(2024, 9, 19),
-			DateTime.local(2024, 9, 20),
-			DateTime.local(2024, 9, 21),
 		]);
 
-		const meal = { id: '1', date: '2024-09-18', name: 'Clickable Meal' };
-		const onMealClick = vi.fn();
-
 		render(
-			<CalendarProvider initialDate={initialDate} initialView="week">
-				<WeekView meals={[meal]} onMealClick={onMealClick} />
+			<CalendarProvider initialDate={today} initialView="week">
+				<WeekView
+					meals={[{ id: '1', date: '2024-09-19', name: 'Meal' }]}
+					renderMeal={renderMealName}
+				/>
 			</CalendarProvider>,
 		);
+		const nextDay = screen.getAllByTestId('week-day-column')[1];
 
 		fireEvent.click(screen.getByTestId('week-meal'));
-		expect(onMealClick).toHaveBeenCalledWith(meal);
-	});
+		expect(nextDay.getAttribute('tabindex')).toBe('-1');
 
-	it('renders default meals with button role', () => {
-		const initialDate = DateTime.local(2024, 9, 18);
-		vi.mocked(getWeekDates).mockReturnValue([
-			DateTime.local(2024, 9, 15),
-			DateTime.local(2024, 9, 16),
-			DateTime.local(2024, 9, 17),
-			DateTime.local(2024, 9, 18),
-			DateTime.local(2024, 9, 19),
-			DateTime.local(2024, 9, 20),
-			DateTime.local(2024, 9, 21),
-		]);
-
-		render(
-			<CalendarProvider initialDate={initialDate} initialView="week">
-				<WeekView meals={[{ id: '1', date: '2024-09-18', name: 'Meal' }]} />
-			</CalendarProvider>,
-		);
-
-		expect(screen.getByRole('button', { name: 'Meal' })).toBeDefined();
+		fireEvent.click(nextDay);
+		expect(nextDay.getAttribute('tabindex')).toBe('0');
 	});
 
 	it('renders nothing for days without meals', () => {
@@ -365,7 +349,7 @@ describe('WeekView', () => {
 
 		render(
 			<CalendarProvider initialDate={initialDate} initialView="week">
-				<WeekView meals={[]} />
+				<WeekView meals={[]} renderMeal={renderMealName} />
 			</CalendarProvider>,
 		);
 

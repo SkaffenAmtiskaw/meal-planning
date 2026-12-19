@@ -2,12 +2,12 @@ import type { DateTime } from 'luxon';
 
 import { useToday } from '@/_hooks';
 
-import type { DayKeyboardProps, MonthGridMeal } from './types';
+import type { MonthGridMeal } from './types';
 
-import type { MealKeyboardProps } from '../_hooks/types';
+import type { DayKeyboardProps, ItemKeyboardProps } from '../_hooks/types';
 import type { useGridTabStop } from '../_hooks/useGridTabStop';
 import { useRovingGridFocus } from '../_hooks/useRovingGridFocus';
-import { handleMealCardKey } from '../_utils/handleMealCardKey';
+import { handleDayItemKey } from '../_utils/handleDayItemKey';
 
 interface UseMonthGridKeyboardOptions {
 	days: DateTime[];
@@ -18,7 +18,7 @@ interface UseMonthGridKeyboardOptions {
 
 interface UseMonthGridKeyboardResult {
 	getDayProps: (dayIndex: number) => DayKeyboardProps;
-	getMealProps: (dayIndex: number, mealId: string) => MealKeyboardProps;
+	getItemProps: (dayIndex: number, itemId: string) => ItemKeyboardProps;
 	// The grid's tab stop, for the grid to hook into the calendar's focus handling.
 	tabStop: ReturnType<typeof useGridTabStop>;
 }
@@ -52,21 +52,17 @@ export function useMonthGridKeyboard(
 		days,
 		initialFocusIndex,
 	});
-	const { stop, moveTo } = tabStop;
+	const { moveTo } = tabStop;
 
 	const dayMeals = (dayIndex: number) =>
 		mealsByDate.get(days[dayIndex].toISODate() as string) ?? [];
 
 	const handleDayKeyDown =
 		(dayIndex: number) => (e: React.KeyboardEvent<HTMLElement>) => {
-			if (stop?.mealId && stop.dayIndex === dayIndex) {
-				handleMealCardKey(e, {
-					dayIndex,
-					mealId: stop.mealId,
-					meals: dayMeals(dayIndex),
-					tabStop,
-					onMealClick,
-				});
+			// Where the key was pressed decides, not the tab stop, because a screen reader can focus an item without moving the stop.
+			const itemId = tabStop.drawnItemAt(e.target as Node);
+			if (itemId) {
+				handleDayItemKey(e, { dayIndex, itemId, tabStop });
 				return;
 			}
 
@@ -76,7 +72,7 @@ export function useMonthGridKeyboard(
 				if (meals.length === 1) {
 					onMealClick?.(meals[0]);
 				} else if (meals.length > 1) {
-					moveTo({ dayIndex, mealId: meals[0].id }, { focus: true });
+					moveTo({ dayIndex, itemId: meals[0].id }, { focus: true });
 				}
 				return;
 			}
@@ -92,7 +88,7 @@ export function useMonthGridKeyboard(
 
 	return {
 		getDayProps,
-		getMealProps: tabStop.mealProps,
+		getItemProps: tabStop.itemProps,
 		tabStop,
 	};
 }

@@ -17,23 +17,11 @@ vi.mock(
 );
 
 vi.mock('../Calendar', async () => ({
-	WeekView: vi.fn(({ meals, renderMeal, onMealClick }) => (
+	WeekView: vi.fn(({ meals, renderMeal }) => (
 		<div data-testid="week-view">
 			{meals?.map((meal: { id: string; date: string; name: string }) => (
 				<div key={meal.id} data-testid="week-view-meal">
-					{renderMeal
-						? renderMeal(meal, {
-								tabIndex: 0,
-								ref: vi.fn(),
-							})
-						: meal.name}
-					<button
-						type="button"
-						data-testid={`week-view-meal-${meal.id}`}
-						onClick={() => onMealClick?.(meal)}
-					>
-						Trigger
-					</button>
+					{renderMeal(meal, { tabIndex: 0, ref: vi.fn() })}
 				</div>
 			))}
 		</div>
@@ -96,17 +84,6 @@ describe('MealWeekView', () => {
 		expect(mealCards[0].getAttribute('data-planner-id')).toBe('planner-1');
 	});
 
-	it('opens the meal modal with the meal id when WeekView onMealClick fires', () => {
-		vi.mocked(useCalendarMeals).mockReturnValue(mockCalendarMeals);
-
-		render(<MealWeekView plannerId="planner-1" />);
-
-		fireEvent.click(screen.getByTestId('week-view-meal-meal-1'));
-
-		expect(open).toHaveBeenCalledTimes(1);
-		expect(open).toHaveBeenCalledWith('meal', { mealId: 'meal-1' });
-	});
-
 	it('opens the meal modal with the meal id when WeekMealCard is clicked', () => {
 		vi.mocked(useCalendarMeals).mockReturnValue(mockCalendarMeals);
 
@@ -124,10 +101,9 @@ describe('MealWeekView', () => {
 		render(<MealWeekView plannerId="planner-1" />);
 
 		const weekViewCall = vi.mocked(WeekView).mock.calls[0][0];
-		expect(weekViewCall.renderMeal).toBeDefined();
 
 		const ref = vi.fn();
-		const node = weekViewCall.renderMeal?.(
+		const node = weekViewCall.renderMeal(
 			{ id: 'meal-1', date: '2024-01-15', name: 'Breakfast' },
 			{ tabIndex: -1, ref },
 		);
@@ -145,9 +121,8 @@ describe('MealWeekView', () => {
 		render(<MealWeekView plannerId="planner-1" />);
 
 		const weekViewCall = vi.mocked(WeekView).mock.calls[0][0];
-		expect(weekViewCall.renderMeal).toBeDefined();
 
-		const result = weekViewCall.renderMeal?.(
+		const result = weekViewCall.renderMeal(
 			{
 				id: 'non-existent',
 				date: '2024-01-15',

@@ -61,7 +61,7 @@ describe('useGridFocusTargets', () => {
 
 		expect(answerWith(stop).focusMealTarget('card', 'a')).toBe(true);
 		expect(stop.moveTo).toHaveBeenCalledExactlyOnceWith(
-			{ dayIndex: 1, mealId: 'a' },
+			{ dayIndex: 1, itemId: 'a' },
 			{ focus: true },
 		);
 	});

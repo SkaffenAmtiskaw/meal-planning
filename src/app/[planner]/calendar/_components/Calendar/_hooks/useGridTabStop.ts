@@ -2,10 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { DateTime } from 'luxon';
 
-import type { MealKeyboardProps } from './types';
+import type { ItemKeyboardProps } from './types';
 
-// The grid's one tab stop: a day cell, or one of the meal cards a day draws.
-type TabStop = { dayIndex: number; mealId?: string };
+// The grid's one tab stop: a day cell, or one of the items a day draws, such as a meal card.
+type TabStop = { dayIndex: number; itemId?: string };
 
 interface Options {
 	days: DateTime[];
@@ -17,8 +17,10 @@ const toStop = (dayIndex: number | null): TabStop | null =>
 	dayIndex === null ? null : { dayIndex };
 
 /**
- * A calendar grid's roving tab stop over its day cells and meal cards. Moving
- * the stop can also move focus there, once the render that draws it is done.
+ * A calendar grid's roving tab stop over its day cells and the items inside
+ * them. An item is anything in a day that can take focus, such as a meal card,
+ * and its id is unique across the grid. Moving the stop can also move focus
+ * there, once the render that draws it is done.
  */
 export function useGridTabStop({ days, initialFocusIndex }: Options) {
 	const [stop, setStop] = useState<TabStop | null>(() =>
@@ -26,12 +28,12 @@ export function useGridTabStop({ days, initialFocusIndex }: Options) {
 	);
 	const [startedFrom, setStartedFrom] = useState({ days, initialFocusIndex });
 	const dayRefs = useRef<(HTMLElement | null)[]>([]);
-	const mealRefs = useRef(
+	const itemRefs = useRef(
 		new Map<string, { dayIndex: number; element: HTMLElement }>(),
 	);
 	const focusPending = useRef(false);
 
-	// A stop left on another range's day or meal would leave the grid with no tab stop.
+	// A stop left on another range's day or item would leave the grid with no tab stop.
 	if (
 		startedFrom.days !== days ||
 		startedFrom.initialFocusIndex !== initialFocusIndex
@@ -45,8 +47,8 @@ export function useGridTabStop({ days, initialFocusIndex }: Options) {
 			return;
 		}
 		focusPending.current = false;
-		const element = stop.mealId
-			? mealRefs.current.get(stop.mealId)?.element
+		const element = stop.itemId
+			? itemRefs.current.get(stop.itemId)?.element
 			: dayRefs.current[stop.dayIndex];
 		element?.focus();
 	}, [stop]);
@@ -56,44 +58,54 @@ export function useGridTabStop({ days, initialFocusIndex }: Options) {
 		setStop(next);
 	}, []);
 
-	// The meal cards a day draws, top to bottom.
-	const drawnMealIds = useCallback(
+	// The items a day draws, top to bottom.
+	const drawnItemIds = useCallback(
 		(dayIndex: number) =>
-			[...mealRefs.current]
-				.filter(([, card]) => card.dayIndex === dayIndex)
+			[...itemRefs.current]
+				.filter(([, item]) => item.dayIndex === dayIndex)
 				.sort(([, a], [, b]) =>
 					a.element.compareDocumentPosition(b.element) &
 					Node.DOCUMENT_POSITION_FOLLOWING
 						? -1
 						: 1,
 				)
-				.map(([mealId]) => mealId),
+				.map(([itemId]) => itemId),
+		[],
+	);
+
+	// The drawn item that is or holds an element, such as a key press's target, or undefined if none does.
+	const drawnItemAt = useCallback(
+		(element: Node) =>
+			[...itemRefs.current].find(([, item]) =>
+				item.element.contains(element),
+			)?.[0],
 		[],
 	);
 
 	// The day a meal's card is drawn under, or undefined if it isn't drawn.
 	const drawnMealDay = useCallback(
-		(mealId: string) => mealRefs.current.get(mealId)?.dayIndex,
+		(mealId: string) => itemRefs.current.get(mealId)?.dayIndex,
 		[],
 	);
 
 	return {
 		stop,
 		moveTo,
-		drawnMealIds,
+		drawnItemIds,
+		drawnItemAt,
 		drawnMealDay,
 		dayTabIndex: (dayIndex: number): 0 | -1 =>
-			stop?.dayIndex === dayIndex && !stop.mealId ? 0 : -1,
+			stop?.dayIndex === dayIndex && !stop.itemId ? 0 : -1,
 		dayRef: (dayIndex: number) => (element: HTMLElement | null) => {
 			dayRefs.current[dayIndex] = element;
 		},
-		mealProps: (dayIndex: number, mealId: string): MealKeyboardProps => ({
-			tabIndex: stop?.mealId === mealId ? 0 : -1,
+		itemProps: (dayIndex: number, itemId: string): ItemKeyboardProps => ({
+			tabIndex: stop?.itemId === itemId ? 0 : -1,
 			ref: (element) => {
 				if (element) {
-					mealRefs.current.set(mealId, { dayIndex, element });
+					itemRefs.current.set(itemId, { dayIndex, element });
 				} else {
-					mealRefs.current.delete(mealId);
+					itemRefs.current.delete(itemId);
 				}
 			},
 		}),

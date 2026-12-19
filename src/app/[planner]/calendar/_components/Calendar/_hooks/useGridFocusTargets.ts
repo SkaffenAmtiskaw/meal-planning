@@ -28,7 +28,7 @@ export function useGridFocusTargets(
 						const dayIndex =
 							kind === 'card' ? tabStop.drawnMealDay(mealId) : undefined;
 						if (dayIndex !== undefined) {
-							tabStop.moveTo({ dayIndex, mealId }, { focus: true });
+							tabStop.moveTo({ dayIndex, itemId: mealId }, { focus: true });
 						}
 						return dayIndex !== undefined;
 					},
