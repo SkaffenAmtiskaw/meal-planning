@@ -362,6 +362,61 @@ describe('SnackbarProvider', () => {
 			expect(returnFocus).not.toHaveBeenCalled();
 		});
 
+		it('leaves focus where × put it when its action shows a message with no button after ×', async () => {
+			const { run: work, finish } = pendingRun();
+			const result = renderSnackbar();
+			const toDay = vi.fn();
+			const toRestoredMeal = vi.fn();
+			const tryAgain = async () => {
+				await work();
+				result.current.show({
+					message: 'Restored Dinner',
+					returnFocus: toRestoredMeal,
+				});
+			};
+			act(() =>
+				result.current.show({
+					message: "Couldn't undo the delete.",
+					tone: 'failure',
+					action: { label: 'Try again', run: tryAgain },
+					returnFocus: toDay,
+				}),
+			);
+			fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+			fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+			await act(async () => finish());
+
+			expect(screen.getByRole('status').textContent).toBe('Restored Dinner');
+			expect(toRestoredMeal).not.toHaveBeenCalled();
+			expect(toDay).toHaveBeenCalledTimes(1);
+		});
+
+		it('gives the next message’s button no focus when its action shows one after ×', async () => {
+			const { run: work, finish } = pendingRun();
+			const result = renderSnackbar();
+			const showFailure = () =>
+				result.current.show({
+					message: "Couldn't undo the delete.",
+					tone: 'failure',
+					action: { label: 'Try again', run: tryAgain },
+				});
+			const tryAgain = async () => {
+				await work();
+				showFailure();
+			};
+			act(() => showFailure());
+			fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+			fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+			await act(async () => finish());
+
+			expect(
+				screen.queryByRole('button', { name: 'Try again' }),
+			).not.toBeNull();
+			expect(document.activeElement).toBe(document.body);
+		});
+
 		it('takes focus only in the slot that read it out, not again when it moves to the page', async () => {
 			renderWithModal();
 			act(() => setModalOpen(true));
