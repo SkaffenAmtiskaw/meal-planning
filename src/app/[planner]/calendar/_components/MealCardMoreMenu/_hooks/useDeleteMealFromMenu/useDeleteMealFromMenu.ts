@@ -53,7 +53,7 @@ export const useDeleteMealFromMenu = ({
 			show({
 				message: "Couldn't delete this meal. Try again.",
 				tone: 'failure',
-				returnFocus: backToMoreButton,
+				onClose: backToMoreButton,
 			});
 			backToMoreButton();
 		}

@@ -32,6 +32,14 @@ export const useDeleteMeal = ({ plannerId, meal, onDeleted }: Options) => {
 		deletion.run(
 			() => deleteMeal({ plannerId, mealId }),
 			({ date, index, meal: stored }) => {
+				// After an Undo the card is back. Without one there's no card, so focus falls back to the meal's day.
+				const focusCardOrDay = () =>
+					focusMeal({
+						target: 'card',
+						mealId: stored._id,
+						date,
+						fallbackDate: date,
+					});
 				showUndoBar({
 					message: `Deleted ${stored.name}`,
 					undo: async (onUndone) => {
@@ -43,14 +51,8 @@ export const useDeleteMeal = ({ plannerId, meal, onDeleted }: Options) => {
 					},
 					undoneMessage: `Restored ${stored.name}`,
 					undoFailedMessage: "Couldn't undo the delete.",
-					// After an Undo the card is back. Without one there's no card, so focus falls back to the meal's day.
-					returnFocus: () =>
-						focusMeal({
-							target: 'card',
-							mealId: stored._id,
-							date,
-							fallbackDate: date,
-						}),
+					returnFocus: focusCardOrDay,
+					onClose: focusCardOrDay,
 				});
 				onDeleted();
 			},

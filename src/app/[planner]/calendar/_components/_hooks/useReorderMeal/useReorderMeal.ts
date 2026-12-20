@@ -47,7 +47,7 @@ export const useReorderMeal = ({ plannerId, meal }: Options) => {
 			show({
 				message: "Couldn't move this meal. Try again.",
 				tone: 'failure',
-				returnFocus: focusMoreButton,
+				onClose: focusMoreButton,
 			});
 			// An item closing the menu leaves focus alone, so focus is sent back at once too.
 			focusMoreButton();

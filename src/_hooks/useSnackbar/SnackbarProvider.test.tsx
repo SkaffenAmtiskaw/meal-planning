@@ -108,14 +108,12 @@ describe('SnackbarProvider', () => {
 	});
 
 	it('reads out a failure at once and keeps it until × closes it', () => {
-		const returnFocus = vi.fn();
 		const result = renderSnackbar();
 
 		act(() =>
 			result.current.show({
 				message: "Couldn't move this meal. Try again.",
 				tone: 'failure',
-				returnFocus,
 			}),
 		);
 		act(() => vi.advanceTimersByTime(60_000));
@@ -130,7 +128,6 @@ describe('SnackbarProvider', () => {
 		expect(
 			screen.queryByText("Couldn't move this meal. Try again."),
 		).toBeNull();
-		expect(returnFocus).toHaveBeenCalledTimes(1);
 	});
 
 	it('shows no × on a success', () => {
@@ -229,6 +226,112 @@ describe('SnackbarProvider', () => {
 			).not.toBeNull();
 			expect(within(modal()).getByRole('status').textContent).toBe('');
 			expect(within(pageBar()).queryByText('Added to Fri, Nov 27')).toBeNull();
+		});
+	});
+
+	describe('onClose', () => {
+		const onClose = vi.fn();
+		const returnFocus = vi.fn();
+		const failure = {
+			message: "Couldn't undo the delete.",
+			tone: 'failure',
+			onClose,
+			returnFocus,
+		} as const;
+		const pressClose = () =>
+			fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+		beforeEach(() => {
+			vi.resetAllMocks();
+		});
+
+		it('runs when × is pressed, and returnFocus doesn’t', () => {
+			const result = renderSnackbar();
+			act(() => result.current.show(failure));
+
+			pressClose();
+
+			expect(onClose).toHaveBeenCalledTimes(1);
+			expect(returnFocus).not.toHaveBeenCalled();
+		});
+
+		it('is told the bar is on the page while no slot is open', () => {
+			const result = renderSnackbar();
+			act(() => result.current.show(failure));
+
+			pressClose();
+
+			expect(onClose).toHaveBeenCalledWith({ onPage: true });
+		});
+
+		it('is told the bar isn’t on the page while a slot is open', () => {
+			renderWithModal();
+			act(() => setModalOpen(true));
+			act(() => snackbar.show(failure));
+
+			pressClose();
+
+			expect(onClose).toHaveBeenCalledWith({ onPage: false });
+		});
+
+		it('is told the bar is on the page once the slot it was shown in has closed', () => {
+			renderWithModal();
+			act(() => setModalOpen(true));
+			act(() => snackbar.show(failure));
+			act(() => setModalOpen(false));
+
+			pressClose();
+
+			expect(onClose).toHaveBeenCalledWith({ onPage: true });
+		});
+
+		it('doesn’t run when the bar’s button is pressed and its result replaces the bar', async () => {
+			const result = renderSnackbar();
+			const tryAgain = async () =>
+				result.current.show({ message: 'Restored Dinner' });
+			act(() =>
+				result.current.show({
+					...failure,
+					action: { label: 'Try again', run: tryAgain },
+				}),
+			);
+
+			await act(async () => {
+				fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+			});
+
+			expect(screen.getByRole('status').textContent).toBe('Restored Dinner');
+			expect(onClose).not.toHaveBeenCalled();
+		});
+
+		it('doesn’t run when another message replaces the bar', () => {
+			const result = renderSnackbar();
+			act(() => result.current.show(failure));
+
+			act(() => result.current.show({ message: 'Added to Fri, Nov 27' }));
+
+			expect(onClose).not.toHaveBeenCalled();
+		});
+
+		it('doesn’t run when the bar times out', () => {
+			const result = renderSnackbar();
+			act(() =>
+				result.current.show({ message: 'Moved to Fri, Sep 25', onClose }),
+			);
+
+			act(() => vi.advanceTimersByTime(4000));
+
+			expect(screen.queryByText('Moved to Fri, Sep 25')).toBeNull();
+			expect(onClose).not.toHaveBeenCalled();
+		});
+
+		it('doesn’t run when the user leaves the page', () => {
+			const { unmount } = renderWithModal();
+			act(() => snackbar.show(failure));
+
+			unmount();
+
+			expect(onClose).not.toHaveBeenCalled();
 		});
 	});
 
@@ -379,7 +482,7 @@ describe('SnackbarProvider', () => {
 					message: "Couldn't undo the delete.",
 					tone: 'failure',
 					action: { label: 'Try again', run: tryAgain },
-					returnFocus: toDay,
+					onClose: toDay,
 				}),
 			);
 			fireEvent.click(screen.getByRole('button', { name: 'Try again' }));

@@ -10,7 +10,7 @@ type Options = {
 	plannerId: string;
 	// The meal as the screen shows it.
 	meal: CalendarMeal;
-	// Sends focus to the meal, on the day given, when the bar goes away.
+	// Sends focus to the meal, on the day given, when × closes the red bar or the copy's bar replaces one whose button was pressed.
 	returnFocus: MealFocusReturn;
 };
 
@@ -39,7 +39,7 @@ export const useDuplicateMeal = ({ plannerId, meal, returnFocus }: Options) => {
 			show({
 				message: "Couldn't copy this meal. Try again.",
 				tone: 'failure',
-				returnFocus: backToOriginal,
+				onClose: backToOriginal,
 			});
 		}
 	};

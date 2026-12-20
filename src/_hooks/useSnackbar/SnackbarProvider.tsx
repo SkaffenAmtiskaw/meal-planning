@@ -16,6 +16,7 @@ import { usePausableTimeout } from '@/_hooks/usePausableTimeout';
 import { Snackbar } from './Snackbar';
 import { SnackbarContext } from './SnackbarContext';
 import { SnackbarSlotContext } from './SnackbarSlotContext';
+import { PAGE_SLOT, useSnackbarSlots } from './useSnackbarSlots';
 import type {
 	ShownMessage,
 	SlotId,
@@ -24,7 +25,6 @@ import type {
 } from './types';
 
 const DURATION_MS = 4000;
-const PAGE_SLOT: SlotId = 'page';
 
 /**
  * Holds the bar's message and draws it in the innermost open slot, or at the
@@ -33,13 +33,10 @@ const PAGE_SLOT: SlotId = 'page';
  */
 export function SnackbarProvider({ children }: { children: ReactNode }) {
 	const [current, setCurrent] = useState<ShownMessage | null>(null);
-	const [slots, setSlots] = useState<SlotId[]>([]);
-	// Read after a commit, before the state a slot's removal set has rendered.
-	const slotsRef = useRef<SlotId[]>([]);
+	const { innermost, getInnermost, register } = useSnackbarSlots();
 	// The message whose button was just pressed, so the next message knows to take focus over from it.
 	const pressedRef = useRef<SnackbarMessage | null>(null);
 	const lastIdRef = useRef(0);
-	const innermost = slots.at(-1) ?? PAGE_SLOT;
 
 	const show = useCallback((message: SnackbarMessage) => {
 		const pressed = pressedRef.current;
@@ -59,18 +56,9 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 	// Once the update that shows a message commits, so a modal that closes in the same update doesn't read it out as it goes.
 	useLayoutEffect(() => {
 		if (current && current.shownIn === undefined) {
-			setCurrent({ ...current, shownIn: slotsRef.current.at(-1) ?? PAGE_SLOT });
+			setCurrent({ ...current, shownIn: getInnermost() });
 		}
-	}, [current]);
-
-	const register = useCallback((id: SlotId) => {
-		slotsRef.current = [...slotsRef.current, id];
-		setSlots(slotsRef.current);
-		return () => {
-			slotsRef.current = slotsRef.current.filter((slot) => slot !== id);
-			setSlots(slotsRef.current);
-		};
-	}, []);
+	}, [current, getInnermost]);
 
 	const press = async () => {
 		pressedRef.current = current;
@@ -80,8 +68,8 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 	const dismiss = () => {
 		// The user has moved on, so a result that arrives later mustn't take focus.
 		pressedRef.current = null;
-		current?.returnFocus?.();
 		setCurrent(null);
+		current?.onClose?.({ onPage: innermost === PAGE_SLOT });
 	};
 
 	const pause = usePausableTimeout(

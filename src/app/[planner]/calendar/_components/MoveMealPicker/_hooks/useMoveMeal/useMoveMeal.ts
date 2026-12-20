@@ -10,7 +10,7 @@ type Options = {
 	plannerId: string;
 	// The meal as the screen shows it.
 	meal: CalendarMeal;
-	// Where focus goes once the meal moves and when the bar's button goes away: the meal's day, and the day it just left.
+	// Sends focus to the meal once it moves, once Undo has moved it back and when × closes the bar: the meal's day, and the day it just left.
 	returnFocus: MealFocusReturn;
 };
 
@@ -52,12 +52,9 @@ export const useMoveMeal = ({ plannerId, meal, returnFocus }: Options) => {
 					},
 					undoneMessage: `Moved back to ${formatDate(fromDate, 'shortWeekdayMonthDay')}`,
 					undoFailedMessage: "Couldn't undo the move.",
-					returnFocus: (undone) =>
-						returnFocus(
-							undone
-								? { date: fromDate, fallbackDate: toDate }
-								: { date: toDate, fallbackDate: fromDate },
-						),
+					returnFocus: () =>
+						returnFocus({ date: fromDate, fallbackDate: toDate }),
+					onClose: () => returnFocus({ date: toDate, fallbackDate: fromDate }),
 				});
 			},
 		);
@@ -65,7 +62,7 @@ export const useMoveMeal = ({ plannerId, meal, returnFocus }: Options) => {
 			show({
 				message: "Couldn't move this meal. Try again.",
 				tone: 'failure',
-				returnFocus: () =>
+				onClose: () =>
 					returnFocus({ date: shownDate, fallbackDate: shownDate }),
 			});
 		}

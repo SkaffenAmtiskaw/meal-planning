@@ -126,7 +126,7 @@ describe('useReorderMeal', () => {
 		expect(show).toHaveBeenCalledWith({
 			message: "Couldn't move this meal. Try again.",
 			tone: 'failure',
-			returnFocus: expect.any(Function),
+			onClose: expect.any(Function),
 		});
 		expect(announce).not.toHaveBeenCalled();
 	});
@@ -140,12 +140,12 @@ describe('useReorderMeal', () => {
 		expect(focusMeal).toHaveBeenCalledWith(focusOnMoreButton);
 	});
 
-	it("sends focus to the meal's ⋯ once the red bar goes away", async () => {
+	it("sends focus to the meal's ⋯ when × closes the red bar", async () => {
 		failTheSave();
 		await moveDinner('up');
 		focusMeal.mockClear();
 
-		show.mock.lastCall?.[0].returnFocus();
+		show.mock.lastCall?.[0].onClose({ onPage: true });
 
 		expect(focusMeal).toHaveBeenCalledWith(focusOnMoreButton);
 	});

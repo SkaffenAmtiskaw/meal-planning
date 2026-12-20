@@ -6,6 +6,9 @@ export interface SnackbarAction {
 	run: () => Promise<void>;
 }
 
+// What pressing × does beyond closing the bar. `onPage` is false while a modal is open, since the bar is drawn inside it.
+export type SnackbarClose = (bar: { onPage: boolean }) => void;
+
 /** One message for the bar at the bottom of the screen. */
 export interface SnackbarMessage {
 	message: string;
@@ -15,10 +18,12 @@ export interface SnackbarMessage {
 	duration?: number;
 	action?: SnackbarAction;
 	/**
-	 * Where focus goes when × closes the bar, or when this message replaces the bar whose button the user pressed and
-	 * has no button to take focus. Left out there, focus goes where the pressed message said.
+	 * Where focus goes after a pressed button's result, when this message replaces the bar whose button the user pressed
+	 * and has no button to take focus. Left out, focus goes where the pressed message said.
 	 */
 	returnFocus?: () => void;
+	// Runs only when × is pressed, not when the bar times out or is replaced.
+	onClose?: SnackbarClose;
 }
 
 /** A confirmation with Undo, for useUndoBar. */
@@ -30,8 +35,10 @@ export interface UndoBar {
 	undoneMessage: string;
 	// Shown in red with Try again when the Undo fails.
 	undoFailedMessage: string;
-	// Where focus goes when the bar's button goes away, told whether the change was undone.
-	returnFocus: (undone: boolean) => void;
+	// Where focus goes once the Undo has worked.
+	returnFocus: () => void;
+	// Runs when × closes the bar while the change still stands.
+	onClose: SnackbarClose;
 }
 
 export interface SnackbarContextValue {

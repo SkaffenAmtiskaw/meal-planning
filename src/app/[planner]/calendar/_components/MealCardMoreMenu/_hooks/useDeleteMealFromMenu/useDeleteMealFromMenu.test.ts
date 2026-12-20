@@ -99,7 +99,7 @@ describe('useDeleteMealFromMenu', () => {
 		expect(show).toHaveBeenCalledWith({
 			message: "Couldn't delete this meal. Try again.",
 			tone: 'failure',
-			returnFocus: expect.any(Function),
+			onClose: expect.any(Function),
 		});
 		expect(returnFocus).toHaveBeenCalledWith({
 			date: '2026-11-22',
@@ -107,11 +107,11 @@ describe('useDeleteMealFromMenu', () => {
 		});
 	});
 
-	it('sends focus back to ⋯ once the red bar goes away', async () => {
+	it('sends focus back to ⋯ when × closes the red bar', async () => {
 		await failDelete();
 		returnFocus.mockClear();
 
-		show.mock.lastCall?.[0].returnFocus();
+		show.mock.lastCall?.[0].onClose({ onPage: true });
 
 		expect(returnFocus).toHaveBeenCalledWith({
 			date: '2026-11-22',

@@ -175,19 +175,26 @@ describe('useMoveMeal', () => {
 		expect(undone).toBe(false);
 	});
 
-	it('sends focus to the day the meal is on, falling back to the day it just left', async () => {
+	it('sends focus to the meal back on its old day once Undo has worked, falling back to the day it just left', async () => {
 		await moveToFriday();
 
-		undoBar().returnFocus(false);
-		expect(returnFocus).toHaveBeenLastCalledWith({
-			date: '2026-09-25',
-			fallbackDate: '2026-09-24',
-		});
+		undoBar().returnFocus();
 
-		undoBar().returnFocus(true);
 		expect(returnFocus).toHaveBeenLastCalledWith({
 			date: '2026-09-24',
 			fallbackDate: '2026-09-25',
+		});
+	});
+
+	it('× sends focus to the meal on its new day, falling back to the day it left', async () => {
+		await moveToFriday();
+		returnFocus.mockClear();
+
+		undoBar().onClose({ onPage: true });
+
+		expect(returnFocus).toHaveBeenCalledExactlyOnceWith({
+			date: '2026-09-25',
+			fallbackDate: '2026-09-24',
 		});
 	});
 
@@ -213,9 +220,9 @@ describe('useMoveMeal', () => {
 		expect(show).toHaveBeenCalledWith({
 			message: "Couldn't move this meal. Try again.",
 			tone: 'failure',
-			returnFocus: expect.any(Function),
+			onClose: expect.any(Function),
 		});
-		show.mock.lastCall?.[0].returnFocus();
+		show.mock.lastCall?.[0].onClose({ onPage: true });
 		expect(returnFocus).toHaveBeenCalledWith({
 			date: '2026-09-24',
 			fallbackDate: '2026-09-24',
