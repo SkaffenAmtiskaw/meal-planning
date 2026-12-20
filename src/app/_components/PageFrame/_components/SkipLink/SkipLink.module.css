@@ -1,0 +1,26 @@
+/*
+ * The design lays the link over the left of the header, centered in its height. Mantine has no skip link, and its
+ * z-index isn't a style prop. AppShell draws the navbar one above its own z-index, so the link goes one above that.
+ */
+.root {
+	position: fixed;
+	top: calc((var(--app-shell-header-height) - var(--button-height)) / 2);
+	left: 8px;
+	z-index: calc(var(--mantine-z-index-app) + 2);
+}
+
+/*
+ * The link shows only while it has focus, which no Mantine prop can do. It's moved off screen because Tab can't reach
+ * a link hidden with display: none.
+ */
+.root:not(:focus) {
+	transform: translateY(-200%);
+}
+
+/*
+ * Mantine's ring takes the primary color, which disappears on the navy header. The attribute makes this rule outrank
+ * Mantine's own.
+ */
+.root[data-variant]:focus-visible {
+	outline-color: var(--mantine-color-white);
+}

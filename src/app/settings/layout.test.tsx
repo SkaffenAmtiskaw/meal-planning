@@ -35,6 +35,10 @@ vi.mock('@/app/_components/Header', () => ({
 		leftSection || null,
 }));
 
+vi.mock('@/app/_components/PageFrame', () => ({
+	PageFrame: ({ header }: { header: React.ReactNode }) => header,
+}));
+
 vi.mock('./_components/BackButton', () => ({
 	BackButton: ({ href }: { href: string }) => (
 		<a data-testid="back-button" href={href}>
