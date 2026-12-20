@@ -6,8 +6,9 @@
  *     await import('#mocks/@app/[planner]/calendar/_components/_hooks/useCalendarFocus')
  *   );
  *
- * `useCalendarFocus` gives the `focusMeal` and `focusDay` spies exported here,
- * which do nothing. A test that checks one imports it from this mock.
+ * `useCalendarFocus` gives the `focusMeal`, `focusDay`, `isDayOnScreen` and
+ * `focusSelectedDay` spies exported here. Every day is on screen, and the focus
+ * spies do nothing. A test that checks one imports it from this mock.
  * `useRegisterCalendarFocus` records the view it's given, and
  * `registeredView()` gives a test the latest one, to send it a request. The
  * provider only renders its children.
@@ -24,8 +25,15 @@ import type {
 
 export const focusMeal = vi.fn((_request: MealFocusRequest) => {});
 export const focusDay = vi.fn((_date: string) => {});
+export const isDayOnScreen = vi.fn((_date: string) => true);
+export const focusSelectedDay = vi.fn(() => {});
 
-export const useCalendarFocus = vi.fn(() => ({ focusMeal, focusDay }));
+export const useCalendarFocus = vi.fn(() => ({
+	focusMeal,
+	focusDay,
+	isDayOnScreen,
+	focusSelectedDay,
+}));
 
 export const useRegisterCalendarFocus = vi.fn((_view: CalendarFocusView) => {});
 

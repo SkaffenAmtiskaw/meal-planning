@@ -1,5 +1,6 @@
 'use client';
 
+import { useKeepPlace } from '#calendar/_components/_hooks/useKeepPlace/useKeepPlace';
 import type { MealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/types';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { duplicateMeal } from '@/_actions/calendar';
@@ -10,7 +11,7 @@ type Options = {
 	plannerId: string;
 	// The meal as the screen shows it.
 	meal: CalendarMeal;
-	// Sends focus to the meal, on the day given, when × closes the red bar or the copy's bar replaces one whose button was pressed.
+	// Sends focus to the meal, on the day given, when × closes the red bar with that day on screen, or the copy's bar replaces one whose button was pressed.
 	returnFocus: MealFocusReturn;
 };
 
@@ -22,6 +23,7 @@ type Options = {
 export const useDuplicateMeal = ({ plannerId, meal, returnFocus }: Options) => {
 	const copy = useAsyncStatus();
 	const { show } = useSnackbar();
+	const keepPlace = useKeepPlace();
 	// The original stays where it was, so focus goes back to it.
 	const backToOriginal = () =>
 		returnFocus({ date: meal.date, fallbackDate: meal.date });
@@ -39,7 +41,7 @@ export const useDuplicateMeal = ({ plannerId, meal, returnFocus }: Options) => {
 			show({
 				message: "Couldn't copy this meal. Try again.",
 				tone: 'failure',
-				onClose: backToOriginal,
+				onClose: keepPlace(meal.date, backToOriginal),
 			});
 		}
 	};

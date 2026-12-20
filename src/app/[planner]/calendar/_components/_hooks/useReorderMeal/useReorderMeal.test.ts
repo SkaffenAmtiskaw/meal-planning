@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { makeCalendarMeal } from '#builders/calendarMeal';
 import { focusMeal } from '#mocks/@app/[planner]/calendar/_components/_hooks/useCalendarFocus';
+import { keepPlace } from '#mocks/@app/[planner]/calendar/_components/_hooks/useKeepPlace/useKeepPlace';
 import { reorderMeal } from '@/_actions/calendar';
 import { useAnnounce, useSnackbar } from '@/_hooks';
 
@@ -18,6 +19,13 @@ vi.mock(
 	async () =>
 		await import(
 			'#mocks/@app/[planner]/calendar/_components/_hooks/useCalendarFocus'
+		),
+);
+vi.mock(
+	'#calendar/_components/_hooks/useKeepPlace/useKeepPlace',
+	async () =>
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useKeepPlace/useKeepPlace'
 		),
 );
 
@@ -140,13 +148,17 @@ describe('useReorderMeal', () => {
 		expect(focusMeal).toHaveBeenCalledWith(focusOnMoreButton);
 	});
 
-	it("sends focus to the meal's ⋯ when × closes the red bar", async () => {
+	it("× on the red bar keeps the user's place unless the meal's day is on screen, where it goes to the meal's ⋯", async () => {
 		failTheSave();
 		await moveDinner('up');
 		focusMeal.mockClear();
 
 		show.mock.lastCall?.[0].onClose({ onPage: true });
 
+		expect(keepPlace).toHaveBeenCalledExactlyOnceWith(
+			'2026-09-27',
+			expect.any(Function),
+		);
 		expect(focusMeal).toHaveBeenCalledWith(focusOnMoreButton);
 	});
 });

@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { makeCalendarMeal } from '#builders/calendarMeal';
+import { keepPlace } from '#mocks/@app/[planner]/calendar/_components/_hooks/useKeepPlace/useKeepPlace';
 import { duplicateMeal } from '@/_actions/calendar';
 import { useSnackbar } from '@/_hooks';
 
@@ -12,6 +13,13 @@ vi.mock(
 	async () => await import('#mocks/@/_actions/calendar'),
 );
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
+vi.mock(
+	'#calendar/_components/_hooks/useKeepPlace/useKeepPlace',
+	async () =>
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useKeepPlace/useKeepPlace'
+		),
+);
 
 const plannerId = 'planner-1';
 const meal = makeCalendarMeal({ id: 'borscht', date: '2026-09-24' });
@@ -114,7 +122,7 @@ describe('useDuplicateMeal', () => {
 		});
 	});
 
-	it("sends focus back to the original meal's day when × closes the red bar", async () => {
+	it("× on the red bar keeps the user's place unless the original meal's day is on screen, where it goes back to the meal", async () => {
 		vi.mocked(duplicateMeal).mockResolvedValueOnce({
 			ok: false,
 			error: 'Meal not found',
@@ -123,6 +131,10 @@ describe('useDuplicateMeal', () => {
 
 		show.mock.lastCall?.[0].onClose({ onPage: true });
 
+		expect(keepPlace).toHaveBeenCalledExactlyOnceWith(
+			'2026-09-24',
+			expect.any(Function),
+		);
 		expect(returnFocus).toHaveBeenCalledWith({
 			date: '2026-09-24',
 			fallbackDate: '2026-09-24',

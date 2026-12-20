@@ -27,6 +27,7 @@ const days = [
 	DateTime.local(2025, 9, 2),
 	DateTime.local(2025, 9, 3),
 ];
+const selectedDate = DateTime.local(2025, 9, 2);
 
 const request = {
 	target: 'card' as MealFocusTargetKind,
@@ -43,7 +44,7 @@ const tabStop = () => ({
 
 // Sends the grid a request, and gives the lookups it answered with.
 const answerWith = (stop: ReturnType<typeof tabStop>): MealFocusLookups => {
-	renderHook(() => useGridFocusTargets(stop, days));
+	renderHook(() => useGridFocusTargets(stop, days, selectedDate));
 	registeredView().focusMeal(request);
 	const [lookups, sent] = vi.mocked(focusMealOrDay).mock.lastCall ?? [];
 	expect(sent).toBe(request);
@@ -102,13 +103,34 @@ describe('useGridFocusTargets', () => {
 
 	it('answers a request for a day by moving the tab stop to it, with focus', () => {
 		const stop = tabStop();
-		renderHook(() => useGridFocusTargets(stop, days));
+		renderHook(() => useGridFocusTargets(stop, days, selectedDate));
 
 		registeredView().focusDay('2025-09-03');
 
 		expect(stop.moveTo).toHaveBeenCalledExactlyOnceWith(
 			{ dayIndex: 2 },
 			{ focus: true },
+		);
+	});
+
+	it.each([
+		['draws', '2025-09-03', true],
+		["doesn't draw", '2025-10-01', false],
+	])('counts a day it %s as on screen: %s, %s', (_case, date, onScreen) => {
+		renderHook(() => useGridFocusTargets(tabStop(), days, selectedDate));
+
+		expect(registeredView().isDayOnScreen(date)).toBe(onScreen);
+	});
+
+	it('moves the tab stop to the selected day, with focus and without scrolling', () => {
+		const stop = tabStop();
+		renderHook(() => useGridFocusTargets(stop, days, selectedDate));
+
+		registeredView().focusSelectedDay();
+
+		expect(stop.moveTo).toHaveBeenCalledExactlyOnceWith(
+			{ dayIndex: 1 },
+			{ focus: true, preventScroll: true },
 		);
 	});
 });

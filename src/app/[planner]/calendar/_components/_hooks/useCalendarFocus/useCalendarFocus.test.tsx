@@ -7,8 +7,14 @@ import { CalendarFocusContext } from './CalendarFocusContext';
 import { useCalendarFocus } from './useCalendarFocus';
 
 describe('useCalendarFocus', () => {
-	it("gives the provider's focusMeal and focusDay", () => {
-		const value = { focusMeal: vi.fn(), focusDay: vi.fn(), register: vi.fn() };
+	it("gives the provider's functions, without register", () => {
+		const focus = {
+			focusMeal: vi.fn(),
+			focusDay: vi.fn(),
+			isDayOnScreen: vi.fn(),
+			focusSelectedDay: vi.fn(),
+		};
+		const value = { ...focus, register: vi.fn() };
 		const wrapper = ({ children }: { children: ReactNode }) => (
 			<CalendarFocusContext.Provider value={value}>
 				{children}
@@ -17,8 +23,7 @@ describe('useCalendarFocus', () => {
 
 		const { result } = renderHook(() => useCalendarFocus(), { wrapper });
 
-		expect(result.current.focusMeal).toBe(value.focusMeal);
-		expect(result.current.focusDay).toBe(value.focusDay);
+		expect(result.current).toEqual(focus);
 	});
 
 	it('throws outside a CalendarFocusProvider', () => {

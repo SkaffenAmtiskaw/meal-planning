@@ -4,6 +4,7 @@ export * from './useSnackbar';
 export * from './useUndoBar';
 export type {
 	SnackbarAction,
+	SnackbarClose,
 	SnackbarContextValue,
 	SnackbarMessage,
 	UndoBar,

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { makeCalendarMeal } from '#builders/calendarMeal';
 import { focusMeal } from '#mocks/@app/[planner]/calendar/_components/_hooks/useCalendarFocus';
+import { keepPlace } from '#mocks/@app/[planner]/calendar/_components/_hooks/useKeepPlace/useKeepPlace';
 import { deleteMeal, restoreMeal } from '@/_actions/calendar';
 import { type UndoBar, useSnackbar, useUndoBar } from '@/_hooks';
 
@@ -18,6 +19,13 @@ vi.mock(
 	async () =>
 		await import(
 			'#mocks/@app/[planner]/calendar/_components/_hooks/useCalendarFocus'
+		),
+);
+vi.mock(
+	'#calendar/_components/_hooks/useKeepPlace/useKeepPlace',
+	async () =>
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useKeepPlace/useKeepPlace'
 		),
 );
 
@@ -151,6 +159,15 @@ describe('useDeleteMeal', () => {
 			date: '2026-09-22',
 			fallbackDate: '2026-09-22',
 		});
+	});
+
+	it("× keeps the user's place unless the day the server deleted the meal from is on screen", async () => {
+		await deleteDinner();
+
+		expect(keepPlace).toHaveBeenCalledExactlyOnceWith(
+			'2026-09-22',
+			expect.any(Function),
+		);
 	});
 
 	it('is deleting until the save settles', async () => {

@@ -17,7 +17,7 @@ export const useMealFocusReturn = (mealId: string) => {
 	const buttonRef = useRef<HTMLButtonElement>(null);
 	const { focusMeal } = useCalendarFocus();
 
-	// React clears the ref once the button is gone, so a set ref means it's still on screen.
+	// React clears the ref once the button is gone, so a set ref means it's still drawn, though it may be scrolled out of sight.
 	const returnFocus: MealFocusReturn = (days) => {
 		if (buttonRef.current) {
 			buttonRef.current.focus();

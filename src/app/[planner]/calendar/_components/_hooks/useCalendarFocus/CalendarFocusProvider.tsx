@@ -16,7 +16,9 @@ type FocusRequest =
  * lands, such as on the meal's day when the meal isn't drawn, and whether to
  * change the days it shows first. The request waits for the render after it,
  * so a meal that just moved is found where it is now, and a request sent as
- * the view changes goes to the new view.
+ * the view changes goes to the new view. Asking whether a day is on screen, or
+ * for focus on the selected day, is about what the user sees now, so those go
+ * to the view at once.
  */
 export function CalendarFocusProvider({ children }: { children: ReactNode }) {
 	const viewRef = useRef<CalendarFocusView | null>(null);
@@ -38,6 +40,9 @@ export function CalendarFocusProvider({ children }: { children: ReactNode }) {
 		() => ({
 			focusMeal: (meal: MealFocusRequest) => setRequest({ kind: 'meal', meal }),
 			focusDay: (date: string) => setRequest({ kind: 'day', date }),
+			isDayOnScreen: (date: string) =>
+				viewRef.current?.isDayOnScreen(date) ?? false,
+			focusSelectedDay: () => viewRef.current?.focusSelectedDay(),
 			register: (view: CalendarFocusView) => {
 				viewRef.current = view;
 				return () => {

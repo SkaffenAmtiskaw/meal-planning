@@ -2,6 +2,7 @@
 
 import { useCalendarFocus } from '#calendar/_components/_hooks/useCalendarFocus';
 import { useDeleteMeal } from '#calendar/_components/_hooks/useDeleteMeal';
+import { useKeepPlace } from '#calendar/_components/_hooks/useKeepPlace/useKeepPlace';
 import type { MealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/types';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { useSnackbar } from '@/_hooks';
@@ -27,6 +28,7 @@ export const useDeleteMealFromMenu = ({
 }: Options) => {
 	const { focusMeal } = useCalendarFocus();
 	const { show } = useSnackbar();
+	const keepPlace = useKeepPlace();
 	const backToMoreButton = () =>
 		returnFocus({ date: meal.date, fallbackDate: meal.date });
 
@@ -53,7 +55,7 @@ export const useDeleteMealFromMenu = ({
 			show({
 				message: "Couldn't delete this meal. Try again.",
 				tone: 'failure',
-				onClose: backToMoreButton,
+				onClose: keepPlace(meal.date, backToMoreButton),
 			});
 			backToMoreButton();
 		}

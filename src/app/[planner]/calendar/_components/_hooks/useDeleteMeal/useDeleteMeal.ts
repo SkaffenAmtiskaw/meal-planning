@@ -1,6 +1,7 @@
 'use client';
 
 import { useCalendarFocus } from '#calendar/_components/_hooks/useCalendarFocus';
+import { useKeepPlace } from '#calendar/_components/_hooks/useKeepPlace/useKeepPlace';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { deleteMeal, restoreMeal } from '@/_actions/calendar';
 import { useAsyncStatus, useUndoBar } from '@/_hooks';
@@ -26,6 +27,7 @@ export const useDeleteMeal = ({ plannerId, meal, onDeleted }: Options) => {
 	const restoration = useAsyncStatus();
 	const showUndoBar = useUndoBar();
 	const { focusMeal } = useCalendarFocus();
+	const keepPlace = useKeepPlace();
 	const mealId = meal.id;
 
 	const remove = () =>
@@ -52,7 +54,7 @@ export const useDeleteMeal = ({ plannerId, meal, onDeleted }: Options) => {
 					undoneMessage: `Restored ${stored.name}`,
 					undoFailedMessage: "Couldn't undo the delete.",
 					returnFocus: focusCardOrDay,
-					onClose: focusCardOrDay,
+					onClose: keepPlace(date, focusCardOrDay),
 				});
 				onDeleted();
 			},

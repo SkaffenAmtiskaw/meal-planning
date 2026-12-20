@@ -29,6 +29,8 @@ export function useRegisterCalendarFocus(view: CalendarFocusView): void {
 		return context.register({
 			focusMeal: (request) => viewRef.current.focusMeal(request),
 			focusDay: (date) => viewRef.current.focusDay(date),
+			isDayOnScreen: (date) => viewRef.current.isDayOnScreen(date),
+			focusSelectedDay: () => viewRef.current.focusSelectedDay(),
 		});
 	}, [context]);
 }

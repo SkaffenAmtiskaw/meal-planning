@@ -146,9 +146,13 @@ describe('MobileAgenda', () => {
 	});
 
 	it('lets code outside the agenda send focus to a meal or the day in it', () => {
-		renderAgenda({ meals: [makeCalendarMeal({ id: '1' })] });
+		const selectedDate = DateTime.local(2024, 3, 16);
+		renderAgenda({ selectedDate, meals: [makeCalendarMeal({ id: '1' })] });
 
-		const region = vi.mocked(useAgendaFocusTargets).mock.lastCall?.[0].current;
+		const [regionRef, day] =
+			vi.mocked(useAgendaFocusTargets).mock.lastCall ?? [];
+		const region = regionRef?.current;
+		expect(day).toBe(selectedDate);
 		expect(region).toBe(screen.getByTestId('scroll-area'));
 		expect(region?.contains(screen.getByTestId('meal-card'))).toBe(true);
 	});

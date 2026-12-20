@@ -104,6 +104,8 @@ export function ScrollingDayList({
 		jumpTo,
 	});
 	useListFocusTargets(regionRef, {
+		items,
+		topGap: TOP_GAP,
 		isDrawn,
 		canScrollTo: canScrollToDay,
 		scrollTo: scrollToDay,

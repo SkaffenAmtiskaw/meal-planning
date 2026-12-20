@@ -7,6 +7,13 @@ import type { ItemKeyboardProps } from './types';
 // The grid's one tab stop: a day cell, or one of the items a day draws, such as a meal card.
 type TabStop = { dayIndex: number; itemId?: string };
 
+interface MoveOptions {
+	// Whether focus moves to the new stop too.
+	focus: boolean;
+	// Leaves the page's scroll position as it is when focus moves. False by default.
+	preventScroll?: boolean;
+}
+
 interface Options {
 	days: DateTime[];
 	// The day that starts as the grid's tab stop, or null for none yet.
@@ -31,7 +38,8 @@ export function useGridTabStop({ days, initialFocusIndex }: Options) {
 	const itemRefs = useRef(
 		new Map<string, { dayIndex: number; element: HTMLElement }>(),
 	);
-	const focusPending = useRef(false);
+	// How to focus the new stop once it's drawn, or null when focus isn't moving.
+	const pendingFocus = useRef<FocusOptions | null>(null);
 
 	// A stop left on another range's day or item would leave the grid with no tab stop.
 	if (
@@ -43,20 +51,24 @@ export function useGridTabStop({ days, initialFocusIndex }: Options) {
 	}
 
 	useEffect(() => {
-		if (!focusPending.current || stop === null) {
+		const focusOptions = pendingFocus.current;
+		if (!focusOptions || stop === null) {
 			return;
 		}
-		focusPending.current = false;
+		pendingFocus.current = null;
 		const element = stop.itemId
 			? itemRefs.current.get(stop.itemId)?.element
 			: dayRefs.current[stop.dayIndex];
-		element?.focus();
+		element?.focus(focusOptions);
 	}, [stop]);
 
-	const moveTo = useCallback((next: TabStop, { focus }: { focus: boolean }) => {
-		focusPending.current = focus;
-		setStop(next);
-	}, []);
+	const moveTo = useCallback(
+		(next: TabStop, { focus, preventScroll = false }: MoveOptions) => {
+			pendingFocus.current = focus ? { preventScroll } : null;
+			setStop(next);
+		},
+		[],
+	);
 
 	// The items a day draws, top to bottom.
 	const drawnItemIds = useCallback(
