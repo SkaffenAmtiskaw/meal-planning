@@ -34,22 +34,22 @@ const DURATION_MS = 4000;
 export function SnackbarProvider({ children }: { children: ReactNode }) {
 	const [current, setCurrent] = useState<ShownMessage | null>(null);
 	const { innermost, getInnermost, register } = useSnackbarSlots();
-	// The message whose button was just pressed, so the next message knows to take focus over from it.
-	const pressedRef = useRef<SnackbarMessage | null>(null);
+	// Whether the bar's button was just pressed, so the next message knows to take focus over from it.
+	const pressedRef = useRef(false);
 	const lastIdRef = useRef(0);
 
 	const show = useCallback((message: SnackbarMessage) => {
 		const pressed = pressedRef.current;
-		pressedRef.current = null;
+		pressedRef.current = false;
 		lastIdRef.current += 1;
 		setCurrent({
 			...message,
 			id: lastIdRef.current,
-			takeFocus: pressed !== null && message.action !== undefined,
+			takeFocus: pressed && message.action !== undefined,
 		});
 		if (pressed && !message.action) {
 			// The new message knows where things are now, such as the day an Undo put the meal back on.
-			(message.returnFocus ?? pressed.returnFocus)?.();
+			message.returnFocus?.();
 		}
 	}, []);
 
@@ -61,13 +61,13 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 	}, [current, getInnermost]);
 
 	const press = async () => {
-		pressedRef.current = current;
+		pressedRef.current = current !== null;
 		await current?.action?.run();
 	};
 
 	const dismiss = () => {
 		// The user has moved on, so a result that arrives later mustn't take focus.
-		pressedRef.current = null;
+		pressedRef.current = false;
 		setCurrent(null);
 		current?.onClose?.({ onPage: innermost === PAGE_SLOT });
 	};

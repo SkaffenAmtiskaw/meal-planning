@@ -36,7 +36,9 @@ export const useMoveMeal = ({ plannerId, meal, returnFocus }: Options) => {
 		const result = await move.run(
 			() => moveMeal({ plannerId, mealId, toDate }),
 			({ fromDate, fromIndex }) => {
-				returnFocus({ date: toDate, fallbackDate: fromDate });
+				const toMovedMeal = () =>
+					returnFocus({ date: toDate, fallbackDate: fromDate });
+				toMovedMeal();
 				showUndoBar({
 					message: `Moved to ${formatDate(toDate, 'shortWeekdayMonthDay')}`,
 					undo: async (onUndone) => {
@@ -56,9 +58,7 @@ export const useMoveMeal = ({ plannerId, meal, returnFocus }: Options) => {
 					undoFailedMessage: "Couldn't undo the move.",
 					returnFocus: () =>
 						returnFocus({ date: fromDate, fallbackDate: toDate }),
-					onClose: keepPlace(toDate, () =>
-						returnFocus({ date: toDate, fallbackDate: fromDate }),
-					),
+					onClose: keepPlace(toDate, toMovedMeal),
 				});
 			},
 		);

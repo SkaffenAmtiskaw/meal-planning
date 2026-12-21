@@ -2,12 +2,10 @@
 
 import { type RefCallback, type RefObject, useCallback, useRef } from 'react';
 
+import { SCROLL_ROUNDING_PX } from '@/_utils/_constants';
 import { distanceFromTop } from '@/_utils/distanceFromTop';
 
 import type { ScrollToItem, UseScrollToItemOptions } from './types';
-
-// The browser rounds a scroll position to a whole pixel, so an item can need up to a pixel past the furthest scroll.
-const ROUNDING_PX = 1;
 
 /**
  * Keeps track of keyed items in a scroll region, and scrolls one to the top.
@@ -67,7 +65,10 @@ export function useScrollToItem<K>(
 			const target = targetTop(key);
 			if (!target) return false;
 			const { region, top } = target;
-			return top <= region.scrollHeight - region.clientHeight + ROUNDING_PX;
+			// An item can need up to the rounding past the furthest scroll.
+			return (
+				top <= region.scrollHeight - region.clientHeight + SCROLL_ROUNDING_PX
+			);
 		},
 		[targetTop],
 	);

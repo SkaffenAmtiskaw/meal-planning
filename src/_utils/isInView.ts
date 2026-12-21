@@ -1,7 +1,5 @@
+import { SCROLL_ROUNDING_PX } from './_constants';
 import { distanceFromTop } from './distanceFromTop';
-
-// The browser rounds a scroll position to a whole pixel, so the item before the one at the top can end up to a pixel past the offset.
-const ROUNDING_PX = 1;
 
 /**
  * Whether any part of an item shows in its scroll region, below the gap left
@@ -13,7 +11,8 @@ export function isInView(
 	offset: number,
 ): boolean {
 	const { top, height } = item.getBoundingClientRect();
+	// The item before the one at the top can end up to the rounding past the offset.
 	const endsBelowGap =
-		distanceFromTop(item, region, offset) + height >= ROUNDING_PX;
+		distanceFromTop(item, region, offset) + height >= SCROLL_ROUNDING_PX;
 	return endsBelowGap && top < region.getBoundingClientRect().bottom;
 }

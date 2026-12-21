@@ -1,10 +1,5 @@
+import { SCROLL_ROUNDING_PX } from './_constants';
 import { distanceFromTop } from './distanceFromTop';
-
-/**
- * Browsers round a scroll position to a whole pixel, so an item scrolled to the
- * top can sit up to a pixel below the offset and still be the one at the top.
- */
-const ROUNDING_PX = 1;
 
 /**
  * Which of a scroll region's keyed items is at the top, and how far it sits
@@ -20,7 +15,8 @@ export function findTopmostItem<K>(
 	let nearestBelow: { key: K; distance: number } | undefined;
 	for (const [key, item] of items) {
 		const distance = distanceFromTop(item, region, offset);
-		if (distance < ROUNDING_PX) {
+		// An item scrolled to the top can sit up to the rounding below the offset and still be the one at the top.
+		if (distance < SCROLL_ROUNDING_PX) {
 			if (!lastAtTop || distance > lastAtTop.distance) {
 				lastAtTop = { key, distance };
 			}

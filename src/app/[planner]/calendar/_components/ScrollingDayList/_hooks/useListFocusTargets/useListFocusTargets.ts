@@ -7,7 +7,6 @@ import { DateTime } from 'luxon';
 import { useRegisterCalendarFocus } from '#calendar/_components/_hooks/useCalendarFocus';
 import { focusMealOrDay } from '#calendar/_components/_utils/focusMealOrDay';
 import { regionFocusLookups } from '#calendar/_components/_utils/regionFocusLookups';
-import { useCalendarContext } from '#calendar/_components/Calendar';
 import { isInView } from '@/_utils/isInView';
 
 // What a focus request needs from the list.
@@ -41,8 +40,8 @@ interface FocusableList {
 export function useListFocusTargets(
 	regionRef: RefObject<HTMLElement | null>,
 	list: FocusableList,
+	selectedDate: DateTime,
 ): void {
-	const { selectedDate } = useCalendarContext();
 	const toDay = (date: string) =>
 		DateTime.fromISO(date, { zone: selectedDate.zone });
 	// For focus that mustn't move the list, such as on a day already at the top.

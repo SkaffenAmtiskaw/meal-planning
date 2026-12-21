@@ -5,8 +5,6 @@ import { DateTime } from 'luxon';
 
 import { focusMealOrDay } from '#calendar/_components/_utils/focusMealOrDay';
 import { regionFocusLookups } from '#calendar/_components/_utils/regionFocusLookups';
-import { useCalendarContext } from '#calendar/_components/Calendar';
-import type { CalendarContextValue } from '#calendar/_components/Calendar/types';
 import { registeredView } from '#mocks/@app/[planner]/calendar/_components/_hooks/useCalendarFocus';
 import { isInView } from '@/_utils/isInView';
 
@@ -28,15 +26,10 @@ vi.mock('#calendar/_components/_utils/regionFocusLookups', () => ({
 	regionFocusLookups: vi.fn(() => lookups),
 }));
 
-vi.mock(
-	'#calendar/_components/Calendar',
-	async () =>
-		await import('#mocks/@app/[planner]/calendar/_components/Calendar'),
-);
-
 vi.mock('@/_utils/isInView', () => ({ isInView: vi.fn(() => true) }));
 
 const ZONE = 'America/Denver';
+const selectedDate = DateTime.local(2026, 12, 6, { zone: ZONE });
 const lookups = { focusMealTarget: vi.fn(), focusDay: vi.fn() };
 const isDrawn = vi.fn((_day: DateTime) => true);
 const canScrollTo = vi.fn((_day: DateTime) => true);
@@ -59,6 +52,7 @@ const listView = (regionElement: HTMLElement | null = region) => {
 		useListFocusTargets(
 			{ current: regionElement },
 			{ items, topGap: 12, isDrawn, canScrollTo, scrollTo, jumpTo },
+			selectedDate,
 		),
 	);
 	return registeredView();
@@ -74,9 +68,6 @@ describe('useListFocusTargets', () => {
 		vi.clearAllMocks();
 		isDrawn.mockReturnValue(true);
 		canScrollTo.mockReturnValue(true);
-		vi.mocked(useCalendarContext).mockReturnValue({
-			selectedDate: DateTime.local(2026, 12, 6, { zone: ZONE }),
-		} as Partial<CalendarContextValue> as CalendarContextValue);
 	});
 
 	describe('focusMeal', () => {

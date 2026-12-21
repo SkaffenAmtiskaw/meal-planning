@@ -114,6 +114,7 @@ describe('SnackbarProvider', () => {
 			result.current.show({
 				message: "Couldn't move this meal. Try again.",
 				tone: 'failure',
+				onClose: vi.fn(),
 			}),
 		);
 		act(() => vi.advanceTimersByTime(60_000));
@@ -144,6 +145,7 @@ describe('SnackbarProvider', () => {
 			result.current.show({
 				message: "Couldn't move this meal.",
 				tone: 'failure',
+				onClose: vi.fn(),
 			}),
 		);
 
@@ -372,6 +374,7 @@ describe('SnackbarProvider', () => {
 					message: "Couldn't undo the move.",
 					tone: 'failure',
 					action: { label: 'Try again', run: tryAgain },
+					onClose: vi.fn(),
 				});
 			});
 			act(() =>
@@ -403,33 +406,8 @@ describe('SnackbarProvider', () => {
 			expect(document.activeElement).toBe(document.body);
 		});
 
-		it('sends focus back when its action shows a message with no button', async () => {
+		it('sends focus where the new message says when its action shows a message with no button, such as the day an Undo put a meal back on', async () => {
 			const result = renderSnackbar();
-			const returnFocus = vi.fn();
-			const undo = vi.fn(async () => {
-				result.current.show({ message: 'Moved back to Thu, Sep 24' });
-			});
-			act(() =>
-				result.current.show({
-					message: 'Moved to Fri, Sep 25',
-					action: { label: 'Undo', run: undo },
-					returnFocus,
-				}),
-			);
-
-			await act(async () => {
-				fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-			});
-
-			expect(returnFocus).toHaveBeenCalledTimes(1);
-			expect(screen.getByRole('status').textContent).toBe(
-				'Moved back to Thu, Sep 24',
-			);
-		});
-
-		it('sends focus where the new message says when it says, such as the day an Undo put a meal back on', async () => {
-			const result = renderSnackbar();
-			const toMovedDay = vi.fn();
 			const toOldDay = vi.fn();
 			const undo = vi.fn(async () => {
 				result.current.show({
@@ -441,7 +419,6 @@ describe('SnackbarProvider', () => {
 				result.current.show({
 					message: 'Moved to Fri, Sep 25',
 					action: { label: 'Undo', run: undo },
-					returnFocus: toMovedDay,
 				}),
 			);
 
@@ -450,7 +427,9 @@ describe('SnackbarProvider', () => {
 			});
 
 			expect(toOldDay).toHaveBeenCalledTimes(1);
-			expect(toMovedDay).not.toHaveBeenCalled();
+			expect(screen.getByRole('status').textContent).toBe(
+				'Moved back to Thu, Sep 24',
+			);
 		});
 
 		it('leaves focus alone for a message shown with no button press before it', () => {
@@ -503,6 +482,7 @@ describe('SnackbarProvider', () => {
 					message: "Couldn't undo the delete.",
 					tone: 'failure',
 					action: { label: 'Try again', run: tryAgain },
+					onClose: vi.fn(),
 				});
 			const tryAgain = async () => {
 				await work();
@@ -528,6 +508,7 @@ describe('SnackbarProvider', () => {
 					message: "Couldn't undo the move.",
 					tone: 'failure',
 					action: { label: 'Try again', run: vi.fn(async () => {}) },
+					onClose: vi.fn(),
 				});
 			});
 			act(() =>
