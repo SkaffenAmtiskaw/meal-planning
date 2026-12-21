@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 
 import { expect, startScreenReader, test } from '../_fixtures';
+import { focusSettled } from '../_helpers/focusSettled';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { shortDateLabel } from './_helpers/calendarLabels';
 import { mealModal, openMealAction } from './_helpers/mealModal';
@@ -86,8 +87,14 @@ test('a screen reader hears the discard question open, and focus back on Edit me
 	await expect
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([DISCARD_QUESTION, 'button, Keep editing']);
+	await focusSettled(page);
 
-	await page.getByRole('button', { name: 'Discard changes' }).focus();
+	await screenReader.clearSpokenPhrases();
+	await page.keyboard.press('Tab');
+	await expect
+		.poll(() => screenReader.spokenPhrases())
+		.toEqual(['button, Discard changes']);
+
 	await screenReader.clearSpokenPhrases();
 	await page.keyboard.press('Enter');
 	// Focus comes back from the question's own dialog, so the meal's dialog is read again first.
