@@ -11,6 +11,8 @@ const unregister = vi.fn();
 const value = {
 	focusMeal: vi.fn(),
 	focusDay: vi.fn(),
+	isDayOnScreen: vi.fn(),
+	focusSelectedDay: vi.fn(),
 	register: vi.fn((_view: CalendarFocusView) => unregister),
 };
 
@@ -30,6 +32,8 @@ const request = {
 const makeView = (): CalendarFocusView => ({
 	focusMeal: vi.fn(),
 	focusDay: vi.fn(),
+	isDayOnScreen: vi.fn(() => true),
+	focusSelectedDay: vi.fn(),
 });
 
 const registered = (): CalendarFocusView => {
@@ -51,9 +55,13 @@ describe('useRegisterCalendarFocus', () => {
 
 		registered().focusMeal(request);
 		registered().focusDay('2026-09-25');
+		registered().focusSelectedDay();
 
 		expect(view.focusMeal).toHaveBeenCalledWith(request);
 		expect(view.focusDay).toHaveBeenCalledWith('2026-09-25');
+		expect(view.focusSelectedDay).toHaveBeenCalledOnce();
+		expect(registered().isDayOnScreen('2026-09-25')).toBe(true);
+		expect(view.isDayOnScreen).toHaveBeenCalledWith('2026-09-25');
 	});
 
 	it('hands it to the latest view without registering again', () => {

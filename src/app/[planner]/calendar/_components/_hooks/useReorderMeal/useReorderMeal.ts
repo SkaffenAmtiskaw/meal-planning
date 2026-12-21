@@ -1,6 +1,7 @@
 'use client';
 
 import { useCalendarFocus } from '#calendar/_components/_hooks/useCalendarFocus';
+import { useKeepPlace } from '#calendar/_components/_hooks/useKeepPlace/useKeepPlace';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { reorderMeal } from '@/_actions/calendar';
 import type { ReorderDirection } from '@/_actions/calendar/types';
@@ -25,6 +26,7 @@ export const useReorderMeal = ({ plannerId, meal }: Options) => {
 	const { show } = useSnackbar();
 	const announce = useAnnounce();
 	const { focusMeal } = useCalendarFocus();
+	const keepPlace = useKeepPlace();
 	const focusMoreButton = () =>
 		focusMeal({
 			target: 'moreButton',
@@ -47,7 +49,7 @@ export const useReorderMeal = ({ plannerId, meal }: Options) => {
 			show({
 				message: "Couldn't move this meal. Try again.",
 				tone: 'failure',
-				returnFocus: focusMoreButton,
+				onClose: keepPlace(meal.date, focusMoreButton),
 			});
 			// An item closing the menu leaves focus alone, so focus is sent back at once too.
 			focusMoreButton();

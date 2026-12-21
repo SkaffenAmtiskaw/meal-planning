@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { makeCalendarMeal } from '#builders/calendarMeal';
+import { keepPlace } from '#mocks/@app/[planner]/calendar/_components/_hooks/useKeepPlace/useKeepPlace';
 import { moveMeal } from '@/_actions/calendar';
 import { type UndoBar, useSnackbar, useUndoBar } from '@/_hooks';
 
@@ -12,6 +13,13 @@ vi.mock(
 	async () => await import('#mocks/@/_actions/calendar'),
 );
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
+vi.mock(
+	'#calendar/_components/_hooks/useKeepPlace/useKeepPlace',
+	async () =>
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useKeepPlace/useKeepPlace'
+		),
+);
 
 const plannerId = 'planner-1';
 const mealId = 'dinner';
@@ -175,19 +183,30 @@ describe('useMoveMeal', () => {
 		expect(undone).toBe(false);
 	});
 
-	it('sends focus to the day the meal is on, falling back to the day it just left', async () => {
+	it('sends focus to the meal back on its old day once Undo has worked, falling back to the day it just left', async () => {
 		await moveToFriday();
 
-		undoBar().returnFocus(false);
-		expect(returnFocus).toHaveBeenLastCalledWith({
-			date: '2026-09-25',
-			fallbackDate: '2026-09-24',
-		});
+		undoBar().returnFocus();
 
-		undoBar().returnFocus(true);
 		expect(returnFocus).toHaveBeenLastCalledWith({
 			date: '2026-09-24',
 			fallbackDate: '2026-09-25',
+		});
+	});
+
+	it("× keeps the user's place unless the meal's new day is on screen, where it goes to the meal, falling back to the day it left", async () => {
+		await moveToFriday();
+		returnFocus.mockClear();
+
+		undoBar().onClose({ onPage: true });
+
+		expect(keepPlace).toHaveBeenCalledExactlyOnceWith(
+			'2026-09-25',
+			expect.any(Function),
+		);
+		expect(returnFocus).toHaveBeenCalledExactlyOnceWith({
+			date: '2026-09-25',
+			fallbackDate: '2026-09-24',
 		});
 	});
 
@@ -203,7 +222,7 @@ describe('useMoveMeal', () => {
 			'throws',
 			() => vi.mocked(moveMeal).mockRejectedValueOnce(new Error('offline')),
 		],
-	])('shows a red bar and no Undo when the move %s', async (_case, fail) => {
+	])('shows a red bar about the day the meal is still on, and no Undo, when the move %s', async (_case, fail) => {
 		fail();
 		const { result } = renderMove();
 
@@ -213,9 +232,13 @@ describe('useMoveMeal', () => {
 		expect(show).toHaveBeenCalledWith({
 			message: "Couldn't move this meal. Try again.",
 			tone: 'failure',
-			returnFocus: expect.any(Function),
+			onClose: expect.any(Function),
 		});
-		show.mock.lastCall?.[0].returnFocus();
+		show.mock.lastCall?.[0].onClose({ onPage: true });
+		expect(keepPlace).toHaveBeenCalledExactlyOnceWith(
+			'2026-09-24',
+			expect.any(Function),
+		);
 		expect(returnFocus).toHaveBeenCalledWith({
 			date: '2026-09-24',
 			fallbackDate: '2026-09-24',

@@ -7,10 +7,14 @@ import { DateTime } from 'luxon';
 import { useRegisterCalendarFocus } from '#calendar/_components/_hooks/useCalendarFocus';
 import { focusMealOrDay } from '#calendar/_components/_utils/focusMealOrDay';
 import { regionFocusLookups } from '#calendar/_components/_utils/regionFocusLookups';
-import { useCalendarContext } from '#calendar/_components/Calendar';
+import { isInView } from '@/_utils/isInView';
 
 // What a focus request needs from the list.
 interface FocusableList {
+	// The drawn days' elements, by ISO date.
+	items: RefObject<ReadonlyMap<string, HTMLElement>>;
+	// The gap, in px, left above the day at the top.
+	topGap: number;
 	// Whether the list draws the day, anywhere between its first day and its last.
 	isDrawn: (day: DateTime) => boolean;
 	// Whether the list draws the day with enough below it to scroll it to the top.
@@ -29,15 +33,18 @@ interface FocusableList {
  * and the meal is focused once it arrives. A meal the list can't find leaves
  * focus on its day, else on the day it came from. A day asked for by itself is
  * always brought to the top, since the request is to read on from that day.
+ * A day counts as on screen while any part of it shows, since the list draws
+ * weeks of days out of sight. The selected day is focused where it is, so the
+ * list stays put.
  */
 export function useListFocusTargets(
 	regionRef: RefObject<HTMLElement | null>,
 	list: FocusableList,
+	selectedDate: DateTime,
 ): void {
-	const { selectedDate } = useCalendarContext();
 	const toDay = (date: string) =>
 		DateTime.fromISO(date, { zone: selectedDate.zone });
-	// For a day already at the top, which focus mustn't scroll away from there.
+	// For focus that mustn't move the list, such as on a day already at the top.
 	const lookupsWithoutScroll = () =>
 		regionFocusLookups(regionRef.current, { preventScroll: true });
 
@@ -64,6 +71,14 @@ export function useListFocusTargets(
 				return;
 			}
 			list.jumpTo(day, focusHeading);
+		},
+		isDayOnScreen: (date) => {
+			const item = list.items.current.get(date);
+			const region = regionRef.current;
+			return Boolean(item && region && isInView(item, region, list.topGap));
+		},
+		focusSelectedDay: () => {
+			lookupsWithoutScroll().focusDay(selectedDate.toISODate() as string);
 		},
 	});
 }

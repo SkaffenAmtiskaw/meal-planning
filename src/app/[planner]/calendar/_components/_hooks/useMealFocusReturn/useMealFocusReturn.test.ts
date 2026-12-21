@@ -21,7 +21,7 @@ describe('useMealFocusReturn', () => {
 	});
 
 	// The button's ref is set only while the button is drawn.
-	it('sends focus back to the button while it is on screen', () => {
+	it('sends focus back to the button while it is drawn', () => {
 		const { result } = renderHook(() => useMealFocusReturn('dinner'));
 		const button = document.createElement('button');
 		document.body.append(button);

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCalendarFocus } from '#calendar/_components/_hooks/useCalendarFocus';
+import { useKeepPlace } from '#calendar/_components/_hooks/useKeepPlace/useKeepPlace';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { deleteMeal, restoreMeal } from '@/_actions/calendar';
 import { useAsyncStatus, useUndoBar } from '@/_hooks';
@@ -26,12 +27,21 @@ export const useDeleteMeal = ({ plannerId, meal, onDeleted }: Options) => {
 	const restoration = useAsyncStatus();
 	const showUndoBar = useUndoBar();
 	const { focusMeal } = useCalendarFocus();
+	const keepPlace = useKeepPlace();
 	const mealId = meal.id;
 
 	const remove = () =>
 		deletion.run(
 			() => deleteMeal({ plannerId, mealId }),
 			({ date, index, meal: stored }) => {
+				// After an Undo the card is back. Without one there's no card, so focus falls back to the meal's day.
+				const focusCardOrDay = () =>
+					focusMeal({
+						target: 'card',
+						mealId: stored._id,
+						date,
+						fallbackDate: date,
+					});
 				showUndoBar({
 					message: `Deleted ${stored.name}`,
 					undo: async (onUndone) => {
@@ -43,14 +53,8 @@ export const useDeleteMeal = ({ plannerId, meal, onDeleted }: Options) => {
 					},
 					undoneMessage: `Restored ${stored.name}`,
 					undoFailedMessage: "Couldn't undo the delete.",
-					// After an Undo the card is back. Without one there's no card, so focus falls back to the meal's day.
-					returnFocus: () =>
-						focusMeal({
-							target: 'card',
-							mealId: stored._id,
-							date,
-							fallbackDate: date,
-						}),
+					returnFocus: focusCardOrDay,
+					onClose: keepPlace(date, focusCardOrDay),
 				});
 				onDeleted();
 			},

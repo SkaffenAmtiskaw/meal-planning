@@ -15,6 +15,7 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 );
 
 const returnFocus = vi.fn();
+const onClose = vi.fn();
 
 // Shows the bar with an Undo that calls `onUndone` and resolves to whether it worked, one result per press.
 const showBar = (...worked: boolean[]) => {
@@ -30,6 +31,7 @@ const showBar = (...worked: boolean[]) => {
 		undoneMessage: 'Moved back to Thu, Sep 24',
 		undoFailedMessage: "Couldn't undo the move.",
 		returnFocus,
+		onClose,
 	});
 	return undo;
 };
@@ -55,12 +57,11 @@ describe('useUndoBar', () => {
 		expect(lastShown().tone).toBeUndefined();
 	});
 
-	it('sends focus to where the meal is, not where it was, when the bar with Undo closes', () => {
+	it('gives the bar with Undo the instruction for ×, and not the one for an Undo that worked', () => {
 		showBar();
 
-		lastShown().returnFocus?.();
-
-		expect(returnFocus).toHaveBeenCalledWith(false);
+		expect(lastShown().onClose).toBe(onClose);
+		expect(lastShown().returnFocus).toBeUndefined();
 	});
 
 	it('shows the undone message, with no button, once Undo works', async () => {
@@ -71,10 +72,8 @@ describe('useUndoBar', () => {
 		expect(undo).toHaveBeenCalledOnce();
 		expect(lastShown()).toEqual({
 			message: 'Moved back to Thu, Sep 24',
-			returnFocus: expect.any(Function),
+			returnFocus,
 		});
-		lastShown().returnFocus?.();
-		expect(returnFocus).toHaveBeenCalledWith(true);
 	});
 
 	it('shows a red bar with Try again when Undo fails', async () => {
@@ -86,9 +85,9 @@ describe('useUndoBar', () => {
 			message: "Couldn't undo the move.",
 			tone: 'failure',
 			action: { label: 'Try again' },
+			onClose,
 		});
-		lastShown().returnFocus?.();
-		expect(returnFocus).toHaveBeenCalledWith(false);
+		expect(lastShown().returnFocus).toBeUndefined();
 	});
 
 	it('runs the Undo again from Try again, and shows the red bar again when it fails again', async () => {

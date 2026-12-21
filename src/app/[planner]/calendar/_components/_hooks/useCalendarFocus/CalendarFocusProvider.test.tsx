@@ -17,6 +17,8 @@ const request = {
 const makeView = (): CalendarFocusView => ({
 	focusMeal: vi.fn(),
 	focusDay: vi.fn(),
+	isDayOnScreen: vi.fn(() => true),
+	focusSelectedDay: vi.fn(),
 });
 
 const renderProvider = (): CalendarFocusValue => {
@@ -59,14 +61,36 @@ describe('CalendarFocusProvider', () => {
 		expect(view.focusMeal).not.toHaveBeenCalled();
 	});
 
-	it('does nothing while no view is on screen', () => {
+	it('asks the view at once whether a day is on screen', () => {
+		const value = renderProvider();
+		const view = makeView();
+		value.register(view);
+
+		expect(value.isDayOnScreen('2026-09-25')).toBe(true);
+		expect(view.isDayOnScreen).toHaveBeenCalledWith('2026-09-25');
+	});
+
+	it('has the view focus its selected day at once', () => {
+		const value = renderProvider();
+		const view = makeView();
+		value.register(view);
+
+		value.focusSelectedDay();
+
+		expect(view.focusSelectedDay).toHaveBeenCalledOnce();
+	});
+
+	it('does nothing, with no day on screen, while no view is on screen', () => {
 		const value = renderProvider();
 		const view = makeView();
 		value.register(view)();
 
 		focus(value);
+		value.focusSelectedDay();
 
 		expect(view.focusMeal).not.toHaveBeenCalled();
+		expect(view.focusSelectedDay).not.toHaveBeenCalled();
+		expect(value.isDayOnScreen('2026-09-25')).toBe(false);
 	});
 
 	it('keeps a view that replaced the one whose registration is removed', () => {

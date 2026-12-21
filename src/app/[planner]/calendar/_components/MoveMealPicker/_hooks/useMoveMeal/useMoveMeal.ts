@@ -1,5 +1,6 @@
 'use client';
 
+import { useKeepPlace } from '#calendar/_components/_hooks/useKeepPlace/useKeepPlace';
 import type { MealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/types';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { moveMeal } from '@/_actions/calendar';
@@ -10,7 +11,7 @@ type Options = {
 	plannerId: string;
 	// The meal as the screen shows it.
 	meal: CalendarMeal;
-	// Where focus goes once the meal moves and when the bar's button goes away: the meal's day, and the day it just left.
+	// Sends focus to the meal once it moves, once Undo has moved it back and when × closes the bar with the meal's day on screen: the meal's day, and the day it just left.
 	returnFocus: MealFocusReturn;
 };
 
@@ -24,6 +25,7 @@ export const useMoveMeal = ({ plannerId, meal, returnFocus }: Options) => {
 	const undoMove = useAsyncStatus();
 	const showUndoBar = useUndoBar();
 	const { show } = useSnackbar();
+	const keepPlace = useKeepPlace();
 	const mealId = meal.id;
 	// For the own-day check and focus if the move fails. Undo goes back to the day the server moved the meal from, which the screen may not have shown yet.
 	const shownDate = meal.date;
@@ -34,7 +36,9 @@ export const useMoveMeal = ({ plannerId, meal, returnFocus }: Options) => {
 		const result = await move.run(
 			() => moveMeal({ plannerId, mealId, toDate }),
 			({ fromDate, fromIndex }) => {
-				returnFocus({ date: toDate, fallbackDate: fromDate });
+				const toMovedMeal = () =>
+					returnFocus({ date: toDate, fallbackDate: fromDate });
+				toMovedMeal();
 				showUndoBar({
 					message: `Moved to ${formatDate(toDate, 'shortWeekdayMonthDay')}`,
 					undo: async (onUndone) => {
@@ -52,12 +56,9 @@ export const useMoveMeal = ({ plannerId, meal, returnFocus }: Options) => {
 					},
 					undoneMessage: `Moved back to ${formatDate(fromDate, 'shortWeekdayMonthDay')}`,
 					undoFailedMessage: "Couldn't undo the move.",
-					returnFocus: (undone) =>
-						returnFocus(
-							undone
-								? { date: fromDate, fallbackDate: toDate }
-								: { date: toDate, fallbackDate: fromDate },
-						),
+					returnFocus: () =>
+						returnFocus({ date: fromDate, fallbackDate: toDate }),
+					onClose: keepPlace(toDate, toMovedMeal),
 				});
 			},
 		);
@@ -65,8 +66,9 @@ export const useMoveMeal = ({ plannerId, meal, returnFocus }: Options) => {
 			show({
 				message: "Couldn't move this meal. Try again.",
 				tone: 'failure',
-				returnFocus: () =>
+				onClose: keepPlace(shownDate, () =>
 					returnFocus({ date: shownDate, fallbackDate: shownDate }),
+				),
 			});
 		}
 	};

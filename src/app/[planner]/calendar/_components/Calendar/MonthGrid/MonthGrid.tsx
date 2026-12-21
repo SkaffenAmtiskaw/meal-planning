@@ -41,7 +41,7 @@ export function MonthGrid({ meals, renderMeal, onMealClick }: MonthGridProps) {
 		onMealClick,
 		selectedDate,
 	});
-	useGridFocusTargets(tabStop, days);
+	useGridFocusTargets(tabStop, days, selectedDate);
 
 	return (
 		<Box bg="gray.3">

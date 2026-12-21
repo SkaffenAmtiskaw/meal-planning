@@ -1,6 +1,8 @@
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { DateTime } from 'luxon';
+
 import { focusMealOrDay } from '#calendar/_components/_utils/focusMealOrDay';
 import { regionFocusLookups } from '#calendar/_components/_utils/regionFocusLookups';
 import { registeredView } from '#mocks/@app/[planner]/calendar/_components/_hooks/useCalendarFocus';
@@ -24,6 +26,8 @@ vi.mock('#calendar/_components/_utils/regionFocusLookups', () => ({
 }));
 
 const lookups = { focusMealTarget: vi.fn(), focusDay: vi.fn() };
+// The day whose meals the agenda lists.
+const selectedDate = DateTime.local(2026, 11, 24);
 
 const request = {
 	target: 'editButton' as const,
@@ -39,7 +43,7 @@ describe('useAgendaFocusTargets', () => {
 
 	it("answers a request in the usual order, looking in the agenda's region as it is then", () => {
 		const regionRef = { current: null as HTMLElement | null };
-		renderHook(() => useAgendaFocusTargets(regionRef));
+		renderHook(() => useAgendaFocusTargets(regionRef, selectedDate));
 		const agenda = document.createElement('div');
 		regionRef.current = agenda;
 
@@ -51,11 +55,30 @@ describe('useAgendaFocusTargets', () => {
 
 	it("answers a request for a day by focusing it in the agenda's region", () => {
 		const agenda = document.createElement('div');
-		renderHook(() => useAgendaFocusTargets({ current: agenda }));
+		renderHook(() => useAgendaFocusTargets({ current: agenda }, selectedDate));
 
 		registeredView().focusDay('2026-11-24');
 
 		expect(regionFocusLookups).toHaveBeenCalledWith(agenda);
+		expect(lookups.focusDay).toHaveBeenCalledExactlyOnceWith('2026-11-24');
+	});
+
+	it('counts only the day whose meals are listed as on screen', () => {
+		renderHook(() => useAgendaFocusTargets({ current: null }, selectedDate));
+
+		expect(registeredView().isDayOnScreen('2026-11-24')).toBe(true);
+		expect(registeredView().isDayOnScreen('2026-11-25')).toBe(false);
+	});
+
+	it("focuses the listed day's heading without scrolling", () => {
+		const agenda = document.createElement('div');
+		renderHook(() => useAgendaFocusTargets({ current: agenda }, selectedDate));
+
+		registeredView().focusSelectedDay();
+
+		expect(regionFocusLookups).toHaveBeenCalledWith(agenda, {
+			preventScroll: true,
+		});
 		expect(lookups.focusDay).toHaveBeenCalledExactlyOnceWith('2026-11-24');
 	});
 });

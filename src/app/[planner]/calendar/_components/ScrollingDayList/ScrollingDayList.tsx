@@ -103,12 +103,18 @@ export function ScrollingDayList({
 		scrollTo: scrollToDay,
 		jumpTo,
 	});
-	useListFocusTargets(regionRef, {
-		isDrawn,
-		canScrollTo: canScrollToDay,
-		scrollTo: scrollToDay,
-		jumpTo,
-	});
+	useListFocusTargets(
+		regionRef,
+		{
+			items,
+			topGap: TOP_GAP,
+			isDrawn,
+			canScrollTo: canScrollToDay,
+			scrollTo: scrollToDay,
+			jumpTo,
+		},
+		selectedDate,
+	);
 
 	return (
 		<Box ref={regionRef} flex={1} mih={0} className={styles.scrollRegion}>

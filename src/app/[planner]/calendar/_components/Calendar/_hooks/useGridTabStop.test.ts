@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DateTime } from 'luxon';
 
@@ -75,6 +75,24 @@ describe('useGridTabStop', () => {
 			result.current.moveTo({ dayIndex: 1, itemId: 'a' }, { focus: true });
 		});
 		expect(document.activeElement).toBe(card);
+	});
+
+	it.each([
+		['scrolls to the new stop by default', {}, false],
+		['leaves the scroll alone when asked', { preventScroll: true }, true],
+	])('%s as focus moves', (_case, options, preventScroll) => {
+		const { result } = renderHook(() =>
+			useGridTabStop({ days, initialFocusIndex: 0 }),
+		);
+		const day = attached();
+		const focus = vi.spyOn(day, 'focus');
+		result.current.dayRef(2)(day);
+
+		act(() => {
+			result.current.moveTo({ dayIndex: 2 }, { focus: true, ...options });
+		});
+
+		expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll });
 	});
 
 	it('moves the stop without moving focus when not asked', () => {

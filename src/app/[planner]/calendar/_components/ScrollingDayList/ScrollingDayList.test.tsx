@@ -143,12 +143,16 @@ describe('ScrollingDayList', () => {
 		);
 	});
 
-	it("answers focus requests in its region, with the range's drawn days and its own scroll", () => {
+	it("answers focus requests in its region, with the range's drawn days, their items and its own scroll", () => {
 		render(<ScrollingDayList renderDay={() => null} />);
 		const [regionRef, list] =
 			vi.mocked(useListFocusTargets).mock.lastCall ?? [];
 
 		expect(regionRef?.current).toBeInstanceOf(HTMLDivElement);
+		expect(list?.items).toBe(
+			vi.mocked(useScrollToItem<string>).mock.results[0]?.value.items,
+		);
+		expect(list?.topGap).toBe(12);
 		expect(list?.isDrawn).toBe(isDrawn);
 		expect(list?.canScrollTo(days[2] as DateTime)).toBe(true);
 		expect(canScrollTo).toHaveBeenCalledWith('2024-10-16');

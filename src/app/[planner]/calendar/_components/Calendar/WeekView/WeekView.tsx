@@ -41,7 +41,7 @@ export function WeekView({
 		mealsByDate,
 		selectedDate,
 	});
-	useGridFocusTargets(tabStop, days);
+	useGridFocusTargets(tabStop, days, selectedDate);
 
 	return (
 		<Flex direction="column" h="100%" p="md">

@@ -14,6 +14,10 @@ export type CalendarFocusView = {
 	focusMeal: (request: MealFocusRequest) => void;
 	// Takes an ISO date.
 	focusDay: (date: string) => void;
+	// Whether the user can see the day with this ISO date, by the view's own idea of showing a day.
+	isDayOnScreen: (date: string) => boolean;
+	// Focuses the calendar's selected day where it is, without scrolling.
+	focusSelectedDay: () => void;
 };
 
 export type CalendarFocusValue = {
@@ -21,6 +25,10 @@ export type CalendarFocusValue = {
 	focusMeal: (request: MealFocusRequest) => void;
 	// Sends focus to the day with this ISO date once the render after this call is done.
 	focusDay: (date: string) => void;
+	// Whether the view on screen shows the day with this ISO date now. False while there's no view.
+	isDayOnScreen: (date: string) => boolean;
+	// Sends focus at once to the day the calendar is on, without scrolling. It takes no date, since a caller can outlive the one it knew.
+	focusSelectedDay: () => void;
 	// Registers the view on screen, and returns the function that removes it.
 	register: (view: CalendarFocusView) => () => void;
 };

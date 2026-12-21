@@ -24,7 +24,7 @@ export function MobileAgenda({ plannerId }: MobileAgendaProps): ReactElement {
 	const { selectedDate } = useCalendarContext();
 	const dayMeals = useDayMeals(selectedDate);
 	const viewportRef = useRef<HTMLDivElement>(null);
-	useAgendaFocusTargets(viewportRef);
+	useAgendaFocusTargets(viewportRef, selectedDate);
 
 	const today = useTodayOrThrow();
 	const isToday = selectedDate.hasSame(today, 'day');
