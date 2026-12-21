@@ -39,7 +39,7 @@
     "@posthog/next": "0.11.1",
     "@posthog/nextjs-config": "1.14.2",
     "@t3-oss/env-nextjs": "0.13.11",
-    "@tabler/icons-react": "3.58.0",
+    "@tabler/icons-react": "3.60.0",
     "better-auth": "1.7.31",
     "clsx": "2.1.1",
     "luxon": "3.7.2",
