@@ -18,7 +18,7 @@ import {
 	ModalShellHeader,
 	PhoneModalHeader,
 } from '@/_components';
-import { useCloseLayer, useDiscardConfirm, useIsMobile } from '@/_hooks';
+import { useCloseOverride, useDiscardConfirm, useIsMobile } from '@/_hooks';
 
 import { DeleteMealButton } from './_components/DeleteMealButton/DeleteMealButton';
 import { MealEditFooter } from './_components/MealEditFooter/MealEditFooter';
@@ -63,7 +63,7 @@ export function MealEditForm({
 	const changed = hasMealChanges(form.values, meal);
 	const canSave = changed && hasRequiredFields(form.values);
 	const { requestLeave, confirmProps } = useDiscardConfirm(changed, onCancel);
-	useCloseLayer(true, requestLeave);
+	useCloseOverride(true, requestLeave);
 	const isMobile = useIsMobile();
 
 	const date = <MealDate date={form.values.date} />;

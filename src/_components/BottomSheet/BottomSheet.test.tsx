@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 
 import { Drawer } from '@mantine/core';
 
-import { type SwipeDirection, useEscapeLayer, useSwipe } from '@/_hooks';
+import { type SwipeDirection, useLayer, useSwipe } from '@/_hooks';
 
 import { BottomSheet } from './BottomSheet';
 import type { BottomSheetNaming } from './types';
@@ -19,7 +19,13 @@ function swipe(direction: SwipeDirection): void {
 }
 
 describe('BottomSheet', () => {
-	it('closes on a down swipe', () => {
+	it('closes through the list on a down swipe, so a close override applies', () => {
+		const close = vi.fn();
+		vi.mocked(useLayer).mockImplementationOnce(() => ({
+			id: 'layer',
+			props: { closeOnEscape: false, closeOnClickOutside: true, zIndex: 200 },
+			close,
+		}));
 		const onClose = vi.fn();
 		render(
 			<BottomSheet opened onClose={onClose} title="Jump to date">
@@ -29,7 +35,8 @@ describe('BottomSheet', () => {
 
 		swipe('down');
 
-		expect(onClose).toHaveBeenCalledOnce();
+		expect(close).toHaveBeenCalledOnce();
+		expect(onClose).not.toHaveBeenCalled();
 	});
 
 	it.each<SwipeDirection>([
@@ -128,7 +135,7 @@ describe('BottomSheet', () => {
 	it.each([
 		true,
 		false,
-	])('closes on Esc through the layer stack only while open (open: %s)', (opened) => {
+	])('joins the list of open layers only while open (open: %s)', (opened) => {
 		const onClose = vi.fn();
 		render(
 			<BottomSheet opened={opened} onClose={onClose} title="Jump to date">
@@ -136,6 +143,24 @@ describe('BottomSheet', () => {
 			</BottomSheet>,
 		);
 
-		expect(useEscapeLayer).toHaveBeenLastCalledWith(opened, onClose);
+		expect(useLayer).toHaveBeenLastCalledWith({ opened, onClose });
+	});
+
+	// So a close override in its content runs on a tap outside too.
+	it('closes through its layer', () => {
+		const close = vi.fn();
+		vi.mocked(useLayer).mockReturnValueOnce({
+			id: 'layer',
+			props: { closeOnEscape: false, closeOnClickOutside: true, zIndex: 200 },
+			close,
+		});
+
+		render(
+			<BottomSheet opened onClose={vi.fn()} title="Jump to date">
+				Content
+			</BottomSheet>,
+		);
+
+		expect(vi.mocked(Drawer.Root).mock.lastCall?.[0].onClose).toBe(close);
 	});
 });

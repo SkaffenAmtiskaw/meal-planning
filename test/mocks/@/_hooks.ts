@@ -21,6 +21,7 @@ import type {
 	HoldTopItem,
 	UseHoldTopItemOptions,
 } from '@/_hooks/useHoldTopItem';
+import type { Layer, LayerOptions } from '@/_hooks/useLayer';
 import type { ListHighlightHandlers } from '@/_hooks/useListHighlight';
 import type { UseOnVisibleOptions } from '@/_hooks/useOnVisible';
 import type {
@@ -128,17 +129,24 @@ export const useAsyncButton = vi.fn(() => {
 });
 
 /**
- * No layer holds or takes over a close by default, so the frame's close is its
- * own. A test of a frame with a held close sets:
- *   vi.mocked(useModalLayers).mockReturnValue({
- *     rootProps: { closeOnEscape: false, closeOnClickOutside: true, onClose },
- *     register: vi.fn(),
- *   });
+ * A layer on top of the list, whose close is its own `onClose`. A test checks
+ * what a layer reports with: expect(useLayer).toHaveBeenLastCalledWith({ opened: true, onClose }).
  */
-export const useModalLayers = vi.fn((onClose: () => void) => ({
-	rootProps: { closeOnEscape: true, closeOnClickOutside: true, onClose },
-	register: vi.fn(() => vi.fn()),
-}));
+export const useLayer = vi.fn(
+	({ onClose }: LayerOptions): Layer => ({
+		id: 'layer',
+		props: { closeOnEscape: false, closeOnClickOutside: true, zIndex: 200 },
+		close: onClose,
+	}),
+);
+
+export const LayerProvider = vi.fn(
+	({ children }: { children: ReactNode; value: unknown }) => children,
+);
+
+export const LayersProvider = vi.fn(
+	({ children }: { children: ReactNode }) => children,
+);
 
 /**
  * Leaves at once by default, as with nothing to lose. A test asks first by returning its own value:
@@ -152,30 +160,26 @@ export const useDiscardConfirm = vi.fn(
 );
 
 /**
- * A test checks what a layer reports with: expect(useCloseLayer).toHaveBeenLastCalledWith(true, expect.any(Function)),
- * and closes the frame by calling the `onClose` it was given:
- *   act(() => vi.mocked(useCloseLayer).mock.lastCall?.[1]());
+ * A test checks what content holds with: expect(useCloseOverride).toHaveBeenLastCalledWith(true, expect.any(Function)),
+ * and closes the layer by calling the `onClose` it was given:
+ *   act(() => vi.mocked(useCloseOverride).mock.lastCall?.[1]());
  */
-export const useCloseLayer = vi.fn(
-	(_open: boolean, _onClose: () => void) => {},
+export const useCloseOverride = vi.fn(
+	(_active: boolean, _onClose: () => void) => {},
 );
 
 /**
- * A test checks what a layer reports with: expect(useEscapeLayer).toHaveBeenLastCalledWith(true),
- * or (true, expect.any(Function)) for a layer that passes `onEscape`,
+ * A test checks what content holds with: expect(useEscapeHold).toHaveBeenLastCalledWith(true),
+ * or (true, expect.any(Function)) for content that passes `onEscape`,
  * and presses Esc by calling the `onEscape` it was given:
- *   act(() => vi.mocked(useEscapeLayer).mock.lastCall?.[1]?.());
+ *   act(() => vi.mocked(useEscapeHold).mock.lastCall?.[1]?.());
  */
-export const useEscapeLayer = vi.fn(
-	(_open: boolean, _onEscape?: () => void) => {},
+export const useEscapeHold = vi.fn(
+	(_held: boolean, _onEscape?: () => void) => {},
 );
 
-// A test checks what a layer reports with: expect(useOutsideClickLayer).toHaveBeenLastCalledWith(true)
-export const useOutsideClickLayer = vi.fn((_open: boolean) => {});
-
-export const ModalLayersProvider = vi.fn(
-	({ children }: { children: ReactNode; value: unknown }) => children,
-);
+// A test checks what content holds with: expect(useOutsideClickHold).toHaveBeenLastCalledWith(true)
+export const useOutsideClickHold = vi.fn((_held: boolean) => {});
 
 export const IsMobileProvider = vi.fn(
 	({ children }: { children: ReactNode; guess: boolean }) => children,

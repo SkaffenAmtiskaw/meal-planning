@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 
 import { Button, Group, Modal, Stack, Text } from '@mantine/core';
 
-import { useEscapeLayer, useIsMobile } from '@/_hooks';
+import { useIsMobile, useLayer } from '@/_hooks';
 
 import { FormFeedbackAlert } from '../FormFeedbackAlert';
 import { modalTransition } from '../ModalShell';
@@ -23,8 +23,8 @@ type Props = {
 };
 
 /**
- * Its Esc goes through the modal layers, so inside a modal one Esc closes only
- * the question and leaves the modal under it open.
+ * It joins the list of open layers, so inside a modal one Esc closes only the
+ * question and leaves the modal under it open.
  */
 export const ConfirmModal = ({
 	errorMessage,
@@ -37,7 +37,7 @@ export const ConfirmModal = ({
 	confirmButtonText = 'Confirm',
 	cancelButtonText = 'Cancel',
 }: Props) => {
-	useEscapeLayer(opened, onClose);
+	const layer = useLayer({ opened, onClose });
 	const isMobile = useIsMobile();
 
 	const cancel = (
@@ -69,15 +69,14 @@ export const ConfirmModal = ({
 
 	return (
 		<Modal
-			onClose={onClose}
 			opened={opened}
+			{...layer.props}
+			onClose={layer.close}
 			title={
 				<Text span fw={700} inherit>
 					{title}
 				</Text>
 			}
-			closeOnEscape={false}
-			// Its own Modal rather than ModalShell, because the shell's Esc would close it on the same key press that opens it.
 			transitionProps={modalTransition}
 			withCloseButton={false}
 			centered

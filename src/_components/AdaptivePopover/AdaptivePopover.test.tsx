@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Popover } from '@mantine/core';
 
-import { useEscapeLayer, useIsMobile, useOutsideClickLayer } from '@/_hooks';
+import { useIsMobile, useLayer } from '@/_hooks';
 
 import { AdaptivePopover } from './AdaptivePopover';
 import type { AdaptivePopoverNaming } from './types';
@@ -142,38 +142,33 @@ describe('AdaptivePopover', () => {
 	it.each([
 		true,
 		false,
-	])('closes on Esc through the layer stack only while open on desktop (open: %s)', (opened) => {
+	])('joins the list of open layers only while open on desktop (open: %s)', (opened) => {
 		const onClose = vi.fn();
 		renderAdaptivePopover({ opened, onClose });
 
-		expect(useEscapeLayer).toHaveBeenLastCalledWith(opened, onClose);
+		expect(useLayer).toHaveBeenLastCalledWith({ opened, onClose });
 	});
 
-	it.each([
-		true,
-		false,
-	])('holds off a modal’s close on a click outside only while open on desktop (open: %s)', (opened) => {
-		renderAdaptivePopover({ opened });
-
-		expect(useOutsideClickLayer).toHaveBeenLastCalledWith(opened);
-	});
-
-	it('leaves a click outside to the sheet on phones, whose own backdrop takes it', () => {
+	it('leaves the list to the sheet on phones, which joins it itself', () => {
 		vi.mocked(useIsMobile).mockReturnValueOnce(true);
+		const onClose = vi.fn();
 
-		renderAdaptivePopover({ opened: true });
+		renderAdaptivePopover({ opened: true, onClose });
 
-		expect(useOutsideClickLayer).toHaveBeenLastCalledWith(false);
+		expect(useLayer).toHaveBeenLastCalledWith({ opened: false, onClose });
 	});
 
-	it('leaves Esc to the sheet on phones, which takes it itself', () => {
-		vi.mocked(useIsMobile).mockReturnValueOnce(true);
+	// So a close override in its content runs on a click outside too.
+	it('dismisses through its layer on desktop', () => {
+		const close = vi.fn();
+		vi.mocked(useLayer).mockReturnValueOnce({
+			id: 'layer',
+			props: { closeOnEscape: false, closeOnClickOutside: true, zIndex: 200 },
+			close,
+		});
 
-		renderAdaptivePopover({ opened: true });
+		renderAdaptivePopover();
 
-		expect(useEscapeLayer).toHaveBeenLastCalledWith(
-			false,
-			expect.any(Function),
-		);
+		expect(vi.mocked(Popover).mock.lastCall?.[0].onDismiss).toBe(close);
 	});
 });

@@ -4,7 +4,7 @@ import { type ReactElement, type ReactNode, useId } from 'react';
 
 import { Popover, type PopoverProps, Stack, Text } from '@mantine/core';
 
-import { useEscapeLayer, useIsMobile, useOutsideClickLayer } from '@/_hooks';
+import { LayerProvider, useIsMobile, useLayer } from '@/_hooks';
 
 import type { AdaptivePopoverNaming } from './types';
 
@@ -50,10 +50,8 @@ export function AdaptivePopover({
 }: AdaptivePopoverProps): ReactElement {
 	const isMobile = useIsMobile();
 	const titleId = useId();
-	// Esc closes it through the layer stack, so inside a modal one Esc reaches only the newest layer. The phone sheet registers itself.
-	useEscapeLayer(opened && !isMobile, onClose);
-	// Inside a modal, a click outside closes only the popover, not the modal under it. The phone sheet's own backdrop takes the tap.
-	useOutsideClickLayer(opened && !isMobile);
+	// The phone sheet joins the list itself.
+	const layer = useLayer({ opened: opened && !isMobile, onClose });
 
 	if (isMobile) {
 		return (
@@ -74,7 +72,8 @@ export function AdaptivePopover({
 	return (
 		<Popover
 			opened={opened}
-			onDismiss={onClose}
+			{...layer.props}
+			onDismiss={layer.close}
 			position={position}
 			// With no room on either side, such as above a modal's footer in a short window, it slides along its side to stay in view, over its anchor if need be.
 			middlewares={{ shift: { crossAxis: true } }}
@@ -82,7 +81,6 @@ export function AdaptivePopover({
 			withRoles={false}
 			trapFocus
 			returnFocus={restoreFocus}
-			closeOnEscape={false}
 		>
 			<Popover.Target>{anchor}</Popover.Target>
 			<Popover.Dropdown
@@ -92,16 +90,18 @@ export function AdaptivePopover({
 				// Mantine's roles also let the dialog itself take focus, which the focus trap can need.
 				tabIndex={-1}
 			>
-				{title ? (
-					<Stack gap="sm">
-						<Text id={titleId} fz="md" fw={700}>
-							{title}
-						</Text>
-						{children}
-					</Stack>
-				) : (
-					children
-				)}
+				<LayerProvider value={layer}>
+					{title ? (
+						<Stack gap="sm">
+							<Text id={titleId} fz="md" fw={700}>
+								{title}
+							</Text>
+							{children}
+						</Stack>
+					) : (
+						children
+					)}
+				</LayerProvider>
 			</Popover.Dropdown>
 		</Popover>
 	);

@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useCallback, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 
 import { VisuallyHidden } from '@mantine/core';
 
@@ -14,11 +14,17 @@ type Shown = { id: number; message: string };
  * since the modal tells a screen reader to ignore the rest of the page.
  */
 export function AnnounceProvider({ children }: { children: ReactNode }) {
+	const [queued, setQueued] = useState<Shown | null>(null);
 	const [shown, setShown] = useState<Shown | null>(null);
 
 	const announce = useCallback((message: string) => {
-		setShown((previous) => ({ id: (previous?.id ?? 0) + 1, message }));
+		setQueued((previous) => ({ id: (previous?.id ?? 0) + 1, message }));
 	}, []);
+
+	// Shown one update later, after the effects of the update that announced it, so a screen reader hears focus moved in that update land before the message.
+	useEffect(() => {
+		setShown(queued);
+	}, [queued]);
 
 	return (
 		<AnnounceContext.Provider value={announce}>

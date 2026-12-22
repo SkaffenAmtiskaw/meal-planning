@@ -4,7 +4,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { Button, Modal } from '@mantine/core';
 
 import { expectInDomOrder } from '#test';
-import { useEscapeLayer, useIsMobile } from '@/_hooks';
+import { useIsMobile, useLayer } from '@/_hooks';
 
 import { ConfirmModal } from './ConfirmModal';
 
@@ -118,12 +118,24 @@ describe('ConfirmModal', () => {
 		).toBe(false);
 	});
 
-	test('cancels on Esc through the modal layers while open, not through its own Esc', () => {
+	test('joins the list of open layers while open, which cancels it on Esc', () => {
 		const onClose = vi.fn();
 		render(<ConfirmModal {...defaultProps} onClose={onClose} />);
 
-		expect(useEscapeLayer).toHaveBeenLastCalledWith(true, onClose);
-		expect(vi.mocked(Modal).mock.lastCall?.[0].closeOnEscape).toBe(false);
+		expect(useLayer).toHaveBeenLastCalledWith({ opened: true, onClose });
+	});
+
+	test('cancels on a click outside through its layer', () => {
+		const close = vi.fn();
+		vi.mocked(useLayer).mockReturnValueOnce({
+			id: 'layer',
+			props: { closeOnEscape: false, closeOnClickOutside: true, zIndex: 200 },
+			close,
+		});
+
+		render(<ConfirmModal {...defaultProps} />);
+
+		expect(vi.mocked(Modal).mock.lastCall?.[0].onClose).toBe(close);
 	});
 
 	test('opens in the middle of the screen', () => {

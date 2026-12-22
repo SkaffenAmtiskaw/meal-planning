@@ -4,13 +4,17 @@ import type { ReactNode } from 'react';
 
 import { Modal, type ModalRootProps } from '@mantine/core';
 
-import { ModalLayersProvider, SnackbarSlot, useModalLayers } from '@/_hooks';
+import { LayerProvider, SnackbarSlot, useLayer } from '@/_hooks';
 
 import { modalTransition } from './modalTransition';
 
 type Props = Omit<
 	ModalRootProps,
-	'closeOnEscape' | 'closeOnClickOutside' | 'transitionProps' | 'children'
+	| 'closeOnEscape'
+	| 'closeOnClickOutside'
+	| 'zIndex'
+	| 'transitionProps'
+	| 'children'
 > & {
 	children: ReactNode;
 };
@@ -18,28 +22,32 @@ type Props = Omit<
 /**
  * A modal's box: its overlay and content box. What goes inside draws the
  * header and body, so a part that mounts on each open can draw a header that
- * reads its own state. A layer open inside can hold off the box's own Esc or
- * outside-click close, or take them over. While it's open, the bar at the
- * bottom of the screen draws inside the box, so it's in the modal's focus
- * order and read out there.
+ * reads its own state. The box joins the app's list of open layers, so its
+ * content can hold Esc or a click outside, or override its close. While it's
+ * open, the bar at the bottom of the screen draws inside the box, so it's in
+ * the modal's focus order and read out there.
  */
 export function ModalShell({ children, ...rootProps }: Props) {
-	const layers = useModalLayers(rootProps.onClose);
+	const layer = useLayer({
+		opened: rootProps.opened,
+		onClose: rootProps.onClose,
+	});
 
 	return (
 		<Modal.Root
 			{...rootProps}
-			{...layers.rootProps}
+			{...layer.props}
+			onClose={layer.close}
 			transitionProps={modalTransition}
 		>
-			<ModalLayersProvider value={layers.register}>
+			<LayerProvider value={layer}>
 				<Modal.Overlay />
 				<Modal.Content>
 					{children}
 					{/* Gone as the close starts, so a message shown as the modal closes is read out from the page. */}
 					{rootProps.opened && <SnackbarSlot />}
 				</Modal.Content>
-			</ModalLayersProvider>
+			</LayerProvider>
 		</Modal.Root>
 	);
 }

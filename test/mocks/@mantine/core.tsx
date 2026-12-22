@@ -898,6 +898,7 @@ const ModalRoot = vi.fn(
 		opened,
 		onClose,
 		closeOnEscape,
+		closeOnClickOutside,
 		removeScrollProps,
 		size,
 		radius,
@@ -920,6 +921,7 @@ const ModalRoot = vi.fn(
 		opened?: boolean;
 		onClose?: () => void;
 		closeOnEscape?: boolean;
+		closeOnClickOutside?: boolean;
 		removeScrollProps?: Record<string, unknown>;
 		size?: string | number;
 		radius?: string | number;

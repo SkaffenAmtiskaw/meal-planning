@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 
 import { Button, Group, Stack, Textarea } from '@mantine/core';
 
-import { useAsyncStatus, useEscapeLayer, useOutsideClickLayer } from '@/_hooks';
+import { useAsyncStatus, useEscapeHold, useOutsideClickHold } from '@/_hooks';
 import type { ActionResult } from '@/_utils/actionResult';
 
 type Props = {
@@ -39,8 +39,8 @@ export const DishNoteEditor = ({
 			onCancel();
 		}
 	};
-	useEscapeLayer(true, cancel);
-	useOutsideClickLayer(true);
+	useEscapeHold(true, cancel);
+	useOutsideClickHold(true);
 
 	// A focused textarea starts with the cursor before its text, so typing would go in front of the note.
 	const boxRef = useRef<HTMLTextAreaElement>(null);
