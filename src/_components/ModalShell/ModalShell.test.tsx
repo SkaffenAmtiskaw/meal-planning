@@ -29,7 +29,11 @@ describe('ModalShell', () => {
 
 		renderShell(onClose);
 
-		expect(useLayer).toHaveBeenLastCalledWith({ opened: true, onClose });
+		expect(useLayer).toHaveBeenLastCalledWith({
+			opened: true,
+			onClose,
+			showsBar: true,
+		});
 	});
 
 	// So a close override in its content runs on a click outside too.

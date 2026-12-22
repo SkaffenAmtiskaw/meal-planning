@@ -24,13 +24,15 @@ type Props = Omit<
  * header and body, so a part that mounts on each open can draw a header that
  * reads its own state. The box joins the app's list of open layers, so its
  * content can hold Esc or a click outside, or override its close. While it's
- * open, the bar at the bottom of the screen draws inside the box, so it's in
- * the modal's focus order and read out there.
+ * the highest open layer with a place for the bar at the bottom of the screen,
+ * the bar draws inside the box, so it's in the modal's focus order and read
+ * out there.
  */
 export function ModalShell({ children, ...rootProps }: Props) {
 	const layer = useLayer({
 		opened: rootProps.opened,
 		onClose: rootProps.onClose,
+		showsBar: true,
 	});
 
 	return (
