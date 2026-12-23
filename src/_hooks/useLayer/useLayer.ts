@@ -31,7 +31,8 @@ const zIndexAbove = (list: LayerList, parent: Layer | null) =>
  * while `opened`. Spread `props` on the Mantine component and pass `close` to
  * its own close prop, so the list runs the layer's Esc, outside clicks and
  * stacking order. Wrap the layer's content in `LayerProvider` with the result,
- * so what the content holds applies to this layer.
+ * so what the content holds applies to this layer. A layer that passes
+ * `showsBar` also attaches `boxRef` to its box, so the bar can keep focus in it.
  */
 export function useLayer({
 	opened,
@@ -42,6 +43,7 @@ export function useLayer({
 	const parent = useContext(LayerContext);
 	const parentId = parent?.id ?? null;
 	const id = useId();
+	const boxRef = useRef<HTMLDivElement>(null);
 	// Read when the layer closes, so a new onClose each render keeps the layer's place in the list.
 	const onCloseRef = useRef(onClose);
 	onCloseRef.current = onClose;
@@ -73,6 +75,7 @@ export function useLayer({
 			parentId,
 			showsBar,
 			zIndex,
+			boxRef,
 			close: () => onCloseRef.current(),
 		});
 	}, [opened, list, id, parentId, showsBar, zIndex]);
@@ -100,5 +103,6 @@ export function useLayer({
 		id,
 		props: { closeOnEscape: false, closeOnClickOutside, zIndex },
 		close: () => list.close(id),
+		boxRef,
 	};
 }

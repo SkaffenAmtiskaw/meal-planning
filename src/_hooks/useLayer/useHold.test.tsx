@@ -11,7 +11,12 @@ import type { Hold, LayerList } from './types';
 
 let list: LayerList;
 
-const layer = { id: 'modal', props: {} as never, close: vi.fn() };
+const layer = {
+	id: 'modal',
+	props: {} as never,
+	close: vi.fn(),
+	boxRef: { current: null },
+};
 
 const inLayer = ({ children }: { children: ReactNode }) => (
 	<LayersContext.Provider value={list}>

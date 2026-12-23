@@ -12,7 +12,7 @@ type Options = {
 	// The meal as the screen shows it.
 	meal: CalendarMeal;
 	// Sends focus back to ⋯, which is still drawn after a failed delete.
-	returnFocus: MealFocusReturn;
+	returnFocus: MealFocusReturn['returnFocus'];
 };
 
 /**

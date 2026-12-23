@@ -50,7 +50,10 @@ vi.mock('#calendar/_components/DuplicateMealLayer/DuplicateMealLayer', () => ({
 }));
 
 const meal = makeCalendarMeal({ id: 'borscht', name: 'Dinner - Meatless' });
-const returnFocus = vi.fn();
+const focusReturn = {
+	buttonRef: createRef<HTMLButtonElement>(),
+	returnFocus: vi.fn(),
+};
 const deleteMeal = vi.fn();
 
 const layerProps = () => {
@@ -90,10 +93,7 @@ const openedWithMenu = (opened: boolean) =>
 describe('MealCardMoreMenu', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		vi.mocked(useMealFocusReturn).mockReturnValue({
-			buttonRef: createRef<HTMLButtonElement>(),
-			returnFocus,
-		});
+		vi.mocked(useMealFocusReturn).mockReturnValue(focusReturn);
 		vi.mocked(useDeleteMealFromMenu).mockReturnValue({ deleteMeal });
 	});
 
@@ -105,7 +105,7 @@ describe('MealCardMoreMenu', () => {
 		expect(useDeleteMealFromMenu).toHaveBeenCalledWith({
 			plannerId: 'planner-1',
 			meal,
-			returnFocus,
+			returnFocus: focusReturn.returnFocus,
 		});
 		expect(deleteMeal).toHaveBeenCalledOnce();
 		expect(layerProps().opened).toBe(false);
@@ -144,7 +144,7 @@ describe('MealCardMoreMenu', () => {
 		expect(layerProps()).toMatchObject({
 			meal,
 			plannerId: 'planner-1',
-			returnFocus,
+			focusReturn,
 		});
 	});
 

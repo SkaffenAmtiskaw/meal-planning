@@ -15,12 +15,12 @@ import { useMoveMeal } from './_hooks/useMoveMeal/useMoveMeal';
 export function MoveMealPicker({
 	meal,
 	plannerId,
-	returnFocus,
+	focusReturn,
 	renderTrigger,
 	position,
 }: MealPickerProps): ReactElement {
 	const pickerProps = useMealDatePickerProps('Move to', meal.date);
-	const { moveTo, moving } = useMoveMeal({ plannerId, meal, returnFocus });
+	const { moveTo, moving } = useMoveMeal({ plannerId, meal, focusReturn });
 
 	return (
 		<DatePickerPopover

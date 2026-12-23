@@ -52,6 +52,7 @@ test('Move to… moves a meal after the meals on its new day, and Undo puts it b
 		page.getByText(`Moved back to ${shortDateLabel(monday)}`, { exact: true }),
 	).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Undo' })).toBeHidden();
+	await expect(modal.getByRole('button', { name: 'Move to…' })).toBeFocused();
 	await expect(
 		modal.getByText(dayFullName(monday), { exact: true }),
 	).toBeVisible();

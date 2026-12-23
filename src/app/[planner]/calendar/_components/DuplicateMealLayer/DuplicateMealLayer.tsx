@@ -9,7 +9,7 @@ import { DatePickerLayer, type DatePickerLayerProps } from '@/_components';
 
 type DuplicateMealLayerProps = Pick<
 	MealPickerProps,
-	'meal' | 'plannerId' | 'returnFocus'
+	'meal' | 'plannerId' | 'focusReturn'
 > &
 	Pick<DatePickerLayerProps, 'opened' | 'onClose' | 'anchor'>;
 
@@ -22,13 +22,13 @@ type DuplicateMealLayerProps = Pick<
 export function DuplicateMealLayer({
 	meal,
 	plannerId,
-	returnFocus,
+	focusReturn,
 	opened,
 	onClose,
 	anchor,
 }: DuplicateMealLayerProps): ReactElement {
 	const pickerProps = useMealDatePickerProps('Duplicate to', meal.date);
-	const { duplicateTo } = useDuplicateMeal({ plannerId, meal, returnFocus });
+	const { duplicateTo } = useDuplicateMeal({ plannerId, meal, focusReturn });
 
 	return (
 		<DatePickerLayer

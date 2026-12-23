@@ -16,6 +16,7 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 
 const returnFocus = vi.fn();
 const onClose = vi.fn();
+const origin = { current: null };
 
 // Shows the bar with an Undo that calls `onUndone` and resolves to whether it worked, one result per press.
 const showBar = (...worked: boolean[]) => {
@@ -30,6 +31,7 @@ const showBar = (...worked: boolean[]) => {
 		undo,
 		undoneMessage: 'Moved back to Thu, Sep 24',
 		undoFailedMessage: "Couldn't undo the move.",
+		origin,
 		returnFocus,
 		onClose,
 	});
@@ -72,8 +74,21 @@ describe('useUndoBar', () => {
 		expect(undo).toHaveBeenCalledOnce();
 		expect(lastShown()).toEqual({
 			message: 'Moved back to Thu, Sep 24',
+			origin,
 			returnFocus,
 		});
+	});
+
+	it('names the button that made the change on every bar, so Try again still knows it', async () => {
+		showBar(false, true);
+		await press();
+		await press();
+
+		expect(show.mock.calls.map(([shown]) => shown.origin)).toEqual([
+			origin,
+			origin,
+			origin,
+		]);
 	});
 
 	it('shows a red bar with Try again when Undo fails', async () => {

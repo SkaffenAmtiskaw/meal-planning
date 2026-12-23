@@ -59,15 +59,12 @@ vi.mock('#calendar/_components/MealCardMoreMenu/MealCardMoreMenu', () => ({
 }));
 
 const meal = makeCalendarMeal({ name: 'Dinner - Meatless' });
-const returnFocus = vi.fn();
+const focusReturn = { buttonRef: { current: null }, returnFocus: vi.fn() };
 
 describe('DesktopMealCardActions', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		vi.mocked(useMealFocusReturn).mockReturnValue({
-			buttonRef: { current: null },
-			returnFocus,
-		});
+		vi.mocked(useMealFocusReturn).mockReturnValue(focusReturn);
 	});
 
 	it.byAccessLevels(
@@ -173,7 +170,7 @@ describe('DesktopMealCardActions', () => {
 		expect(vi.mocked(MoveMealPicker).mock.lastCall?.[0]).toMatchObject({
 			meal,
 			plannerId: 'planner-1',
-			returnFocus,
+			focusReturn,
 		});
 	});
 });

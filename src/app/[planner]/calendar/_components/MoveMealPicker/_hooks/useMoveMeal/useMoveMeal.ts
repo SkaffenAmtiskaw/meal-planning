@@ -11,8 +11,8 @@ type Options = {
 	plannerId: string;
 	// The meal as the screen shows it.
 	meal: CalendarMeal;
-	// Sends focus to the meal once it moves, once Undo has moved it back and when × closes the bar with the meal's day on screen: the meal's day, and the day it just left.
-	returnFocus: MealFocusReturn;
+	// The button that starts the move, and what sends focus back to it or to the meal once the meal moves, once Undo has moved it back and when × closes the bar.
+	focusReturn: MealFocusReturn;
 };
 
 /**
@@ -20,7 +20,7 @@ type Options = {
  * with Undo, which puts the meal back where it was, or a red bar if the move
  * fails. Picking the meal's own day does nothing.
  */
-export const useMoveMeal = ({ plannerId, meal, returnFocus }: Options) => {
+export const useMoveMeal = ({ plannerId, meal, focusReturn }: Options) => {
 	const move = useAsyncStatus();
 	const undoMove = useAsyncStatus();
 	const showUndoBar = useUndoBar();
@@ -37,7 +37,7 @@ export const useMoveMeal = ({ plannerId, meal, returnFocus }: Options) => {
 			() => moveMeal({ plannerId, mealId, toDate }),
 			({ fromDate, fromIndex }) => {
 				const toMovedMeal = () =>
-					returnFocus({ date: toDate, fallbackDate: fromDate });
+					focusReturn.returnFocus({ date: toDate, fallbackDate: fromDate });
 				toMovedMeal();
 				showUndoBar({
 					message: `Moved to ${formatDate(toDate, 'shortWeekdayMonthDay')}`,
@@ -56,8 +56,9 @@ export const useMoveMeal = ({ plannerId, meal, returnFocus }: Options) => {
 					},
 					undoneMessage: `Moved back to ${formatDate(fromDate, 'shortWeekdayMonthDay')}`,
 					undoFailedMessage: "Couldn't undo the move.",
+					origin: focusReturn.buttonRef,
 					returnFocus: () =>
-						returnFocus({ date: fromDate, fallbackDate: toDate }),
+						focusReturn.returnFocus({ date: fromDate, fallbackDate: toDate }),
 					onClose: keepPlace(toDate, toMovedMeal),
 				});
 			},
@@ -66,8 +67,12 @@ export const useMoveMeal = ({ plannerId, meal, returnFocus }: Options) => {
 			show({
 				message: "Couldn't move this meal. Try again.",
 				tone: 'failure',
+				origin: focusReturn.buttonRef,
 				onClose: keepPlace(shownDate, () =>
-					returnFocus({ date: shownDate, fallbackDate: shownDate }),
+					focusReturn.returnFocus({
+						date: shownDate,
+						fallbackDate: shownDate,
+					}),
 				),
 			});
 		}

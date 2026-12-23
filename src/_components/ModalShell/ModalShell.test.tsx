@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Modal } from '@mantine/core';
@@ -45,6 +45,16 @@ describe('ModalShell', () => {
 		renderShell();
 
 		expect(rootProps()?.onClose).toBe(close);
+	});
+
+	// The whole box, since a modal's footer sits outside its body.
+	it('gives its layer the box its content is in', () => {
+		const layer = makeLayer(vi.fn());
+		vi.mocked(useLayer).mockReturnValueOnce(layer);
+
+		renderShell();
+
+		expect(layer.boxRef.current).toBe(screen.getByTestId('modal-content'));
 	});
 
 	it('tells its content which layer it’s in', () => {

@@ -57,7 +57,7 @@ export function ModalShell({ children, blurred, ...rootProps }: Props) {
 		>
 			<LayerProvider value={layer}>
 				<Modal.Overlay blur={blurred ? 2 : undefined} />
-				<Modal.Content>
+				<Modal.Content ref={layer.boxRef}>
 					{children}
 					{/* Gone as the close starts, so a message shown as the modal closes is read out from the page. */}
 					{rootProps.opened && <SnackbarSlot />}

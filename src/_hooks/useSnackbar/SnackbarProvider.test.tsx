@@ -44,7 +44,11 @@ vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks/useLayer', () => ({
 	useBarLayer: () => ({
 		barLayerId: useSyncExternalStore(barLayer.subscribe, barLayer.get),
-		getBarLayerId: barLayer.get,
+		getBarLayer: () => {
+			const id = barLayer.get();
+			const box = document.querySelector('[data-testid="modal"]');
+			return id === null ? null : { id, boxRef: { current: box } };
+		},
 	}),
 	useLayerId: () => 'modal',
 }));
@@ -71,7 +75,9 @@ function ModalBox() {
 	}, []);
 	return (
 		<div data-testid="modal">
+			{/* Ahead of the modal's own control, so focus reaches Date only by passing over this bar. */}
 			<SnackbarSlot />
+			<button type="button">Date</button>
 		</div>
 	);
 }
@@ -310,26 +316,32 @@ describe('SnackbarProvider', () => {
 			expect(returnFocus).not.toHaveBeenCalled();
 		});
 
-		it('is told the bar is on the page while no layer has a place for it', () => {
-			const result = renderSnackbar();
-			act(() => result.current.show(failure));
-
-			pressClose();
-
-			expect(onClose).toHaveBeenCalledWith({ onPage: true });
-		});
-
-		it('is told the bar isn’t on the page while a layer has a place for it', () => {
+		it('doesn’t run while a layer has a place for the bar, and focus goes to that layer’s own control', () => {
 			renderWithModal();
 			act(() => setModalOpen(true));
 			act(() => snackbar.show(failure));
 
 			pressClose();
 
-			expect(onClose).toHaveBeenCalledWith({ onPage: false });
+			expect(onClose).not.toHaveBeenCalled();
+			expect(document.activeElement).toBe(
+				screen.getByRole('button', { name: 'Date' }),
+			);
 		});
 
-		it('is told the bar is on the page once the layer it was shown in has closed', () => {
+		it('sends focus back to the button that made the change while it’s in the layer', () => {
+			renderWithModal();
+			act(() => setModalOpen(true));
+			const moveTo = document.createElement('button');
+			modal().append(moveTo);
+			act(() => snackbar.show({ ...failure, origin: { current: moveTo } }));
+
+			pressClose();
+
+			expect(document.activeElement).toBe(moveTo);
+		});
+
+		it('runs once the layer the bar was shown in has closed', () => {
 			renderWithModal();
 			act(() => setModalOpen(true));
 			act(() => snackbar.show(failure));
@@ -337,7 +349,7 @@ describe('SnackbarProvider', () => {
 
 			pressClose();
 
-			expect(onClose).toHaveBeenCalledWith({ onPage: true });
+			expect(onClose).toHaveBeenCalledOnce();
 		});
 
 		it('doesn’t run when the bar’s button is pressed and its result replaces the bar', async () => {

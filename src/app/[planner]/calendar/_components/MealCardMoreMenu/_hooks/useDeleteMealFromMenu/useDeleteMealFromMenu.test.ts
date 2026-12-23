@@ -119,7 +119,7 @@ describe('useDeleteMealFromMenu', () => {
 		await failDelete();
 		returnFocus.mockClear();
 
-		show.mock.lastCall?.[0].onClose({ onPage: true });
+		show.mock.lastCall?.[0].onClose();
 
 		expect(keepPlace).toHaveBeenCalledExactlyOnceWith(
 			'2026-11-22',

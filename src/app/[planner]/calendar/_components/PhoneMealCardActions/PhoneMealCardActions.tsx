@@ -41,7 +41,7 @@ export function PhoneMealCardActions({
 	const canWrite = useCanWrite();
 	const editButtonProps = useEditMealButtonProps(meal);
 	// Move to… takes the meal off this card, so its button isn't given the ref and focus goes to the card.
-	const { returnFocus } = useMealFocusReturn(meal.id);
+	const focusReturn = useMealFocusReturn(meal.id);
 
 	if (!canWrite) {
 		return null;
@@ -60,7 +60,7 @@ export function PhoneMealCardActions({
 			<MoveMealPicker
 				meal={meal}
 				plannerId={plannerId}
-				returnFocus={returnFocus}
+				focusReturn={focusReturn}
 				// A pill can't show a spinner, since it isn't a Mantine Button, but it still ignores taps while the move saves, so a second move can't start.
 				renderTrigger={({ onClick, busy }) => (
 					<PillButton

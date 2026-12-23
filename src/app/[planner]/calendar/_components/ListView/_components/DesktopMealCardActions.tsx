@@ -30,7 +30,7 @@ export function DesktopMealCardActions({
 	const canWrite = useCanWrite();
 	const editButtonProps = useEditMealButtonProps(meal);
 	// Move to… takes the meal off this card, so its button isn't given the ref and focus goes to the card.
-	const { returnFocus } = useMealFocusReturn(meal.id);
+	const focusReturn = useMealFocusReturn(meal.id);
 
 	if (!canWrite) {
 		return null;
@@ -49,7 +49,7 @@ export function DesktopMealCardActions({
 			<MoveMealPicker
 				meal={meal}
 				plannerId={plannerId}
-				returnFocus={returnFocus}
+				focusReturn={focusReturn}
 				renderTrigger={({ opened, onClick, busy }) => (
 					<BusyButton
 						variant={opened ? 'light' : 'subtle'}

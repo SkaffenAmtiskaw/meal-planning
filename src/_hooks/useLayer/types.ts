@@ -1,3 +1,5 @@
+import type { RefObject } from 'react';
+
 // What a component that draws a layer tells the list about it.
 export type LayerOptions = {
 	opened: boolean;
@@ -23,6 +25,8 @@ export type Layer = {
 	 * outside as well as on Esc.
 	 */
 	close: () => void;
+	// Goes on the layer's box, which a layer that passes `showsBar` has to attach, because the bar reads it to keep focus in the layer.
+	boxRef: RefObject<HTMLDivElement | null>;
 };
 
 // A layer while it's open, as the list keeps it.
@@ -32,6 +36,8 @@ export type OpenLayer = {
 	parentId: string | null;
 	showsBar: boolean;
 	zIndex: number;
+	// Unset for a layer that doesn't attach it, or whose box isn't drawn yet.
+	boxRef: Layer['boxRef'];
 	close: () => void;
 };
 

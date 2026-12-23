@@ -14,7 +14,14 @@ const inApp = ({ children }: { children: ReactNode }) =>
 	createElement(LayersContext.Provider, { value: list }, children);
 
 const open = (id: string, showsBar: boolean) =>
-	list.open({ id, parentId: null, showsBar, zIndex: 200, close: () => {} });
+	list.open({
+		id,
+		parentId: null,
+		showsBar,
+		zIndex: 200,
+		boxRef: { current: null },
+		close: () => {},
+	});
 
 const renderBarLayer = () =>
 	renderHook(() => useBarLayer(), { wrapper: inApp }).result;
@@ -28,7 +35,7 @@ describe('useBarLayer', () => {
 		const result = renderBarLayer();
 
 		expect(result.current.barLayerId).toBeNull();
-		expect(result.current.getBarLayerId()).toBeNull();
+		expect(result.current.getBarLayer()).toBeNull();
 	});
 
 	it('is the highest open layer with a place for the bar', () => {
@@ -40,6 +47,7 @@ describe('useBarLayer', () => {
 		});
 
 		expect(result.current.barLayerId).toBe('question');
+		expect(result.current.getBarLayer()?.id).toBe('question');
 	});
 
 	it('passes over a layer with no place for the bar, such as a picker', () => {
@@ -64,7 +72,7 @@ describe('useBarLayer', () => {
 			close();
 
 			expect(result.current.barLayerId).toBe('modal');
-			expect(result.current.getBarLayerId()).toBeNull();
+			expect(result.current.getBarLayer()).toBeNull();
 		});
 	});
 });

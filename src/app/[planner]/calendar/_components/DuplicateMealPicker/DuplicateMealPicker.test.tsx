@@ -31,7 +31,7 @@ vi.mock(
 
 const meal = makeCalendarMeal({ id: 'borscht', date: '2026-09-24' });
 const duplicateTo = vi.fn();
-const returnFocus = vi.fn();
+const focusReturn = { buttonRef: { current: null }, returnFocus: vi.fn() };
 const renderTrigger = vi.fn(() => <button type="button">Duplicate…</button>);
 
 const popoverProps = () => {
@@ -45,7 +45,7 @@ const renderPicker = () =>
 		<DuplicateMealPicker
 			meal={meal}
 			plannerId="planner-1"
-			returnFocus={returnFocus}
+			focusReturn={focusReturn}
 			renderTrigger={renderTrigger}
 		/>,
 	);
@@ -64,7 +64,7 @@ describe('DuplicateMealPicker', () => {
 			<DuplicateMealPicker
 				meal={meal}
 				plannerId="planner-1"
-				returnFocus={returnFocus}
+				focusReturn={focusReturn}
 				renderTrigger={renderTrigger}
 				position="top-start"
 			/>,
@@ -94,7 +94,7 @@ describe('DuplicateMealPicker', () => {
 		expect(useDuplicateMeal).toHaveBeenCalledWith({
 			plannerId: 'planner-1',
 			meal,
-			returnFocus,
+			focusReturn,
 		});
 	});
 

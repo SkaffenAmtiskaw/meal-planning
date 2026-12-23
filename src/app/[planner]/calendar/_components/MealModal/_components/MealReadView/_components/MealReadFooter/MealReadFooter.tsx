@@ -63,14 +63,14 @@ export function MealReadFooter({
 						<MoveMealPicker
 							meal={meal}
 							plannerId={plannerId}
-							returnFocus={move.returnFocus}
+							focusReturn={move}
 							position="top-start"
 							renderTrigger={pickerButton(move.buttonRef, 'Move to…')}
 						/>
 						<DuplicateMealPicker
 							meal={meal}
 							plannerId={plannerId}
-							returnFocus={duplicate.returnFocus}
+							focusReturn={duplicate}
 							position="top-start"
 							renderTrigger={pickerButton(duplicate.buttonRef, 'Duplicate…')}
 						/>

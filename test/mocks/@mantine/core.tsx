@@ -961,11 +961,17 @@ const ModalOverlay = vi.fn(
 const ModalContent = vi.fn(
 	({
 		children,
+		ref,
 		'data-testid': testId,
 	}: {
 		children?: React.ReactNode;
+		ref?: React.Ref<HTMLDivElement>;
 		'data-testid'?: string;
-	}) => <div data-testid={testId ?? 'modal-content'}>{children}</div>,
+	}) => (
+		<div ref={ref} data-testid={testId ?? 'modal-content'}>
+			{children}
+		</div>
+	),
 );
 
 const ModalHeader = vi.fn(

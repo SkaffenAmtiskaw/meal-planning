@@ -7,8 +7,10 @@ import {
 	pickerDayName,
 	shortDateLabel,
 } from './_helpers/calendarLabels';
+import { deleteFromCard } from './_helpers/failedDeleteUndo';
 import { fillMealForm } from './_helpers/mealForm';
 import { mealOn } from './_helpers/mealOn';
+import { openList } from './_helpers/openList';
 import { pickerDay } from './_helpers/pickerDay';
 
 // The dialog's description is the whole form, so only its name and role are checked.
@@ -119,6 +121,30 @@ test('a screen reader hears a failed save’s error alert with focus still on Ad
 		.toEqual(['assertive: Failed to fetch']);
 	await expect(save).toBeFocused();
 	await expect(save).not.toHaveAttribute('aria-disabled');
+});
+
+test('a screen reader hears Undo keep focus in the Add Meal form', {
+	tag: '@desktop-only',
+}, async ({ context, page }) => {
+	await openPlannerCalendar(page, context, {
+		calendar: mealOn(DateTime.now(), 'Dinner'),
+	});
+	await openList(page);
+	await deleteFromCard(page, 'Dinner');
+	await page.getByRole('button', { name: 'Add Meal', exact: true }).click();
+	const form = page.getByRole('dialog', { name: 'Add Meal' });
+	// Started before focus moves to Undo, so the reader is already in the form when Undo is pressed.
+	const screenReader = await startScreenReader(page);
+	await form.getByRole('button', { name: 'Undo' }).focus();
+
+	await screenReader.clearSpokenPhrases();
+	await page.keyboard.press('Enter');
+	await expect
+		.poll(() => screenReader.spokenPhrases())
+		.toEqual([
+			'button, Date, not expanded, has popup dialog',
+			'polite: Restored Dinner',
+		]);
 });
 
 // The phone form has no Close button, so focus moves to Cancel, the first button in its header.

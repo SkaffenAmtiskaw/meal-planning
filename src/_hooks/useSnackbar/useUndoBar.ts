@@ -21,18 +21,20 @@ export const useUndoBar = (): ((bar: UndoBar) => void) => {
 			undo,
 			undoneMessage,
 			undoFailedMessage,
+			origin,
 			returnFocus,
 			onClose,
 		}: UndoBar) => {
 			const runUndo = async () => {
 				const undone = await undo(() =>
-					show({ message: undoneMessage, returnFocus }),
+					show({ message: undoneMessage, origin, returnFocus }),
 				);
 				if (!undone) {
 					show({
 						message: undoFailedMessage,
 						tone: 'failure',
 						action: { label: 'Try again', run: runUndo },
+						origin,
 						onClose,
 					});
 				}
@@ -41,6 +43,7 @@ export const useUndoBar = (): ((bar: UndoBar) => void) => {
 				message,
 				duration: UNDO_DURATION_MS,
 				action: { label: 'Undo', run: runUndo },
+				origin,
 				onClose,
 			});
 		},

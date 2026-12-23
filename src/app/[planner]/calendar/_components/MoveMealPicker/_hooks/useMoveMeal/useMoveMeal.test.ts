@@ -26,10 +26,11 @@ const mealId = 'dinner';
 // The meal as the screen shows it, on Thursday.
 const meal = makeCalendarMeal({ id: mealId, date: '2026-09-24' });
 const returnFocus = vi.fn();
+const focusReturn = { buttonRef: { current: null }, returnFocus };
 const show = vi.fn();
 
 const renderMove = () =>
-	renderHook(() => useMoveMeal({ plannerId, meal, returnFocus }));
+	renderHook(() => useMoveMeal({ plannerId, meal, focusReturn }));
 
 // Moves the meal from Thursday to Friday. It was the second of Thursday's meals.
 const moveToFriday = async () => {
@@ -90,6 +91,7 @@ describe('useMoveMeal', () => {
 			message: 'Moved to Fri, Sep 25',
 			undoneMessage: 'Moved back to Thu, Sep 24',
 			undoFailedMessage: "Couldn't undo the move.",
+			origin: focusReturn.buttonRef,
 		});
 		expect(show).not.toHaveBeenCalled();
 	});
@@ -198,7 +200,7 @@ describe('useMoveMeal', () => {
 		await moveToFriday();
 		returnFocus.mockClear();
 
-		undoBar().onClose({ onPage: true });
+		undoBar().onClose();
 
 		expect(keepPlace).toHaveBeenCalledExactlyOnceWith(
 			'2026-09-25',
@@ -232,9 +234,10 @@ describe('useMoveMeal', () => {
 		expect(show).toHaveBeenCalledWith({
 			message: "Couldn't move this meal. Try again.",
 			tone: 'failure',
+			origin: focusReturn.buttonRef,
 			onClose: expect.any(Function),
 		});
-		show.mock.lastCall?.[0].onClose({ onPage: true });
+		show.mock.lastCall?.[0].onClose();
 		expect(keepPlace).toHaveBeenCalledExactlyOnceWith(
 			'2026-09-24',
 			expect.any(Function),
