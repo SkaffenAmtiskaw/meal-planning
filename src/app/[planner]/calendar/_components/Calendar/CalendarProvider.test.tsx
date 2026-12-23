@@ -264,6 +264,52 @@ describe('CalendarProvider', () => {
 		});
 	});
 
+	describe('showDay', () => {
+		it.each<CalendarViewType>([
+			'month',
+			'week',
+		])("selects the day in %s view, in the selected day's time zone", (initialView) => {
+			const { result } = renderHook(() => useTestContext(), {
+				wrapper: createTestWrapper({
+					initialDate: DateTime.fromISO('2024-06-15', { zone: 'Asia/Tokyo' }),
+					initialView,
+				}),
+			});
+
+			act(() => result.current.showDay('2024-08-25'));
+
+			expect(result.current.selectedDate.toISODate()).toBe('2024-08-25');
+			expect(result.current.selectedDate.zoneName).toBe('Asia/Tokyo');
+		});
+
+		it('does nothing in a list, even when it was taken before the view changed', () => {
+			const initialDate = DateTime.local(2024, 6, 15);
+			const { result } = renderHook(() => useTestContext(), {
+				wrapper: createTestWrapper({ initialDate, initialView: 'month' }),
+			});
+			const { showDay } = result.current;
+
+			act(() => result.current.setViewType('list'));
+			act(() => showDay('2024-08-25'));
+
+			expect(result.current.selectedDate).toBe(initialDate);
+		});
+
+		it('stays the same function when the day and the view change', () => {
+			const { result } = renderHook(() => useTestContext(), {
+				wrapper: createTestWrapper({ initialView: 'month' }),
+			});
+			const { showDay } = result.current;
+
+			act(() => {
+				result.current.setViewType('week');
+				result.current.setSelectedDate(DateTime.local(2024, 8, 25));
+			});
+
+			expect(result.current.showDay).toBe(showDay);
+		});
+	});
+
 	it('keeps the same context value across a re-render with no state change', () => {
 		vi.mocked(useToday).mockReturnValue(makeKnownDay(today));
 		const { result, rerender } = renderHook(() => useTestContext(), {

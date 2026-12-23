@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { makeCalendarMeal } from '#builders/calendarMeal';
 import { focusMeal } from '#mocks/@app/[planner]/calendar/_components/_hooks/useCalendarFocus';
+import { goToMeal } from '#mocks/@app/[planner]/calendar/_components/_hooks/useGoToMeal/useGoToMeal';
 import { keepPlace } from '#mocks/@app/[planner]/calendar/_components/_hooks/useKeepPlace/useKeepPlace';
 import { deleteMeal, restoreMeal } from '@/_actions/calendar';
 import { type UndoBar, useSnackbar, useUndoBar } from '@/_hooks';
@@ -19,6 +20,13 @@ vi.mock(
 	async () =>
 		await import(
 			'#mocks/@app/[planner]/calendar/_components/_hooks/useCalendarFocus'
+		),
+);
+vi.mock(
+	'#calendar/_components/_hooks/useGoToMeal/useGoToMeal',
+	async () =>
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useGoToMeal/useGoToMeal'
 		),
 );
 vi.mock(
@@ -145,20 +153,29 @@ describe('useDeleteMeal', () => {
 		expect(onUndone).toHaveBeenCalledOnce();
 	});
 
-	it.each([
-		['Undo has worked', () => undoBar().returnFocus()],
-		['× closes the bar', () => undoBar().onClose()],
-	])("asks for the meal's card once %s, which falls back to its day if there's no card", async (_case, finish) => {
+	it('goes to the meal on the day the server deleted it from once Undo has worked', async () => {
 		await deleteDinner();
 
-		finish();
+		undoBar().returnFocus();
 
-		expect(focusMeal).toHaveBeenCalledWith({
+		expect(goToMeal).toHaveBeenCalledExactlyOnceWith({
+			mealId: 'dinner',
+			date: '2026-09-22',
+		});
+	});
+
+	it("asks for focus on the meal's day once × closes the bar, without moving the calendar", async () => {
+		await deleteDinner();
+
+		undoBar().onClose();
+
+		expect(focusMeal).toHaveBeenCalledExactlyOnceWith({
 			target: 'card',
 			mealId: 'dinner',
 			date: '2026-09-22',
 			fallbackDate: '2026-09-22',
 		});
+		expect(goToMeal).not.toHaveBeenCalled();
 	});
 
 	it("× keeps the user's place unless the day the server deleted the meal from is on screen", async () => {

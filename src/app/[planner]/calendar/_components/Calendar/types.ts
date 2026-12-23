@@ -15,6 +15,8 @@ export interface CalendarContextValue {
 	// Moves month and week view a period either side. They do nothing in list view.
 	goToPrevious: () => void;
 	goToNext: () => void;
+	// Moves month and week view to the day with this ISO date. It does nothing in list view, and goes by the view on screen when it's called.
+	showDay: (date: string) => void;
 }
 
 export interface CalendarMeal {

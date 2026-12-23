@@ -119,12 +119,26 @@ describe('useUndoBar', () => {
 		});
 	});
 
-	it('shows the undone message when Try again works', async () => {
-		showBar(false, true);
+	it('runs no focus step of its own when Undo fails, so a failure never moves the page', async () => {
+		showBar(false);
 
+		await press();
+
+		expect(returnFocus).not.toHaveBeenCalled();
+		expect(onClose).not.toHaveBeenCalled();
+	});
+
+	it('does the same when Try again works as when Undo does, focus step included', async () => {
+		showBar(true);
+		await press();
+		const afterUndo = lastShown();
+
+		const undo = showBar(false, true);
 		await press();
 		await press();
 
-		expect(lastShown().message).toBe('Moved back to Thu, Sep 24');
+		expect(undo).toHaveBeenCalledTimes(2);
+		expect(lastShown()).toEqual(afterUndo);
+		expect(lastShown().returnFocus).toBe(returnFocus);
 	});
 });

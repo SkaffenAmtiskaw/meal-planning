@@ -7,7 +7,7 @@ import {
 	pickerDayName,
 	shortDateLabel,
 } from './_helpers/calendarLabels';
-import { deleteFromCard } from './_helpers/failedDeleteUndo';
+import { deleteFromCard } from './_helpers/deleteFromCard';
 import { fillMealForm } from './_helpers/mealForm';
 import { mealOn } from './_helpers/mealOn';
 import { openList } from './_helpers/openList';

@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { makeCalendarMeal } from '#builders/calendarMeal';
+import { goToMeal } from '#mocks/@app/[planner]/calendar/_components/_hooks/useGoToMeal/useGoToMeal';
 import { keepPlace } from '#mocks/@app/[planner]/calendar/_components/_hooks/useKeepPlace/useKeepPlace';
 import { moveMeal } from '@/_actions/calendar';
 import { type UndoBar, useSnackbar, useUndoBar } from '@/_hooks';
@@ -13,6 +14,13 @@ vi.mock(
 	async () => await import('#mocks/@/_actions/calendar'),
 );
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
+vi.mock(
+	'#calendar/_components/_hooks/useGoToMeal/useGoToMeal',
+	async () =>
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useGoToMeal/useGoToMeal'
+		),
+);
 vi.mock(
 	'#calendar/_components/_hooks/useKeepPlace/useKeepPlace',
 	async () =>
@@ -185,14 +193,19 @@ describe('useMoveMeal', () => {
 		expect(undone).toBe(false);
 	});
 
-	it('sends focus to the meal back on its old day once Undo has worked, falling back to the day it just left', async () => {
-		await moveToFriday();
+	it('goes to the meal on the day the server moved it from once Undo has worked, when the screen showed another', async () => {
+		vi.mocked(moveMeal).mockResolvedValueOnce({
+			ok: true,
+			data: { fromDate: '2026-09-23', fromIndex: 0 },
+		});
+		const { result } = renderMove();
+		await act(() => result.current.moveTo('2026-09-25'));
 
 		undoBar().returnFocus();
 
-		expect(returnFocus).toHaveBeenLastCalledWith({
-			date: '2026-09-24',
-			fallbackDate: '2026-09-25',
+		expect(goToMeal).toHaveBeenCalledExactlyOnceWith({
+			mealId,
+			date: '2026-09-23',
 		});
 	});
 
@@ -210,6 +223,7 @@ describe('useMoveMeal', () => {
 			date: '2026-09-25',
 			fallbackDate: '2026-09-24',
 		});
+		expect(goToMeal).not.toHaveBeenCalled();
 	});
 
 	it.each([
