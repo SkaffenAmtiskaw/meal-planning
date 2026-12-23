@@ -42,11 +42,11 @@ describe('getAuthUserEmailStatus', () => {
 		expect(result).toBe('has-password');
 	});
 
-	test('returns "social-only" when the user has no credential account', async () => {
+	test('returns "no-password" when the user has no credential account', async () => {
 		adapter.findUserByEmail.mockResolvedValueOnce(foundWith(['google']));
 
 		const result = await getAuthUserEmailStatus(auth, 'google@example.com');
 
-		expect(result).toBe('social-only');
+		expect(result).toBe('no-password');
 	});
 });

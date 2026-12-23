@@ -14,7 +14,7 @@ import {
 import { MealDate } from '#calendar/_components/MealDate/MealDate';
 import { MealForm } from '#calendar/_components/MealForm';
 import { ConfirmModal, PhoneModalHeader } from '@/_components';
-import { useCloseLayer, useDiscardConfirm, useIsMobile } from '@/_hooks';
+import { useCloseOverride, useDiscardConfirm, useIsMobile } from '@/_hooks';
 
 import { MealEditForm } from './MealEditForm';
 
@@ -172,7 +172,7 @@ describe('MealEditForm', () => {
 		expect(vi.mocked(MealEditFooter).mock.lastCall?.[0].onCancel).toBe(
 			requestLeave,
 		);
-		expect(useCloseLayer).toHaveBeenLastCalledWith(true, requestLeave);
+		expect(useCloseOverride).toHaveBeenLastCalledWith(true, requestLeave);
 	});
 
 	it('on a phone, puts Cancel in the top bar, Delete meal at the end of the scroll and only the save in the footer, with no field taking focus', () => {

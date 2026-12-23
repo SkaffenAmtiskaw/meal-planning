@@ -128,13 +128,13 @@ describe('UserSettings', () => {
 		);
 	});
 
-	it('should render social-only message when user does not have a password', async () => {
-		vi.mocked(getEmailStatus).mockResolvedValueOnce('social-only');
+	it('should render no-password message when user does not have a password', async () => {
+		vi.mocked(getEmailStatus).mockResolvedValueOnce('no-password');
 		vi.mocked(getUser).mockResolvedValueOnce(null as never);
 
 		render(await UserSettings({ email: 'user@example.com' }));
 
-		expect(screen.getByTestId('social-only-message')).toBeDefined();
+		expect(screen.getByTestId('no-password-message')).toBeDefined();
 		expect(vi.mocked(ChangePasswordForm)).not.toHaveBeenCalled();
 	});
 });

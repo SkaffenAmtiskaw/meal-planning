@@ -2,8 +2,12 @@
 
 import { createContext } from 'react';
 
-import type { SnackbarSlotContextValue } from './types';
+import type { SnackbarProps } from './types';
 
-// Kept apart from SnackbarContext, so what useSnackbar gives callers stays `show`. Null outside the provider.
-export const SnackbarSlotContext =
-	createContext<SnackbarSlotContextValue | null>(null);
+/**
+ * Gives a slot the bar to draw for its layer. Kept apart from SnackbarContext,
+ * so what useSnackbar gives callers stays `show`. Null outside the provider.
+ */
+export const SnackbarSlotContext = createContext<
+	((layerId: string | null) => SnackbarProps) | null
+>(null);

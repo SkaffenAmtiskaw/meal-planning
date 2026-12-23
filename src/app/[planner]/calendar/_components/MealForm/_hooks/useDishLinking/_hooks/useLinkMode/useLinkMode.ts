@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { useEscapeLayer } from '@/_hooks';
+import { useEscapeHold } from '@/_hooks';
 
 type Handlers = {
 	enterLinking: (key: string) => void;
@@ -24,7 +24,7 @@ export const useLinkMode = (
 	const exitLinking = () => setEnteredKey(null);
 
 	// Esc leaves link mode, not the whole form.
-	useEscapeLayer(linkingKey !== null, exitLinking);
+	useEscapeHold(linkingKey !== null, exitLinking);
 
 	return [linkingKey, { enterLinking: setEnteredKey, exitLinking }];
 };

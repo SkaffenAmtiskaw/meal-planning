@@ -25,7 +25,7 @@ type Step =
 	| { type: 'idle' }
 	| { type: 'new'; email: string }
 	| { type: 'has-password'; email: string }
-	| { type: 'social-only'; email: string }
+	| { type: 'no-password'; email: string }
 	| { type: 'email-sent'; email: string }
 	| { type: 'email-not-sent'; email: string }
 	| { type: 'forgot-password-sent'; email: string };
@@ -211,7 +211,7 @@ export const SignInFlow: React.FC = () => {
 					/>
 				);
 
-			case 'social-only':
+			case 'no-password':
 				return (
 					<>
 						<AuthLayoutFooter>
@@ -225,7 +225,7 @@ export const SignInFlow: React.FC = () => {
 							</Button>
 						</AuthLayoutFooter>
 
-						<AuthLayoutAlert color="yellow" data-testid="social-only-alert">
+						<AuthLayoutAlert color="yellow" data-testid="no-password-alert">
 							This email is linked to a Google account. Use Google sign-in or
 							reset your password.
 						</AuthLayoutAlert>

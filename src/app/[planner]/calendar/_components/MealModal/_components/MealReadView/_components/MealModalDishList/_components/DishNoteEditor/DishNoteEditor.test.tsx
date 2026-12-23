@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useEscapeLayer, useOutsideClickLayer } from '@/_hooks';
+import { useEscapeHold, useOutsideClickHold } from '@/_hooks';
 import type { ActionResult } from '@/_utils/actionResult';
 
 import { DishNoteEditor } from './DishNoteEditor';
@@ -29,7 +29,7 @@ const renderEditor = (value = 'Two cans of pintos.') =>
 const box = () =>
 	screen.getByRole('textbox', { name: 'Note for Refried Beans' });
 const pressEsc = () =>
-	act(() => vi.mocked(useEscapeLayer).mock.lastCall?.[1]?.());
+	act(() => vi.mocked(useEscapeHold).mock.lastCall?.[1]?.());
 
 // A save that stays running until the test resolves it.
 const pendingSave = () => {
@@ -52,8 +52,8 @@ describe('DishNoteEditor', () => {
 	it('holds off the modal closing on Esc or a click outside while open', () => {
 		renderEditor();
 
-		expect(useEscapeLayer).toHaveBeenLastCalledWith(true, expect.any(Function));
-		expect(useOutsideClickLayer).toHaveBeenLastCalledWith(true);
+		expect(useEscapeHold).toHaveBeenLastCalledWith(true, expect.any(Function));
+		expect(useOutsideClickHold).toHaveBeenLastCalledWith(true);
 	});
 
 	it('reports the typed text', () => {

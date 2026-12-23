@@ -2,9 +2,9 @@
 
 import type { ReactElement, ReactNode } from 'react';
 
-import { Drawer, getDefaultZIndex } from '@mantine/core';
+import { Drawer } from '@mantine/core';
 
-import { useEscapeLayer, useSwipe } from '@/_hooks';
+import { LayerProvider, useLayer, useSwipe } from '@/_hooks';
 
 import type { BottomSheetNaming } from './types';
 import classes from './BottomSheet.module.css';
@@ -35,11 +35,11 @@ export function BottomSheet({
 	children,
 	...naming
 }: BottomSheetProps): ReactElement {
-	useEscapeLayer(opened, onClose);
+	const layer = useLayer({ opened, onClose });
 	const swipeRef = useSwipe<HTMLDivElement>({
 		onSwipe: (direction) => {
 			if (direction === 'down') {
-				onClose();
+				layer.close();
 			}
 		},
 	});
@@ -47,37 +47,36 @@ export function BottomSheet({
 	return (
 		<Drawer.Root
 			opened={opened}
-			onClose={onClose}
-			// Esc closes it through the layer stack, so inside a modal one Esc reaches only the newest layer.
-			closeOnEscape={false}
+			{...layer.props}
+			onClose={layer.close}
 			returnFocus={restoreFocus}
 			position="bottom"
-			// Above any modal it opens over, whatever order they mount in.
-			zIndex={getDefaultZIndex('modal') + 1}
 			classNames={{
 				content: classes.content,
 				header: classes.header,
 				body: classes.body,
 			}}
 		>
-			<Drawer.Overlay />
-			{/* Mantine links Drawer.Title as the dialog's name only after the title mounts, which is after a screen reader has announced the dialog, so the sheet names itself from the start. */}
-			<Drawer.Content aria-label={naming.title ?? naming.label}>
-				<div ref={swipeRef} className={classes.handle} aria-hidden="true" />
-				{naming.title === undefined ? (
-					<div ref={swipeRef} className={classes.header}>
-						{naming.header}
-					</div>
-				) : (
-					<Drawer.Header ref={swipeRef}>
-						<Drawer.Title fw={700} fz="lg">
-							{naming.title}
-						</Drawer.Title>
-						<Drawer.CloseButton aria-label="Close" />
-					</Drawer.Header>
-				)}
-				<Drawer.Body>{children}</Drawer.Body>
-			</Drawer.Content>
+			<LayerProvider value={layer}>
+				<Drawer.Overlay />
+				{/* Mantine links Drawer.Title as the dialog's name only after the title mounts, which is after a screen reader has announced the dialog, so the sheet names itself from the start. */}
+				<Drawer.Content aria-label={naming.title ?? naming.label}>
+					<div ref={swipeRef} className={classes.handle} aria-hidden="true" />
+					{naming.title === undefined ? (
+						<div ref={swipeRef} className={classes.header}>
+							{naming.header}
+						</div>
+					) : (
+						<Drawer.Header ref={swipeRef}>
+							<Drawer.Title fw={700} fz="lg">
+								{naming.title}
+							</Drawer.Title>
+							<Drawer.CloseButton aria-label="Close" />
+						</Drawer.Header>
+					)}
+					<Drawer.Body>{children}</Drawer.Body>
+				</Drawer.Content>
+			</LayerProvider>
 		</Drawer.Root>
 	);
 }

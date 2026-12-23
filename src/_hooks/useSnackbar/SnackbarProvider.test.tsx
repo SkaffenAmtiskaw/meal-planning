@@ -8,14 +8,46 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { type ReactNode, useState } from 'react';
+import {
+	type ReactNode,
+	useLayoutEffect,
+	useState,
+	useSyncExternalStore,
+} from 'react';
 
 import { SnackbarProvider } from './SnackbarProvider';
 import { SnackbarSlot } from './SnackbarSlot';
 import { useSnackbar } from './useSnackbar';
 import type { SnackbarContextValue } from './types';
 
+// Stands in for the list of open layers: the id of the layer with the bar's place.
+const barLayer = vi.hoisted(() => {
+	const listeners = new Set<() => void>();
+	let id: string | null = null;
+	return {
+		get: () => id,
+		set: (next: string | null) => {
+			id = next;
+			for (const listener of listeners) {
+				listener();
+			}
+		},
+		subscribe: (listener: () => void) => {
+			listeners.add(listener);
+			return () => listeners.delete(listener);
+		},
+	};
+});
+
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
+// The slot a test draws is in the layer called 'modal'.
+vi.mock('@/_hooks/useLayer', () => ({
+	useBarLayer: () => ({
+		barLayerId: useSyncExternalStore(barLayer.subscribe, barLayer.get),
+		getBarLayerId: barLayer.get,
+	}),
+	useLayerId: () => 'modal',
+}));
 
 const wrapper = ({ children }: { children: ReactNode }) => (
 	<SnackbarProvider>{children}</SnackbarProvider>
@@ -31,16 +63,25 @@ const pageBar = () =>
 let snackbar: SnackbarContextValue;
 let setModalOpen: (open: boolean) => void;
 
+function ModalBox() {
+	// As useLayer does, the modal joins and leaves the list in a layout effect.
+	useLayoutEffect(() => {
+		barLayer.set('modal');
+		return () => barLayer.set(null);
+	}, []);
+	return (
+		<div data-testid="modal">
+			<SnackbarSlot />
+		</div>
+	);
+}
+
 // Stands in for a modal drawn through ModalShell: a box with a slot while it's open.
 function ModalWithSlot() {
 	snackbar = useSnackbar();
 	const [open, setOpen] = useState(false);
 	setModalOpen = setOpen;
-	return open ? (
-		<div data-testid="modal">
-			<SnackbarSlot />
-		</div>
-	) : null;
+	return open ? <ModalBox /> : null;
 }
 
 const renderWithModal = () =>
@@ -67,6 +108,7 @@ const pendingRun = () => {
 describe('SnackbarProvider', () => {
 	beforeEach(() => {
 		vi.useFakeTimers();
+		barLayer.set(null);
 	});
 
 	afterEach(() => {
@@ -178,7 +220,7 @@ describe('SnackbarProvider', () => {
 	});
 
 	describe('slots', () => {
-		it('draws the bar in the innermost open slot and reads it out there', () => {
+		it('draws the bar in the slot of the layer with its place and reads it out there', () => {
 			renderWithModal();
 			act(() => setModalOpen(true));
 
@@ -187,6 +229,17 @@ describe('SnackbarProvider', () => {
 			expect(within(modal()).getByRole('status').textContent).toBe(
 				'Moved to Fri, Sep 25',
 			);
+			expect(within(pageBar()).queryByText('Moved to Fri, Sep 25')).toBeNull();
+		});
+
+		it('draws nothing in the slot of a layer under the one with the bar’s place', () => {
+			renderWithModal();
+			act(() => setModalOpen(true));
+			act(() => barLayer.set('question'));
+
+			act(() => snackbar.show({ message: 'Moved to Fri, Sep 25' }));
+
+			expect(within(modal()).queryByText('Moved to Fri, Sep 25')).toBeNull();
 			expect(within(pageBar()).queryByText('Moved to Fri, Sep 25')).toBeNull();
 		});
 
@@ -257,7 +310,7 @@ describe('SnackbarProvider', () => {
 			expect(returnFocus).not.toHaveBeenCalled();
 		});
 
-		it('is told the bar is on the page while no slot is open', () => {
+		it('is told the bar is on the page while no layer has a place for it', () => {
 			const result = renderSnackbar();
 			act(() => result.current.show(failure));
 
@@ -266,7 +319,7 @@ describe('SnackbarProvider', () => {
 			expect(onClose).toHaveBeenCalledWith({ onPage: true });
 		});
 
-		it('is told the bar isn’t on the page while a slot is open', () => {
+		it('is told the bar isn’t on the page while a layer has a place for it', () => {
 			renderWithModal();
 			act(() => setModalOpen(true));
 			act(() => snackbar.show(failure));
@@ -276,7 +329,7 @@ describe('SnackbarProvider', () => {
 			expect(onClose).toHaveBeenCalledWith({ onPage: false });
 		});
 
-		it('is told the bar is on the page once the slot it was shown in has closed', () => {
+		it('is told the bar is on the page once the layer it was shown in has closed', () => {
 			renderWithModal();
 			act(() => setModalOpen(true));
 			act(() => snackbar.show(failure));
@@ -500,7 +553,7 @@ describe('SnackbarProvider', () => {
 			expect(document.activeElement).toBe(document.body);
 		});
 
-		it('takes focus only in the slot that read it out, not again when it moves to the page', async () => {
+		it('takes focus only in the layer that read it out, not again when it moves to the page', async () => {
 			renderWithModal();
 			act(() => setModalOpen(true));
 			const undo = vi.fn(async () => {

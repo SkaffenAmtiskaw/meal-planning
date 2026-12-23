@@ -1,12 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 
-import { Button, Modal } from '@mantine/core';
+import { Button } from '@mantine/core';
 
 import { expectInDomOrder } from '#test';
-import { useEscapeLayer, useIsMobile } from '@/_hooks';
+import { useIsMobile } from '@/_hooks';
 
 import { ConfirmModal } from './ConfirmModal';
+
+import { ModalShell } from '../ModalShell';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
@@ -15,9 +17,10 @@ vi.mock(
 	'../FormFeedbackAlert',
 	async () => await import('#mocks/@/_components/FormFeedbackAlert'),
 );
-vi.mock('../ModalShell', () => ({
-	modalTransition: { transition: 'fade', duration: 200 },
-}));
+vi.mock(
+	'../ModalShell',
+	async () => await import('#mocks/@/_components/ModalShell'),
+);
 
 const defaultProps = {
 	opened: true,
@@ -29,9 +32,8 @@ const defaultProps = {
 };
 
 describe('ConfirmModal', () => {
-	test('renders modal content when opened', () => {
+	test('renders both buttons', () => {
 		render(<ConfirmModal {...defaultProps} />);
-		expect(screen.getByRole('dialog')).toBeDefined();
 		expect(screen.getByTestId('cancel-button')).toBeDefined();
 		expect(screen.getByTestId('confirm-button')).toBeDefined();
 	});
@@ -48,11 +50,6 @@ describe('ConfirmModal', () => {
 		expect(
 			screen.getByText('Are you sure you want to delete this bookmark?'),
 		).toBeDefined();
-	});
-
-	test('does not render when not opened', () => {
-		render(<ConfirmModal {...defaultProps} opened={false} />);
-		expect(screen.queryByRole('dialog')).toBeNull();
 	});
 
 	test('clicking cancel calls onClose', () => {
@@ -118,30 +115,25 @@ describe('ConfirmModal', () => {
 		).toBe(false);
 	});
 
-	test('cancels on Esc through the modal layers while open, not through its own Esc', () => {
+	const shellProps = () => vi.mocked(ModalShell).mock.lastCall?.[0];
+
+	test('draws its box through ModalShell, centered over a blurred page', () => {
 		const onClose = vi.fn();
-		render(<ConfirmModal {...defaultProps} onClose={onClose} />);
+		render(<ConfirmModal {...defaultProps} opened={false} onClose={onClose} />);
 
-		expect(useEscapeLayer).toHaveBeenLastCalledWith(true, onClose);
-		expect(vi.mocked(Modal).mock.lastCall?.[0].closeOnEscape).toBe(false);
-	});
-
-	test('opens in the middle of the screen', () => {
-		render(<ConfirmModal {...defaultProps} />);
-		expect(vi.mocked(Modal).mock.lastCall?.[0].centered).toBe(true);
-	});
-
-	test('opens and closes with the same fade as every modal', () => {
-		render(<ConfirmModal {...defaultProps} />);
-		expect(vi.mocked(Modal).mock.lastCall?.[0].transitionProps).toEqual({
-			transition: 'fade',
-			duration: 200,
-		});
+		expect(shellProps()).toEqual(
+			expect.objectContaining({
+				opened: false,
+				onClose,
+				centered: true,
+				blurred: true,
+			}),
+		);
 	});
 
 	test('has no ×, and starts focus on cancel, the choice that loses nothing', () => {
 		render(<ConfirmModal {...defaultProps} />);
-		expect(vi.mocked(Modal).mock.lastCall?.[0].withCloseButton).toBe(false);
+		expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
 		expect(vi.mocked(Button)).toHaveBeenCalledWith(
 			expect.objectContaining({
 				'data-testid': 'cancel-button',

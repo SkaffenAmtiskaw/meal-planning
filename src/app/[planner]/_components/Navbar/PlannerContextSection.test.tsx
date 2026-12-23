@@ -2,6 +2,10 @@ import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
+// The menu's items show without opening it, as Mantine's mock draws them.
+vi.mock('@/_components/DropdownMenu', async () => ({
+	DropdownMenu: (await import('#mocks/@mantine/core')).Menu,
+}));
 vi.mock('next/link', () => ({
 	Link: vi.fn(({ children, href, ...props }) => (
 		<a href={href} {...props}>

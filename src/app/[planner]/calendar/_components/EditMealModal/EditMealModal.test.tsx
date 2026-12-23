@@ -1,8 +1,6 @@
 import { act, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ReactNode } from 'react';
-
 import { makeCalendarMeal } from '#builders/calendarMeal';
 import { makeMealValues } from '#builders/dish';
 import { mealToFormValues } from '#calendar/_components/_hooks/useMealForm';
@@ -17,9 +15,10 @@ import { useMealFormModalProps } from '../_hooks/useMealFormModalProps';
 import { MealEditForm } from '../MealEditForm/MealEditForm';
 
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
-vi.mock('@/_components', () => ({
-	ModalShell: vi.fn(({ children }: { children: ReactNode }) => children),
-}));
+vi.mock(
+	'@/_components',
+	async () => await import('#mocks/@/_components/ModalShell'),
+);
 vi.mock(
 	'#calendar/_components/_hooks/useMealForm',
 	async () =>

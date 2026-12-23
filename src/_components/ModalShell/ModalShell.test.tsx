@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Modal } from '@mantine/core';
 
-import { ModalLayersProvider, SnackbarSlot, useModalLayers } from '@/_hooks';
+import { makeLayer } from '#mocks/@/_hooks';
+import { LayerProvider, SnackbarSlot, useLayer } from '@/_hooks';
 
 import { ModalShell } from './ModalShell';
 
@@ -11,15 +12,6 @@ vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 
 const rootProps = () => vi.mocked(Modal.Root).mock.lastCall?.[0];
-
-const withLayers = (rootProps: {
-	closeOnEscape: boolean;
-	closeOnClickOutside: boolean;
-}) =>
-	vi.mocked(useModalLayers).mockReturnValueOnce({
-		rootProps: { ...rootProps, onClose: vi.fn() },
-		register: vi.fn(),
-	});
 
 const renderShell = (onClose = vi.fn()) =>
 	render(
@@ -33,47 +25,50 @@ describe('ModalShell', () => {
 		vi.clearAllMocks();
 	});
 
-	it('closes through whichever close the layers inside it pick', () => {
+	it('joins the list of open layers while open', () => {
 		const onClose = vi.fn();
-		const layerClose = vi.fn();
-		vi.mocked(useModalLayers).mockReturnValueOnce({
-			rootProps: {
-				closeOnEscape: true,
-				closeOnClickOutside: true,
-				onClose: layerClose,
-			},
-			register: vi.fn(),
-		});
 
 		renderShell(onClose);
 
-		expect(useModalLayers).toHaveBeenCalledWith(onClose);
-		expect(rootProps()?.onClose).toBe(layerClose);
-	});
-
-	it('closes on Esc and on a click outside while no layer inside holds either', () => {
-		renderShell();
-
-		expect(rootProps()?.closeOnEscape).toBe(true);
-		expect(rootProps()?.closeOnClickOutside).toBe(true);
-	});
-
-	it('lets the layers inside it register their holds', () => {
-		const register = vi.fn();
-		vi.mocked(useModalLayers).mockReturnValueOnce({
-			rootProps: {
-				closeOnEscape: true,
-				closeOnClickOutside: true,
-				onClose: vi.fn(),
-			},
-			register,
+		expect(useLayer).toHaveBeenLastCalledWith({
+			opened: true,
+			onClose,
+			showsBar: true,
 		});
+	});
+
+	// So a close override in its content runs on a click outside too.
+	it('closes through its layer', () => {
+		const close = vi.fn();
+		vi.mocked(useLayer).mockReturnValueOnce(makeLayer(close));
 
 		renderShell();
 
-		expect(vi.mocked(ModalLayersProvider).mock.lastCall?.[0].value).toBe(
-			register,
+		expect(rootProps()?.onClose).toBe(close);
+	});
+
+	it('tells its content which layer it’s in', () => {
+		renderShell();
+
+		expect(vi.mocked(LayerProvider).mock.lastCall?.[0].value).toBe(
+			vi.mocked(useLayer).mock.results.at(-1)?.value,
 		);
+	});
+
+	it.each([
+		{ blurred: false, blur: undefined },
+		{ blurred: true, blur: 2 },
+	])('blurs the page behind it only when asked ($blurred)', ({
+		blurred,
+		blur,
+	}) => {
+		render(
+			<ModalShell opened blurred={blurred} onClose={vi.fn()}>
+				content
+			</ModalShell>,
+		);
+
+		expect(vi.mocked(Modal.Overlay).mock.lastCall?.[0].blur).toBe(blur);
 	});
 
 	it('gives the bar a slot inside the box while it’s open', () => {
@@ -95,23 +90,5 @@ describe('ModalShell', () => {
 		);
 
 		expect(SnackbarSlot).not.toHaveBeenCalled();
-	});
-
-	it('leaves Esc to a layer open inside it, such as a picker or link mode', () => {
-		withLayers({ closeOnEscape: false, closeOnClickOutside: true });
-
-		renderShell();
-
-		expect(rootProps()?.closeOnEscape).toBe(false);
-		expect(rootProps()?.closeOnClickOutside).toBe(true);
-	});
-
-	it('stays open on a click outside while a layer inside holds it, such as a note being edited', () => {
-		withLayers({ closeOnEscape: true, closeOnClickOutside: false });
-
-		renderShell();
-
-		expect(rootProps()?.closeOnEscape).toBe(true);
-		expect(rootProps()?.closeOnClickOutside).toBe(false);
 	});
 });

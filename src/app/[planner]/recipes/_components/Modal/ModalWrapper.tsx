@@ -4,6 +4,8 @@ import { usePathname, useRouter } from 'next/navigation';
 
 import { Modal } from '@mantine/core';
 
+import { ModalShell, ModalShellHeader } from '@/_components';
+
 import { BookmarkForm } from './BookmarkForm';
 import { RecipeForm } from './RecipeForm';
 import type { RecipesModal } from './types';
@@ -47,18 +49,16 @@ export const ModalWrapper = ({ plannerId, tags, ...modal }: Props) => {
 	const close = () => router.push(pathname);
 
 	return (
-		<Modal
-			opened
-			size={SIZES[modal.type]}
-			title={getTitle(modal)}
-			onClose={close}
-		>
-			{renderForm(modal, {
-				plannerId,
-				tags,
-				onCancel: close,
-				onSuccess: close,
-			})}
-		</Modal>
+		<ModalShell opened onClose={close} size={SIZES[modal.type]} blurred>
+			<ModalShellHeader title={getTitle(modal)} onClose={close} plainTitle />
+			<Modal.Body>
+				{renderForm(modal, {
+					plannerId,
+					tags,
+					onCancel: close,
+					onSuccess: close,
+				})}
+			</Modal.Body>
+		</ModalShell>
 	);
 };

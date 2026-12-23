@@ -3,8 +3,7 @@ import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { usePathname, useRouter } from 'next/navigation';
 
-import { Modal } from '@mantine/core';
-
+import { ModalShell, ModalShellHeader } from '@/_components';
 import type { BookmarkInterface, RecipeInterface } from '@/_models/types';
 
 import { BookmarkForm } from './BookmarkForm';
@@ -14,6 +13,11 @@ import { RecipeForm } from './RecipeForm';
 vi.mock('next/navigation', async () => await import('#mocks/next/navigation'));
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
+
+vi.mock('@/_components', async () => ({
+	...(await import('#mocks/@/_components/ModalShell')),
+	...(await import('#mocks/@/_components/ModalShellHeader')),
+}));
 
 vi.mock('./BookmarkForm', () => ({
 	BookmarkForm: vi.fn(() => null),
@@ -90,9 +94,11 @@ describe('modal wrapper', () => {
 	}) => {
 		render(<ModalWrapper {...props} {...formProps} />);
 
-		const [[modalProps]] = vi.mocked(Modal).mock.calls;
-		expect(modalProps).toEqual(
-			expect.objectContaining({ opened: true, size, title }),
+		expect(vi.mocked(ModalShell).mock.lastCall?.[0]).toEqual(
+			expect.objectContaining({ opened: true, size, blurred: true }),
+		);
+		expect(vi.mocked(ModalShellHeader).mock.lastCall?.[0]).toEqual(
+			expect.objectContaining({ title, plainTitle: true }),
 		);
 	});
 
@@ -140,10 +146,12 @@ describe('modal wrapper', () => {
 		expect(other).not.toHaveBeenCalled();
 	});
 
-	test('navigates to pathname when Modal onClose is called', () => {
+	test.each([
+		{ name: 'box', part: ModalShell },
+		{ name: 'header’s Close', part: ModalShellHeader },
+	])('navigates to pathname when the $name closes it', ({ part }) => {
 		render(<ModalWrapper status="add" type="recipe" {...formProps} />);
-		const call = vi.mocked(Modal).mock.calls[0][0];
-		call.onClose?.();
+		vi.mocked(part).mock.calls[0][0].onClose?.();
 		expect(mockPush).toHaveBeenCalledWith('/jafar-planner/recipes');
 	});
 

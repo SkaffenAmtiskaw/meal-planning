@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useEscapeLayer } from '@/_hooks';
+import { useEscapeHold } from '@/_hooks';
 
 import { SavedSearchInput } from './SavedSearchInput';
 
@@ -91,11 +91,11 @@ describe('SavedSearchInput', () => {
 
 	it('takes Esc from the modal while the search has text and focus', () => {
 		renderSearch('taco');
-		expect(useEscapeLayer).toHaveBeenLastCalledWith(false);
+		expect(useEscapeHold).toHaveBeenLastCalledWith(false);
 
 		fireEvent.focus(screen.getByRole('textbox'));
 
-		expect(useEscapeLayer).toHaveBeenLastCalledWith(true);
+		expect(useEscapeHold).toHaveBeenLastCalledWith(true);
 	});
 
 	it('leaves Esc to the modal once focus moves away', () => {
@@ -104,7 +104,7 @@ describe('SavedSearchInput', () => {
 
 		fireEvent.blur(screen.getByRole('textbox'));
 
-		expect(useEscapeLayer).toHaveBeenLastCalledWith(false);
+		expect(useEscapeHold).toHaveBeenLastCalledWith(false);
 	});
 
 	it('leaves Esc to link mode while linking, even with text and focus', () => {
@@ -112,7 +112,7 @@ describe('SavedSearchInput', () => {
 
 		fireEvent.focus(screen.getByRole('textbox'));
 
-		expect(useEscapeLayer).toHaveBeenLastCalledWith(false);
+		expect(useEscapeHold).toHaveBeenLastCalledWith(false);
 	});
 
 	it('leaves Esc to the modal while the focused search is empty', () => {
@@ -120,6 +120,6 @@ describe('SavedSearchInput', () => {
 
 		fireEvent.focus(screen.getByRole('textbox'));
 
-		expect(useEscapeLayer).toHaveBeenLastCalledWith(false);
+		expect(useEscapeHold).toHaveBeenLastCalledWith(false);
 	});
 });

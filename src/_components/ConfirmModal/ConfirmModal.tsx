@@ -4,10 +4,11 @@ import type { ReactNode } from 'react';
 
 import { Button, Group, Modal, Stack, Text } from '@mantine/core';
 
-import { useEscapeLayer, useIsMobile } from '@/_hooks';
+import { useIsMobile } from '@/_hooks';
 
 import { FormFeedbackAlert } from '../FormFeedbackAlert';
-import { modalTransition } from '../ModalShell';
+import { ModalShell } from '../ModalShell';
+import { ModalShellHeader } from '../ModalShellHeader';
 
 type Props = {
 	opened: boolean;
@@ -23,8 +24,8 @@ type Props = {
 };
 
 /**
- * Its Esc goes through the modal layers, so inside a modal one Esc closes only
- * the question and leaves the modal under it open.
+ * A question the user confirms or cancels. It has no ×, so its buttons, Esc and
+ * a click outside are the ways out.
  */
 export const ConfirmModal = ({
 	errorMessage,
@@ -37,7 +38,6 @@ export const ConfirmModal = ({
 	confirmButtonText = 'Confirm',
 	cancelButtonText = 'Cancel',
 }: Props) => {
-	useEscapeLayer(opened, onClose);
 	const isMobile = useIsMobile();
 
 	const cancel = (
@@ -68,34 +68,31 @@ export const ConfirmModal = ({
 	);
 
 	return (
-		<Modal
-			onClose={onClose}
-			opened={opened}
-			title={
-				<Text span fw={700} inherit>
-					{title}
-				</Text>
-			}
-			closeOnEscape={false}
-			// Its own Modal rather than ModalShell, because the shell's Esc would close it on the same key press that opens it.
-			transitionProps={modalTransition}
-			withCloseButton={false}
-			centered
-		>
-			<Text size="sm">{message}</Text>
-			<FormFeedbackAlert errorMessage={errorMessage} />
-			{isMobile ? (
-				// A phone stacks full-width buttons a thumb can reach, with the action on top.
-				<Stack gap="xs" mt="md">
-					{confirm}
-					{cancel}
-				</Stack>
-			) : (
-				<Group justify="flex-end" mt="md">
-					{cancel}
-					{confirm}
-				</Group>
-			)}
-		</Modal>
+		<ModalShell opened={opened} onClose={onClose} centered blurred>
+			<ModalShellHeader
+				title={
+					<Text span fw={700} inherit>
+						{title}
+					</Text>
+				}
+				plainTitle
+			/>
+			<Modal.Body>
+				<Text size="sm">{message}</Text>
+				<FormFeedbackAlert errorMessage={errorMessage} />
+				{isMobile ? (
+					// A phone stacks full-width buttons a thumb can reach, with the action on top.
+					<Stack gap="xs" mt="md">
+						{confirm}
+						{cancel}
+					</Stack>
+				) : (
+					<Group justify="flex-end" mt="md">
+						{cancel}
+						{confirm}
+					</Group>
+				)}
+			</Modal.Body>
+		</ModalShell>
 	);
 };

@@ -66,7 +66,7 @@ const VerifyEmailChangePage = async ({
 	const newEmail = pendingChange.email;
 	const emailStatus = await getEmailStatus(currentEmail);
 
-	if (emailStatus === 'social-only') {
+	if (emailStatus === 'no-password') {
 		return (
 			<Center h="100%" w="100%">
 				<Stack>
