@@ -32,7 +32,7 @@ Cover every screen and state the design needs, each at desktop and phone sizes, 
 - **A hub:** one design for all of it, since a hub's work is sorted by what would be designed together. It covers what its Requirements call for and what the stories in any Inbox item for `/design-feature` cover. If there's such an item, start from where it says their designs disagree.
 - **A feature note:** what its Requirements and questions call for.
 
-A flow is complicated if it has a control built without a Mantine component, content that changes without the user moving to it, or focus the code moves. For each complicated flow, draft what a screen reader announces at each of its actions, except on basic inputs (Sarah's call). In such a flow the markup alone may not tell a screen-reader user what happened. The story's E2E tests check the app against these announcements. Show them with the canvas, so the user approves both together.
+A flow is complicated if it has a control built without a Mantine component, content that changes without the user moving to it, or focus the code moves. To decide whether the code moves focus, and where to, follow "Where Focus Goes" in `docs/project_conventions.md`. For each complicated flow, draft what a screen reader announces at each of its actions, except on basic inputs (Sarah's call). In such a flow the markup alone may not tell a screen-reader user what happened. The story's E2E tests check the app against these announcements. Show them with the canvas, so the user approves both together.
 
 Before you ask the user to approve the canvas, triage the out-of-scope list. An item they pull in joins the canvas, or the note's Requirements if a canvas can't show it.
 
