@@ -20,7 +20,7 @@ Review the story **$ARGUMENTS** now that every step is built.
 Invoke the `editing-notes` skill first, since this run changes notes.
 
 ## Why This Skill Works the Way It Does
-This review looks across the steps, at what no single step shows, because the user reviewed each step's diff as it was built. On an infra story they weren't asked to, so step 3 also reads each change for bugs. The review checks three things:
+This review looks across the steps, at what no single step shows, because the user reviewed each step's diff as it was built. It starts with the overall design, because the details don't matter yet if the design is wrong. Then it checks three things:
 1. **Purpose:** whether the built story does what its note set out to do.
 2. **Best practice and conventions:** the code against best practice and the project's conventions.
 3. **The plan:** the code against the note's plan.
@@ -28,7 +28,7 @@ This review looks across the steps, at what no single step shows, because the us
 ## 1. Read the Note
 If the note's `status` isn't `in-review`, or its `^status` line already names a PR, tell the user what you found and stop. A PR on the `^status` line means the review is done. Then run the checks in `starting-on-a-branch.md`, in the `building-code` skill's folder, and stop wherever they say to.
 
-Read the note, but not the story's code until step 3 says to. For a feature, step 3 gets a target design before you read the code. A review that reads the code first ends up favoring it.
+Read the note, but not the story's code until step 3 says to. For a feature, step 3 gets a target design before you read the code, because a review that reads the code first ends up favoring it. The one exception is code you need to check a problem the overall design review finds.
 
 ## 2. Find the Story's Code
 Run `sh scripts/story-range.sh "<note name>"`. Its range holds only commits made on this branch, so it's the story's code unless the branch also carries other work.
@@ -40,6 +40,22 @@ Tell the user, in a line or two, the range's first and last commit, whether it i
 - **Otherwise:** go on to step 3 without waiting, because there's nothing for them to decide.
 
 ## 3. Run the Checks
+### The Overall Design
+If the story made no choice about how something works, skip this part, because there's no design to judge. Examples are a story that only renames code and one that changes nothing in `src/`.
+
+Otherwise, send the `architecture-reviewer` subagent the notes repo's path, the note's name, the story's files and what the story set out to do, such as a feature's behaviors or a bug's symptoms and root cause. Say the story is built. Don't send it the approach or the plan, because a flaw in the plan is one of the things it's there to find. Wait for its report before you start the other checks.
+
+If the design is sound, tell the user in one line and go on. Otherwise, check the reviewer's case against the code it cites, and read no more of the story's code than that. Then:
+- **If the case doesn't hold:** tell the user why in one line, and go on.
+- **If the user already chose this design over the reviewer's, and the case shows nothing they didn't know then:** count that as their answer to keep the design, and go on. Look for the choice wherever the note records what they decided, such as `# Open Decisions` or a bug's Fix, and in any note it embeds.
+- **Otherwise:** show the user the finding now, before any other: the problem, the case, the design the reviewer would choose, sketched as the `sketching-code` skill describes, and how much of the built story would have to be redone. Ask what they want to do:
+  - **Change the design in this story:** put any smaller problems from the report on the out-of-scope list, because step 4 won't run. Then send the story back, as "Sending a Story Back" in `sending-back.md`, in the `building-code` skill's folder, describes, and stop, because the rest of the review would cover code that's about to change.
+  - **Make it a story of its own:** put it on the out-of-scope list and go on.
+  - **Keep the design:** go on.
+
+If you go on, keep any smaller problems in the report for step 4.
+
+### The Three Checks
 Back every finding with evidence the user can check: `file:line` for code that's there, or, for something the story doesn't do, where you looked for it. Name the rule, note line or plan line it breaks, such as a Purpose or Symptoms line. A clear bug you come across inside a single step is a finding too.
 
 **For every story:** send the `leftovers-checker` subagent the notes repo's path, the note path, the range in the `<base>..HEAD` form the script's `Range:` line prints, whether uncommitted changes are part of it, and the story's files. Start it in the background, so it runs while you do the rest of this step.
@@ -48,7 +64,7 @@ Back every finding with evidence the user can check: `file:line` for code that's
 
 **For any other type,** there are no behaviors to design a target from, so you do check 2 yourself. Read the conventions the story was meant to apply, such as a pattern's Convention section or the `docs/` file a cleanup aligns code with. Then read the story's files, and check each change against those conventions, the rest of the project's conventions and best practice.
 
-**On an infra story,** also read each change for bugs.
+**On an infra story,** also read each change for bugs, because the user wasn't asked to review its diffs.
 
 **Then, for every story,** do checks 1 and 3 yourself:
 - **Purpose:** check the built story against what it set out to do. Each place it falls short is a finding.
@@ -60,8 +76,10 @@ Back every finding with evidence the user can check: `file:line` for code that's
 
 ## 4. Collect the Findings
 Sort what the checks and the agents found:
+- **An item the user's answer on the overall design already settles** isn't a finding. If they made the new design a story of its own, that covers the story itself and anything about code the new design would replace. If they kept the design, it covers anything that argues against it.
 - **A check 2 or check 3 item that an As built note explains,** with a reason that holds up, isn't a finding.
-- **A small item, as AGENTS.md's "Problems You Find" describes,** isn't a finding. If it's in the story's files, add it to the fixes for step 6. Otherwise, drop it.
+- **A smaller problem from `architecture-reviewer`** makes the code harder to read, so don't drop it as a small item. If it's in the story's files, add it to the fixes for step 6. Otherwise, handle it as an item outside the story, as below.
+- **Any other small item, as AGENTS.md's "Problems You Find" describes,** isn't a finding. If it's in the story's files, add it to the fixes for step 6. Otherwise, drop it.
 - **Any other item outside the story:** first sort it as triaging the out-of-scope list does in its first step, because that sorting settles some items without the user, such as this story's effect on another story's plan. Whatever is still on the list after it is a finding, and you propose routing it, so the user triages it with the rest in step 5. Such items come from the "Outside this story" section of each agent's report, from code-critic's "Duplication" section on a feature, when none of its places are in the story's files, and from the rest of the out-of-scope list.
 - **Anything else** is a finding.
 
