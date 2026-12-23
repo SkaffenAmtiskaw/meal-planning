@@ -156,7 +156,7 @@ Only the top layer's holds and override count. So with a date picker open over a
 > [!NOTE]
 > A modal's focus trap keeps the keyboard from reaching anything outside its box, and its `aria-modal` tells a screen reader to ignore what's outside. So a snackbar left on the page would have a button the keyboard couldn't reach and a message a screen reader wouldn't read out.
 
-To give the snackbar its place, the layer passes `showsBar` to `useLayer`, attaches `layer.boxRef` to its box and draws a `SnackbarSlot` in that box. The snackbar uses the ref to keep focus in the layer after one of its buttons is pressed. The pressed button goes away with its message, so without the ref, a keyboard user would be left with nothing focused.
+To give the snackbar its place, the layer passes `showsBar` to `useLayer`, attaches `layer.boxRef` to its box and draws a `SnackbarSlot` in that box. The snackbar uses the ref to keep focus in the layer after one of its buttons is pressed, as "Where Focus Goes" below describes.
 
 ## Modals
 A modal splits into three parts with separate jobs: what owns its open state, what it's opened with, and a frame that draws the content inside it. Keeping them apart lets the same content show outside a modal, and lets a modal show the latest data after a save.
@@ -181,6 +181,30 @@ That page data reaches the modal through a separate context for the data, such a
 
 > [!NOTE]
 > Mantine's other transitions leave a `transform` on the open box. A `position: fixed` element inside a transformed box is placed against the box rather than the screen, so the snackbar would sit at the bottom of the box rather than the bottom of the screen.
+
+## Where Focus Goes
+Focus is a keyboard or screen-reader user's place on the page, so code moves it only when leaving it alone would lose that place, or when the user asked to go somewhere else. If each feature picks its own spot, users can't predict where an action will leave them.
+
+**If the focused element is still there after a change, and the user didn't ask to go somewhere, focus stays on it.** Pressing Next on a chart leaves focus on Next, and a snackbar message that appears doesn't take focus. If the user needs to know about the change, a live region reads it out.
+
+**If the focused element goes away, focus goes to the nearest thing that's still there.** Without that, the browser drops the user's place. When a layer closes, focus goes back to what opened it. When the last task in a list is deleted, focus goes to the list's heading. When a pressed button is replaced by Try again, focus goes to Try again. When the user closes a snackbar message with no modal open, focus goes to what the message was about if that's on screen. Otherwise, it goes to the page's current item, such as a calendar's selected day.
+
+**If the user asked to go somewhere, the page and focus both go there.** A control whose job is to go somewhere, such as one that opens a day in another view, is asking. So are two actions that are less obvious:
+- **Moving something, or editing it so that it moves:** the user goes with it. A task moved to a month that isn't showing takes the calendar to that month, with focus on the task. A copy isn't a move, so focus stays with the original.
+- **Undo:** the user goes to what it brought back, even if they've since scrolled or paged away. If they close the message before the Undo finishes, its result doesn't move them, because they've moved on.
+
+Any other action, such as closing a message, leaves the page's scroll position and dates alone. A control that only pages through dates, such as Next, changes the dates but keeps focus.
+
+**While a modal or a question is open, focus stays inside it.** The keyboard and a screen reader can't reach the page behind it, as "Layers" above describes. So an Undo pressed there doesn't move the page behind. After a move made there, the page waits until the modal closes. Focus then goes to what moved, rather than to what opened the modal.
+
+> [!NOTE]
+> After the user presses Undo on a message in a modal, or closes the message, focus goes back to the button that made the change if that's in the modal. Otherwise, focus goes to the control the modal starts on, or to the first one below the header if it doesn't set one. The header's Close button is left out, because a second press of Enter there would close the modal and lose what was typed.
+
+**If the thing focus should go to isn't drawn, focus goes to the day or list it's in.** For example, if Undo brings back a task that's folded into "3 more", focus goes to that task's list.
+
+A heading or region that gets focus only from code, such as a list's heading after its last task is deleted, is set up as "Focus Rings" in `docs/theme.md` describes.
+
+On the calendar, code that sends focus to a day or a meal goes through `useCalendarFocus`. Each calendar view registers with `useRegisterCalendarFocus` and decides where the request lands, because only that view knows what it's showing. If a view doesn't register, the request does nothing.
 
 # Planner Access in Server Actions and Reads
 A server action or read that touches a planner's data, such as its meals, saved recipes, tags or members, checks the signed-in user's access before it reads or writes, unless it acts on an invite the user received, as the end of this section explains. Pages and layouts that load a planner's data count as reads. Without the check, anyone with a planner's id could read or change it.
