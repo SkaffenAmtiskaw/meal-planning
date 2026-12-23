@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Popover } from '@mantine/core';
 
+import { makeLayer } from '#mocks/@/_hooks';
 import { useIsMobile, useLayer } from '@/_hooks';
 
 import { AdaptivePopover } from './AdaptivePopover';
@@ -161,11 +162,7 @@ describe('AdaptivePopover', () => {
 	// So a close override in its content runs on a click outside too.
 	it('dismisses through its layer on desktop', () => {
 		const close = vi.fn();
-		vi.mocked(useLayer).mockReturnValueOnce({
-			id: 'layer',
-			props: { closeOnEscape: false, closeOnClickOutside: true, zIndex: 200 },
-			close,
-		});
+		vi.mocked(useLayer).mockReturnValueOnce(makeLayer(close));
 
 		renderAdaptivePopover();
 

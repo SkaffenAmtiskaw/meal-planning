@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Modal } from '@mantine/core';
 
+import { makeLayer } from '#mocks/@/_hooks';
 import { LayerProvider, SnackbarSlot, useLayer } from '@/_hooks';
 
 import { ModalShell } from './ModalShell';
@@ -39,11 +40,7 @@ describe('ModalShell', () => {
 	// So a close override in its content runs on a click outside too.
 	it('closes through its layer', () => {
 		const close = vi.fn();
-		vi.mocked(useLayer).mockReturnValueOnce({
-			id: 'layer',
-			props: { closeOnEscape: false, closeOnClickOutside: true, zIndex: 200 },
-			close,
-		});
+		vi.mocked(useLayer).mockReturnValueOnce(makeLayer(close));
 
 		renderShell();
 

@@ -128,16 +128,19 @@ export const useAsyncButton = vi.fn(() => {
 	return { loading, error, run };
 });
 
+// A layer on top of the list, for a test that gives useLayer its own `close` to spy on.
+export const makeLayer = (close: () => void): Layer => ({
+	id: 'layer',
+	props: { closeOnEscape: false, closeOnClickOutside: true, zIndex: 200 },
+	close,
+});
+
 /**
- * A layer on top of the list, whose close is its own `onClose`. A test checks
- * what a layer reports with: expect(useLayer).toHaveBeenLastCalledWith({ opened: true, onClose }).
+ * A layer whose close is its own `onClose`. A test checks what a layer reports
+ * with: expect(useLayer).toHaveBeenLastCalledWith({ opened: true, onClose }).
  */
 export const useLayer = vi.fn(
-	({ onClose }: LayerOptions): Layer => ({
-		id: 'layer',
-		props: { closeOnEscape: false, closeOnClickOutside: true, zIndex: 200 },
-		close: onClose,
-	}),
+	({ onClose }: LayerOptions): Layer => makeLayer(onClose),
 );
 
 export const LayerProvider = vi.fn(

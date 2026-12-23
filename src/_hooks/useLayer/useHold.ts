@@ -1,8 +1,8 @@
 'use client';
 
-import { useContext, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
-import { LayerContext } from './LayerContext';
+import { useLayerId } from './useLayerId';
 import { useLayerList } from './useLayerList';
 import type { Hold } from './types';
 
@@ -17,7 +17,7 @@ export function useHold(
 	handler?: () => void,
 ): void {
 	const list = useLayerList();
-	const layerId = useContext(LayerContext)?.id ?? null;
+	const layerId = useLayerId();
 	// Read when the hold acts, so a new handler each render keeps the hold's place in the list.
 	const handlerRef = useRef(handler);
 	handlerRef.current = handler;

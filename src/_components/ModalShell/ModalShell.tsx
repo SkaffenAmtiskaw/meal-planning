@@ -2,11 +2,22 @@
 
 import type { ReactNode } from 'react';
 
-import { Modal, type ModalRootProps } from '@mantine/core';
+import {
+	type MantineTransition,
+	Modal,
+	type ModalRootProps,
+} from '@mantine/core';
 
 import { LayerProvider, SnackbarSlot, useLayer } from '@/_hooks';
 
-import { modalTransition } from './modalTransition';
+/**
+ * How every modal opens and closes. A plain fade leaves no transform on the
+ * open box, so a bar drawn inside it stays at the bottom of the screen.
+ */
+const modalTransition = {
+	transition: 'fade' as MantineTransition,
+	duration: 200,
+};
 
 type Props = Omit<
 	ModalRootProps,
