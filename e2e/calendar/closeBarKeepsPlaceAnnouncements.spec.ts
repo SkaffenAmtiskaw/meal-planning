@@ -4,7 +4,7 @@ import {
 	monthAwayFromFailedUndo,
 	phoneMonthAwayFromFailedUndo,
 } from './_helpers/awayFromFailedUndo';
-import { barClose } from './_helpers/failedDeleteUndo';
+import { barClose } from './_helpers/failedUndo';
 import { listDayHeadingPhrase } from './_helpers/listDayHeadingPhrase';
 
 // Presses × from the keyboard, and checks everything the screen reader says from then on.

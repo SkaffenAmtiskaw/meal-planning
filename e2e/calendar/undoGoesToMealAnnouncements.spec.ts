@@ -4,7 +4,7 @@ import {
 	phoneMonthAwayFromFailedUndo,
 } from './_helpers/awayFromFailedUndo';
 import { dayFullName } from './_helpers/calendarLabels';
-import { letSavesWork, tryAgain } from './_helpers/failedDeleteUndo';
+import { letSavesWork, tryAgain } from './_helpers/failedUndo';
 
 // Presses Try again from the keyboard, with saves working again, and returns a screen reader that hears everything from then on.
 const undoWithScreenReader = async (page: Page) => {

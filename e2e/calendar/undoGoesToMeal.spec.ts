@@ -9,7 +9,7 @@ import {
 	monthLabel,
 	weekCellName,
 } from './_helpers/calendarLabels';
-import { letSavesWork, tryAgain } from './_helpers/failedDeleteUndo';
+import { letSavesWork, tryAgain } from './_helpers/failedUndo';
 import { listDayHeading } from './_helpers/listDayHeading';
 
 // These press Try again, which runs the same Undo, because the bar with Undo goes after 6 seconds and a slow run could miss it.
@@ -28,8 +28,8 @@ test('undoing a delete from another month takes the month grid back to the mealâ
 	await expect(
 		page
 			.getByRole('gridcell', { name: monthCellName(mealDay, 1) })
-			.locator(':focus'),
-	).toHaveText(meal);
+			.getByRole('button', { name: meal }),
+	).toBeFocused();
 });
 
 test('undoing a delete with another day tapped takes the phone month view back to the mealâ€™s day, with focus on the meal', {
@@ -58,6 +58,6 @@ test('undoing a move after switching to the week view takes that view to the mea
 	await expect(
 		page
 			.getByRole('gridcell', { name: weekCellName(mealDay, 1) })
-			.locator(':focus'),
-	).toHaveText(meal);
+			.getByRole('button', { name: meal }),
+	).toBeFocused();
 });

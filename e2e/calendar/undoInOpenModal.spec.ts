@@ -2,7 +2,7 @@ import { DateTime } from 'luxon';
 
 import { expect, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
-import { deleteFromCard } from './_helpers/failedDeleteUndo';
+import { deleteFromCard } from './_helpers/deleteFromCard';
 import { listDay } from './_helpers/listDay';
 import { fillMealForm } from './_helpers/mealForm';
 import { mealOn } from './_helpers/mealOn';

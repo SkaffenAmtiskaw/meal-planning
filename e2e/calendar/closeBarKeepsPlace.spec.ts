@@ -5,7 +5,7 @@ import {
 	phoneMonthAwayFromFailedUndo,
 } from './_helpers/awayFromFailedUndo';
 import { monthLabel } from './_helpers/calendarLabels';
-import { barClose } from './_helpers/failedDeleteUndo';
+import { barClose } from './_helpers/failedUndo';
 import { listDay } from './_helpers/listDay';
 import { listDayHeading } from './_helpers/listDayHeading';
 

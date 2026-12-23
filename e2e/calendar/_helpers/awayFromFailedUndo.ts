@@ -8,7 +8,8 @@ import {
 	shortDateLabel,
 	weekCellName,
 } from './calendarLabels';
-import { deleteFromCard, failUndo } from './failedDeleteUndo';
+import { deleteFromCard } from './deleteFromCard';
+import { failUndo } from './failedUndo';
 import { listDay } from './listDay';
 import { movePickerDay } from './listMoveTo';
 import { mealModal, openMealAction } from './mealModal';
