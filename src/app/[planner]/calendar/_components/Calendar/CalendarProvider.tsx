@@ -1,8 +1,15 @@
 'use client';
 
-import { type ReactNode, useCallback, useMemo, useState } from 'react';
+import {
+	type ReactNode,
+	useCallback,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from 'react';
 
-import type { DateTime, DurationLike } from 'luxon';
+import { DateTime, type DurationLike } from 'luxon';
 
 import { useToday } from '@/_hooks';
 
@@ -59,6 +66,28 @@ export function CalendarProvider({
 		setSelectedDate(selectedDate.plus(NAVIGATION_STEPS[viewType]));
 	}, [selectedDate, viewType]);
 
+	/**
+	 * Read when a day is asked for, because the caller may have taken `showDay`
+	 * before the user switched views. An effect writes the ref, because React
+	 * doesn't allow writing one during render.
+	 */
+	const viewTypeRef = useRef(viewType);
+	useLayoutEffect(() => {
+		viewTypeRef.current = viewType;
+	});
+
+	const showDay = useCallback((date: string) => {
+		/**
+		 * A list goes to a day by scrolling, and corrects the selected day only
+		 * when the day at its top changes, so selecting one here could leave the
+		 * header on the wrong month.
+		 */
+		if (viewTypeRef.current === 'list') return;
+		setSelectedDate((selected) =>
+			DateTime.fromISO(date, { zone: selected.zone }),
+		);
+	}, []);
+
 	const contextValue = useMemo(
 		() => ({
 			selectedDate,
@@ -67,8 +96,9 @@ export function CalendarProvider({
 			setViewType,
 			goToPrevious,
 			goToNext,
+			showDay,
 		}),
-		[selectedDate, viewType, goToPrevious, goToNext],
+		[selectedDate, viewType, goToPrevious, goToNext, showDay],
 	);
 
 	return (

@@ -57,6 +57,7 @@ function renderAgenda({
 		setViewType: vi.fn(),
 		goToPrevious: vi.fn(),
 		goToNext: vi.fn(),
+		showDay: vi.fn(),
 	} as ReturnType<typeof useCalendarContext>);
 
 	return render(<MobileAgenda plannerId="planner-1" />);
@@ -177,6 +178,7 @@ describe('MobileAgenda', () => {
 				setViewType: vi.fn(),
 				goToPrevious: vi.fn(),
 				goToNext: vi.fn(),
+				showDay: vi.fn(),
 			} as ReturnType<typeof useCalendarContext>);
 
 			rerender(<MobileAgenda plannerId="planner-1" />);

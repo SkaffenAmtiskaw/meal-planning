@@ -23,6 +23,7 @@ describe('useCalendarContext', () => {
 			setViewType: vi.fn(),
 			goToPrevious: vi.fn(),
 			goToNext: vi.fn(),
+			showDay: vi.fn(),
 		};
 		const wrapper = ({ children }: { children: ReactNode }) => (
 			<CalendarContext.Provider value={mockValue}>

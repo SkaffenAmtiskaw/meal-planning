@@ -21,6 +21,7 @@ vi.mock('../Calendar', async () => ({
 		setViewType: vi.fn(),
 		goToPrevious: vi.fn(),
 		goToNext: vi.fn(),
+		showDay: vi.fn(),
 	})),
 }));
 
@@ -61,6 +62,7 @@ const defaultCalendarContext: ReturnType<typeof useCalendarContext> = {
 	setViewType: vi.fn(),
 	goToPrevious: vi.fn(),
 	goToNext: vi.fn(),
+	showDay: vi.fn(),
 };
 
 describe('CalendarViewContent', () => {

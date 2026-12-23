@@ -103,6 +103,7 @@ function createMockContextValue(
 		setViewType: mockSetViewType,
 		goToPrevious: vi.fn(),
 		goToNext: vi.fn(),
+		showDay: vi.fn(),
 		...overrides,
 	};
 }

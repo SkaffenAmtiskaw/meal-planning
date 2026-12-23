@@ -74,6 +74,7 @@ function renderGrid({
 		setViewType: vi.fn(),
 		goToPrevious: vi.fn(),
 		goToNext: vi.fn(),
+		showDay: vi.fn(),
 	} as ReturnType<typeof useCalendarContext>);
 
 	return render(<MobileMonthGrid meals={meals} />);
