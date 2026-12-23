@@ -4,10 +4,11 @@ import type { ReactNode } from 'react';
 
 import { Button, Group, Modal, Stack, Text } from '@mantine/core';
 
-import { useIsMobile, useLayer } from '@/_hooks';
+import { useIsMobile } from '@/_hooks';
 
 import { FormFeedbackAlert } from '../FormFeedbackAlert';
-import { modalTransition } from '../ModalShell';
+import { ModalShell } from '../ModalShell';
+import { ModalShellHeader } from '../ModalShellHeader';
 
 type Props = {
 	opened: boolean;
@@ -23,8 +24,8 @@ type Props = {
 };
 
 /**
- * It joins the list of open layers, so inside a modal one Esc closes only the
- * question and leaves the modal under it open.
+ * A question the user confirms or cancels. It has no ×, so its buttons, Esc and
+ * a click outside are the ways out.
  */
 export const ConfirmModal = ({
 	errorMessage,
@@ -37,7 +38,6 @@ export const ConfirmModal = ({
 	confirmButtonText = 'Confirm',
 	cancelButtonText = 'Cancel',
 }: Props) => {
-	const layer = useLayer({ opened, onClose });
 	const isMobile = useIsMobile();
 
 	const cancel = (
@@ -68,33 +68,31 @@ export const ConfirmModal = ({
 	);
 
 	return (
-		<Modal
-			opened={opened}
-			{...layer.props}
-			onClose={layer.close}
-			title={
-				<Text span fw={700} inherit>
-					{title}
-				</Text>
-			}
-			transitionProps={modalTransition}
-			withCloseButton={false}
-			centered
-		>
-			<Text size="sm">{message}</Text>
-			<FormFeedbackAlert errorMessage={errorMessage} />
-			{isMobile ? (
-				// A phone stacks full-width buttons a thumb can reach, with the action on top.
-				<Stack gap="xs" mt="md">
-					{confirm}
-					{cancel}
-				</Stack>
-			) : (
-				<Group justify="flex-end" mt="md">
-					{cancel}
-					{confirm}
-				</Group>
-			)}
-		</Modal>
+		<ModalShell opened={opened} onClose={onClose} centered blurred>
+			<ModalShellHeader
+				title={
+					<Text span fw={700} inherit>
+						{title}
+					</Text>
+				}
+				plainTitle
+			/>
+			<Modal.Body>
+				<Text size="sm">{message}</Text>
+				<FormFeedbackAlert errorMessage={errorMessage} />
+				{isMobile ? (
+					// A phone stacks full-width buttons a thumb can reach, with the action on top.
+					<Stack gap="xs" mt="md">
+						{confirm}
+						{cancel}
+					</Stack>
+				) : (
+					<Group justify="flex-end" mt="md">
+						{cancel}
+						{confirm}
+					</Group>
+				)}
+			</Modal.Body>
+		</ModalShell>
 	);
 };

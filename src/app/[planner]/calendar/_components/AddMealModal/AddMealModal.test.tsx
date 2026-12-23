@@ -1,8 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ReactNode } from 'react';
-
 import { ModalShell } from '@/_components';
 import { useSnackbar } from '@/_hooks';
 
@@ -15,9 +13,10 @@ vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 vi.mock('../_hooks/useMealFormModalProps', () => ({
 	useMealFormModalProps: () => ({ size: 1180, fullScreen: true }),
 }));
-vi.mock('@/_components', () => ({
-	ModalShell: vi.fn(({ children }: { children: ReactNode }) => children),
-}));
+vi.mock(
+	'@/_components',
+	async () => await import('#mocks/@/_components/ModalShell'),
+);
 vi.mock('./_components/AddMealModalContent/AddMealModalContent', () => ({
 	AddMealModalContent: vi.fn(() => <div data-testid="add-meal-content" />),
 }));

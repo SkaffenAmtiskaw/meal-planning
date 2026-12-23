@@ -58,6 +58,22 @@ describe('ModalShell', () => {
 		);
 	});
 
+	it.each([
+		{ blurred: false, blur: undefined },
+		{ blurred: true, blur: 2 },
+	])('blurs the page behind it only when asked ($blurred)', ({
+		blurred,
+		blur,
+	}) => {
+		render(
+			<ModalShell opened blurred={blurred} onClose={vi.fn()}>
+				content
+			</ModalShell>,
+		);
+
+		expect(vi.mocked(Modal.Overlay).mock.lastCall?.[0].blur).toBe(blur);
+	});
+
 	it('gives the bar a slot inside the box while it’s open', () => {
 		renderShell();
 

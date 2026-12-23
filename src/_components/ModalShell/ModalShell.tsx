@@ -17,6 +17,8 @@ type Props = Omit<
 	| 'children'
 > & {
 	children: ReactNode;
+	// Blurs the page behind the box.
+	blurred?: boolean;
 };
 
 /**
@@ -28,7 +30,7 @@ type Props = Omit<
  * the bar draws inside the box, so it's in the modal's focus order and read
  * out there.
  */
-export function ModalShell({ children, ...rootProps }: Props) {
+export function ModalShell({ children, blurred, ...rootProps }: Props) {
 	const layer = useLayer({
 		opened: rootProps.opened,
 		onClose: rootProps.onClose,
@@ -43,7 +45,7 @@ export function ModalShell({ children, ...rootProps }: Props) {
 			transitionProps={modalTransition}
 		>
 			<LayerProvider value={layer}>
-				<Modal.Overlay />
+				<Modal.Overlay blur={blurred ? 2 : undefined} />
 				<Modal.Content>
 					{children}
 					{/* Gone as the close starts, so a message shown as the modal closes is read out from the page. */}

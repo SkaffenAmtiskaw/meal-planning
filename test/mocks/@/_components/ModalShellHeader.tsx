@@ -4,11 +4,12 @@
  * Usage, with the other parts of `@/_components` the test needs:
  *   vi.mock('@/_components', async () => ({
  *     ...(await import('#mocks/@/_components/ModalShellHeader')),
- *     ConfirmModal: vi.fn(() => null),
+ *     ...(await import('#mocks/@/_components/ModalShell')),
  *   }));
  *
  * It draws what it's given above and below the title, the below part in
- * `data-testid="header-below"`, and a Close button that calls `onClose`.
+ * `data-testid="header-below"`, and, given `onClose`, a Close button that calls
+ * it.
  */
 
 import { vi } from 'vitest';
@@ -28,9 +29,11 @@ export const ModalShellHeader = vi.fn(
 		<div>
 			{above}
 			<div data-testid="header-below">{below}</div>
-			<button type="button" onClick={onClose}>
-				Close
-			</button>
+			{onClose && (
+				<button type="button" onClick={onClose}>
+					Close
+				</button>
+			)}
 		</div>
 	),
 );
