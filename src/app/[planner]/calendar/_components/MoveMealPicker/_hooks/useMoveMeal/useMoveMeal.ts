@@ -1,5 +1,6 @@
 'use client';
 
+import { useGoToMeal } from '#calendar/_components/_hooks/useGoToMeal/useGoToMeal';
 import { useKeepPlace } from '#calendar/_components/_hooks/useKeepPlace/useKeepPlace';
 import type { MealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/types';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
@@ -11,20 +12,21 @@ type Options = {
 	plannerId: string;
 	// The meal as the screen shows it.
 	meal: CalendarMeal;
-	// The button that starts the move, and what sends focus back to it or to the meal once the meal moves, once Undo has moved it back and when × closes the bar.
+	// The button that starts the move, and what sends focus back to it or to the meal once the meal moves and when × closes the bar.
 	focusReturn: MealFocusReturn;
 };
 
 /**
  * Moves a meal to another day and puts the outcome on the bar: "Moved to …"
- * with Undo, which puts the meal back where it was, or a red bar if the move
- * fails. Picking the meal's own day does nothing.
+ * with Undo, which puts the meal back where it was and takes the user to it,
+ * or a red bar if the move fails. Picking the meal's own day does nothing.
  */
 export const useMoveMeal = ({ plannerId, meal, focusReturn }: Options) => {
 	const move = useAsyncStatus();
 	const undoMove = useAsyncStatus();
 	const showUndoBar = useUndoBar();
 	const { show } = useSnackbar();
+	const goToMeal = useGoToMeal();
 	const keepPlace = useKeepPlace();
 	const mealId = meal.id;
 	// For the own-day check and focus if the move fails. Undo goes back to the day the server moved the meal from, which the screen may not have shown yet.
@@ -57,8 +59,7 @@ export const useMoveMeal = ({ plannerId, meal, focusReturn }: Options) => {
 					undoneMessage: `Moved back to ${formatDate(fromDate, 'shortWeekdayMonthDay')}`,
 					undoFailedMessage: "Couldn't undo the move.",
 					origin: focusReturn.buttonRef,
-					returnFocus: () =>
-						focusReturn.returnFocus({ date: fromDate, fallbackDate: toDate }),
+					returnFocus: () => goToMeal({ mealId, date: fromDate }),
 					onClose: keepPlace(toDate, toMovedMeal),
 				});
 			},

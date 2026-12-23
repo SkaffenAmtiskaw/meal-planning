@@ -19,7 +19,7 @@ test('a screen reader hears the day at the top of the list after × on a bar abo
 	context,
 	page,
 }) => {
-	const topDay = await listAwayFromFailedUndo(page, context);
+	const { shownDay: topDay } = await listAwayFromFailedUndo(page, context);
 
 	await expectCloseToSay(page, [listDayHeadingPhrase(topDay)]);
 });
@@ -27,7 +27,7 @@ test('a screen reader hears the day at the top of the list after × on a bar abo
 test('a screen reader hears the month grid’s selected day after × on a bar about a day in another month', {
 	tag: '@desktop-only',
 }, async ({ context, page }) => {
-	const selected = await monthAwayFromFailedUndo(page, context);
+	const { shownDay: selected } = await monthAwayFromFailedUndo(page, context);
 
 	// A day cell with no meals is named by its number alone.
 	await expectCloseToSay(page, [`gridcell, ${selected.day}`]);
@@ -36,7 +36,10 @@ test('a screen reader hears the month grid’s selected day after × on a bar ab
 test('a screen reader hears the tapped day’s heading after × on a bar about another day of the phone’s month', {
 	tag: '@phone-only',
 }, async ({ context, page }) => {
-	const tapped = await phoneMonthAwayFromFailedUndo(page, context);
+	const { shownDay: tapped } = await phoneMonthAwayFromFailedUndo(
+		page,
+		context,
+	);
 
 	await expectCloseToSay(page, [listDayHeadingPhrase(tapped)]);
 });

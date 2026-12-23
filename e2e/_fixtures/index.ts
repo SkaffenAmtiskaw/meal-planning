@@ -3,6 +3,7 @@ export {
 	expect,
 	type Locator,
 	type Page,
+	type Route,
 } from '@playwright/test';
 
 export { emailsTo } from './emailsTo';

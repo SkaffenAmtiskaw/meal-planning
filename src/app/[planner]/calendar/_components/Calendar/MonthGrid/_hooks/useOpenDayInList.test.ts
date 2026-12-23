@@ -29,6 +29,7 @@ it('shows the list at the day, and asks for focus on it', () => {
 		setViewType,
 		goToPrevious: vi.fn(),
 		goToNext: vi.fn(),
+		showDay: vi.fn(),
 	});
 	const { result } = renderHook(() => useOpenDayInList());
 	const day = DateTime.local(2024, 4, 2);

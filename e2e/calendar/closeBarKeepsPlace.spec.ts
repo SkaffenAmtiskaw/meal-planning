@@ -13,7 +13,7 @@ test('× on a bar about a day scrolled out of the list leaves the list where it 
 	context,
 	page,
 }) => {
-	const topDay = await listAwayFromFailedUndo(page, context);
+	const { shownDay: topDay } = await listAwayFromFailedUndo(page, context);
 	const before = await listDay(page, topDay).boundingBox();
 
 	await barClose(page).click();
@@ -26,7 +26,7 @@ test('× on a bar about a day scrolled out of the list leaves the list where it 
 test('× on a bar about a day in another month leaves the month grid where it is, with focus on the selected day', {
 	tag: '@desktop-only',
 }, async ({ context, page }) => {
-	const selected = await monthAwayFromFailedUndo(page, context);
+	const { shownDay: selected } = await monthAwayFromFailedUndo(page, context);
 
 	await barClose(page).click();
 
@@ -42,7 +42,10 @@ test('× on a bar about a day in another month leaves the month grid where it is
 test('× on a bar about another day of the phone’s month keeps the tapped day, with focus on its heading', {
 	tag: '@phone-only',
 }, async ({ context, page }) => {
-	const tapped = await phoneMonthAwayFromFailedUndo(page, context);
+	const { shownDay: tapped } = await phoneMonthAwayFromFailedUndo(
+		page,
+		context,
+	);
 
 	await barClose(page).click();
 
