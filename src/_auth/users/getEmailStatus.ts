@@ -3,7 +3,7 @@ import { PASSWORD_PROVIDER_ID } from './_constants';
 import { authAdapter } from '../_adapter/adapter';
 import type { AuthInstance } from '../_adapter/types';
 
-type EmailStatus = 'new' | 'has-password' | 'social-only';
+type EmailStatus = 'new' | 'has-password' | 'no-password';
 
 export const getAuthUserEmailStatus = async (
 	auth: AuthInstance,
@@ -16,5 +16,5 @@ export const getAuthUserEmailStatus = async (
 	const hasPassword = found.accounts.some(
 		({ providerId }) => providerId === PASSWORD_PROVIDER_ID,
 	);
-	return hasPassword ? 'has-password' : 'social-only';
+	return hasPassword ? 'has-password' : 'no-password';
 };
