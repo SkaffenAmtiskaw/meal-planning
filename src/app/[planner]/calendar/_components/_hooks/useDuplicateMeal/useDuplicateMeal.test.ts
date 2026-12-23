@@ -24,10 +24,11 @@ vi.mock(
 const plannerId = 'planner-1';
 const meal = makeCalendarMeal({ id: 'borscht', date: '2026-09-24' });
 const returnFocus = vi.fn();
+const focusReturn = { buttonRef: { current: null }, returnFocus };
 const show = vi.fn();
 
 const renderDuplicate = () =>
-	renderHook(() => useDuplicateMeal({ plannerId, meal, returnFocus }));
+	renderHook(() => useDuplicateMeal({ plannerId, meal, focusReturn }));
 
 const copyToFriday = async () => {
 	const { result } = renderDuplicate();

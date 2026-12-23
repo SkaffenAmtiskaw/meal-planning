@@ -11,8 +11,8 @@ type Options = {
 	plannerId: string;
 	// The meal as the screen shows it.
 	meal: CalendarMeal;
-	// Sends focus to the meal, on the day given, when × closes the red bar with that day on screen, or the copy's bar replaces one whose button was pressed.
-	returnFocus: MealFocusReturn;
+	// Its `returnFocus` sends focus to the meal, on the day given, when × closes the red bar with that day on screen, or the copy's bar replaces one whose button was pressed.
+	focusReturn: MealFocusReturn;
 };
 
 /**
@@ -20,13 +20,13 @@ type Options = {
  * red bar if the copy fails. The red bar has no Try again, because a retried
  * copy could make two copies.
  */
-export const useDuplicateMeal = ({ plannerId, meal, returnFocus }: Options) => {
+export const useDuplicateMeal = ({ plannerId, meal, focusReturn }: Options) => {
 	const copy = useAsyncStatus();
 	const { show } = useSnackbar();
 	const keepPlace = useKeepPlace();
 	// The original stays where it was, so focus goes back to it.
 	const backToOriginal = () =>
-		returnFocus({ date: meal.date, fallbackDate: meal.date });
+		focusReturn.returnFocus({ date: meal.date, fallbackDate: meal.date });
 
 	const duplicateTo = async (toDate: string) => {
 		const result = await copy.run(

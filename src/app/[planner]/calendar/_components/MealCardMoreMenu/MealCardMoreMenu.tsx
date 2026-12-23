@@ -59,11 +59,12 @@ export function MealCardMoreMenu({
 	children,
 }: MealCardMoreMenuProps): ReactElement {
 	const [openLayer, setOpenLayer] = useState<OpenLayer>(null);
-	const { buttonRef, returnFocus } = useMealFocusReturn(meal.id);
+	const focusReturn = useMealFocusReturn(meal.id);
+	const { buttonRef } = focusReturn;
 	const { deleteMeal } = useDeleteMealFromMenu({
 		plannerId,
 		meal,
-		returnFocus,
+		returnFocus: focusReturn.returnFocus,
 	});
 
 	/**
@@ -81,7 +82,7 @@ export function MealCardMoreMenu({
 		<DuplicateMealLayer
 			meal={meal}
 			plannerId={plannerId}
-			returnFocus={returnFocus}
+			focusReturn={focusReturn}
 			opened={openLayer === 'duplicate'}
 			onClose={closeLayer}
 			// The picker opens against a wrapper, so ⋯ keeps the menu's ARIA as its own.

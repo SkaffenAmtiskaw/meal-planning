@@ -28,7 +28,7 @@ vi.mock(
 
 const meal = makeCalendarMeal({ id: 'borscht', date: '2026-09-24' });
 const duplicateTo = vi.fn();
-const returnFocus = vi.fn();
+const focusReturn = { buttonRef: { current: null }, returnFocus: vi.fn() };
 const onClose = vi.fn();
 const anchor = <button type="button">More</button>;
 
@@ -43,7 +43,7 @@ const renderLayer = () =>
 		<DuplicateMealLayer
 			meal={meal}
 			plannerId="planner-1"
-			returnFocus={returnFocus}
+			focusReturn={focusReturn}
 			opened
 			onClose={onClose}
 			anchor={anchor}
@@ -94,7 +94,7 @@ describe('DuplicateMealLayer', () => {
 		expect(useDuplicateMeal).toHaveBeenCalledWith({
 			plannerId: 'planner-1',
 			meal,
-			returnFocus,
+			focusReturn,
 		});
 	});
 });

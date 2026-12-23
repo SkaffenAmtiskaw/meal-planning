@@ -15,7 +15,7 @@ import { DatePickerPopover } from '@/_components';
 export function DuplicateMealPicker({
 	meal,
 	plannerId,
-	returnFocus,
+	focusReturn,
 	renderTrigger,
 	position,
 }: MealPickerProps): ReactElement {
@@ -23,7 +23,7 @@ export function DuplicateMealPicker({
 	const { duplicateTo, duplicating } = useDuplicateMeal({
 		plannerId,
 		meal,
-		returnFocus,
+		focusReturn,
 	});
 
 	return (

@@ -17,6 +17,7 @@ import { usePausableTimeout } from '@/_hooks/usePausableTimeout';
 import { Snackbar } from './Snackbar';
 import { SnackbarContext } from './SnackbarContext';
 import { SnackbarSlotContext } from './SnackbarSlotContext';
+import { useBarFocus } from './useBarFocus';
 import type { ShownMessage, SnackbarMessage, SnackbarProps } from './types';
 
 const DURATION_MS = 4000;
@@ -30,24 +31,17 @@ const DURATION_MS = 4000;
 export function SnackbarProvider({ children }: { children: ReactNode }) {
 	const [current, setCurrent] = useState<ShownMessage | null>(null);
 	const { barLayerId, getBarLayerId } = useBarLayer();
-	// Whether the bar's button was just pressed, so the next message knows to take focus over from it.
-	const pressedRef = useRef(false);
+	const { press, handOver, dismiss } = useBarFocus();
 	const lastIdRef = useRef(0);
 
-	const show = useCallback((message: SnackbarMessage) => {
-		const pressed = pressedRef.current;
-		pressedRef.current = false;
-		lastIdRef.current += 1;
-		setCurrent({
-			...message,
-			id: lastIdRef.current,
-			takeFocus: pressed && message.action !== undefined,
-		});
-		if (pressed && !message.action) {
-			// The new message knows where things are now, such as the day an Undo put the meal back on.
-			message.returnFocus?.();
-		}
-	}, []);
+	const show = useCallback(
+		(message: SnackbarMessage) => {
+			const { takeFocus } = handOver(message);
+			lastIdRef.current += 1;
+			setCurrent({ ...message, id: lastIdRef.current, takeFocus });
+		},
+		[handOver],
+	);
 
 	// Once the update that shows a message commits, so a modal that closes in the same update doesn't read it out as it goes.
 	useLayoutEffect(() => {
@@ -56,16 +50,9 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 		}
 	}, [current, getBarLayerId]);
 
-	const press = async () => {
-		pressedRef.current = current !== null;
-		await current?.action?.run();
-	};
-
-	const dismiss = () => {
-		// The user has moved on, so a result that arrives later mustn't take focus.
-		pressedRef.current = false;
+	const close = () => {
 		setCurrent(null);
-		current?.onClose?.({ onPage: barLayerId === null });
+		dismiss(current);
 	};
 
 	const pause = usePausableTimeout(
@@ -86,8 +73,8 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 				shown !== null &&
 				(shown.shownIn === undefined || shown.shownIn === layerId),
 			pause,
-			onPress: press,
-			onDismiss: dismiss,
+			onPress: () => press(current),
+			onDismiss: close,
 		};
 	};
 

@@ -26,7 +26,7 @@ vi.mock('./_hooks/useMoveMeal/useMoveMeal', () => ({
 
 const meal = makeCalendarMeal({ id: 'dinner', date: '2026-09-24' });
 const moveTo = vi.fn();
-const returnFocus = vi.fn();
+const focusReturn = { buttonRef: { current: null }, returnFocus: vi.fn() };
 const renderTrigger = vi.fn(() => <button type="button">Move to…</button>);
 
 const popoverProps = () => {
@@ -40,7 +40,7 @@ const renderPicker = () =>
 		<MoveMealPicker
 			meal={meal}
 			plannerId="planner-1"
-			returnFocus={returnFocus}
+			focusReturn={focusReturn}
 			renderTrigger={renderTrigger}
 		/>,
 	);
@@ -57,7 +57,7 @@ describe('MoveMealPicker', () => {
 		expect(useMoveMeal).toHaveBeenCalledWith({
 			plannerId: 'planner-1',
 			meal,
-			returnFocus,
+			focusReturn,
 		});
 	});
 
@@ -66,7 +66,7 @@ describe('MoveMealPicker', () => {
 			<MoveMealPicker
 				meal={meal}
 				plannerId="planner-1"
-				returnFocus={returnFocus}
+				focusReturn={focusReturn}
 				renderTrigger={renderTrigger}
 				position="top-start"
 			/>,

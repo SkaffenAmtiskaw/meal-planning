@@ -87,7 +87,7 @@ describe('MealReadFooter', () => {
 			busy: false,
 		}) as ReactElement<{ ref: unknown }>;
 
-		expect(pickerProps?.returnFocus).toBe(focus.returnFocus);
+		expect(pickerProps?.focusReturn).toBe(focus);
 		expect(trigger.props.ref).toBe(focus.buttonRef);
 	});
 

@@ -8,8 +8,8 @@ type PickerTrigger = Parameters<DatePickerPopoverProps['renderTrigger']>[0];
 export type MealPickerProps = {
 	meal: CalendarMeal;
 	plannerId: string;
-	// Sends focus to the meal, on the day given, once the action is done.
-	returnFocus: MealFocusReturn;
+	// The button that opens the picker, and what sends focus back to it or to the meal once the action is done.
+	focusReturn: MealFocusReturn;
 	/**
 	 * Draws the button that opens the picker, so each place gives it its own
 	 * look. `busy` is true while the pick is saving.

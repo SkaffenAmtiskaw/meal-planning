@@ -26,10 +26,11 @@ const mealId = 'dinner';
 // The meal as the screen shows it, on Thursday.
 const meal = makeCalendarMeal({ id: mealId, date: '2026-09-24' });
 const returnFocus = vi.fn();
+const focusReturn = { buttonRef: { current: null }, returnFocus };
 const show = vi.fn();
 
 const renderMove = () =>
-	renderHook(() => useMoveMeal({ plannerId, meal, returnFocus }));
+	renderHook(() => useMoveMeal({ plannerId, meal, focusReturn }));
 
 // Moves the meal from Thursday to Friday. It was the second of Thursday's meals.
 const moveToFriday = async () => {

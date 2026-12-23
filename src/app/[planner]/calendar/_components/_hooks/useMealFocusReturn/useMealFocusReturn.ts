@@ -13,12 +13,12 @@ import type { MealFocusReturn } from './types';
  * calendar's focus service outlives the card, so the card is found after the
  * action moves the meal to another day.
  */
-export const useMealFocusReturn = (mealId: string) => {
+export const useMealFocusReturn = (mealId: string): MealFocusReturn => {
 	const buttonRef = useRef<HTMLButtonElement>(null);
 	const { focusMeal } = useCalendarFocus();
 
 	// React clears the ref once the button is gone, so a set ref means it's still drawn, though it may be scrolled out of sight.
-	const returnFocus: MealFocusReturn = (days) => {
+	const returnFocus: MealFocusReturn['returnFocus'] = (days) => {
 		if (buttonRef.current) {
 			buttonRef.current.focus();
 		} else {
