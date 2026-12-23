@@ -66,17 +66,6 @@ describe('LayersProvider', () => {
 		expect(pressEscape).not.toHaveBeenCalled();
 	});
 
-	it('leaves Esc to a Mantine element that marks its Esc as its own, such as an open combobox', () => {
-		const list = renderList();
-		const pressEscape = vi.spyOn(list, 'pressEscape');
-		const input = document.createElement('input');
-		input.setAttribute('data-mantine-stop-propagation', 'true');
-
-		dispatch(escapeOn(input));
-
-		expect(pressEscape).not.toHaveBeenCalled();
-	});
-
 	it('tells the list about the press and the click, so it waits for the click that closed a layer', () => {
 		const list = renderList();
 		const closePicker = list.open({

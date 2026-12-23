@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Combobox, Pill, useCombobox } from '@mantine/core';
 
 import { addTag } from '@/_actions/library';
+import { useLayer } from '@/_hooks';
 import { TAG_COLORS } from '@/_theme/colors';
 
 import { TagCombobox } from './TagCombobox';
@@ -16,6 +17,8 @@ vi.mock(
 );
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
+
+vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 
 vi.mock('@/_utils/catchify', () => ({
 	catchify: vi.fn((fn: () => Promise<unknown>) =>
@@ -211,6 +214,29 @@ describe('TagCombobox', () => {
 		});
 
 		expect(screen.getByTestId('tag-create-error')).toBeDefined();
+	});
+
+	it('joins the list of open layers while its list is open, and closes when the list closes it', () => {
+		const closeDropdown = vi.fn();
+		const combobox = vi.mocked(useCombobox)();
+		vi.mocked(useCombobox).mockReturnValue({
+			...combobox,
+			dropdownOpened: true,
+			closeDropdown,
+		});
+
+		render(<TagCombobox {...defaultProps} />);
+
+		const options = vi.mocked(useLayer).mock.lastCall?.[0];
+		expect(options?.opened).toBe(true);
+		expect(vi.mocked(Combobox).mock.lastCall?.[0]).toMatchObject({
+			closeOnEscape: false,
+			closeOnClickOutside: true,
+			zIndex: 200,
+			onDismiss: options?.onClose,
+		});
+		act(() => options?.onClose());
+		expect(closeDropdown).toHaveBeenCalled();
 	});
 
 	it('passes TAG_COLORS style for known tag colors', () => {

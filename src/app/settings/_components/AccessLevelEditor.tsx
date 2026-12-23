@@ -6,6 +6,7 @@ import { ActionIcon, Group, Select } from '@mantine/core';
 import { IconCheck, IconX } from '@tabler/icons-react';
 
 import { updateMemberAccess } from '@/_actions/sharing';
+import { LayerProvider, useLayer } from '@/_hooks';
 import type { AccessLevel } from '@/_models/types';
 
 interface AccessLevelEditorProps {
@@ -29,6 +30,11 @@ export const AccessLevelEditor = ({
 }: AccessLevelEditorProps) => {
 	const [selectedLevel, setSelectedLevel] =
 		useState<AccessLevel>(currentAccessLevel);
+	const [dropdownOpened, setDropdownOpened] = useState(false);
+	const layer = useLayer({
+		opened: dropdownOpened,
+		onClose: () => setDropdownOpened(false),
+	});
 
 	const handleSave = async () => {
 		if (selectedLevel === currentAccessLevel) {
@@ -58,13 +64,22 @@ export const AccessLevelEditor = ({
 
 	return (
 		<Group gap="xs" data-testid="access-level-editor">
-			<Select
-				data={availableLevels.map((level) => ({ value: level, label: level }))}
-				value={selectedLevel}
-				onChange={(value) => setSelectedLevel(value as AccessLevel)}
-				size="xs"
-				data-testid="access-level-select"
-			/>
+			<LayerProvider value={layer}>
+				<Select
+					data={availableLevels.map((level) => ({
+						value: level,
+						label: level,
+					}))}
+					value={selectedLevel}
+					onChange={(value) => setSelectedLevel(value as AccessLevel)}
+					dropdownOpened={dropdownOpened}
+					onDropdownOpen={() => setDropdownOpened(true)}
+					onDropdownClose={() => setDropdownOpened(false)}
+					comboboxProps={{ ...layer.props, onDismiss: layer.close }}
+					size="xs"
+					data-testid="access-level-select"
+				/>
+			</LayerProvider>
 			<ActionIcon
 				color="green"
 				onClick={handleSave}

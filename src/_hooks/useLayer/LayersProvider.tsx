@@ -8,11 +8,6 @@ import { createLayerList } from './createLayerList';
 import { isEscapePress } from './isEscapePress';
 import { LayersContext } from './LayersContext';
 
-// Mantine marks an element whose Esc closes something of Mantine's own, such as an open combobox's input.
-const isMantinesOwnEscape = (event: KeyboardEvent) =>
-	event.target instanceof Element &&
-	event.target.getAttribute('data-mantine-stop-propagation') === 'true';
-
 /**
  * Holds the app's one list of open layers, and decides who gets each Esc and
  * outside click from it.
@@ -24,7 +19,7 @@ export function LayersProvider({ children }: { children: ReactNode }) {
 	useWindowEvent(
 		'keydown',
 		(event) => {
-			if (isEscapePress(event) && !isMantinesOwnEscape(event)) {
+			if (isEscapePress(event)) {
 				list.pressEscape();
 			}
 		},

@@ -1,18 +1,19 @@
 import {
 	ActionIcon,
-	Menu,
 	MenuDivider,
 	MenuDropdown,
 	MenuTarget,
 } from '@mantine/core';
 import { IconUser } from '@tabler/icons-react';
 
+import { DropdownMenu } from '@/_components';
+
 import { InviteBadge } from './InviteBadge';
 import { SettingsMenuItem } from './SettingsMenuItem';
 import { SignOutMenuItem } from './SignOutMenuItem';
 
 export const UserMenu = () => (
-	<Menu>
+	<DropdownMenu>
 		<InviteBadge>
 			<MenuTarget>
 				{/* Menu gives its target a generated id, and the id the browser generates here, inside
@@ -31,5 +32,5 @@ export const UserMenu = () => (
 			<MenuDivider />
 			<SignOutMenuItem />
 		</MenuDropdown>
-	</Menu>
+	</DropdownMenu>
 );

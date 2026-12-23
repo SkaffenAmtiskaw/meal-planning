@@ -10,6 +10,7 @@ import { AdaptiveMenuContext } from './AdaptiveMenuContext';
 import type { AdaptiveMenuProps } from './types';
 
 import { BottomSheet } from '../BottomSheet';
+import { DropdownMenu } from '../DropdownMenu';
 
 // Menu.Target opens the dropdown on a click and marks the trigger as opening a menu, so the trigger's own click handler has nothing to do.
 const openedByMenuTarget = () => {};
@@ -49,7 +50,7 @@ export function AdaptiveMenu({
 
 	if (!isMobile) {
 		return (
-			<Menu
+			<DropdownMenu
 				opened={opened}
 				onChange={(next) => (next ? open() : close())}
 				returnFocus={!leavingForItem}
@@ -64,7 +65,7 @@ export function AdaptiveMenu({
 						{children}
 					</AdaptiveMenuContext.Provider>
 				</Menu.Dropdown>
-			</Menu>
+			</DropdownMenu>
 		);
 	}
 

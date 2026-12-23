@@ -1237,6 +1237,10 @@ export const Menu = Object.assign(
 			children?: React.ReactNode;
 			opened?: boolean;
 			onChange?: (opened: boolean) => void;
+			onDismiss?: () => void;
+			closeOnEscape?: boolean;
+			closeOnClickOutside?: boolean;
+			zIndex?: number;
 			[key: string]: unknown;
 		}) => (
 			<MenuOpenedContext.Provider value={opened ?? true}>
@@ -1255,6 +1259,10 @@ export const Menu = Object.assign(
 // ─── Combobox (compound) ──────────────────────────────────────────────────────
 
 const ComboboxDropdownTarget = vi.fn(
+	({ children }: { children?: React.ReactNode }) => <>{children}</>,
+);
+
+const ComboboxEventsTarget = vi.fn(
 	({ children }: { children?: React.ReactNode }) => <>{children}</>,
 );
 
@@ -1296,10 +1304,15 @@ export const Combobox = Object.assign(
 		}: WithChildren & {
 			onOptionSubmit?: (val: string) => void;
 			store?: unknown;
+			onDismiss?: () => void;
+			closeOnEscape?: boolean;
+			closeOnClickOutside?: boolean;
+			zIndex?: number;
 		}) => <div data-testid={testId ?? 'combobox'}>{children}</div>,
 	),
 	{
 		DropdownTarget: ComboboxDropdownTarget,
+		EventsTarget: ComboboxEventsTarget,
 		Dropdown: ComboboxDropdown,
 		Options: ComboboxOptions,
 		Option: ComboboxOption,
@@ -1449,6 +1462,7 @@ export const useCombobox = vi.fn(
 		onDropdownClose?: () => void;
 		onDropdownOpen?: () => void;
 	}) => ({
+		dropdownOpened: false,
 		openDropdown: vi.fn(() => options?.onDropdownOpen?.()),
 		closeDropdown: vi.fn(() => options?.onDropdownClose?.()),
 		resetSelectedOption: vi.fn(),

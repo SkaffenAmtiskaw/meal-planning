@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Combobox, Pill, PillsInput, Text, useCombobox } from '@mantine/core';
 
 import { addTag } from '@/_actions/library';
+import { LayerProvider, useLayer } from '@/_hooks';
 import { TAG_COLORS } from '@/_theme/colors';
 import type { TagColor } from '@/_theme/types';
 import { catchify } from '@/_utils/catchify';
@@ -44,6 +45,10 @@ export const TagCombobox = ({
 	const combobox = useCombobox({
 		onDropdownClose: () => combobox.resetSelectedOption(),
 		onDropdownOpen: () => combobox.updateSelectedOptionIndex('active'),
+	});
+	const layer = useLayer({
+		opened: combobox.dropdownOpened,
+		onClose: () => combobox.closeDropdown(),
 	});
 
 	const selectedTags = tags.filter((t) => value.includes(t._id));
@@ -99,6 +104,8 @@ export const TagCombobox = ({
 	return (
 		<>
 			<Combobox
+				{...layer.props}
+				onDismiss={layer.close}
 				store={combobox}
 				onOptionSubmit={(val) => {
 					if (val === '__create__') {
@@ -112,50 +119,54 @@ export const TagCombobox = ({
 					<PillsInput label={label} onClick={() => combobox.openDropdown()}>
 						<Pill.Group>
 							{pills}
-							<PillsInput.Field
-								data-testid="tag-input"
-								value={search}
-								placeholder="Search or create tags"
-								onChange={(e) => {
-									setSearch(e.currentTarget.value);
-									combobox.openDropdown();
-									combobox.updateSelectedOptionIndex();
-								}}
-								onFocus={() => combobox.openDropdown()}
-								onBlur={() => combobox.closeDropdown()}
-								onKeyDown={(e) => {
-									if (
-										e.key === 'Backspace' &&
-										search.length === 0 &&
-										value.length > 0
-									) {
-										onChange(value.slice(0, -1));
-									}
-								}}
-							/>
+							<Combobox.EventsTarget>
+								<PillsInput.Field
+									data-testid="tag-input"
+									value={search}
+									placeholder="Search or create tags"
+									onChange={(e) => {
+										setSearch(e.currentTarget.value);
+										combobox.openDropdown();
+										combobox.updateSelectedOptionIndex();
+									}}
+									onFocus={() => combobox.openDropdown()}
+									onBlur={() => combobox.closeDropdown()}
+									onKeyDown={(e) => {
+										if (
+											e.key === 'Backspace' &&
+											search.length === 0 &&
+											value.length > 0
+										) {
+											onChange(value.slice(0, -1));
+										}
+									}}
+								/>
+							</Combobox.EventsTarget>
 						</Pill.Group>
 					</PillsInput>
 				</Combobox.DropdownTarget>
 
 				<Combobox.Dropdown>
-					<Combobox.Options>
-						{showCreate && (
-							<Combobox.Option value="__create__">
-								+ Create &ldquo;{search.trim()}&rdquo;
-							</Combobox.Option>
-						)}
-						{filteredOptions.length > 0
-							? filteredOptions.map((tag) => (
-									<Combobox.Option key={tag._id} value={tag._id}>
-										{tag.name}
-									</Combobox.Option>
-								))
-							: !showCreate && (
-									<Combobox.Empty data-testid="empty">
-										No tags found
-									</Combobox.Empty>
-								)}
-					</Combobox.Options>
+					<LayerProvider value={layer}>
+						<Combobox.Options>
+							{showCreate && (
+								<Combobox.Option value="__create__">
+									+ Create &ldquo;{search.trim()}&rdquo;
+								</Combobox.Option>
+							)}
+							{filteredOptions.length > 0
+								? filteredOptions.map((tag) => (
+										<Combobox.Option key={tag._id} value={tag._id}>
+											{tag.name}
+										</Combobox.Option>
+									))
+								: !showCreate && (
+										<Combobox.Empty data-testid="empty">
+											No tags found
+										</Combobox.Empty>
+									)}
+						</Combobox.Options>
+					</LayerProvider>
 				</Combobox.Dropdown>
 			</Combobox>
 			{createError && (

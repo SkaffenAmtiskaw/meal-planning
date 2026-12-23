@@ -15,7 +15,7 @@ import { LayerContext } from './LayerContext';
 import { useLayerList } from './useLayerList';
 import type { Layer, LayerList, LayerOptions } from './types';
 
-// The bottom of the list's stacking order. A dropdown that isn't on the list, at Mantine's popover level, still draws over every layer on it.
+// The bottom of the list's stacking order.
 const BASE_Z_INDEX = getDefaultZIndex('modal');
 
 // Above every open layer, and above the layer it's drawn inside, which may open in the same commit and not have joined yet.
