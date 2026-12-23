@@ -18,6 +18,12 @@ test('following the email change link changes the email on Settings', async ({
 	await page.getByRole('button', { name: 'Change email' }).click();
 	await page.getByLabel('New email address').fill(newEmail);
 	await page.getByRole('button', { name: 'Send verification email' }).click();
+	// The email goes out before the change is saved, and the link is invalid until it is.
+	await expect(
+		page.getByText(`A verification email was sent to ${newEmail}.`, {
+			exact: true,
+		}),
+	).toBeVisible();
 
 	await page.goto(linkInEmail(await latestEmailTo(newEmail)));
 	await expect(
