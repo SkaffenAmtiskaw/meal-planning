@@ -133,6 +133,7 @@ export const makeLayer = (close: () => void): Layer => ({
 	id: 'layer',
 	props: { closeOnEscape: false, closeOnClickOutside: true, zIndex: 200 },
 	close,
+	boxRef: { current: null },
 });
 
 /**

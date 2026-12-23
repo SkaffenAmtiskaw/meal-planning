@@ -11,7 +11,7 @@ type Options = {
 	plannerId: string;
 	// The meal as the screen shows it.
 	meal: CalendarMeal;
-	// Its `returnFocus` sends focus to the meal once it moves, once Undo has moved it back and when × closes the bar with the meal's day on screen: the meal's day, and the day it just left.
+	// The bar sends focus back to its button if that's in the open modal. On the page, its `returnFocus` sends focus to the meal once it moves, once Undo has moved it back and when × closes the bar with the meal's day on screen: the meal's day, and the day it just left.
 	focusReturn: MealFocusReturn;
 };
 
@@ -56,6 +56,7 @@ export const useMoveMeal = ({ plannerId, meal, focusReturn }: Options) => {
 					},
 					undoneMessage: `Moved back to ${formatDate(fromDate, 'shortWeekdayMonthDay')}`,
 					undoFailedMessage: "Couldn't undo the move.",
+					origin: focusReturn.buttonRef,
 					returnFocus: () =>
 						focusReturn.returnFocus({ date: fromDate, fallbackDate: toDate }),
 					onClose: keepPlace(toDate, toMovedMeal),
@@ -66,6 +67,7 @@ export const useMoveMeal = ({ plannerId, meal, focusReturn }: Options) => {
 			show({
 				message: "Couldn't move this meal. Try again.",
 				tone: 'failure',
+				origin: focusReturn.buttonRef,
 				onClose: keepPlace(shownDate, () =>
 					focusReturn.returnFocus({
 						date: shownDate,

@@ -151,10 +151,12 @@ const FilterPanel = ({ opened, onClose, anchor, children }) => {
 
 Only the top layer's holds and override count. So with a date picker open over a form, Esc goes to the picker, whatever the form holds. Content that's on the page itself, in no layer, can call `useEscapeHold` too. It gets Esc while no layer is open, so the same content works on a page and in a modal.
 
-**The snackbar draws inside the highest open layer that has a place for it, or on the page if none does.** A layer that covers what's under it, such as a modal or a question, has one. To give the snackbar its place, the layer passes `showsBar` to `useLayer` and draws a `SnackbarSlot` in its box. A picker or a dropdown has none, because it's small and soon closed, and leaves the layer under it in view. So with a date picker open over a modal, the snackbar stays in the modal.
+**The snackbar draws inside the highest open layer that has a place for it, or on the page if none does.** A layer that covers what's under it, such as a modal or a question, has one. A picker or a dropdown has none, because it's small and soon closed, and leaves the layer under it in view. So with a date picker open over a modal, the snackbar stays in the modal.
 
 > [!NOTE]
 > A modal's focus trap keeps the keyboard from reaching anything outside its box, and its `aria-modal` tells a screen reader to ignore what's outside. So a snackbar left on the page would have a button the keyboard couldn't reach and a message a screen reader wouldn't read out.
+
+To give the snackbar its place, the layer passes `showsBar` to `useLayer`, attaches `layer.boxRef` to its box and draws a `SnackbarSlot` in that box. The snackbar uses the ref to keep focus in the layer after one of its buttons is pressed. The pressed button goes away with its message, so without the ref, a keyboard user would be left with nothing focused.
 
 ## Modals
 A modal splits into three parts with separate jobs: what owns its open state, what it's opened with, and a frame that draws the content inside it. Keeping them apart lets the same content show outside a modal, and lets a modal show the latest data after a save.

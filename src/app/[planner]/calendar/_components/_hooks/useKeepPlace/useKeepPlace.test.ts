@@ -19,9 +19,9 @@ vi.mock(
 const goBack = vi.fn();
 
 // Presses × on a bar about December 20.
-const close = (bar: { onPage: boolean }) => {
+const close = () => {
 	const { result } = renderHook(() => useKeepPlace());
-	result.current('2026-12-20', goBack)(bar);
+	result.current('2026-12-20', goBack)();
 };
 
 describe('useKeepPlace', () => {
@@ -32,7 +32,7 @@ describe('useKeepPlace', () => {
 	it("goes back when the change's day is on screen", () => {
 		isDayOnScreen.mockReturnValueOnce(true);
 
-		close({ onPage: true });
+		close();
 
 		expect(isDayOnScreen).toHaveBeenCalledWith('2026-12-20');
 		expect(goBack).toHaveBeenCalledOnce();
@@ -42,19 +42,9 @@ describe('useKeepPlace', () => {
 	it("focuses the selected day when the change's day is off screen", () => {
 		isDayOnScreen.mockReturnValueOnce(false);
 
-		close({ onPage: true });
+		close();
 
 		expect(focusSelectedDay).toHaveBeenCalledOnce();
 		expect(goBack).not.toHaveBeenCalled();
-	});
-
-	// The page behind a modal can't take focus, whichever days it shows.
-	it('goes back while a modal is open, even with the day off screen', () => {
-		isDayOnScreen.mockReturnValue(false);
-
-		close({ onPage: false });
-
-		expect(goBack).toHaveBeenCalledOnce();
-		expect(focusSelectedDay).not.toHaveBeenCalled();
 	});
 });

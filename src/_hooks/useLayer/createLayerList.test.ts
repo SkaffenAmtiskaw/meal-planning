@@ -7,7 +7,14 @@ const layer = (
 	id: string,
 	parentId: string | null = null,
 	close = vi.fn(),
-): OpenLayer => ({ id, parentId, showsBar: false, zIndex: 200, close });
+): OpenLayer => ({
+	id,
+	parentId,
+	showsBar: false,
+	zIndex: 200,
+	boxRef: { current: null },
+	close,
+});
 
 const ids = (list: ReturnType<typeof createLayerList>) =>
 	list.getState().layers.map((open) => open.id);

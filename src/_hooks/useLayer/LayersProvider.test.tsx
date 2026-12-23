@@ -73,6 +73,7 @@ describe('LayersProvider', () => {
 			parentId: null,
 			showsBar: false,
 			zIndex: 200,
+			boxRef: { current: null },
 			close: vi.fn(),
 		});
 
@@ -92,6 +93,7 @@ describe('LayersProvider', () => {
 			parentId: null,
 			showsBar: false,
 			zIndex: 200,
+			boxRef: { current: null },
 			close: vi.fn(),
 		});
 

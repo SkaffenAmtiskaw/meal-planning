@@ -6,7 +6,12 @@ import { createElement, type ReactNode } from 'react';
 import { LayerProvider } from './LayerProvider';
 import { useLayerId } from './useLayerId';
 
-const layer = { id: 'modal', props: {} as never, close: vi.fn() };
+const layer = {
+	id: 'modal',
+	props: {} as never,
+	close: vi.fn(),
+	boxRef: { current: null },
+};
 
 const inLayer = ({ children }: { children: ReactNode }) =>
 	createElement(LayerProvider, { value: layer }, children);

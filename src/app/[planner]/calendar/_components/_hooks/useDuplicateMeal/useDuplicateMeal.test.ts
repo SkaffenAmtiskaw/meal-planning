@@ -58,6 +58,7 @@ describe('useDuplicateMeal', () => {
 		expect(show).toHaveBeenCalledOnce();
 		expect(show).toHaveBeenCalledWith({
 			message: 'Copied to Fri, Sep 25',
+			origin: focusReturn.buttonRef,
 			returnFocus: expect.any(Function),
 		});
 	});
@@ -119,6 +120,7 @@ describe('useDuplicateMeal', () => {
 		expect(show).toHaveBeenCalledWith({
 			message: "Couldn't copy this meal. Try again.",
 			tone: 'failure',
+			origin: focusReturn.buttonRef,
 			onClose: expect.any(Function),
 		});
 	});
@@ -130,7 +132,7 @@ describe('useDuplicateMeal', () => {
 		});
 		await copyToFriday();
 
-		show.mock.lastCall?.[0].onClose({ onPage: true });
+		show.mock.lastCall?.[0].onClose();
 
 		expect(keepPlace).toHaveBeenCalledExactlyOnceWith(
 			'2026-09-24',

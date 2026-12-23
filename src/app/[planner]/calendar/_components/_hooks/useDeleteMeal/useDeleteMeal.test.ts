@@ -147,7 +147,7 @@ describe('useDeleteMeal', () => {
 
 	it.each([
 		['Undo has worked', () => undoBar().returnFocus()],
-		['× closes the bar', () => undoBar().onClose({ onPage: true })],
+		['× closes the bar', () => undoBar().onClose()],
 	])("asks for the meal's card once %s, which falls back to its day if there's no card", async (_case, finish) => {
 		await deleteDinner();
 

@@ -11,7 +11,7 @@ type Options = {
 	plannerId: string;
 	// The meal as the screen shows it.
 	meal: CalendarMeal;
-	// Its `returnFocus` sends focus to the meal, on the day given, when × closes the red bar with that day on screen, or the copy's bar replaces one whose button was pressed.
+	// The bar sends focus back to its button if that's in the open modal. On the page, its `returnFocus` sends focus to the meal, on the day given, when × closes the red bar with that day on screen, or the copy's bar replaces one whose button was pressed.
 	focusReturn: MealFocusReturn;
 };
 
@@ -34,6 +34,7 @@ export const useDuplicateMeal = ({ plannerId, meal, focusReturn }: Options) => {
 			() =>
 				show({
 					message: `Copied to ${formatDate(toDate, 'shortWeekdayMonthDay')}`,
+					origin: focusReturn.buttonRef,
 					returnFocus: backToOriginal,
 				}),
 		);
@@ -41,6 +42,7 @@ export const useDuplicateMeal = ({ plannerId, meal, focusReturn }: Options) => {
 			show({
 				message: "Couldn't copy this meal. Try again.",
 				tone: 'failure',
+				origin: focusReturn.buttonRef,
 				onClose: keepPlace(meal.date, backToOriginal),
 			});
 		}

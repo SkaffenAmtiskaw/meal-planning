@@ -91,6 +91,7 @@ describe('useMoveMeal', () => {
 			message: 'Moved to Fri, Sep 25',
 			undoneMessage: 'Moved back to Thu, Sep 24',
 			undoFailedMessage: "Couldn't undo the move.",
+			origin: focusReturn.buttonRef,
 		});
 		expect(show).not.toHaveBeenCalled();
 	});
@@ -199,7 +200,7 @@ describe('useMoveMeal', () => {
 		await moveToFriday();
 		returnFocus.mockClear();
 
-		undoBar().onClose({ onPage: true });
+		undoBar().onClose();
 
 		expect(keepPlace).toHaveBeenCalledExactlyOnceWith(
 			'2026-09-25',
@@ -233,9 +234,10 @@ describe('useMoveMeal', () => {
 		expect(show).toHaveBeenCalledWith({
 			message: "Couldn't move this meal. Try again.",
 			tone: 'failure',
+			origin: focusReturn.buttonRef,
 			onClose: expect.any(Function),
 		});
-		show.mock.lastCall?.[0].onClose({ onPage: true });
+		show.mock.lastCall?.[0].onClose();
 		expect(keepPlace).toHaveBeenCalledExactlyOnceWith(
 			'2026-09-24',
 			expect.any(Function),

@@ -15,6 +15,7 @@ import classes from './Snackbar.module.css';
  * success, at once for a failure.
  */
 export function Snackbar({
+	barRef,
 	shown,
 	announce,
 	pause,
@@ -35,7 +36,7 @@ export function Snackbar({
 	const failure = shown?.tone === 'failure';
 
 	return (
-		<div className={classes.root} data-testid="snackbar-root">
+		<div ref={barRef} className={classes.root} data-testid="snackbar-root">
 			{/* Read out only what's added, so the spinner in a pressed button doesn't read the whole bar again. */}
 			<output aria-atomic={false}>{announce && !failure && bar}</output>
 			<div role="alert" aria-atomic={false}>
@@ -46,7 +47,7 @@ export function Snackbar({
 	);
 }
 
-type BarProps = Omit<SnackbarProps, 'shown'> & {
+type BarProps = Omit<SnackbarProps, 'barRef' | 'shown'> & {
 	shown: NonNullable<SnackbarProps['shown']>;
 };
 

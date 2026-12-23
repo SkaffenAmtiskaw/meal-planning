@@ -83,6 +83,15 @@ describe('useLayer', () => {
 			expect(list.getState().layers[0]?.showsBar).toBe(true);
 		});
 
+		it('gives the list the box its ref is attached to', () => {
+			const { result } = renderLayer();
+			const box = document.createElement('div');
+
+			result.current.boxRef.current = box;
+
+			expect(list.getState().layers[0]?.boxRef.current).toBe(box);
+		});
+
 		it('passes its zIndex to the list', () => {
 			renderLayer();
 			renderLayer();

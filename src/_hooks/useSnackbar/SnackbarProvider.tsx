@@ -30,8 +30,8 @@ const DURATION_MS = 4000;
  */
 export function SnackbarProvider({ children }: { children: ReactNode }) {
 	const [current, setCurrent] = useState<ShownMessage | null>(null);
-	const { barLayerId, getBarLayerId } = useBarLayer();
-	const { press, handOver, dismiss } = useBarFocus();
+	const { barLayerId, getBarLayer } = useBarLayer();
+	const { barRef, press, handOver, dismiss } = useBarFocus();
 	const lastIdRef = useRef(0);
 
 	const show = useCallback(
@@ -46,9 +46,9 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 	// Once the update that shows a message commits, so a modal that closes in the same update doesn't read it out as it goes.
 	useLayoutEffect(() => {
 		if (current && current.shownIn === undefined) {
-			setCurrent({ ...current, shownIn: getBarLayerId() });
+			setCurrent({ ...current, shownIn: getBarLayer()?.id ?? null });
 		}
-	}, [current, getBarLayerId]);
+	}, [current, getBarLayer]);
 
 	const close = () => {
 		setCurrent(null);
@@ -65,8 +65,10 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 
 	// The bar for one place it can draw: a layer's slot, or the page for null.
 	const slotProps = (layerId: string | null): SnackbarProps => {
-		const shown = layerId === barLayerId ? current : null;
+		const isBarPlace = layerId === barLayerId;
+		const shown = isBarPlace ? current : null;
 		return {
+			barRef: isBarPlace ? barRef : undefined,
 			shown,
 			// A message moved here from where it was read out draws outside the live regions, so it isn't read out twice.
 			announce:
