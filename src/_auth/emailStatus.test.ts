@@ -39,7 +39,7 @@ describe('emailStatus', () => {
 	test.each([
 		'new',
 		'has-password',
-		'social-only',
+		'no-password',
 	] as const)('answers "%s" from the auth users module', async (status) => {
 		vi.mocked(getAuthUserEmailStatus).mockResolvedValueOnce(status);
 

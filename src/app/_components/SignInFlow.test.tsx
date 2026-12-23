@@ -399,20 +399,20 @@ describe('SignInFlow', () => {
 		});
 	});
 
-	describe('social-only step', () => {
+	describe('no-password step', () => {
 		beforeEach(() => {
 			vi.mocked(client.checkEmailStatus).mockResolvedValueOnce({
-				data: { status: 'social-only' },
+				data: { status: 'no-password' },
 				error: null,
 			});
 		});
 
-		it('displays social-only warning and hides email/SSO after checkEmailStatus returns social-only', async () => {
+		it('displays the Google alert and hides email/SSO after checkEmailStatus returns no-password', async () => {
 			render(<SignInFlow />);
 
 			// Initial state
 			expect(screen.getByTestId('email-input')).toBeDefined();
-			expect(screen.queryByTestId('social-only-alert')).toBeNull();
+			expect(screen.queryByTestId('no-password-alert')).toBeNull();
 
 			// Trigger transition
 			fireEvent.change(screen.getByTestId('email-input'), {
@@ -423,8 +423,8 @@ describe('SignInFlow', () => {
 			// Wait for transition
 			await waitFor(() => screen.getByTestId('change-email-button'));
 
-			// Social-only step elements
-			expect(screen.getByTestId('social-only-alert')).toBeDefined();
+			// No-password step elements
+			expect(screen.getByTestId('no-password-alert')).toBeDefined();
 			expect(screen.getByTestId('change-email-button')).toBeDefined();
 			expect(screen.getByTestId('forgot-password-button')).toBeDefined();
 
@@ -434,7 +434,7 @@ describe('SignInFlow', () => {
 			expect(screen.queryByTestId('continue-button')).toBeNull();
 		});
 
-		it('returns to idle from social-only when change email button is clicked', async () => {
+		it('returns to idle from no-password when change email button is clicked', async () => {
 			render(<SignInFlow />);
 
 			fireEvent.change(screen.getByTestId('email-input'), {

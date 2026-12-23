@@ -103,9 +103,9 @@ describe('VerifyEmailChangePage', () => {
 		expect(screen.getByTestId('expired-title')).toBeDefined();
 	});
 
-	it('shows set-password form for SSO-only users with token', async () => {
+	it('shows set-password form for users with no password and a valid token', async () => {
 		givenUserFindOneReturns(makeMockUser());
-		vi.mocked(getEmailStatus).mockResolvedValueOnce('social-only');
+		vi.mocked(getEmailStatus).mockResolvedValueOnce('no-password');
 
 		render(
 			await VerifyEmailChangePage({

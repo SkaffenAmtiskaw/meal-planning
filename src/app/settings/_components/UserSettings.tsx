@@ -41,7 +41,7 @@ export const UserSettings = async ({ email }: { email: string }) => {
 					{emailStatus === 'has-password' ? (
 						<ChangePasswordForm email={email} />
 					) : (
-						<Text data-testid="social-only-message">
+						<Text data-testid="no-password-message">
 							You signed in with Google. Use the sign-in page to set a password.
 						</Text>
 					)}
