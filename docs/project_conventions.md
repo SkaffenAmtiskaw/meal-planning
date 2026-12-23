@@ -88,6 +88,11 @@ Single concern is a primary concern in this codebase. Each module (component, ho
 - When new behavior is a different job, or changes the existing module's contract, such as failing where the module reports that the value hasn't loaded yet, it should be built as a new component, hook or utility, with a name that says how it differs. It should never be added to the existing module, even when that module is where the behavior is used.
 - Existing code shouldn't be kept simply because it exists. If a module does more than one job, it should be refactored before anything new is built on it.
 
+## One Home for Each Fact
+Each fact the app keeps, such as which rows are selected, and each rule it applies, such as who may edit a list, has one home. The rest of the code gets it from there. When two places hold the same fact, they can disagree, and a fix to one leaves the other wrong.
+
+To tell whether two values are one fact, ask whether a change to one makes the other wrong. For example, a list keeps which rows are selected, and its toolbar keeps how many are. Selecting another row makes the toolbar's count wrong, so they're one fact, and the toolbar should count the list's selection rather than keep its own number. A saved name and the name in its edit form look alike but are two facts: one is what's saved, and the other is what the user has typed so far. Typing doesn't make the saved name wrong, so each has its own home.
+
 ## Every New Piece Sets a Precedent
 A piece that other code calls or copies, such as a hook, a component's props, a utility's signature or a new folder, shows the next developer how this kind of thing is done here. They'll reach for it, copy its shape and name the next one to match. So design it for the codebase, not only for the change that needs it, by asking three questions:
 - **How does the codebase already solve this kind of problem?** Search by what the code does, not by its name, such as another skeleton or another hook that answers a question about today. If there's an existing way, follow it. If it doesn't fit, change the way on purpose, and move the code that follows the old way to the new one. Two ways of doing one thing leave the next developer to guess which to copy.
