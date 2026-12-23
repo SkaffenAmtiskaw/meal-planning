@@ -31,6 +31,8 @@ const openInviteFromEmail = async (context: BrowserContext, page: Page) => {
 	const panel = await openPlannerSettings(page, 'Family Meals');
 	await panel.getByLabel('Email address').fill(inviteeEmail);
 	await panel.getByRole('button', { name: 'Invite', exact: true }).click();
+	// The email goes out before the invite is saved, and the link is invalid until it is.
+	await expect(panel.getByText(inviteeEmail, { exact: true })).toBeVisible();
 
 	const link = linkInEmail(await latestEmailTo(inviteeEmail));
 	await context.clearCookies();
