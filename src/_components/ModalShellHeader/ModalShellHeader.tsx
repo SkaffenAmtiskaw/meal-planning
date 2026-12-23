@@ -8,8 +8,10 @@ type Props = {
 	title: ReactNode;
 	above?: ReactNode;
 	below?: ReactNode;
-	// Close calls this rather than closing the box itself, so the caller can ask first, such as about unsaved changes.
-	onClose: () => void;
+	// Close calls this rather than closing the box itself, so the caller can ask first, such as about unsaved changes. Left out, there's no ×.
+	onClose?: () => void;
+	// Mantine's own small title, for a short modal such as a question or a one-field form.
+	plainTitle?: boolean;
 	className?: string;
 };
 
@@ -18,18 +20,19 @@ export function ModalShellHeader({
 	above,
 	below,
 	onClose,
+	plainTitle,
 	className,
 }: Props) {
 	return (
 		<Modal.Header className={className}>
 			<Stack gap={0}>
 				{above}
-				<Modal.Title fw={700} fz="xl">
+				<Modal.Title {...(!plainTitle && { fw: 700, fz: 'xl' })}>
 					{title}
 				</Modal.Title>
 				{below}
 			</Stack>
-			<CloseButton aria-label="Close" onClick={onClose} />
+			{onClose && <CloseButton aria-label="Close" onClick={onClose} />}
 		</Modal.Header>
 	);
 }

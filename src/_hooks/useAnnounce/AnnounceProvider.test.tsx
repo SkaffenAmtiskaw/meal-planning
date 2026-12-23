@@ -1,6 +1,8 @@
 import { act, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { useEffect, useState } from 'react';
+
 import { AnnounceProvider } from './AnnounceProvider';
 import { useAnnounce } from './useAnnounce';
 
@@ -38,5 +40,36 @@ describe('AnnounceProvider', () => {
 		act(() => announce('Moved Dinner before Lunch'));
 
 		expect(screen.getByText('Moved Dinner before Lunch')).not.toBe(first);
+	});
+
+	it('puts the message in the region after the effects of the update that announced it, so focus moved there lands first', () => {
+		const regionAtEffect: string[] = [];
+		let moveFocus: () => void = () => {};
+		const FocusMover = () => {
+			const [request, setRequest] = useState(0);
+			moveFocus = () => setRequest((count) => count + 1);
+			useEffect(() => {
+				if (request > 0) {
+					regionAtEffect.push(screen.getByRole('status').textContent ?? '');
+				}
+			}, [request]);
+			return null;
+		};
+		render(
+			<AnnounceProvider>
+				<Announcer />
+				<FocusMover />
+			</AnnounceProvider>,
+		);
+
+		act(() => {
+			announce('Moved Dinner before Lunch');
+			moveFocus();
+		});
+
+		expect(regionAtEffect).toEqual(['']);
+		expect(screen.getByRole('status').textContent).toBe(
+			'Moved Dinner before Lunch',
+		);
 	});
 });

@@ -11,6 +11,11 @@ vi.mock('next/navigation', async () => await import('#mocks/next/navigation'));
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
+// The menu's items show without opening it, as Mantine's mock draws them.
+vi.mock('@/_components/DropdownMenu', async () => ({
+	DropdownMenu: (await import('#mocks/@mantine/core')).Menu,
+}));
+
 vi.mock(
 	'@/app/[planner]/_components',
 	async () => await import('#mocks/@/app/[planner]/_components'),

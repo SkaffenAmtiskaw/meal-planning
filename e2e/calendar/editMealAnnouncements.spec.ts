@@ -13,7 +13,8 @@ const MEAL = 'Baba Yaga Borscht';
 const EDIT_FORM = expect.stringMatching(/^dialog, Edit Meal, .*, modal$/);
 // The name a save gives the meal. The read view it returns to is labelled with it.
 const RENAMED = 'Borscht Night';
-const DISCARD_QUESTION = `dialog, Discard your changes to this meal?, Your edits to ${MEAL} haven't been saved. Keep editing Discard changes, modal`;
+const discardQuestion = (meal: string) =>
+	`dialog, Discard your changes to this meal?, Your edits to ${meal} haven't been saved. Keep editing Discard changes, modal`;
 
 test('a screen reader hears focus move into the Edit Meal form, and back on Edit meal after Cancel', {
 	tag: '@desktop-only',
@@ -86,7 +87,7 @@ test('a screen reader hears the discard question open, and focus back on Edit me
 	await page.keyboard.press('Enter');
 	await expect
 		.poll(() => screenReader.spokenPhrases())
-		.toEqual([DISCARD_QUESTION, 'button, Keep editing']);
+		.toEqual([discardQuestion(MEAL), 'button, Keep editing']);
 	await focusSettled(page);
 
 	await screenReader.clearSpokenPhrases();
@@ -102,4 +103,38 @@ test('a screen reader hears the discard question open, and focus back on Edit me
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([`dialog, ${MEAL}, modal`, 'button, Edit meal']);
 	await expect(mealModal(page, MEAL)).toBeVisible();
+});
+
+test('a screen reader hears the discard question open over "Changes saved.", without the bar read out again', {
+	tag: '@desktop-only',
+}, async ({ context, page }) => {
+	const tomorrow = DateTime.now().plus({ days: 1 });
+	await openPlannerCalendar(page, context, {
+		calendar: mealOn(tomorrow, MEAL),
+	});
+	const editMeal = await openMealAction(page, tomorrow, MEAL, 'Edit meal');
+	await editMeal.click();
+	const name = page.getByRole('textbox', { name: 'Meal name' });
+	await name.fill(RENAMED);
+	await page.getByRole('button', { name: 'Save changes' }).click();
+	const saved = page.getByText('Changes saved.', { exact: true }).last();
+	await expect(saved).toBeVisible();
+
+	// Back into the form and out again while the bar is still up.
+	await mealModal(page, RENAMED)
+		.getByRole('button', { name: 'Edit meal' })
+		.click();
+	await name.fill(MEAL);
+	await page.getByRole('button', { name: 'Cancel' }).focus();
+	const screenReader = await startScreenReader(page);
+	await page.keyboard.press('Enter');
+
+	const question = page.getByRole('dialog', {
+		name: 'Discard your changes to this meal?',
+	});
+	await expect(question.getByText('Changes saved.')).toBeVisible();
+	await focusSettled(page);
+	await expect
+		.poll(() => screenReader.spokenPhrases())
+		.toEqual([discardQuestion(RENAMED), 'button, Keep editing']);
 });

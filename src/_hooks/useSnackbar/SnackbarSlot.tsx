@@ -1,12 +1,20 @@
 'use client';
 
-import type { ReactElement } from 'react';
+import { type ReactElement, useContext } from 'react';
+
+import { useLayerId } from '@/_hooks/useLayer';
 
 import { Snackbar } from './Snackbar';
-import { useSnackbarSlot } from './useSnackbarSlot';
+import { SnackbarSlotContext } from './SnackbarSlotContext';
 
-// Where the bar draws while this slot is the innermost one open.
+/**
+ * Where the bar draws while the layer this is in is the highest one with a
+ * place for it. That layer passes `showsBar` to `useLayer`. Draws nothing
+ * outside a SnackbarProvider, where there's no bar.
+ */
 export function SnackbarSlot(): ReactElement | null {
-	const slot = useSnackbarSlot();
-	return slot && <Snackbar {...slot} />;
+	const slotProps = useContext(SnackbarSlotContext);
+	const layerId = useLayerId();
+
+	return slotProps && <Snackbar {...slotProps(layerId)} />;
 }

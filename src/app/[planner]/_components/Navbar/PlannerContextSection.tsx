@@ -7,6 +7,7 @@ import { IconChevronDown } from '@tabler/icons-react';
 
 import clsx from 'clsx';
 
+import { DropdownMenu } from '@/_components';
 import { byId } from '@/_utils/byId';
 import { calendarPath } from '@/app/_utils/calendarPath';
 
@@ -39,7 +40,7 @@ export const PlannerContextSection = ({
 	}
 
 	return (
-		<Menu width="target">
+		<DropdownMenu width="target">
 			<Menu.Target>
 				<UnstyledButton
 					className={clsx(styles.row, styles.trigger)}
@@ -66,6 +67,6 @@ export const PlannerContextSection = ({
 					</Menu.Item>
 				))}
 			</Menu.Dropdown>
-		</Menu>
+		</DropdownMenu>
 	);
 };

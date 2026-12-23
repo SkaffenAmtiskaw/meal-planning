@@ -53,12 +53,10 @@ export interface SnackbarContextValue {
 	show: (message: SnackbarMessage) => void;
 }
 
-export type SlotId = string;
-
 export type ShownMessage = SnackbarMessage & {
 	id: number;
-	// The slot that read it out. Unset until the render that first draws it commits.
-	shownIn?: SlotId;
+	// The layer that read it out, or null for the page. Unset until the render that first draws it commits.
+	shownIn?: string | null;
 	// Whether its button takes focus over from the button pressed on the message before it.
 	takeFocus: boolean;
 };
@@ -70,10 +68,4 @@ export interface SnackbarProps {
 	pause: PauseHandlers;
 	onPress: () => Promise<void>;
 	onDismiss: () => void;
-}
-
-export interface SnackbarSlotContextValue {
-	// Adds a slot as the innermost one, and gives back its removal.
-	register: (id: SlotId) => () => void;
-	slotProps: (id: SlotId) => SnackbarProps;
 }

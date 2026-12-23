@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Button, Menu } from '@mantine/core';
 import { IconBookmark, IconBowlSpoon, IconPlus } from '@tabler/icons-react';
 
+import { DropdownMenu } from '@/_components';
 import { useCanWrite } from '@/app/[planner]/_components';
 
 export const AddItemDropdown = () => {
@@ -20,7 +21,7 @@ export const AddItemDropdown = () => {
 		`${pathname}?${new URLSearchParams({ status: 'add', type }).toString()}`;
 
 	return (
-		<Menu>
+		<DropdownMenu>
 			<Menu.Target>
 				<Button leftSection={<IconPlus />} variant="cta">
 					Add Item
@@ -42,6 +43,6 @@ export const AddItemDropdown = () => {
 					Recipe
 				</Menu.Item>
 			</Menu.Dropdown>
-		</Menu>
+		</DropdownMenu>
 	);
 };

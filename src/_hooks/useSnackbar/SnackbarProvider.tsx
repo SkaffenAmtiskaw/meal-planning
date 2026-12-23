@@ -11,29 +11,25 @@ import {
 
 import { Portal } from '@mantine/core';
 
+import { useBarLayer } from '@/_hooks/useLayer';
 import { usePausableTimeout } from '@/_hooks/usePausableTimeout';
 
 import { Snackbar } from './Snackbar';
 import { SnackbarContext } from './SnackbarContext';
 import { SnackbarSlotContext } from './SnackbarSlotContext';
-import { PAGE_SLOT, useSnackbarSlots } from './useSnackbarSlots';
-import type {
-	ShownMessage,
-	SlotId,
-	SnackbarMessage,
-	SnackbarProps,
-} from './types';
+import type { ShownMessage, SnackbarMessage, SnackbarProps } from './types';
 
 const DURATION_MS = 4000;
 
 /**
- * Holds the bar's message and draws it in the innermost open slot, or at the
- * bottom of the page when no slot is open. Mount it above anything that shows
- * a message and then goes away, such as a modal, so the bar outlives it.
+ * Holds the bar's message and draws it in the highest open layer that has a
+ * place for it, or at the bottom of the page when none does. Mount it above
+ * anything that shows a message and then goes away, such as a modal, so the
+ * bar outlives it.
  */
 export function SnackbarProvider({ children }: { children: ReactNode }) {
 	const [current, setCurrent] = useState<ShownMessage | null>(null);
-	const { innermost, getInnermost, register } = useSnackbarSlots();
+	const { barLayerId, getBarLayerId } = useBarLayer();
 	// Whether the bar's button was just pressed, so the next message knows to take focus over from it.
 	const pressedRef = useRef(false);
 	const lastIdRef = useRef(0);
@@ -56,9 +52,9 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 	// Once the update that shows a message commits, so a modal that closes in the same update doesn't read it out as it goes.
 	useLayoutEffect(() => {
 		if (current && current.shownIn === undefined) {
-			setCurrent({ ...current, shownIn: getInnermost() });
+			setCurrent({ ...current, shownIn: getBarLayerId() });
 		}
-	}, [current, getInnermost]);
+	}, [current, getBarLayerId]);
 
 	const press = async () => {
 		pressedRef.current = current !== null;
@@ -69,7 +65,7 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 		// The user has moved on, so a result that arrives later mustn't take focus.
 		pressedRef.current = false;
 		setCurrent(null);
-		current?.onClose?.({ onPage: innermost === PAGE_SLOT });
+		current?.onClose?.({ onPage: barLayerId === null });
 	};
 
 	const pause = usePausableTimeout(
@@ -80,12 +76,15 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 		current?.id,
 	);
 
-	const slotProps = (id: SlotId): SnackbarProps => {
-		const shown = id === innermost ? current : null;
+	// The bar for one place it can draw: a layer's slot, or the page for null.
+	const slotProps = (layerId: string | null): SnackbarProps => {
+		const shown = layerId === barLayerId ? current : null;
 		return {
 			shown,
-			// A message moved here from the slot that read it out draws outside the live regions, so it isn't read out twice.
-			announce: shown !== null && (shown.shownIn ?? id) === id,
+			// A message moved here from where it was read out draws outside the live regions, so it isn't read out twice.
+			announce:
+				shown !== null &&
+				(shown.shownIn === undefined || shown.shownIn === layerId),
 			pause,
 			onPress: press,
 			onDismiss: dismiss,
@@ -96,10 +95,10 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 
 	return (
 		<SnackbarContext.Provider value={value}>
-			<SnackbarSlotContext.Provider value={{ register, slotProps }}>
+			<SnackbarSlotContext.Provider value={slotProps}>
 				{children}
 				<Portal>
-					<Snackbar {...slotProps(PAGE_SLOT)} />
+					<Snackbar {...slotProps(null)} />
 				</Portal>
 			</SnackbarSlotContext.Provider>
 		</SnackbarContext.Provider>

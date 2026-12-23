@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeDishValues, makeMealDishes } from '#builders/dish';
 import { useMealDishes } from '#calendar/_components/_hooks/useMealForm';
 import type { SavedItem } from '@/_actions/library/types';
-import { useEscapeLayer, useIsMobile } from '@/_hooks';
+import { useEscapeHold, useIsMobile } from '@/_hooks';
 
 import { useDishLinking } from './useDishLinking';
 
@@ -54,7 +54,7 @@ describe('useDishLinking', () => {
 			expect(result.current.linkingKey).toBe('soup');
 			expect(result.current.linkingDish).toBe(soup);
 			expect(document.activeElement).toBe(search);
-			expect(useEscapeLayer).toHaveBeenLastCalledWith(
+			expect(useEscapeHold).toHaveBeenLastCalledWith(
 				true,
 				expect.any(Function),
 			);

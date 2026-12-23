@@ -115,6 +115,42 @@ A part the unknown would change is held back until the browser knows the answer.
 
 Each unknown has one source, so that the server and the browser's first render get the same answer. Code that checks the screen size while rendering uses `useIsMobile()`, which starts from the server's guess and corrects itself once the browser measures the window. Code that needs the viewer's day gets it from `useToday()`. While the day is unknown, `useToday()` also gives the days it could be. Its `isKnown(period)` says whether today's day, week or month is known yet, so a part that shows only a week or month asks it rather than checking itself whether the UTC day is the first or last of that week or month. Code that runs its own media query, or reads the clock with `DateTime.now()`, gets a different answer on the server than in the browser, so the browser throws away the server's page and draws it again from scratch. A part held back until the day is known shows its skeleton while `isKnown('day')` is false, and the components it draws after that read the day from `useTodayOrThrow()`, which never gives null.
 
+## Layers
+A layer is anything that opens over the page and closes on Esc or a click outside it, such as a modal, a question that asks the user to confirm something, a phone sheet, a date picker or a dropdown. The app keeps one list of its open layers, in the order they opened, and everything that depends on what's on top reads that list. Two lists would each know only part of what's open, so one Esc could close two layers, or the snackbar could show behind the layer the user is in.
+
+**A layer joins the list with `useLayer`, in the component that draws it.** A shared component, such as the one that draws every modal's box, joins for its callers, so code that uses one has nothing to do. If code draws a Mantine layer without a shared component, it calls `useLayer` itself:
+
+```tsx
+const FilterPanel = ({ opened, onClose, anchor, children }) => {
+	const layer = useLayer({ opened, onClose });
+
+	return (
+		<Popover opened={opened} onDismiss={layer.close} {...layer.props}>
+			<Popover.Target>{anchor}</Popover.Target>
+			<Popover.Dropdown>
+				<LayerProvider value={layer}>{children}</LayerProvider>
+			</Popover.Dropdown>
+		</Popover>
+	);
+};
+```
+
+`layer.props` puts the list in charge of the layer's Esc, outside clicks and stacking order. One Esc closes only the top layer. A click outside closes only the layer that was on top when the press began. Mantine reports that click through the component's own close prop, which is `onDismiss` for a `Popover`. The layer passes it `layer.close`, not its own `onClose`, so the click closes the layer through the list, and a close override on the layer applies to it too. A layer that opens later is drawn above the ones before it. So a layer has no Esc listener or `zIndex` of its own.
+
+`LayerProvider` tells the content which layer it's in, so anything the content holds, as described next, applies to that layer.
+
+**If content inside a layer needs Esc or a click before the layer gets it, the content holds that Esc or click.** A search box that clears on Esc isn't a layer, because it doesn't open over anything. It's part of the layer it's in, so it holds that layer's Esc. Which hook to call depends on what the content needs:
+- **To act on Esc,** it calls `useEscapeHold(held, onEscape)`. Content that already handles Esc in a key handler on its own element leaves out `onEscape`. Pass `true` for `held` only while Esc would do something to the content, such as while the search box has text to clear. If an empty search box held Esc, pressing it would do nothing, and the layer wouldn't close.
+- **To keep a stray click from closing the layer,** it calls `useOutsideClickHold(held)`. This is for content a click mustn't throw away, such as a note being edited.
+- **To change what closing the layer means,** it calls `useCloseOverride(active, onClose)`. Esc and a click outside then run `onClose`. This is for a form that asks before throwing away edits. The form gets that handler, and the props for the question it opens, from `useDiscardConfirm(changed, onLeave)`. Its Close and Cancel buttons call the same handler, so every way out asks the same question.
+
+Only the top layer's holds and override count. So with a date picker open over a form, Esc goes to the picker, whatever the form holds. Content that's on the page itself, in no layer, can call `useEscapeHold` too. It gets Esc while no layer is open, so the same content works on a page and in a modal.
+
+**The snackbar draws inside the highest open layer that has a place for it, or on the page if none does.** A layer that covers what's under it, such as a modal or a question, has one. To give the snackbar its place, the layer passes `showsBar` to `useLayer` and draws a `SnackbarSlot` in its box. A picker or a dropdown has none, because it's small and soon closed, and leaves the layer under it in view. So with a date picker open over a modal, the snackbar stays in the modal.
+
+> [!NOTE]
+> A modal's focus trap keeps the keyboard from reaching anything outside its box, and its `aria-modal` tells a screen reader to ignore what's outside. So a snackbar left on the page would have a button the keyboard couldn't reach and a message a screen reader wouldn't read out.
+
 ## Modals
 A modal splits into three parts with separate jobs: what owns its open state, what it's opened with, and a frame that draws the content inside it. Keeping them apart lets the same content show outside a modal, and lets a modal show the latest data after a save.
 
@@ -127,27 +163,17 @@ A modal splits into three parts with separate jobs: what owns its open state, wh
 
 That page data reaches the modal through a separate context for the data, such as `CalendarDaysProvider`, which the meal modal and the calendar's views read through `useCalendarMeals`. The modal context holds only which modal is open and what it opened with, because page data in the modal context would give that context a second job.
 
-**The frame owns the modal's box and what happens after a save.** Unless it's a question that opens on top of another modal, as the end of this section describes, it draws the box through `ModalShell` and sets the modal's size and styles there, so they're set in one place. After a save, a URL-owned modal navigates to the same page without the modal's search params, and any other modal closes. If nothing else would show a modal's content, as with a question's message and buttons, frame and content can be one component, with a callback for each button, such as `onClose` and `onConfirm`, so its caller decides what they do. Otherwise, the content is its own component, which takes `onCancel` and `onSuccess` and never closes the modal or navigates itself. `AddMealModal` is the frame around `MealForm`, and on the recipes page `ModalWrapper` is the frame around `RecipeForm` and `BookmarkForm`.
+**The frame owns the modal's box and what happens after a save.** The frame draws the box through `ModalShell` and sets the modal's size and styles there, so they're set in one place. After a save, a URL-owned modal navigates to the same page without the modal's search params, and any other modal closes. If nothing else would show a modal's content, as with a question's message and buttons, frame and content can be one component, with a callback for each button, such as `onClose` and `onConfirm`, so its caller decides what they do. Otherwise, the content is its own component, which takes `onCancel` and `onSuccess` and never closes the modal or navigates itself. `AddMealModal` is the frame around `MealForm`, and on the recipes page `ModalWrapper` is the frame around `RecipeForm` and `BookmarkForm`.
 
 > [!NOTE]
 > Content that knows it's in a modal can't be used anywhere else, and the steps after a save end up spread between the content and its frame. `RecipeForm` shows why: a single recipe's page (`/[planner]/recipes/[recipeId]`) renders it outside any modal, inside `RecipeEditForm`, whose callbacks go back to that recipe's page.
 
-**The header is drawn inside the frame, by the part that mounts on each open,** because that part can read state the frame can't see, such as the date a form has picked. That part is the content itself or a wrapper around it, and it draws the header through `ModalShellHeader`. The header's Close button calls its `onClose`, rather than using Mantine's `Modal.CloseButton`, so that part can ask first when there are unsaved changes.
+**The header is drawn inside the frame, by the part that mounts on each open,** because that part can read state the frame can't see, such as the date a form has picked. That part is the content itself or a wrapper around it, and it draws the header through `ModalShellHeader`. The header's Close button calls its `onClose`, rather than using Mantine's `Modal.CloseButton`, so that part can ask first when there are unsaved changes. Esc and a click outside ask the same way, through `useCloseOverride`, as "Layers" above describes.
 
-**Every modal opens with a plain fade, and, while a modal is open, `ModalShell` gives the snackbar (`useSnackbar`) a slot inside the box.** A modal's focus trap keeps Tab from reaching anything outside the box, and its `aria-modal` tells a screen reader to ignore what's outside. So a snackbar drawn on the page would have a button nobody could reach and a message nobody would hear. Mantine's other transitions leave a `transform` on the open box. A `position: fixed` element inside a transformed box is placed against the box rather than the screen, so the snackbar would sit at the bottom of the box rather than the bottom of the screen. That's why `ModalShell` takes no `transitionProps`, and why `ConfirmModal`, which the end of this section says is drawn without `ModalShell`, uses the same fade, `modalTransition`.
-
-**A layer open inside the modal, such as a date picker, joins the modal's layers, so one Esc closes only the layer opened last and a stray click can't close the modal under a layer.** Most layers hold Esc, a click outside or both. While one is open, `ModalShell` turns off the modal's own close on whatever that layer holds. A close layer, described below, takes that close over instead. A layer holding something a stray click mustn't throw away, such as a note being edited, calls `useOutsideClickLayer(open)`, so a click outside the modal leaves the modal open. How a layer that acts on Esc joins depends on where it hears Esc:
-- **If it hears Esc only through a key handler on its own element,** such as a search box that clears on Esc, it calls `useEscapeLayer(open)` with no `onEscape`. Its `open` is true only while Esc would do something to it. That handler hears Esc only while focus is in the element, so it never fires for another layer.
-- **Otherwise,** it calls `useEscapeLayer(open, onEscape)` with its close as `onEscape`, and turns off any Esc listener beyond its own element, such as a Mantine popover's `closeOnEscape`. Outside a modal, `useEscapeLayer` runs `onEscape` itself, so the same layer works in both places.
+**Every modal opens with a plain fade,** so `ModalShell` takes no `transitionProps`. The snackbar (`useSnackbar`) can draw inside a modal's box, as "Layers" above describes, and any other transition would put it in the wrong place.
 
 > [!NOTE]
-> `ModalShell` keeps the open layers in the order they opened, and one Esc runs only the `onEscape` of the layer opened last. So with a date picker open over a note being edited, Esc closes the picker and leaves the note as it is. A layer that kept a listener hearing Esc beyond its own element would close along with a layer opened after it. A layer that holds Esc with no `onEscape` makes Esc do nothing. So a search box that held Esc while it had nothing to clear would keep Esc from reaching the layer opened before it.
-
-**Content that decides what closing means, such as a form that asks before throwing away edits, joins the layers as a close layer, with `useCloseLayer(open, onClose)`.** While `open` is true, Esc and a click outside run `onClose` rather than closing the modal. Content that's shown for as long as it's mounted passes `true`. Its `onClose` is the same handler as its header's Close and its own Cancel, so every way out asks the same question. A layer that holds Esc or a click outside still takes it first, so Esc in a date picker over the content closes only the picker.
-
-`useDiscardConfirm(changed, onLeave)` supplies that handler and its question. It returns `requestLeave`, which calls `onLeave` at once when `changed` is false and otherwise opens the question. It also returns `confirmProps`, which the content spreads onto a `ConfirmModal` it renders. `ConfirmModal` joins the layers itself, so Esc in the question closes only the question.
-
-`ConfirmModal` draws its box with Mantine's `Modal` rather than through `ModalShell`, and turns off that `Modal`'s `closeOnEscape`. Through `ModalShell`, a question opened by Esc inside another modal would close at once, because that same Esc would also reach `ModalShell`'s Esc listener (seen in the app on 2026-12-01).
+> Mantine's other transitions leave a `transform` on the open box. A `position: fixed` element inside a transformed box is placed against the box rather than the screen, so the snackbar would sit at the bottom of the box rather than the bottom of the screen.
 
 # Planner Access in Server Actions and Reads
 A server action or read that touches a planner's data, such as its meals, saved recipes, tags or members, checks the signed-in user's access before it reads or writes, unless it acts on an invite the user received, as the end of this section explains. Pages and layouts that load a planner's data count as reads. Without the check, anyone with a planner's id could read or change it.

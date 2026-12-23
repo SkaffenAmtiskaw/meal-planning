@@ -17,6 +17,19 @@ describe('isEscapePress', () => {
 		).toBe(false);
 	});
 
+	// Safari sends the Esc that ends composing with keyCode 229 and isComposing false.
+	it('is false for Esc that Safari sends while an input method is composing', () => {
+		expect(
+			isEscapePress(
+				new KeyboardEvent('keydown', {
+					key: 'Escape',
+					keyCode: 229,
+					isComposing: false,
+				}),
+			),
+		).toBe(false);
+	});
+
 	it('is false for other keys', () => {
 		expect(isEscapePress(new KeyboardEvent('keydown', { key: 'Enter' }))).toBe(
 			false,

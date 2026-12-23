@@ -60,9 +60,6 @@ export const theme = createTheme({
 		Chip: chipDefaults,
 		Indicator: indicatorDefaults,
 		Modal: {
-			defaultProps: {
-				overlayProps: { blur: 2 },
-			},
 			vars: () => ({
 				root: {
 					'--modal-size-xl': '80%',

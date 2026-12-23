@@ -5,6 +5,8 @@ import { UserMenu } from './UserMenu';
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
+vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
+
 vi.mock('./SignOutMenuItem', () => ({
 	SignOutMenuItem: () => <div data-testid="sign-out-button">Log Out</div>,
 }));

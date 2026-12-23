@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation';
 
 import { Modal } from '@mantine/core';
 
+import { ModalShell, ModalShellHeader } from '@/_components';
+
 import { CreatePlannerForm } from './CreatePlannerForm';
 
 type Props = {
@@ -24,8 +26,11 @@ export const CreatePlannerModal = ({ opened, onClose }: Props) => {
 	};
 
 	return (
-		<Modal opened={opened} onClose={onClose} title="New Planner">
-			<CreatePlannerForm onCancel={onClose} onSuccess={handleSuccess} />
-		</Modal>
+		<ModalShell opened={opened} onClose={onClose} blurred>
+			<ModalShellHeader title="New Planner" onClose={onClose} plainTitle />
+			<Modal.Body>
+				<CreatePlannerForm onCancel={onClose} onSuccess={handleSuccess} />
+			</Modal.Body>
+		</ModalShell>
 	);
 };

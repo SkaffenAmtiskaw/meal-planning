@@ -12,6 +12,7 @@ export * from './DatePickerGrid';
 export * from './DatePickerLayer';
 export * from './DatePickerPanel';
 export * from './DatePickerPopover';
+export * from './DropdownMenu';
 export * from './FormFeedbackAlert';
 export * from './FullWidthListItem';
 export * from './GoogleLogoSVG';

@@ -5,7 +5,7 @@ import { type KeyboardEvent, type Ref, useState } from 'react';
 import { TextInput } from '@mantine/core';
 import { IconSearch } from '@tabler/icons-react';
 
-import { useEscapeLayer } from '@/_hooks';
+import { useEscapeHold } from '@/_hooks';
 
 import { escClearsSearch } from './_utils/escClearsSearch';
 import { searchKeyIntent } from './_utils/searchKeyIntent';
@@ -43,7 +43,7 @@ export const SavedSearchInput = ({
 	 * While it has focus and Esc would clear it, Esc clears the search rather than closing the modal. Otherwise it
 	 * holds nothing, so Esc reaches link mode or the modal.
 	 */
-	useEscapeLayer(focused && escClearsSearch({ hasText, linking }));
+	useEscapeHold(focused && escClearsSearch({ hasText, linking }));
 
 	const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
 		const intent = searchKeyIntent(

@@ -22,6 +22,25 @@ test('saves a tag added with the tags editor', async ({ context, page }) => {
 	await expect(shownTags.getByText(tags[1].name)).toBeVisible();
 });
 
+test('adds a tag picked from the list with the keyboard', async ({
+	context,
+	page,
+}) => {
+	const { tags, recipe } = recipesSeed();
+	await openRecipeDetail(page, context, recipe, { tags });
+
+	await page.getByTestId(tagsEditButtonTestId).click();
+	// Focusing the field opens the list, which offers only the tag the recipe doesn't have.
+	const field = page.getByPlaceholder('Search or create tags');
+	await field.focus();
+	await field.press('ArrowDown');
+	await field.press('Enter');
+	// The save button has no accessible name.
+	await page.getByTestId('tags-save-button').click();
+	await expect(page.getByTestId(tagsEditButtonTestId)).toBeVisible();
+	await expect(page.getByTestId('tags').getByText(tags[1].name)).toBeVisible();
+});
+
 test('saves a tag created with the tags editor', async ({ context, page }) => {
 	const { tags, recipe } = recipesSeed();
 	await openRecipeDetail(page, context, recipe, { tags });
