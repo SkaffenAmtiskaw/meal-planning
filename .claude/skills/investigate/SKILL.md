@@ -38,15 +38,27 @@ How far this note's fix goes depends on where the mistake comes from, not on how
 - **Otherwise:** the fix covers every place the mistake is in, because changing today's code ends the problem, even if later code could bring it back. For example, clock calls that only go wrong once another story moves rendering to the server.
 
 ## 4. Settle the fix
+### Check the design first
+A bug can be one more symptom of a design that doesn't fit, and a fix for the symptom leaves the next one coming. So before you work out any fixes, decide whether the cause could be the design:
+- **If the code is wrong only in itself,** such as a wrong condition or a typo in a query: the design isn't the cause, so go on to the fixes.
+- **Otherwise,** such as a bug where two places disagree, one caused by timing, or one in an area earlier stories already fixed: send the `architecture-reviewer` subagent the symptoms, the root cause, the notes repo's path and the note's name, and say the fix isn't built. Don't mention any fix you have in mind.
+
+If it finds the design needs to change, first look under `# Open Decisions`, in the note and in any note it embeds. If the user already turned down the design it proposes, and this bug shows nothing they didn't know then, go on to the fixes within the design they chose. Otherwise, show the user the root cause and the problem, using this bug as the case. Then show the design it proposes, sketched as the `sketching-code` skill describes, and any other options in its report, each with what it costs later. Ask which they want:
+- **A new design as this note's fix:** the one they pick is the only fix to work out below.
+- **A small fix now:** put the new design on the out-of-scope list as its own story, and work out only small fixes below.
+
+### Work out the fixes
 Work out the reasonable fixes. Before the user picks, work out what each fix does to the modules it touches. The cases, and whether each needs a review:
 - **If it gives an existing module a new job:** have `code-critic` review it, because a new job in an existing module breaks Single Concern in `docs/project_conventions.md`. Send the critic that module, with the fix's job as a one-sentence target piece, and say the story isn't built yet. Don't say which fix you prefer, so its verdict isn't anchored to yours. Add its "Outside this story" and "Duplication" items to your out-of-scope list.
 - **If it only corrects what a module already does,** such as a wrong condition or a bad transform: it needs no review.
+
+If the reviewer's report lists smaller problems, make each one part of every fix that changes its code, because they make the code harder to read. If no fix does, put it on the out-of-scope list.
 
 Triage the out-of-scope list. An item the user pulls in becomes part of every fix it applies to, so work it in before you present them.
 
 Show the user the root cause, then the fixes, with the critic's verdict on each one it reviewed. If this is a re-investigation, also say what changed from the old Root Cause and Fix, so the user's answer covers replacing those sections. What you ask depends on how many fixes are reasonable:
 - **One:** ask them to approve it.
-- **More than one:** give each with its trade-offs, and ask them to pick.
+- **More than one:** give each with its trade-offs, and ask them to pick. If the fix they pick leaves out a smaller problem that another fix covered, put that problem on the out-of-scope list.
 
 ## 5. Write it to the note
 The parts of the note to update:

@@ -1,6 +1,6 @@
 ---
 name: target-designer
-description: Designs the pieces a story should have if the codebase were clean, from its behaviors, the behaviors of later stories that build on it, and the project conventions, without reading existing code. Use before judging a story's existing or built code against a target.
+description: Designs the pieces a story should have if the codebase were clean, without reading existing code. Use before judging a story's existing or built code against a target.
 tools: Read, Grep, Glob, WebFetch
 color: purple
 omitClaudeMd: true
@@ -12,6 +12,7 @@ Design the code a story should have, as if you were building it in a clean codeb
 - the story's confirmed behaviors, numbered
 - the paths to its Meta-Instructions, Design Handoff sections, images and artboards, if it has any
 - the behaviors of later stories that will build on this story's pieces, if there are any
+- the overall design the user settled, if there is one: how it solves the problem, and which part of the app is responsible for what
 - what kind of code the story builds, if it builds less than its behaviors depend on, such as only E2E tests for app code outside its scope
 
 A raw file shows an embed (`![[Note#Section]]`) only as a link. If one of those sections holds an embed, open it and read the section it points to.
@@ -21,6 +22,8 @@ Don't open anything under `src/`, `test/` or `e2e/`, and don't search them. Don'
 
 ## How to Design It
 A piece is something a behavior depends on. Helpers that live inside a piece aren't pieces of their own, because whoever builds the piece decides them.
+
+If you're given an overall design, your pieces have to add up to it. The user chose it knowing the existing code and the other stories, which you can't see. If a behavior can't be met within the overall design, say so under Assumptions rather than departing from that design.
 
 If you're told what kind of code the story builds, design only the pieces that are that kind of code, and treat everything else the behaviors depend on as outside the story. Follow the doc for that kind of code too, such as `docs/e2e_tests.md` for E2E tests. A behavior describes what a person sees, so without being told, you can't tell a story that builds a feature from one that only tests it.
 
