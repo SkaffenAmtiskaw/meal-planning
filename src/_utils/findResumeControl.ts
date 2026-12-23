@@ -17,12 +17,13 @@ const CONTROLS = [
  * it had focus: the one marked `data-autofocus`, which is where focus starts
  * when the modal opens, or else the first one after the box's header. The
  * header is left out because its first control usually closes the modal.
- * Controls inside `skip` don't count. Null when there's no such control.
+ * Controls inside `skip` don't count. With no such control, it's the box itself,
+ * so focus stays in the modal.
  */
 export const findResumeControl = (
 	box: HTMLElement,
 	skip: HTMLElement | null,
-): HTMLElement | null => {
+): HTMLElement => {
 	const usable = [...box.querySelectorAll<HTMLElement>(CONTROLS)].filter(
 		(control) => !skip?.contains(control),
 	);
@@ -38,6 +39,6 @@ export const findResumeControl = (
 	return (
 		usable.find((control) => control.hasAttribute('data-autofocus')) ??
 		usable.find(isAfterHeader) ??
-		null
+		box
 	);
 };

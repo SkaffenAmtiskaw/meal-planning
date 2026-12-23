@@ -16,5 +16,5 @@ export const focusInLayer = (
 	}
 	const target =
 		origin && box.contains(origin) ? origin : findResumeControl(box, bar);
-	target?.focus();
+	target.focus();
 };

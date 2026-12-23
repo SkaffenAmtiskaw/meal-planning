@@ -11,7 +11,7 @@ type Options = {
 	plannerId: string;
 	// The meal as the screen shows it.
 	meal: CalendarMeal;
-	// The bar sends focus back to its button if that's in the open modal. On the page, its `returnFocus` sends focus to the meal once it moves, once Undo has moved it back and when × closes the bar with the meal's day on screen: the meal's day, and the day it just left.
+	// The button that starts the move, and what sends focus back to it or to the meal once the meal moves, once Undo has moved it back and when × closes the bar.
 	focusReturn: MealFocusReturn;
 };
 

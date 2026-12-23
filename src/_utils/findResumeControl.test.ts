@@ -74,11 +74,11 @@ describe('findResumeControl', () => {
 		expect(found(box)).toBe('First');
 	});
 
-	it('finds nothing when no control after the header can take focus', () => {
+	it('falls back to the box when no control after the header can take focus', () => {
 		const box = drawBox(
 			`${HEADER}<p>Text</p><div data-bar><button>Undo</button></div>`,
 		);
 
-		expect(findResumeControl(box, box.querySelector('[data-bar]'))).toBeNull();
+		expect(findResumeControl(box, box.querySelector('[data-bar]'))).toBe(box);
 	});
 });
