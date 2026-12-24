@@ -25,8 +25,9 @@ export type ShownDishSource =
 
 export type DishSourceKind = ShownDishSource['kind'];
 
-// What a view can focus when it answers a focus request. Each reports whether it found its target there.
+// What a view can focus when it answers a focus request.
 export type MealFocusLookups = {
+	// Reports whether the view draws the target, so focus can go to the meal's day if it doesn't.
 	focusMealTarget: (kind: MealFocusTargetKind, mealId: string) => boolean;
-	focusDay: (date: string) => boolean;
+	focusDay: (date: string) => void;
 };

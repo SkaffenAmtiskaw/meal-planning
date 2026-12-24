@@ -8,6 +8,7 @@ import {
 	shortDateLabel,
 	weekCellName,
 } from './_helpers/calendarLabels';
+import { gridMealCard } from './_helpers/gridMealCard';
 import { isAtListTop } from './_helpers/isAtListTop';
 import { lastDrawnDay } from './_helpers/lastDrawnDay';
 import { listDay } from './_helpers/listDay';
@@ -25,11 +26,8 @@ const MEAL = "Hermes' Winged Wrap";
 
 const mealCard = (page: Page, date: DateTime) => listMealCard(page, date, MEAL);
 
-// The meal's card in the month grid or the week view, in the day cell with this accessible name.
 const gridMeal = (page: Page, cellName: string) =>
-	page
-		.getByRole('gridcell', { name: cellName })
-		.getByRole('button', { name: MEAL });
+	gridMealCard(page, cellName, MEAL);
 
 const editButton = (page: Page, date: DateTime) =>
 	listEditButton(page, date, MEAL);

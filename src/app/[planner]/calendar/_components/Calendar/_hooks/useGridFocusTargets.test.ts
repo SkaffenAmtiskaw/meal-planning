@@ -86,17 +86,19 @@ describe('useGridFocusTargets', () => {
 	it('moves the tab stop to a day on screen, with focus', () => {
 		const stop = tabStop();
 
-		expect(answerWith(stop).focusDay('2025-09-03')).toBe(true);
+		answerWith(stop).focusDay('2025-09-03');
+
 		expect(stop.moveTo).toHaveBeenCalledExactlyOnceWith(
 			{ dayIndex: 2 },
 			{ focus: true },
 		);
 	});
 
-	it("finds nothing for a day that isn't on screen", () => {
+	it("leaves the tab stop alone for a day that isn't on screen", () => {
 		const stop = tabStop();
 
-		expect(answerWith(stop).focusDay('2025-10-01')).toBe(false);
+		answerWith(stop).focusDay('2025-10-01');
+
 		expect(stop.moveTo).not.toHaveBeenCalled();
 	});
 

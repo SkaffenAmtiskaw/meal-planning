@@ -14,7 +14,7 @@ const makeLookups = (targetFound: boolean) => ({
 	focusMealTarget: vi.fn(
 		(_kind: MealFocusTargetKind, _mealId: string) => targetFound,
 	),
-	focusDay: vi.fn((_date: string) => true),
+	focusDay: vi.fn(),
 });
 
 describe('focusMealOrDay', () => {

@@ -2,6 +2,7 @@
 
 import { useCallback } from 'react';
 
+import { findBarLayer } from './findBarLayer';
 import { useLayerList } from './useLayerList';
 
 /**
@@ -14,8 +15,5 @@ import { useLayerList } from './useLayerList';
 export function useModalCheck(): () => boolean {
 	const list = useLayerList();
 
-	return useCallback(
-		() => list.getState().layers.some((open) => open.showsBar),
-		[list],
-	);
+	return useCallback(() => findBarLayer(list) !== null, [list]);
 }

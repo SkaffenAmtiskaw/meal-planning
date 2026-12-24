@@ -8,6 +8,7 @@ import {
 	pickerDayName,
 	shortDateLabel,
 } from './_helpers/calendarLabels';
+import { gridMealCard } from './_helpers/gridMealCard';
 import { mealModal, openMealAction, pickerFor } from './_helpers/mealModal';
 import { mealOn } from './_helpers/mealOn';
 import { pickerDay } from './_helpers/pickerDay';
@@ -120,10 +121,8 @@ test('a screen reader hears focus land on the moved meal’s card once the modal
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([`button, ${MEAL}`]);
 	await expect(
-		page
-			.getByRole('gridcell', { name: monthCellName(nextDay, 1) })
-			.locator(':focus'),
-	).toHaveText(MEAL);
+		gridMealCard(page, monthCellName(nextDay, 1), MEAL),
+	).toBeFocused();
 });
 
 test('a screen reader hears focus land on the moved meal once the modal closes, when its new day is off screen', {

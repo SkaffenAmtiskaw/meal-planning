@@ -46,15 +46,14 @@ export const useMoveMeal = ({ plannerId, meal, focusReturn }: Options) => {
 		const result = await move.run(
 			() => moveMeal({ plannerId, mealId, toDate }),
 			({ fromDate, fromIndex }) => {
-				const toMovedMeal = () => {
-					// The modal may have opened, or its Move to… button gone, while the move saved, so the button alone can't say whether one is open.
-					if (isModalOpen()) {
-						focusReturn.buttonRef.current?.focus();
-					} else {
-						goToMeal({ target: 'card', mealId, date: toDate });
-					}
-				};
-				toMovedMeal();
+				const goToMovedMeal = () =>
+					goToMeal({ target: 'card', mealId, date: toDate });
+				// The modal may have opened, or its Move to… button gone, while the move saved, so the button alone can't say whether one is open.
+				if (isModalOpen()) {
+					focusReturn.buttonRef.current?.focus();
+				} else {
+					goToMovedMeal();
+				}
 				showUndoBar({
 					message: `Moved to ${formatDate(toDate, 'shortWeekdayMonthDay')}`,
 					undo: async (onUndone) => {
@@ -75,7 +74,7 @@ export const useMoveMeal = ({ plannerId, meal, focusReturn }: Options) => {
 					origin: focusReturn.buttonRef,
 					returnFocus: () =>
 						goToMeal({ target: 'card', mealId, date: fromDate }),
-					onClose: keepPlace(toDate, toMovedMeal),
+					onClose: keepPlace(toDate, goToMovedMeal),
 				});
 			},
 		);

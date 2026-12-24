@@ -24,12 +24,11 @@ export function useGridFocusTargets(
 	const indexOfDay = (date: string | null): number =>
 		days.findIndex((day) => day.toISODate() === date);
 
-	const focusDay = (date: string): boolean => {
+	const focusDay = (date: string): void => {
 		const dayIndex = indexOfDay(date);
 		if (dayIndex !== -1) {
 			tabStop.moveTo({ dayIndex }, { focus: true });
 		}
-		return dayIndex !== -1;
 	};
 
 	useRegisterCalendarFocus({

@@ -204,7 +204,11 @@ Any other action, such as closing a message, leaves the page's scroll position a
 
 A heading or region that gets focus only from code, such as a list's heading after its last task is deleted, is set up as "Focus Rings" in `docs/theme.md` describes.
 
-On the calendar, code that sends focus to a day or a meal goes through `useCalendarFocus`. Each calendar view registers with `useRegisterCalendarFocus` and decides where the request lands, because only that view knows what it's showing. If a view doesn't register, the request does nothing.
+On the calendar, if an action should leave the user on a meal, as after a move or an Undo, it uses `useGoToMeal`. That hook takes the calendar to the meal's day if it isn't showing, then puts focus on the meal. `useCalendarFocus` only asks for focus. Some calendar views ignore a request for a day they aren't showing, so a meal moved there would be left out of sight.
+
+If an action should leave the calendar where it is, such as a delete that puts focus on the meal's day, it uses `useCalendarFocus` alone.
+
+Either way, the request for focus goes to the calendar view on screen. That view decides where focus lands, because only it knows what it's showing. Each view registers with `useRegisterCalendarFocus`. If a view doesn't register, the request does nothing.
 
 # Planner Access in Server Actions and Reads
 A server action or read that touches a planner's data, such as its meals, saved recipes, tags or members, checks the signed-in user's access before it reads or writes, unless it acts on an invite the user received, as the end of this section explains. Pages and layouts that load a planner's data count as reads. Without the check, anyone with a planner's id could read or change it.
