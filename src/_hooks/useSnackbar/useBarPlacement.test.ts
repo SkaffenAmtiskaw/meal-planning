@@ -67,6 +67,30 @@ describe('useBarPlacement', () => {
 		expect(barFor(null)).toEqual({ shown: deleted, announce: false });
 	});
 
+	it.each([
+		['the page', null, 'modal'],
+		['a modal', 'modal', 'question'],
+	])('doesn’t read out a message again when it comes back to %s', (_, first, over) => {
+		barLayer.id = first;
+		const { barFor, moveTo } = renderPlacement(deleted);
+
+		moveTo(over);
+		expect(barFor(over)).toEqual({ shown: deleted, announce: false });
+
+		moveTo(first);
+		expect(barFor(first)).toEqual({ shown: deleted, announce: false });
+	});
+
+	it('reads out a new message shown after one has come back', () => {
+		const { barFor, moveTo, show } = renderPlacement(deleted);
+		moveTo('modal');
+		moveTo(null);
+
+		show(restored);
+
+		expect(barFor(null)).toEqual({ shown: restored, announce: true });
+	});
+
 	it('reads out the next message where the bar is now', () => {
 		barLayer.id = 'modal';
 		const { barFor, moveTo, show } = renderPlacement(deleted);
