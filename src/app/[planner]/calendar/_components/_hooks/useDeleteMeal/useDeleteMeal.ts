@@ -51,12 +51,7 @@ export const useDeleteMeal = ({ plannerId, meal, onDeleted }: Options) => {
 						goToMeal({ target: 'card', mealId: stored._id, date }),
 					// The meal has no card while the delete stands, so focus falls back to its day.
 					onClose: keepPlace(date, () =>
-						focusMeal({
-							target: 'card',
-							mealId: stored._id,
-							date,
-							fallbackDate: date,
-						}),
+						focusMeal({ target: 'card', mealId: stored._id, date }),
 					),
 				});
 				onDeleted();

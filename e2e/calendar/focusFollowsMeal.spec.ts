@@ -2,7 +2,12 @@ import { DateTime } from 'luxon';
 
 import { expect, type Page, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
-import { monthLabel, shortDateLabel } from './_helpers/calendarLabels';
+import {
+	monthCellName,
+	monthLabel,
+	shortDateLabel,
+	weekCellName,
+} from './_helpers/calendarLabels';
 import { isAtListTop } from './_helpers/isAtListTop';
 import { lastDrawnDay } from './_helpers/lastDrawnDay';
 import { listDay } from './_helpers/listDay';
@@ -11,6 +16,7 @@ import { listEditButton } from './_helpers/listEditButton';
 import { listMealCard } from './_helpers/listMealCard';
 import { movePickerDay, moveToButton } from './_helpers/listMoveTo';
 import { fillMealForm, saveMealForm } from './_helpers/mealForm';
+import { mealModal, openMealAction } from './_helpers/mealModal';
 import { mealOn } from './_helpers/mealOn';
 import { monthsAhead } from './_helpers/monthsAhead';
 import { openList } from './_helpers/openList';
@@ -18,6 +24,12 @@ import { openList } from './_helpers/openList';
 const MEAL = "Hermes' Winged Wrap";
 
 const mealCard = (page: Page, date: DateTime) => listMealCard(page, date, MEAL);
+
+// The meal's card in the month grid or the week view, in the day cell with this accessible name.
+const gridMeal = (page: Page, cellName: string) =>
+	page
+		.getByRole('gridcell', { name: cellName })
+		.getByRole('button', { name: MEAL });
 
 const editButton = (page: Page, date: DateTime) =>
 	listEditButton(page, date, MEAL);
@@ -118,6 +130,71 @@ test('Move to… a day in another month takes the phone month view to that day, 
 	await expect(
 		page.getByTestId('meal-card').filter({ hasText: MEAL }),
 	).toBeFocused();
+});
+
+test('Move to… in the meal modal leaves the month grid where it is until the modal closes, then takes it to the new month with the meal focused', {
+	tag: '@desktop-only',
+}, async ({ context, page }) => {
+	const today = DateTime.now() as DateTime<true>;
+	const far = monthsAhead();
+	await openPlannerCalendar(page, context, { calendar: mealOn(today, MEAL) });
+	const moveTo = await openMealAction(page, today, MEAL, 'Move to…');
+
+	await moveTo.click();
+	await (await movePickerDay(page, far)).click();
+	await expect(
+		page.getByText(`Moved to ${shortDateLabel(far)}`, { exact: true }),
+	).toBeVisible();
+	// The bar shows in the same render that would move the calendar, so a move made too early fails here.
+	await expect(
+		page.getByText(monthLabel(today), { exact: true }),
+	).toBeVisible();
+	await page.keyboard.press('Escape');
+
+	await expect(gridMeal(page, monthCellName(far, 1))).toBeFocused();
+	await expect(page.getByText(monthLabel(far), { exact: true })).toBeVisible();
+});
+
+test('a move undone in the meal modal leaves the month grid where it was once the modal closes, with the meal focused', {
+	tag: '@desktop-only',
+}, async ({ context, page }) => {
+	const today = DateTime.now() as DateTime<true>;
+	const far = monthsAhead();
+	await openPlannerCalendar(page, context, { calendar: mealOn(today, MEAL) });
+	const moveTo = await openMealAction(page, today, MEAL, 'Move to…');
+
+	await moveTo.click();
+	await (await movePickerDay(page, far)).click();
+	await page.getByRole('button', { name: 'Undo' }).click();
+	await expect(
+		page.getByText(`Moved back to ${shortDateLabel(today)}`, { exact: true }),
+	).toBeVisible();
+	await page.keyboard.press('Escape');
+
+	await expect(gridMeal(page, monthCellName(today, 1))).toBeFocused();
+	await expect(
+		page.getByText(monthLabel(today), { exact: true }),
+	).toBeVisible();
+});
+
+test('a new date saved in the edit form takes the week view to the new week once the modal closes, with the meal focused', {
+	tag: '@desktop-only',
+}, async ({ context, page }) => {
+	const today = DateTime.now() as DateTime<true>;
+	const far = monthsAhead();
+	await openPlannerCalendar(page, context, { calendar: mealOn(today, MEAL) });
+	await page.getByText('Week', { exact: true }).click();
+	await gridMeal(page, weekCellName(today, 1)).click();
+	const modal = mealModal(page, MEAL);
+	await modal.getByRole('button', { name: 'Edit meal' }).click();
+
+	await fillMealForm(page, { date: far.toISODate() }, 'Edit Meal');
+	await saveMealForm(page, 'Edit Meal');
+	await expect(modal).toBeVisible();
+	await page.keyboard.press('Escape');
+
+	// Only the week view names its days this way, so finding the day also shows that the view didn't change.
+	await expect(gridMeal(page, weekCellName(far, 1))).toBeFocused();
 });
 
 test('Move to… a day the list draws far below its top only moves focus to the meal there', async ({

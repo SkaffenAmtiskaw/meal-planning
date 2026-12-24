@@ -84,12 +84,7 @@ export const useMoveMeal = ({ plannerId, meal, focusReturn }: Options) => {
 				message: "Couldn't move this meal. Try again.",
 				tone: 'failure',
 				origin: focusReturn.buttonRef,
-				onClose: keepPlace(shownDate, () =>
-					focusReturn.returnFocus({
-						date: shownDate,
-						fallbackDate: shownDate,
-					}),
-				),
+				onClose: keepPlace(shownDate, () => focusReturn.returnFocus(shownDate)),
 			});
 		}
 	};

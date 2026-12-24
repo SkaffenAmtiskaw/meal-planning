@@ -33,7 +33,6 @@ const request = {
 	target: 'card' as MealFocusTargetKind,
 	mealId: 'a',
 	date: '2025-09-02',
-	fallbackDate: '2025-09-01',
 };
 
 // A tab stop whose only drawn meal card is meal 'a', on the second day.

@@ -299,9 +299,6 @@ describe('useMoveMeal', () => {
 			'2026-09-24',
 			expect.any(Function),
 		);
-		expect(returnFocus).toHaveBeenCalledWith({
-			date: '2026-09-24',
-			fallbackDate: '2026-09-24',
-		});
+		expect(returnFocus).toHaveBeenCalledWith('2026-09-24');
 	});
 });

@@ -126,7 +126,7 @@ test('a screen reader hears focus land on the moved meal’s card once the modal
 	).toHaveText(MEAL);
 });
 
-test('a screen reader hears focus land on the meal’s old day once the modal closes, when its new day is off screen', {
+test('a screen reader hears focus land on the moved meal once the modal closes, when its new day is off screen', {
 	tag: '@desktop-only',
 }, async ({ context, page }) => {
 	// The month grid's six rows end by the 14th of the next month, so the 20th is never on screen.
@@ -148,12 +148,9 @@ test('a screen reader hears focus land on the meal’s old day once the modal cl
 	await page.keyboard.press('Escape');
 	await expect
 		.poll(() => screenReader.spokenPhrases())
-		// A day cell with no meals is named by its number alone, and on the month's last day it's also today.
-		.toEqual([
-			`gridcell, ${lastDay.day}${lastDay.hasSame(DateTime.now(), 'day') ? ', current date' : ''}`,
-		]);
+		.toEqual([`button, ${MEAL}`]);
 	await expect(
-		page.getByText(monthLabel(lastDay), { exact: true }),
+		page.getByText(monthLabel(offScreen), { exact: true }),
 	).toBeVisible();
 });
 

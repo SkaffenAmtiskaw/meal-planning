@@ -29,8 +29,7 @@ export const useDeleteMealFromMenu = ({
 	const { focusMeal } = useCalendarFocus();
 	const { show } = useSnackbar();
 	const keepPlace = useKeepPlace();
-	const backToMoreButton = () =>
-		returnFocus({ date: meal.date, fallbackDate: meal.date });
+	const backToMoreButton = () => returnFocus(meal.date);
 
 	const { deleteMeal } = useDeleteMeal({
 		plannerId,
@@ -41,12 +40,7 @@ export const useDeleteMealFromMenu = ({
 		 * render, and with no card left it lands on the meal's day.
 		 */
 		onDeleted: () =>
-			focusMeal({
-				target: 'card',
-				mealId: meal.id,
-				date: meal.date,
-				fallbackDate: meal.date,
-			}),
+			focusMeal({ target: 'card', mealId: meal.id, date: meal.date }),
 	});
 
 	const remove = async () => {

@@ -15,18 +15,16 @@ import { useCalendarContext } from '#calendar/_components/Calendar';
  * end up on a meal. To go to a date, use `useGoToDate`, which always moves the
  * calendar.
  */
-export function useGoToMeal(): (
-	request: Omit<MealFocusRequest, 'fallbackDate'>,
-) => void {
+export function useGoToMeal(): (request: MealFocusRequest) => void {
 	const { showDay } = useCalendarContext();
 	const { isDayOnScreen, focusMeal } = useCalendarFocus();
 
 	return useCallback(
-		({ target, mealId, date }) => {
-			if (!isDayOnScreen(date)) {
-				showDay(date);
+		(request) => {
+			if (!isDayOnScreen(request.date)) {
+				showDay(request.date);
 			}
-			focusMeal({ target, mealId, date, fallbackDate: date });
+			focusMeal(request);
 		},
 		[showDay, isDayOnScreen, focusMeal],
 	);

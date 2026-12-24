@@ -10,7 +10,7 @@ import { useSnackbar } from '@/_hooks';
 
 import { MealModal } from './MealModal';
 
-import { useMealCloseFocus } from '../_hooks/useMealCloseFocus/useMealCloseFocus';
+import { useGoToMealOnClose } from '../_hooks/useGoToMealOnClose/useGoToMealOnClose';
 import { useMealFormModalProps } from '../_hooks/useMealFormModalProps';
 import { MealEditForm } from '../MealEditForm/MealEditForm';
 import { MealReadView } from './_components/MealReadView/MealReadView';
@@ -45,10 +45,9 @@ vi.mock(
 	async () =>
 		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarMeals'),
 );
-vi.mock('../_hooks/useMealCloseFocus/useMealCloseFocus', () => ({
-	useMealCloseFocus: vi.fn(() => ({
+vi.mock('../_hooks/useGoToMealOnClose/useGoToMealOnClose', () => ({
+	useGoToMealOnClose: vi.fn(() => ({
 		handleClose: vi.fn(),
-		closeAfterSave: vi.fn(),
 		onExitTransitionEnd: vi.fn(),
 	})),
 }));
@@ -103,11 +102,16 @@ describe('MealModal', () => {
 			}),
 			undefined,
 		);
-		expect(useMealCloseFocus).toHaveBeenLastCalledWith(
-			meal,
-			expect.any(Function),
-			'card',
-		);
+	});
+
+	it("goes to the meal's card once it has closed", () => {
+		renderModal('meal-1');
+
+		expect(useGoToMealOnClose).toHaveBeenLastCalledWith({
+			mealId: 'meal-1',
+			close: expect.any(Function),
+			target: 'card',
+		});
 	});
 
 	it("stays closed when the id isn't in the calendar's meals", () => {
@@ -115,11 +119,6 @@ describe('MealModal', () => {
 
 		expect(shellProps()?.opened).toBe(false);
 		expect(MealReadView).not.toHaveBeenCalled();
-		expect(useMealCloseFocus).toHaveBeenLastCalledWith(
-			null,
-			expect.any(Function),
-			'card',
-		);
 	});
 
 	it("turns off Mantine's focus return, which aims at the card that opened it", () => {
@@ -162,13 +161,7 @@ describe('MealModal', () => {
 		startEditing();
 		vi.mocked(MealReadView).mockClear();
 
-		act(() =>
-			editFormProps()?.onSuccess({
-				date: '2026-11-29',
-				mealName: 'Dinner - Meatless',
-				dishes: [],
-			}),
-		);
+		act(() => editFormProps()?.onSuccess());
 
 		expect(shellProps()?.size).toBe(680);
 		expect(readViewProps()?.focusEdit).toBe(true);
@@ -177,9 +170,8 @@ describe('MealModal', () => {
 
 	it("a delete closes the modal through the frame's own close, with no discard question, keeping edit mode's size while it fades", () => {
 		const handleClose = vi.fn();
-		vi.mocked(useMealCloseFocus).mockReturnValue({
+		vi.mocked(useGoToMealOnClose).mockReturnValue({
 			handleClose,
-			closeAfterSave: vi.fn(),
 			onExitTransitionEnd: vi.fn(),
 		});
 		startEditing();
@@ -194,9 +186,8 @@ describe('MealModal', () => {
 
 	it('once it has closed, the next open starts in the read view, with focus left alone', () => {
 		const onExitTransitionEnd = vi.fn();
-		vi.mocked(useMealCloseFocus).mockReturnValue({
+		vi.mocked(useGoToMealOnClose).mockReturnValue({
 			handleClose: vi.fn(),
-			closeAfterSave: vi.fn(),
 			onExitTransitionEnd,
 		});
 		startEditing();

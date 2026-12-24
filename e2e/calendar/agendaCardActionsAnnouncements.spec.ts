@@ -92,7 +92,7 @@ test('a screen reader hears "Changes saved." once an agenda card’s edit sheet 
 	).toBeFocused();
 });
 
-test('an agenda card’s edit that gives the meal a new date puts focus on the agenda’s heading', {
+test('a screen reader hears the day the agenda goes to when an agenda card’s edit gives the meal a new date, with focus on the card’s Edit there', {
 	tag: '@phone-only',
 }, async ({ context, page }) => {
 	const day = today();
@@ -108,8 +108,14 @@ test('an agenda card’s edit that gives the meal a new date puts focus on the a
 	await page.keyboard.press('Enter');
 	await expect
 		.poll(() => screenReader.spokenPhrases())
-		.toEqual([headingPhrase(day), 'polite: Changes saved.']);
-	await expect(agendaHeading(page, day)).toBeFocused();
+		.toEqual([
+			`button, Edit ${MEAL}`,
+			`polite: ${dayFullName(later)}`,
+			'polite: Changes saved.',
+		]);
+	await expect(
+		page.getByRole('button', { name: `Edit ${MEAL}` }),
+	).toBeFocused();
 });
 
 test('a screen reader hears a move up from an agenda card, with focus on the moved card’s ⋯', {

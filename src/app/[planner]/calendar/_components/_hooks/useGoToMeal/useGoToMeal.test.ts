@@ -69,7 +69,6 @@ describe('useGoToMeal', () => {
 			target,
 			mealId: 'dinner',
 			date: '2026-12-17',
-			fallbackDate: '2026-12-17',
 		});
 	});
 });
