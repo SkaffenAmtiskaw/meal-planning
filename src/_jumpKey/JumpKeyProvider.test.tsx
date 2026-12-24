@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useContext } from 'react';
 
-import { useWindowEvent } from '@mantine/hooks';
+import { runWindowListener } from '#test';
 
 import { JumpKeyContext } from './JumpKeyContext';
 import { JumpKeyProvider } from './JumpKeyProvider';
@@ -18,15 +18,6 @@ vi.mock('@/_hooks/useLayer', () => ({
 vi.mock('@/_utils/findResumeControl', () => ({
 	findResumeControl: (box: HTMLElement) => box.querySelector('button'),
 }));
-
-// Runs the provider's latest window listener for an event's type, as the window would.
-const hear = (event: Event) => {
-	const listener = vi
-		.mocked(useWindowEvent)
-		.mock.calls.filter(([type]) => type === event.type)
-		.at(-1)?.[1] as ((event: Event) => void) | undefined;
-	listener?.call(window, event);
-};
 
 const button = (name: string) => screen.getByRole('button', { name });
 
@@ -61,8 +52,8 @@ describe('JumpKeyProvider', () => {
 			<div><button>Undo</button><button>Close</button></div>
 			<div><button>Add Meal</button></div>
 		`;
-		window.addEventListener('keydown', hear);
-		window.addEventListener('focusin', hear);
+		window.addEventListener('keydown', runWindowListener);
+		window.addEventListener('focusin', runWindowListener);
 		const { result } = renderHook(() => useContext(JumpKeyContext), {
 			wrapper: JumpKeyProvider,
 		});
@@ -70,8 +61,8 @@ describe('JumpKeyProvider', () => {
 	});
 
 	afterEach(() => {
-		window.removeEventListener('keydown', hear);
-		window.removeEventListener('focusin', hear);
+		window.removeEventListener('keydown', runWindowListener);
+		window.removeEventListener('focusin', runWindowListener);
 		document.body.innerHTML = '';
 	});
 

@@ -6,7 +6,7 @@ import { deleteFromCard } from './_helpers/deleteFromCard';
 import { listDay } from './_helpers/listDay';
 import { listDayHeading } from './_helpers/listDayHeading';
 import { listEditButton } from './_helpers/listEditButton';
-import { moreButton } from './_helpers/listMoreMenu';
+import { openAddMeal } from './_helpers/mealForm';
 import { mealOn } from './_helpers/mealOn';
 import { openList } from './_helpers/openList';
 
@@ -36,11 +36,7 @@ test('F6 goes from a later day in the list to Undo and back, and Undo brings the
 		calendar: [...mealOn(mealDay, DELETED), ...mealOn(laterDay, LATER)],
 	});
 	await openList(page);
-	await moreButton(page, DELETED).press('Enter');
-	await page
-		.getByRole('menuitem', { name: 'Delete meal' })
-		.or(page.getByRole('button', { name: 'Delete meal' }))
-		.press('Enter');
+	await deleteFromCard(page, DELETED, 'keyboard');
 	await expect(listDayHeading(page, mealDay)).toBeFocused();
 	const editLater = listEditButton(page, laterDay, LATER);
 	await tabTo(page, editLater);
@@ -67,9 +63,7 @@ test('F6 goes to Undo in an open modal, and back to the same field', async ({
 	await openList(page);
 	await deleteFromCard(page, DELETED);
 	await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
-	// Found by its text, because the phone's button is named for its day, as each day's own add button is.
-	await page.getByText('Add Meal', { exact: true }).click();
-	const form = page.getByRole('dialog', { name: 'Add Meal' });
+	const form = await openAddMeal(page);
 	const mealName = form.getByRole('textbox', { name: 'Meal name' });
 	await mealName.focus();
 

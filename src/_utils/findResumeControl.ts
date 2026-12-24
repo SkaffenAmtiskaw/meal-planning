@@ -13,12 +13,13 @@ const CONTROLS = [
 	.join(', ');
 
 /**
- * The control where a user carries on in a modal's box after something else in
- * it had focus: the one marked `data-autofocus`, which is where focus starts
- * when the modal opens, or else the first one after the box's header. The
- * header is left out because its first control usually closes the modal.
- * Controls inside `skip` don't count. With no such control, it's the box itself,
- * so focus stays in the modal.
+ * The control where a user carries on in a box: a modal's after something else in
+ * it had focus, or one that floats over the page as the jump key goes to it.
+ * It's the one marked `data-autofocus`, which is where focus starts when a modal
+ * opens, or else the first one after the box's header, if it has one. The header
+ * is left out because its first control usually closes the modal. Controls
+ * inside `skip` don't count. With no such control, it's the box itself, so focus
+ * stays in the modal.
  */
 export const findResumeControl = (
 	box: HTMLElement,
