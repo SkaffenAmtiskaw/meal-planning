@@ -5,6 +5,7 @@ import { type ReactElement, useState } from 'react';
 import { CloseButton, Group, Paper, Text, VisuallyHidden } from '@mantine/core';
 
 import { BusyButton } from '@/_components/BusyButton';
+import { useJumpPlace } from '@/_jumpKey';
 
 import { staysUntilClosed } from './staysUntilClosed';
 import type { SnackbarProps } from './types';
@@ -23,6 +24,9 @@ export function Bar({
 }: BarProps): ReactElement {
 	const [busy, setBusy] = useState(false);
 	const fill = shown.tone === 'failure' ? 'red.8' : 'navy';
+	// Exactly the messages that stay have a button.
+	const hasButton = staysUntilClosed(shown);
+	const jumpRef = useJumpPlace(hasButton);
 
 	return (
 		<Paper bg={fill} radius={10} shadow="lg">
@@ -30,7 +34,7 @@ export function Bar({
 				<Text c="white" fz={15}>
 					{shown.message}
 				</Text>
-				<Group gap={4} wrap="nowrap">
+				<Group ref={jumpRef} gap={4} wrap="nowrap">
 					{shown.action && (
 						<BusyButton
 							className={classes.action}
@@ -49,7 +53,7 @@ export function Bar({
 							{shown.action.label}
 						</BusyButton>
 					)}
-					{staysUntilClosed(shown) && (
+					{hasButton && (
 						<CloseButton
 							className={classes.close}
 							variant="on-dark"

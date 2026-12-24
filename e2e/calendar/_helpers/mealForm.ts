@@ -24,6 +24,13 @@ const saveButtonName = {
 const mealForm = (page: Page, title: MealFormTitle) =>
 	page.getByRole('dialog', { name: title });
 
+// Opens Add Meal from the page's own button, on desktop or phone, and returns the form.
+export const openAddMeal = async (page: Page) => {
+	// Found by its text, because the phone's button is named for its day, as each day's own add button is.
+	await page.getByText('Add Meal', { exact: true }).click();
+	return mealForm(page, 'Add Meal');
+};
+
 // Fills the open meal form's date, name and description, on desktop or phone.
 export const fillMealForm = async (
 	page: Page,

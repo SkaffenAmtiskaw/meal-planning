@@ -32,6 +32,8 @@ generic React components that know nothing about the app's domain (see `docs/pro
 the email senders, which send the app's emails through Resend
 ## _hooks/
 generic React hooks, each with any component that only supports it (see `docs/project_conventions.md`, "Generic vs Domain-Specific Code" and "Hooks and Their Supporting Components")
+## _jumpKey/
+the app's one jump key, F6, which takes a keyboard user to what floats over the page and back (see `docs/project_conventions.md`, "Where Focus Goes")
 ## _models/
 the zod schemas of the stored data, and in `database/` the data module that reads and writes it (see `docs/project_conventions.md`, "Stored Data")
 ## _reporting/

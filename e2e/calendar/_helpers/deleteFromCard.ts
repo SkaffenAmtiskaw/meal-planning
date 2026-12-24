@@ -1,12 +1,23 @@
 import { moreButton } from './listMoreMenu';
 
-import type { Page } from '../../_fixtures';
+import type { Locator, Page } from '../../_fixtures';
+
+const pressWith = {
+	mouse: (control: Locator) => control.click(),
+	keyboard: (control: Locator) => control.press('Enter'),
+};
 
 // Deletes a meal from its card's ⋯, which opens a menu on desktop and a sheet on a phone.
-export const deleteFromCard = async (page: Page, meal: string) => {
-	await moreButton(page, meal).click();
-	await page
-		.getByRole('menuitem', { name: 'Delete meal' })
-		.or(page.getByRole('button', { name: 'Delete meal' }))
-		.click();
+export const deleteFromCard = async (
+	page: Page,
+	meal: string,
+	using: keyof typeof pressWith = 'mouse',
+) => {
+	const press = pressWith[using];
+	await press(moreButton(page, meal));
+	await press(
+		page
+			.getByRole('menuitem', { name: 'Delete meal' })
+			.or(page.getByRole('button', { name: 'Delete meal' })),
+	);
 };
