@@ -12,6 +12,7 @@ import {
 import { movePickerDay, moveToButton } from './_helpers/listMoveTo';
 import { fillMealForm } from './_helpers/mealForm';
 import { mealsOnDay } from './_helpers/mealsOnDay';
+import { undoBarPhrase } from './_helpers/undoBarPhrase';
 
 const MEAL = 'Dinner - Meatless';
 const RENAMED = 'Taco Night';
@@ -53,10 +54,9 @@ test('a screen reader hears a move from an agenda card confirmed, then the Undo,
 	await page.keyboard.press('Enter');
 	await expect
 		.poll(async () => afterMoveTo(await screenReader.spokenPhrases(), MEAL))
-		// The reader runs the bar's message and its buttons together.
 		.toEqual([
 			`polite: ${dayFullName(later)}`,
-			`polite: Moved to ${shortDateLabel(later)}UndoClose`,
+			undoBarPhrase(`Moved to ${shortDateLabel(later)}`),
 		]);
 	await expect(mealCard(page)).toBeFocused();
 
@@ -180,7 +180,7 @@ test('a screen reader hears a delete of the day’s only meal from an agenda car
 	await page.keyboard.press('Enter');
 	await expect
 		.poll(() => screenReader.spokenPhrases())
-		.toEqual([headingPhrase(day), `polite: Deleted ${MEAL}UndoClose`]);
+		.toEqual([headingPhrase(day), undoBarPhrase(`Deleted ${MEAL}`)]);
 	await expect(agendaHeading(page, day)).toBeFocused();
 	await expect(agendaHeading(page, day)).toHaveCSS('outline-style', 'none');
 	await expect(

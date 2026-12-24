@@ -54,6 +54,8 @@ A badge or button on a dark fill takes one of three looks. Which one depends on 
 
 A control on a dark fill has a white focus ring, because a navy one would disappear there. The `on-dark` variants of the theme's `Button` and `CloseButton` draw it, and any other control on a dark fill, such as a `white` button, sets its own.
 
+A key label on a dark fill, such as the F6 beside a confirmation bar's buttons, takes the theme's `on-dark` `Kbd` variant: white text in a soft white outline. It has no fill of its own, because Mantine's default light gray label would stand out more than the message beside it.
+
 Content on sage is dark. Sage is a mid-tone, so light text on it is hard to read. Text on the navbar that isn't an item, such as the planner name, is navy like the rest of the app's text.
 
 # Tag Colors

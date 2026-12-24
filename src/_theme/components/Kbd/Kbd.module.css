@@ -1,0 +1,6 @@
+/* A key label on a dark fill, such as the navy snackbar. Mantine draws only a light gray one, which would stand out there more than the message beside it. */
+.root[data-variant="on-dark"] {
+	color: var(--mantine-color-white);
+	background-color: transparent;
+	border-color: color-mix(in srgb, var(--mantine-color-white) 60%, transparent);
+}

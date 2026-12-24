@@ -8,6 +8,7 @@ import { listMealCard } from './_helpers/listMealCard';
 import { moreButton, phoneMoreMenu } from './_helpers/listMoreMenu';
 import { mealOn } from './_helpers/mealOn';
 import { openList } from './_helpers/openList';
+import { undoBarPhrase } from './_helpers/undoBarPhrase';
 
 const MEAL = 'Dinner - Meatless';
 
@@ -28,8 +29,7 @@ test('a screen reader hears a delete from a desktop list card’s ⋯ menu confi
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([
 			listDayHeadingPhrase(tomorrow),
-			// The reader runs the bar's message and its buttons together.
-			`polite: Deleted ${MEAL}UndoClose`,
+			undoBarPhrase(`Deleted ${MEAL}`),
 		]);
 	await expect(listDayHeading(page, tomorrow)).toBeFocused();
 	await expect(listDayHeading(page, tomorrow)).toHaveCSS(
@@ -66,7 +66,7 @@ test('a screen reader hears a delete from a phone list card’s ⋯ menu sheet c
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([
 			listDayHeadingPhrase(tomorrow),
-			`polite: Deleted ${MEAL}UndoClose`,
+			undoBarPhrase(`Deleted ${MEAL}`),
 		]);
 	await expect(listDayHeading(page, tomorrow)).toBeFocused();
 	await expect(listDayHeading(page, tomorrow)).toHaveCSS(

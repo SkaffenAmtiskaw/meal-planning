@@ -7,12 +7,13 @@ import { useWindowEvent } from '@mantine/hooks';
 import { useTopLayer } from '@/_hooks/useLayer';
 import { findResumeControl } from '@/_utils/findResumeControl';
 
+import { JUMP_KEY } from './_constants';
 import { JumpKeyContext } from './JumpKeyContext';
 import type { JumpPlace } from './types';
 
 // With Ctrl, Alt or Cmd held, F6 is one of the browser's or the system's own shortcuts.
 const isJumpKeyPress = (event: KeyboardEvent) =>
-	event.key === 'F6' && !event.ctrlKey && !event.altKey && !event.metaKey;
+	event.key === JUMP_KEY && !event.ctrlKey && !event.altKey && !event.metaKey;
 
 /**
  * Runs the app's one jump key. F6 goes from the user's spot on the page to each

@@ -11,6 +11,7 @@ import { fillMealForm } from './_helpers/mealForm';
 import { mealOn } from './_helpers/mealOn';
 import { monthsAhead } from './_helpers/monthsAhead';
 import { openList } from './_helpers/openList';
+import { undoBarPhrase } from './_helpers/undoBarPhrase';
 
 const MEAL = "Rapunzel's Rampion Salad";
 const RENAMED = 'Taco Night';
@@ -92,8 +93,7 @@ test("a screen reader hears a delete from a desktop list's form confirmed, with 
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([
 			listDayHeadingPhrase(tomorrow),
-			// The reader runs the bar's message and its buttons together.
-			`polite: Deleted ${MEAL}UndoClose`,
+			undoBarPhrase(`Deleted ${MEAL}`),
 		]);
 	await expect(listDayHeading(page, tomorrow)).toBeFocused();
 
