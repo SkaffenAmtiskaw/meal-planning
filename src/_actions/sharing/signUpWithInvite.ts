@@ -63,7 +63,8 @@ export const signUpWithInvite = async (
 
 	const [, addUserError] = await catchify(() =>
 		addUser({
-			email: invite.email,
+			// An invite can hold capitals, but better-auth stores emails lowercase, and later lookups use the address it stores.
+			email: betterAuthUser.user.email,
 			plannerId: invite.planner,
 			name: normalizedName,
 			accessLevel: invite.accessLevel,

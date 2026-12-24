@@ -34,13 +34,15 @@ interface InviteUserResult {
 export const inviteUser = async (
 	input: InviteUserInput,
 ): Promise<ActionResult<InviteUserResult>> => {
-	const { plannerId, email, accessLevel = 'read' } = input;
+	const { plannerId, accessLevel = 'read' } = input;
 
 	// 1. Validate email format
-	const emailResult = z.email().safeParse(email);
+	// better-auth stores emails lowercase, so every check and the saved invite use the address it stores.
+	const emailResult = z.email().toLowerCase().safeParse(input.email);
 	if (!emailResult.success) {
 		return { ok: false, error: 'Invalid email format' };
 	}
+	const email = emailResult.data;
 
 	// 2. Verify caller is authenticated and has 'admin' access to the planner
 	if (!zId.safeParse(plannerId).success) {

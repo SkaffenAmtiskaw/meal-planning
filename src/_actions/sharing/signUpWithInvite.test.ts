@@ -150,6 +150,17 @@ describe('signUpWithInvite', () => {
 		expect(pendingInvites.deleteOne).toHaveBeenCalledWith({ _id: inviteId });
 	});
 
+	it("should add the user with the new account's email when the invite's has capitals", async () => {
+		vi.mocked(findInvite).mockResolvedValueOnce({
+			type: 'valid',
+			invite: { ...mockInvite, email: 'NewUser@Example.com' } as never,
+		});
+
+		await signUpWithInvite({ token, password, name });
+
+		expect(addUser).toHaveBeenCalledWith(expect.objectContaining({ email }));
+	});
+
 	it('should default name to "New User" when not provided', async () => {
 		const result = await signUpWithInvite({ token, password });
 
