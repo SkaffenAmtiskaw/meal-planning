@@ -141,7 +141,7 @@ describe('useBarFocus', () => {
 		});
 
 		it('knows of no button for a message that names none', () => {
-			renderBarFocus().dismiss({ message: 'Deleted Dinner', onClose });
+			renderBarFocus().dismiss({ message: 'Deleted Dinner', action, onClose });
 
 			expect(focusInLayer).toHaveBeenCalledExactlyOnceWith(box, null, bar);
 		});

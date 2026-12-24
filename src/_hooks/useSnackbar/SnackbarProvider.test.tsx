@@ -142,16 +142,24 @@ describe('SnackbarProvider', () => {
 		expect(screen.queryByText('Added to Fri, Nov 27')).toBeNull();
 	});
 
-	it('shows a success for the duration it sets', () => {
+	it('keeps a success with a button until × closes it', () => {
 		const result = renderSnackbar();
 
 		act(() =>
-			result.current.show({ message: 'Moved to Fri, Sep 25', duration: 6000 }),
+			result.current.show({
+				message: 'Moved to Fri, Sep 25',
+				action: { label: 'Undo', run: vi.fn(async () => {}) },
+				onClose: vi.fn(),
+			}),
+		);
+		act(() => vi.advanceTimersByTime(60_000));
+
+		expect(screen.getByRole('status').textContent).toBe(
+			'Moved to Fri, Sep 25UndoClose',
 		);
 
-		act(() => vi.advanceTimersByTime(5999));
-		expect(screen.queryByText('Moved to Fri, Sep 25')).not.toBeNull();
-		act(() => vi.advanceTimersByTime(1));
+		fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
 		expect(screen.queryByText('Moved to Fri, Sep 25')).toBeNull();
 	});
 
@@ -179,7 +187,24 @@ describe('SnackbarProvider', () => {
 		).toBeNull();
 	});
 
-	it('shows no × on a success', () => {
+	it('reads out a failure’s button and × with its message', () => {
+		const result = renderSnackbar();
+
+		act(() =>
+			result.current.show({
+				message: "Couldn't undo the delete.",
+				tone: 'failure',
+				action: { label: 'Try again', run: vi.fn(async () => {}) },
+				onClose: vi.fn(),
+			}),
+		);
+
+		expect(screen.getByRole('alert').textContent).toBe(
+			"Couldn't undo the delete.Try againClose",
+		);
+	});
+
+	it('shows no × on a success with no button', () => {
 		const result = renderSnackbar();
 
 		act(() => result.current.show({ message: 'Added to Fri, Nov 27' }));
@@ -215,14 +240,15 @@ describe('SnackbarProvider', () => {
 		expect(screen.queryByText('Added to Fri, Nov 27')).not.toBeNull();
 	});
 
-	it('keeps the bar up while the pointer is on it', () => {
+	it('ends a success with no button after 4 seconds even with the pointer and focus on it', () => {
 		const result = renderSnackbar();
 		act(() => result.current.show({ message: 'Added to Fri, Nov 27' }));
 
 		fireEvent.pointerEnter(screen.getByText('Added to Fri, Nov 27'));
-		act(() => vi.advanceTimersByTime(10_000));
+		fireEvent.focus(screen.getByText('Added to Fri, Nov 27'));
+		act(() => vi.advanceTimersByTime(4000));
 
-		expect(screen.queryByText('Added to Fri, Nov 27')).not.toBeNull();
+		expect(screen.queryByText('Added to Fri, Nov 27')).toBeNull();
 	});
 
 	describe('slots', () => {
@@ -380,18 +406,6 @@ describe('SnackbarProvider', () => {
 			expect(onClose).not.toHaveBeenCalled();
 		});
 
-		it('doesn’t run when the bar times out', () => {
-			const result = renderSnackbar();
-			act(() =>
-				result.current.show({ message: 'Moved to Fri, Sep 25', onClose }),
-			);
-
-			act(() => vi.advanceTimersByTime(4000));
-
-			expect(screen.queryByText('Moved to Fri, Sep 25')).toBeNull();
-			expect(onClose).not.toHaveBeenCalled();
-		});
-
 		it('doesn’t run when the user leaves the page', () => {
 			const { unmount } = renderWithModal();
 			act(() => snackbar.show(failure));
@@ -410,6 +424,7 @@ describe('SnackbarProvider', () => {
 				result.current.show({
 					message: 'Moved to Fri, Sep 25',
 					action: { label: 'Undo', run },
+					onClose: vi.fn(),
 				}),
 			);
 
@@ -446,6 +461,7 @@ describe('SnackbarProvider', () => {
 				result.current.show({
 					message: 'Moved to Fri, Sep 25',
 					action: { label: 'Undo', run: undo },
+					onClose: vi.fn(),
 				}),
 			);
 
@@ -465,6 +481,7 @@ describe('SnackbarProvider', () => {
 				result.current.show({
 					message: 'Moved to Fri, Sep 25',
 					action: { label: 'Undo', run: vi.fn(async () => {}) },
+					onClose: vi.fn(),
 				}),
 			);
 
@@ -484,6 +501,7 @@ describe('SnackbarProvider', () => {
 				result.current.show({
 					message: 'Moved to Fri, Sep 25',
 					action: { label: 'Undo', run: undo },
+					onClose: vi.fn(),
 				}),
 			);
 
@@ -514,7 +532,7 @@ describe('SnackbarProvider', () => {
 			const result = renderSnackbar();
 			const toDay = vi.fn();
 			const toRestoredMeal = vi.fn();
-			const tryAgain = async () => {
+			const undo = async () => {
 				await work();
 				result.current.show({
 					message: 'Restored Dinner',
@@ -523,14 +541,14 @@ describe('SnackbarProvider', () => {
 			};
 			act(() =>
 				result.current.show({
-					message: "Couldn't undo the delete.",
-					tone: 'failure',
-					action: { label: 'Try again', run: tryAgain },
+					message: 'Deleted Dinner',
+					action: { label: 'Undo', run: undo },
 					onClose: toDay,
 				}),
 			);
-			fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+			fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
 			fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+			expect(screen.queryByText('Deleted Dinner')).toBeNull();
 
 			await act(async () => finish());
 
@@ -542,20 +560,25 @@ describe('SnackbarProvider', () => {
 		it('gives the next message’s button no focus when its action shows one after ×', async () => {
 			const { run: work, finish } = pendingRun();
 			const result = renderSnackbar();
-			const showFailure = () =>
+			const undo = async () => {
+				await work();
 				result.current.show({
 					message: "Couldn't undo the delete.",
 					tone: 'failure',
-					action: { label: 'Try again', run: tryAgain },
+					action: { label: 'Try again', run: vi.fn(async () => {}) },
 					onClose: vi.fn(),
 				});
-			const tryAgain = async () => {
-				await work();
-				showFailure();
 			};
-			act(() => showFailure());
-			fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+			act(() =>
+				result.current.show({
+					message: 'Deleted Dinner',
+					action: { label: 'Undo', run: undo },
+					onClose: vi.fn(),
+				}),
+			);
+			fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
 			fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+			expect(screen.queryByText('Deleted Dinner')).toBeNull();
 
 			await act(async () => finish());
 
@@ -580,6 +603,7 @@ describe('SnackbarProvider', () => {
 				snackbar.show({
 					message: 'Moved to Fri, Sep 25',
 					action: { label: 'Undo', run: undo },
+					onClose: vi.fn(),
 				}),
 			);
 			await act(async () => {

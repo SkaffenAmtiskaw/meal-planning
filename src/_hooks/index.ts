@@ -10,7 +10,6 @@ export * from './useIsMobile';
 export * from './useLayer';
 export * from './useListHighlight';
 export * from './useOnVisible';
-export * from './usePausableTimeout';
 export * from './useScrollToItem';
 export * from './useSnackbar';
 export * from './useSwipe';

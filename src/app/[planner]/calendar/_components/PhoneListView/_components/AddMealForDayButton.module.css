@@ -1,14 +1,14 @@
 /*
- * Mantine has no prop that makes a button's touch area bigger than it looks, so an invisible 44px square around
- * the circle takes the taps. ActionIcon clips its content, which would clip the square too.
+ * Mantine has no prop that makes a button's touch area bigger than it looks, so an invisible square the size of a full
+ * touch target takes the taps around the circle. ActionIcon clips its content, which would clip the square too.
  */
 .button {
 	overflow: visible;
 }
 
-/* The square reaches half the difference between the button's size and 44px past each side, less the button's 1px border, because it's measured from inside the border. */
+/* The square reaches half the difference between the button's size and its own past each side, less the button's 1px border, because it's measured from inside the border. */
 .button::before {
 	content: "";
 	position: absolute;
-	inset: calc((var(--ai-size) - 44px) / 2 - 1px);
+	inset: calc((var(--ai-size) - var(--touch-target-size)) / 2 - 1px);
 }

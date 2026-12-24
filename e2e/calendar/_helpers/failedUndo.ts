@@ -35,6 +35,6 @@ export const letSavesWork = (page: Page) =>
 export const tryAgain = (page: Page) =>
 	page.getByRole('button', { name: 'Try again' });
 
-// The × on the red bar.
+// The × on the bar, whether it's red or has Undo.
 export const barClose = (page: Page) =>
 	page.getByRole('button', { name: 'Close', exact: true });

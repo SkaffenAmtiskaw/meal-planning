@@ -1042,14 +1042,16 @@ export const Modal = Object.assign(
 
 export const CloseButton = vi.fn(
 	({
+		children,
 		onClick,
 		'aria-label': label,
 	}: {
+		children?: React.ReactNode;
 		onClick?: () => void;
 		'aria-label'?: string;
 	}) => (
 		<button type="button" aria-label={label} onClick={onClick}>
-			×
+			{children}
 		</button>
 	),
 );

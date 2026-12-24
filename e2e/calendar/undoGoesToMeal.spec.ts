@@ -12,8 +12,6 @@ import {
 import { letSavesWork, tryAgain } from './_helpers/failedUndo';
 import { listDayHeading } from './_helpers/listDayHeading';
 
-// These press Try again, which runs the same Undo, because the bar with Undo goes after 6 seconds and a slow run could miss it.
-
 test('undoing a delete from another month takes the month grid back to the meal’s month, with focus on the meal', {
 	tag: '@desktop-only',
 }, async ({ context, page }) => {

@@ -1,11 +1,8 @@
 'use client';
 
-import { type ReactElement, useState } from 'react';
+import type { ReactElement } from 'react';
 
-import { CloseButton, Group, Paper, Text } from '@mantine/core';
-
-import { BusyButton } from '@/_components/BusyButton';
-
+import { Bar } from './Bar';
 import type { SnackbarProps } from './types';
 import classes from './Snackbar.module.css';
 
@@ -18,7 +15,6 @@ export function Snackbar({
 	barRef,
 	shown,
 	announce,
-	pause,
 	onPress,
 	onDismiss,
 }: SnackbarProps): ReactElement {
@@ -28,7 +24,6 @@ export function Snackbar({
 			key={shown.id}
 			shown={shown}
 			announce={announce}
-			pause={pause}
 			onPress={onPress}
 			onDismiss={onDismiss}
 		/>
@@ -44,51 +39,5 @@ export function Snackbar({
 			</div>
 			{!announce && bar}
 		</div>
-	);
-}
-
-type BarProps = Omit<SnackbarProps, 'barRef' | 'shown'> & {
-	shown: NonNullable<SnackbarProps['shown']>;
-};
-
-function Bar({ shown, announce, pause, onPress, onDismiss }: BarProps) {
-	const [busy, setBusy] = useState(false);
-	const failure = shown.tone === 'failure';
-	const fill = failure ? 'red.8' : 'navy';
-
-	return (
-		<Paper bg={fill} radius={10} shadow="lg" {...pause}>
-			<Group justify="space-between" wrap="nowrap" mih={52} pl={18} pr={8}>
-				<Text c="white" fz={15}>
-					{shown.message}
-				</Text>
-				<Group gap={4} wrap="nowrap">
-					{shown.action && (
-						<BusyButton
-							variant="on-dark"
-							color={fill}
-							fw={700}
-							busy={busy}
-							// Only where it was first shown, so a bar that moves to the page when a modal closes leaves focus where the close put it.
-							autoFocus={shown.takeFocus && announce}
-							onClick={async () => {
-								setBusy(true);
-								await onPress();
-								setBusy(false);
-							}}
-						>
-							{shown.action.label}
-						</BusyButton>
-					)}
-					{failure && (
-						<CloseButton
-							aria-label="Close"
-							variant="on-dark"
-							onClick={onDismiss}
-						/>
-					)}
-				</Group>
-			</Group>
-		</Paper>
 	);
 }

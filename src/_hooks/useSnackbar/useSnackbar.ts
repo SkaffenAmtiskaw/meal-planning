@@ -6,7 +6,7 @@ import { SnackbarContext } from './SnackbarContext';
 import type { SnackbarContextValue } from './types';
 
 /**
- * Shows a brief message in the confirmation bar at the bottom of the screen.
+ * Shows a message in the bar at the bottom of the screen.
  * Must be used within a SnackbarProvider.
  * @throws Error if used outside of SnackbarProvider
  */

@@ -28,8 +28,8 @@ test('a screen reader hears a delete from a desktop list card’s ⋯ menu confi
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([
 			listDayHeadingPhrase(tomorrow),
-			// The reader runs the bar's message and its button together.
-			`polite: Deleted ${MEAL}Undo`,
+			// The reader runs the bar's message and its buttons together.
+			`polite: Deleted ${MEAL}UndoClose`,
 		]);
 	await expect(listDayHeading(page, tomorrow)).toBeFocused();
 	await expect(listDayHeading(page, tomorrow)).toHaveCSS(
@@ -64,7 +64,10 @@ test('a screen reader hears a delete from a phone list card’s ⋯ menu sheet c
 	await page.keyboard.press('Enter');
 	await expect
 		.poll(() => screenReader.spokenPhrases())
-		.toEqual([listDayHeadingPhrase(tomorrow), `polite: Deleted ${MEAL}Undo`]);
+		.toEqual([
+			listDayHeadingPhrase(tomorrow),
+			`polite: Deleted ${MEAL}UndoClose`,
+		]);
 	await expect(listDayHeading(page, tomorrow)).toBeFocused();
 	await expect(listDayHeading(page, tomorrow)).toHaveCSS(
 		'outline-style',

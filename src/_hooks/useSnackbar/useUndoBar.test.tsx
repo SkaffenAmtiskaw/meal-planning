@@ -48,12 +48,11 @@ describe('useUndoBar', () => {
 		vi.resetAllMocks();
 	});
 
-	it('shows the message with Undo for 6 seconds', () => {
+	it('shows the message with Undo', () => {
 		showBar();
 
 		expect(lastShown()).toMatchObject({
 			message: 'Moved to Fri, Sep 25',
-			duration: 6000,
 			action: { label: 'Undo' },
 		});
 		expect(lastShown().tone).toBeUndefined();

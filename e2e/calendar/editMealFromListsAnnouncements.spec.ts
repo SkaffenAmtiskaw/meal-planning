@@ -98,8 +98,8 @@ test("a screen reader hears a delete from a desktop list's form confirmed, with 
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([
 			listDayHeadingPhrase(tomorrow),
-			// The reader runs the bar's message and its button together.
-			`polite: Deleted ${MEAL}Undo`,
+			// The reader runs the bar's message and its buttons together.
+			`polite: Deleted ${MEAL}UndoClose`,
 		]);
 	await expect(listDayHeading(page, tomorrow)).toBeFocused();
 

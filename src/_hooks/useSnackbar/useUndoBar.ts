@@ -5,12 +5,9 @@ import { useCallback } from 'react';
 import { useSnackbar } from './useSnackbar';
 import type { UndoBar } from './types';
 
-const UNDO_DURATION_MS = 6000;
-
 /**
- * Shows a confirmation with Undo for 6 seconds. Undo shows it's working, then
- * the bar says it's undone for 4 seconds, or says Undo failed, with Try again
- * running the Undo again.
+ * Shows a confirmation with Undo. Undo shows it's working, then the bar says
+ * it's undone, or says Undo failed, with Try again running the Undo again.
  */
 export const useUndoBar = (): ((bar: UndoBar) => void) => {
 	const { show } = useSnackbar();
@@ -41,7 +38,6 @@ export const useUndoBar = (): ((bar: UndoBar) => void) => {
 			};
 			show({
 				message,
-				duration: UNDO_DURATION_MS,
 				action: { label: 'Undo', run: runUndo },
 				origin,
 				onClose,
