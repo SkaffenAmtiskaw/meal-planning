@@ -48,8 +48,12 @@ test('a screen reader hears the Undo of a delete confirmed, with focus on the re
 	const editMeal = await openMealAction(page, tomorrow, MEAL, 'Edit meal');
 	await editMeal.click();
 	await page.getByRole('button', { name: 'Delete meal' }).click();
-	const undo = page.getByRole('button', { name: 'Undo' });
-	await undo.focus();
+	// Once the form has closed, the delete moves focus to the meal's day. Going to Undo before then could lose focus to that move.
+	const focused = page.locator(':focus');
+	await expect(focused).toHaveRole('gridcell');
+	await expect(focused).toHaveAccessibleName(`${tomorrow.day}`);
+	await page.keyboard.press('Tab');
+	await expect(page.getByRole('button', { name: 'Undo' })).toBeFocused();
 	const screenReader = await startScreenReader(page);
 
 	await page.keyboard.press('Enter');
