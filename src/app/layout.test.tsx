@@ -31,6 +31,12 @@ vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 
+vi.mock('@/_jumpKey', () => ({
+	JumpKeyProvider: ({ children }: { children: React.ReactNode }) => (
+		<>{children}</>
+	),
+}));
+
 vi.mock('./_hooks/useOneTap/OneTapSignInWrapper', () => ({
 	OneTapSignInWrapper: vi.fn(),
 }));

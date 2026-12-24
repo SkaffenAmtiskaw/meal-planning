@@ -9,6 +9,7 @@ import { DatesProvider } from '@mantine/dates';
 import clsx from 'clsx';
 
 import { IsMobileProvider, LayersProvider, TimeZoneProvider } from '@/_hooks';
+import { JumpKeyProvider } from '@/_jumpKey';
 import { cssVariablesResolver, theme } from '@/_theme';
 import { WEEK_START } from '@/_utils/weekStart';
 
@@ -72,9 +73,11 @@ export default async function RootLayout({
 						<IsMobileProvider guess={isMobile}>
 							<TimeZoneProvider timeZone={await getCookieTimeZone()}>
 								<LayersProvider>
-									<SaveTimeZoneWrapper>
-										<SessionRefreshWrapper>{children}</SessionRefreshWrapper>
-									</SaveTimeZoneWrapper>
+									<JumpKeyProvider>
+										<SaveTimeZoneWrapper>
+											<SessionRefreshWrapper>{children}</SessionRefreshWrapper>
+										</SaveTimeZoneWrapper>
+									</JumpKeyProvider>
 								</LayersProvider>
 							</TimeZoneProvider>
 						</IsMobileProvider>
