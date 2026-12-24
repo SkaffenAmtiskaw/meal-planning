@@ -19,8 +19,9 @@ export const useBarPlacement = (current: ShownMessage | null) => {
 	const { barLayerId, getBarLayer } = useBarLayer();
 	const [readOut, setReadOut] = useState<{
 		messageId: number;
-		// Where the message first showed, or undefined once it has left there.
-		place: Place | undefined;
+		// Where the message first showed.
+		place: Place;
+		hasLeft: boolean;
 	} | null>(null);
 	// False until the render that first draws the message commits.
 	const isPlaced = current !== null && readOut?.messageId === current.id;
@@ -36,9 +37,9 @@ export const useBarPlacement = (current: ShownMessage | null) => {
 		}
 		const place = getBarLayer()?.id ?? null;
 		if (!isPlaced) {
-			setReadOut({ messageId: current.id, place });
-		} else if (readOut.place !== undefined && readOut.place !== place) {
-			setReadOut({ messageId: current.id, place: undefined });
+			setReadOut({ messageId: current.id, place, hasLeft: false });
+		} else if (!readOut.hasLeft && readOut.place !== place) {
+			setReadOut({ ...readOut, hasLeft: true });
 		}
 	});
 
@@ -46,7 +47,9 @@ export const useBarPlacement = (current: ShownMessage | null) => {
 		const shown = place === barLayerId ? current : null;
 		return {
 			shown,
-			announce: shown !== null && (!isPlaced || readOut.place === place),
+			announce:
+				shown !== null &&
+				(!isPlaced || (!readOut.hasLeft && readOut.place === place)),
 		};
 	};
 };

@@ -3,8 +3,8 @@ import { DateTime } from 'luxon';
 import { expect, startScreenReader, test } from '../_fixtures';
 import { focusSettled } from '../_helpers/focusSettled';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
-import { shortDateLabel } from './_helpers/calendarLabels';
 import { deleteFromCard } from './_helpers/deleteFromCard';
+import { editFormOpenPhrases } from './_helpers/editFormOpenPhrases';
 import { listEditButton } from './_helpers/listEditButton';
 import { mealsOnDay } from './_helpers/mealsOnDay';
 import { openList } from './_helpers/openList';
@@ -32,11 +32,7 @@ test('a screen reader hears the Edit Meal form open and close over "Deleted …"
 	await expect(form.getByText(deleted, { exact: true })).toBeVisible();
 	await expect
 		.poll(() => screenReader.spokenPhrases())
-		.toEqual([
-			// The dialog's phrase reads out the whole form, which changes with the form's content.
-			expect.stringMatching(/^dialog, Edit Meal, .*, modal$/),
-			`button, Date ${shortDateLabel(tomorrow)}, not expanded, has popup dialog`,
-		]);
+		.toEqual(editFormOpenPhrases(tomorrow));
 	await focusSettled(page);
 
 	await screenReader.clearSpokenPhrases();
