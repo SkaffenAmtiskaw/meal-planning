@@ -436,6 +436,104 @@ describe('SnackbarProvider', () => {
 			});
 		};
 
+		it('shows it’s working, and doesn’t run again, until its result shows, even once its action has finished', async () => {
+			const { run, finish } = pendingRun();
+			const result = renderSnackbar();
+			act(() =>
+				result.current.show({
+					message: 'Moved to Fri, Sep 25',
+					action: { label: 'Undo', run },
+					onClose: vi.fn(),
+				}),
+			);
+			const undo = screen.getByRole('button', { name: 'Undo' });
+			expect(undo.getAttribute('aria-disabled')).toBeNull();
+
+			fireEvent.click(undo);
+			await act(async () => finish());
+
+			expect(undo.getAttribute('aria-disabled')).toBe('true');
+			fireEvent.click(undo);
+			expect(run).toHaveBeenCalledTimes(1);
+
+			act(() => result.current.show({ message: 'Moved back to Thu, Sep 24' }));
+
+			expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+		});
+
+		it('still shows it’s working, and doesn’t run again, when a modal closes and the bar moves to the page', () => {
+			const { run } = pendingRun();
+			renderWithModal();
+			act(() => setModalOpen(true));
+			act(() =>
+				snackbar.show({
+					message: 'Moved to Fri, Sep 25',
+					action: { label: 'Undo', run },
+					onClose: vi.fn(),
+				}),
+			);
+			fireEvent.click(within(modal()).getByRole('button', { name: 'Undo' }));
+
+			act(() => setModalOpen(false));
+
+			const undo = within(pageBar()).getByRole('button', { name: 'Undo' });
+			expect(undo.getAttribute('aria-disabled')).toBe('true');
+			fireEvent.click(undo);
+			expect(run).toHaveBeenCalledTimes(1);
+		});
+
+		it('still shows it’s working, and doesn’t run again, when a modal opens and the bar moves into it', () => {
+			const { run } = pendingRun();
+			renderWithModal();
+			act(() =>
+				snackbar.show({
+					message: "Couldn't undo the move.",
+					tone: 'failure',
+					action: { label: 'Try again', run },
+					onClose: vi.fn(),
+				}),
+			);
+			fireEvent.click(
+				within(pageBar()).getByRole('button', { name: 'Try again' }),
+			);
+
+			act(() => setModalOpen(true));
+
+			const tryAgain = within(modal()).getByRole('button', {
+				name: 'Try again',
+			});
+			expect(tryAgain.getAttribute('aria-disabled')).toBe('true');
+			fireEvent.click(tryAgain);
+			expect(run).toHaveBeenCalledTimes(1);
+		});
+
+		it('shows only its own message’s work when that message replaces one still working', async () => {
+			const first = pendingRun();
+			const second = pendingRun();
+			const result = renderSnackbar();
+			const showWithUndo = (message: string, run: () => Promise<void>) =>
+				act(() =>
+					result.current.show({
+						message,
+						action: { label: 'Undo', run },
+						onClose: vi.fn(),
+					}),
+				);
+			const undo = () => screen.getByRole('button', { name: 'Undo' });
+			showWithUndo('Moved to Fri, Sep 25', first.run);
+			fireEvent.click(undo());
+
+			showWithUndo('Deleted Dinner', second.run);
+
+			expect(undo().getAttribute('aria-disabled')).toBeNull();
+
+			fireEvent.click(undo());
+			await act(async () => first.finish());
+
+			expect(second.run).toHaveBeenCalledTimes(1);
+			expect(undo().getAttribute('aria-disabled')).toBe('true');
+		});
+
 		it('passes focus to the next message’s button when its action shows one', async () => {
 			renderWithModal();
 

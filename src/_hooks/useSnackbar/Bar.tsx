@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactElement, useState } from 'react';
+import type { ReactElement } from 'react';
 
 import { CloseButton, Group, Paper, Text, VisuallyHidden } from '@mantine/core';
 
@@ -19,10 +19,10 @@ type BarProps = Omit<SnackbarProps, 'barRef' | 'shown'> & {
 export function Bar({
 	shown,
 	announce,
+	busy,
 	onPress,
 	onDismiss,
 }: BarProps): ReactElement {
-	const [busy, setBusy] = useState(false);
 	const fill = shown.tone === 'failure' ? 'red.8' : 'navy';
 	// Exactly the messages that stay have a button.
 	const hasButton = staysUntilClosed(shown);
@@ -45,11 +45,7 @@ export function Bar({
 							busy={busy}
 							// Only the first time the message shows, so a bar that moves when a modal opens or closes leaves focus where that put it.
 							autoFocus={shown.takeFocus && announce}
-							onClick={async () => {
-								setBusy(true);
-								await onPress();
-								setBusy(false);
-							}}
+							onClick={onPress}
 						>
 							{shown.action.label}
 						</BusyButton>

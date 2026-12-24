@@ -15,6 +15,7 @@ export function Snackbar({
 	barRef,
 	shown,
 	announce,
+	busy,
 	onPress,
 	onDismiss,
 }: SnackbarProps): ReactElement {
@@ -24,6 +25,7 @@ export function Snackbar({
 			key={shown.id}
 			shown={shown}
 			announce={announce}
+			busy={busy}
 			onPress={onPress}
 			onDismiss={onDismiss}
 		/>

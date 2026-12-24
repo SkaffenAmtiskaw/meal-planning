@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { useJumpPlace } from '@/_jumpKey';
@@ -18,12 +18,13 @@ const withUndo: SnackbarMessage = {
 	onClose: vi.fn(),
 };
 
-const renderBar = (message: SnackbarMessage, onPress = vi.fn(async () => {})) =>
+const renderBar = (message: SnackbarMessage) =>
 	render(
 		<Bar
 			shown={{ ...message, id: 1, takeFocus: false }}
 			announce
-			onPress={onPress}
+			busy={false}
+			onPress={vi.fn()}
 			onDismiss={vi.fn()}
 		/>,
 	);
@@ -53,26 +54,5 @@ describe('Bar', () => {
 		expect(screen.queryByRole('button', { name: 'Close' }) !== null).toBe(
 			hasButton,
 		);
-	});
-
-	it('shows its button working until the press settles', async () => {
-		let finish = () => {};
-		const onPress = vi.fn(
-			() =>
-				new Promise<void>((resolve) => {
-					finish = resolve;
-				}),
-		);
-		renderBar(withUndo, onPress);
-		const undo = screen.getByRole('button', { name: 'Undo' });
-
-		fireEvent.click(undo);
-
-		expect(onPress).toHaveBeenCalledTimes(1);
-		expect(undo.getAttribute('aria-disabled')).toBe('true');
-
-		await act(async () => finish());
-
-		expect(undo.getAttribute('aria-disabled')).toBeNull();
 	});
 });
