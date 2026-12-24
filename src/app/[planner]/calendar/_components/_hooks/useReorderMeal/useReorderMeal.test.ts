@@ -42,7 +42,6 @@ const focusOnMoreButton = {
 	target: 'moreButton',
 	mealId: 'dinner',
 	date: '2026-09-27',
-	fallbackDate: '2026-09-27',
 };
 
 const renderReorder = () =>

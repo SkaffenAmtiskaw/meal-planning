@@ -39,9 +39,8 @@ describe('regionFocusLookups', () => {
 	});
 
 	it('focuses the day in the region by its marker', () => {
-		const found = regionFocusLookups(region).focusDay('2026-12-08');
+		regionFocusLookups(region).focusDay('2026-12-08');
 
-		expect(found).toBe(true);
 		expect(markerSelector).toHaveBeenCalledWith('day', '2026-12-08');
 		expect(focusInRegion).toHaveBeenCalledWith(region, 'day selector', {});
 	});

@@ -13,8 +13,6 @@ vi.mock(
 		),
 );
 
-const days = { date: '2026-09-25', fallbackDate: '2026-09-24' };
-
 describe('useMealFocusReturn', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
@@ -27,7 +25,7 @@ describe('useMealFocusReturn', () => {
 		document.body.append(button);
 		result.current.buttonRef.current = button;
 
-		result.current.returnFocus(days);
+		result.current.returnFocus('2026-09-25');
 
 		expect(document.activeElement).toBe(button);
 		expect(focusMeal).not.toHaveBeenCalled();
@@ -37,12 +35,12 @@ describe('useMealFocusReturn', () => {
 	it("sends focus to the meal's card on the calendar once the button is gone", () => {
 		const { result } = renderHook(() => useMealFocusReturn('dinner'));
 
-		result.current.returnFocus(days);
+		result.current.returnFocus('2026-09-25');
 
 		expect(focusMeal).toHaveBeenCalledWith({
 			target: 'card',
 			mealId: 'dinner',
-			...days,
+			date: '2026-09-25',
 		});
 	});
 });

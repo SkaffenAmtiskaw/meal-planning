@@ -45,7 +45,9 @@ If the note has a `# From the Split` section, start from its behaviors. The user
 - **If step 1 changed none of them:** go on to step 3, since the split already checked them for hidden stories.
 - **Otherwise:** show the behaviors step 1 changed, with an E2E recommendation for any failure among them, as the next paragraphs describe. Wait for the user to confirm them, then check whether it's several stories.
 
-If there's no `# From the Split` section, list the story as numbered behaviors, one line each. Cover what a person using the app does and every way the app can respond: success, each kind of failure, empty states, and differences for people with read-only access. Where the note doesn't say, ask the user rather than filling the gap yourself.
+If there's no `# From the Split` section, list the story as numbered behaviors, one line each. Cover what a person using the app does and every way the app can respond: success, each kind of failure, empty states, and differences for people with read-only access.
+
+If you find a gap the note leaves, now or later in the run, check whether something else written fills it, such as a convention in `docs/`. If it does, follow it, and tell the user the behavior and the source it comes from, so they can object if it doesn't fit this story. Otherwise, ask the user rather than filling the gap yourself.
 
 Some failures may need the user's call on an E2E test. "Failures the User Sees" in `docs/e2e_tests.md` says which ones. Read only that section: find its heading with Grep, then Read from there to the next heading. For each of those failures, add your recommendation on whether it gets an E2E test, so the user settles it as they confirm the list. Mark each one they want "(E2E test)", because `/plan-steps` plans a failure's E2E test only if the approach marks it. A failure added to the list later in this run gets a recommendation too.
 
@@ -81,7 +83,7 @@ Also send it the behaviors of each later story that will build on this story's p
 
 Give it nothing else, such as a description of the existing code or an old approach, so its pieces aren't anchored to what's already there.
 
-When its design comes back, show the user its Assumptions and ask about each one the note doesn't settle, since each fills a gap that step 2 leaves to the user. What you do next depends on their answers:
+When its design comes back, show the user its Assumptions. If one fills a gap the behaviors or the Design Handoff left, handle the gap as step 2 describes. What you do next depends on the answers, whether they came from the user or a written source:
 - **If a behavior can't be met within the overall design, or an answer could change what the right overall design is,** such as by giving the app a new rule to apply: update the list if it changed, and go back to step 3. Tell the reviewer which behavior the design couldn't meet and why, or what the answer changed.
 - **Otherwise, if one adds or changes a behavior:** update the list and run this step again.
 - **Otherwise:** go on to step 5.

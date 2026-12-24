@@ -43,7 +43,6 @@ const request = {
 	target: 'card' as const,
 	mealId: 'meal-1',
 	date: '2027-06-03',
-	fallbackDate: '2026-12-08',
 };
 
 // The view the list registers, to send it a request.

@@ -38,13 +38,16 @@ test('Edit on an agenda card saves the meal from the phone edit sheet', {
 	await expect(agendaCards(page)).toHaveText([/Lunch/, /Taco Night/]);
 });
 
-test('Move to… on an agenda card takes the meal off the agenda, and Undo puts it back after the day’s other meal', {
+test('Move to… on an agenda card takes the agenda to the new day’s meals, and Undo takes it back to the old day’s, with the meal after the other one', {
 	tag: '@phone-only',
 }, async ({ context, page }) => {
 	const day = today();
 	const later = day.plus({ days: 2 });
 	await openPlannerCalendar(page, context, {
-		calendar: [mealsOnDay(day, ['Lunch', MEAL])],
+		calendar: [
+			mealsOnDay(day, ['Lunch', MEAL]),
+			mealsOnDay(later, ['Breakfast']),
+		],
 	});
 
 	await moveToButton(page, MEAL).click();
@@ -53,7 +56,10 @@ test('Move to… on an agenda card takes the meal off the agenda, and Undo puts 
 	await expect(
 		page.getByText(`Moved to ${shortDateLabel(later)}`, { exact: true }),
 	).toBeVisible();
-	await expect(agendaCards(page)).toHaveText([/Lunch/]);
+	await expect(agendaCards(page)).toHaveText([
+		/Breakfast/,
+		/Dinner - Meatless/,
+	]);
 
 	await page.getByRole('button', { name: 'Undo' }).click();
 

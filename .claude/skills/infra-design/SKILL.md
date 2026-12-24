@@ -47,7 +47,7 @@ Then draft the whole Design, and check where Pieces overlap or should split. The
 
 Check each Piece as `.claude/skills/building-code/checking-a-piece.md` describes.
 
-Where the note's decisions and the user's comments don't settle something the Design or Build Order needs, settle it with the user as the `settling-a-decision` skill describes.
+If the Design or Build Order needs a choice made, check whether something written settles it, such as the note's decisions, the user's comments or a convention in `docs/`. If it does, follow it, and name the source when you show the Design or Build Order for approval, so the user can object. Otherwise, settle it with the user as the `settling-a-decision` skill describes.
 
 ### Approve
 The user approves the Design as a whole, because most of it carries out what the Goals and the note's decisions already settle. Show these in one message, ending with the approval:

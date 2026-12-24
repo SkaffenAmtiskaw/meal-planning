@@ -33,7 +33,6 @@ const request = {
 	target: 'editButton' as const,
 	mealId: 'meal-1',
 	date: '2026-11-24',
-	fallbackDate: '2026-11-23',
 };
 
 describe('useAgendaFocusTargets', () => {
