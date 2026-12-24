@@ -10,6 +10,7 @@ import {
 	weekCellName,
 } from './_helpers/calendarLabels';
 import { letSavesWork, tryAgain } from './_helpers/failedUndo';
+import { gridMealCard } from './_helpers/gridMealCard';
 import { listDayHeading } from './_helpers/listDayHeading';
 
 test('undoing a delete from another month takes the month grid back to the mealâ€™s month, with focus on the meal', {
@@ -24,9 +25,7 @@ test('undoing a delete from another month takes the month grid back to the mealâ
 		page.getByText(monthLabel(mealDay), { exact: true }),
 	).toBeVisible();
 	await expect(
-		page
-			.getByRole('gridcell', { name: monthCellName(mealDay, 1) })
-			.getByRole('button', { name: meal }),
+		gridMealCard(page, monthCellName(mealDay, 1), meal),
 	).toBeFocused();
 });
 
@@ -54,8 +53,6 @@ test('undoing a move after switching to the week view takes that view to the mea
 
 	// Only the week view names its days this way, so finding the day also shows that the view didn't change.
 	await expect(
-		page
-			.getByRole('gridcell', { name: weekCellName(mealDay, 1) })
-			.getByRole('button', { name: meal }),
+		gridMealCard(page, weekCellName(mealDay, 1), meal),
 	).toBeFocused();
 });

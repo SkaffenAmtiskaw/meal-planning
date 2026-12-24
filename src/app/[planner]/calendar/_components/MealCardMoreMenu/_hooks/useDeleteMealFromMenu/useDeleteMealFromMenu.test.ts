@@ -80,7 +80,6 @@ describe('useDeleteMealFromMenu', () => {
 			target: 'card',
 			mealId: 'dinner',
 			date: '2026-11-22',
-			fallbackDate: '2026-11-22',
 		});
 		expect(returnFocus).not.toHaveBeenCalled();
 	});
@@ -109,10 +108,7 @@ describe('useDeleteMealFromMenu', () => {
 			tone: 'failure',
 			onClose: expect.any(Function),
 		});
-		expect(returnFocus).toHaveBeenCalledWith({
-			date: '2026-11-22',
-			fallbackDate: '2026-11-22',
-		});
+		expect(returnFocus).toHaveBeenCalledWith('2026-11-22');
 	});
 
 	it("× on the red bar keeps the user's place unless the meal's day is on screen, where it goes back to ⋯", async () => {
@@ -125,9 +121,6 @@ describe('useDeleteMealFromMenu', () => {
 			'2026-11-22',
 			expect.any(Function),
 		);
-		expect(returnFocus).toHaveBeenCalledWith({
-			date: '2026-11-22',
-			fallbackDate: '2026-11-22',
-		});
+		expect(returnFocus).toHaveBeenCalledWith('2026-11-22');
 	});
 });

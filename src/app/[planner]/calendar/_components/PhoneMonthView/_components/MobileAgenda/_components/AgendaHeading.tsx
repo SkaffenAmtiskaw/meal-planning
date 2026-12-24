@@ -24,7 +24,7 @@ export function AgendaHeading({
 			component="h2"
 			aria-live="polite"
 			fw={700}
-			// Only the day on show is marked, so focus sent to a meal that left it lands here, and a screen reader hears it by its date.
+			// Only the day on show is marked, so focus sent to a meal deleted from it lands here, and a screen reader hears it by its date.
 			{...{ [FOCUS_MARKERS.day]: date.toISODate() }}
 			tabIndex={-1}
 			className="mantine-focus-never"

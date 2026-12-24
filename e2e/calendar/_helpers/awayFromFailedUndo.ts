@@ -1,7 +1,5 @@
 import { DateTime } from 'luxon';
 
-import { getWeekStart } from '@/_utils/weekStart';
-
 import {
 	monthCellName,
 	monthLabel,
@@ -14,6 +12,7 @@ import { listDay } from './listDay';
 import { movePickerDay } from './listMoveTo';
 import { mealModal, openMealAction } from './mealModal';
 import { mealOn } from './mealOn';
+import { monthsAhead } from './monthsAhead';
 import { openList } from './openList';
 
 import { type BrowserContext, expect, type Page } from '../../_fixtures';
@@ -103,32 +102,27 @@ export const phoneMonthAwayFromFailedUndo = async (
 	return { meal: MEAL, mealDay, shownDay };
 };
 
-// In the desktop week view, on the week the meal was moved to from the month grid, two weeks on.
+// In the desktop week view, on the week the meal was moved to from the month grid, months on.
 export const weekAwayFromFailedMoveUndo = async (
 	page: Page,
 	context: BrowserContext,
 ) => {
-	const today = DateTime.now();
-	// A day beside today in today's week, so the month grid draws it and the week view opens on its week.
-	const isWeekStart = getWeekStart(today).hasSame(today, 'day');
-	const mealDay = today.plus({ days: isWeekStart ? 1 : -1 });
-	const shownDay = today.plus({ weeks: 2 });
-	const movedTo = mealDay.plus({ weeks: 2 });
+	const mealDay = DateTime.now();
+	// Never in the month grid on show, so the calendar always goes there itself once the modal closes.
+	const shownDay = monthsAhead();
 	await openPlannerCalendar(page, context, { calendar: mealOn(mealDay, MEAL) });
 	const moveTo = await openMealAction(page, mealDay, MEAL, 'Move to…');
 	await moveTo.click();
-	await (await movePickerDay(page, movedTo)).click();
+	await (await movePickerDay(page, shownDay)).click();
 	await failUndo(page, {
-		changed: `Moved to ${shortDateLabel(movedTo)}`,
+		changed: `Moved to ${shortDateLabel(shownDay)}`,
 		undoFailed: "Couldn't undo the move.",
 	});
 	await page.keyboard.press('Escape');
 	await expect(mealModal(page, MEAL)).toBeHidden();
 	await page.getByText('Week', { exact: true }).click();
-	await page.getByRole('button', { name: 'Next' }).click();
-	await page.getByRole('button', { name: 'Next' }).click();
 	await expect(
-		page.getByRole('gridcell', { name: weekCellName(movedTo, 1) }),
+		page.getByRole('gridcell', { name: weekCellName(shownDay, 1) }),
 	).toBeVisible();
 	return { meal: MEAL, mealDay, shownDay };
 };

@@ -31,11 +31,10 @@ interface FocusableList {
  * with no slow scroll and the days scrolled through stay drawn. A meal on a
  * day the list doesn't draw takes the list there, with the day at its top,
  * and the meal is focused once it arrives. A meal the list can't find leaves
- * focus on its day, else on the day it came from. A day asked for by itself is
- * always brought to the top, since the request is to read on from that day.
- * A day counts as on screen while any part of it shows, since the list draws
- * weeks of days out of sight. The selected day is focused where it is, so the
- * list stays put.
+ * focus on its day. A day asked for by itself is always brought to the top,
+ * since the request is to read on from that day. A day counts as on screen
+ * while any part of it shows, since the list draws weeks of days out of sight.
+ * The selected day is focused where it is, so the list stays put.
  */
 export function useListFocusTargets(
 	regionRef: RefObject<HTMLElement | null>,

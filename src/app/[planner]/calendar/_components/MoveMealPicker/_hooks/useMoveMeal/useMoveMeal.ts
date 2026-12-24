@@ -5,21 +5,28 @@ import { useKeepPlace } from '#calendar/_components/_hooks/useKeepPlace/useKeepP
 import type { MealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/types';
 import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { moveMeal } from '@/_actions/calendar';
-import { useAsyncStatus, useSnackbar, useUndoBar } from '@/_hooks';
+import {
+	useAsyncStatus,
+	useModalCheck,
+	useSnackbar,
+	useUndoBar,
+} from '@/_hooks';
 import { formatDate } from '@/_utils/formatDate';
 
 type Options = {
 	plannerId: string;
 	// The meal as the screen shows it.
 	meal: CalendarMeal;
-	// The button that starts the move, and what sends focus back to it or to the meal once the meal moves and when × closes the bar.
+	// The button that starts the move, which gets focus back after a move made in a modal, and what sends focus back when × closes the bar for a failed move.
 	focusReturn: MealFocusReturn;
 };
 
 /**
- * Moves a meal to another day and puts the outcome on the bar: "Moved to …"
- * with Undo, which puts the meal back where it was and takes the user to it,
- * or a red bar if the move fails. Picking the meal's own day does nothing.
+ * Moves a meal to another day and takes the user to it there, unless a modal
+ * is open, which keeps focus and leaves the calendar behind it alone. The
+ * outcome goes on the bar: "Moved to …" with Undo, which puts the meal back
+ * where it was and takes the user to it, or a red bar if the move fails.
+ * Picking the meal's own day does nothing.
  */
 export const useMoveMeal = ({ plannerId, meal, focusReturn }: Options) => {
 	const move = useAsyncStatus();
@@ -27,6 +34,7 @@ export const useMoveMeal = ({ plannerId, meal, focusReturn }: Options) => {
 	const showUndoBar = useUndoBar();
 	const { show } = useSnackbar();
 	const goToMeal = useGoToMeal();
+	const isModalOpen = useModalCheck();
 	const keepPlace = useKeepPlace();
 	const mealId = meal.id;
 	// For the own-day check and focus if the move fails. Undo goes back to the day the server moved the meal from, which the screen may not have shown yet.
@@ -38,9 +46,14 @@ export const useMoveMeal = ({ plannerId, meal, focusReturn }: Options) => {
 		const result = await move.run(
 			() => moveMeal({ plannerId, mealId, toDate }),
 			({ fromDate, fromIndex }) => {
-				const toMovedMeal = () =>
-					focusReturn.returnFocus({ date: toDate, fallbackDate: fromDate });
-				toMovedMeal();
+				const goToMovedMeal = () =>
+					goToMeal({ target: 'card', mealId, date: toDate });
+				// The modal may have opened, or its Move to… button gone, while the move saved, so the button alone can't say whether one is open.
+				if (isModalOpen()) {
+					focusReturn.buttonRef.current?.focus();
+				} else {
+					goToMovedMeal();
+				}
 				showUndoBar({
 					message: `Moved to ${formatDate(toDate, 'shortWeekdayMonthDay')}`,
 					undo: async (onUndone) => {
@@ -59,8 +72,9 @@ export const useMoveMeal = ({ plannerId, meal, focusReturn }: Options) => {
 					undoneMessage: `Moved back to ${formatDate(fromDate, 'shortWeekdayMonthDay')}`,
 					undoFailedMessage: "Couldn't undo the move.",
 					origin: focusReturn.buttonRef,
-					returnFocus: () => goToMeal({ mealId, date: fromDate }),
-					onClose: keepPlace(toDate, toMovedMeal),
+					returnFocus: () =>
+						goToMeal({ target: 'card', mealId, date: fromDate }),
+					onClose: keepPlace(toDate, goToMovedMeal),
 				});
 			},
 		);
@@ -69,12 +83,7 @@ export const useMoveMeal = ({ plannerId, meal, focusReturn }: Options) => {
 				message: "Couldn't move this meal. Try again.",
 				tone: 'failure',
 				origin: focusReturn.buttonRef,
-				onClose: keepPlace(shownDate, () =>
-					focusReturn.returnFocus({
-						date: shownDate,
-						fallbackDate: shownDate,
-					}),
-				),
+				onClose: keepPlace(shownDate, () => focusReturn.returnFocus(shownDate)),
 			});
 		}
 	};

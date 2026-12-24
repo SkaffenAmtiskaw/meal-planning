@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { makeCalendarMeal } from '#builders/calendarMeal';
+import { goToMeal } from '#mocks/@app/[planner]/calendar/_components/_hooks/useGoToMeal/useGoToMeal';
 import { keepPlace } from '#mocks/@app/[planner]/calendar/_components/_hooks/useKeepPlace/useKeepPlace';
 import { duplicateMeal } from '@/_actions/calendar';
 import { useSnackbar } from '@/_hooks';
@@ -13,6 +14,13 @@ vi.mock(
 	async () => await import('#mocks/@/_actions/calendar'),
 );
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
+vi.mock(
+	'#calendar/_components/_hooks/useGoToMeal/useGoToMeal',
+	async () =>
+		await import(
+			'#mocks/@app/[planner]/calendar/_components/_hooks/useGoToMeal/useGoToMeal'
+		),
+);
 vi.mock(
 	'#calendar/_components/_hooks/useKeepPlace/useKeepPlace',
 	async () =>
@@ -63,16 +71,20 @@ describe('useDuplicateMeal', () => {
 		});
 	});
 
+	it('leaves the calendar and focus where they are once it has saved', async () => {
+		await copyToFriday();
+
+		expect(goToMeal).not.toHaveBeenCalled();
+		expect(returnFocus).not.toHaveBeenCalled();
+	});
+
 	// The original stays where it was, so focus goes back to it, not to the copy's day.
 	it("sends focus back to the original meal's day if the copy's bar replaces one whose button was pressed", async () => {
 		await copyToFriday();
 
 		show.mock.lastCall?.[0].returnFocus();
 
-		expect(returnFocus).toHaveBeenCalledWith({
-			date: '2026-09-24',
-			fallbackDate: '2026-09-24',
-		});
+		expect(returnFocus).toHaveBeenCalledWith('2026-09-24');
 	});
 
 	it('is duplicating until the save settles', async () => {
@@ -138,9 +150,6 @@ describe('useDuplicateMeal', () => {
 			'2026-09-24',
 			expect.any(Function),
 		);
-		expect(returnFocus).toHaveBeenCalledWith({
-			date: '2026-09-24',
-			fallbackDate: '2026-09-24',
-		});
+		expect(returnFocus).toHaveBeenCalledWith('2026-09-24');
 	});
 });

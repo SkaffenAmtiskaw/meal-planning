@@ -153,6 +153,13 @@ export const LayersProvider = vi.fn(
 );
 
 /**
+ * No modal is open by default. Every render gets the same function back, so a test opens one with:
+ *   vi.mocked(vi.mocked(useModalCheck)()).mockReturnValue(true);
+ */
+const isModalOpen = vi.fn(() => false);
+export const useModalCheck = vi.fn(() => isModalOpen);
+
+/**
  * Leaves at once by default, as with nothing to lose. A test asks first by returning its own value:
  *   vi.mocked(useDiscardConfirm).mockReturnValue({ requestLeave, confirmProps })
  */
