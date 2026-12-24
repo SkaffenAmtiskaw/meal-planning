@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 
 import { expect, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
+import { barPhrase } from './_helpers/barPhrase';
 import { monthCellName } from './_helpers/calendarLabels';
 import { expectFocusOnEmptyDay } from './_helpers/expectFocusOnEmptyDay';
 import { openMealAction } from './_helpers/mealModal';
@@ -26,8 +27,7 @@ test('a screen reader hears the delete confirmed from the page once the modal cl
 	await expect
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([
-			// The reader runs the bar's message and its buttons together.
-			`polite: Deleted ${MEAL}UndoClose`,
+			barPhrase(`Deleted ${MEAL}`),
 			// A day cell with no meals is named by its number alone, and tomorrow is never today.
 			`gridcell, ${tomorrow.day}`,
 		]);

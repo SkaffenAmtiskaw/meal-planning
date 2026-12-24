@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 
 import { expect, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
+import { barPhrase } from './_helpers/barPhrase';
 import { shortDateLabel } from './_helpers/calendarLabels';
 import { listDayHeading } from './_helpers/listDayHeading';
 import { listDayHeadingPhrase } from './_helpers/listDayHeadingPhrase';
@@ -96,11 +97,7 @@ test("a screen reader hears a delete from a desktop list's form confirmed, with 
 	await page.keyboard.press('Enter');
 	await expect
 		.poll(() => screenReader.spokenPhrases())
-		.toEqual([
-			listDayHeadingPhrase(tomorrow),
-			// The reader runs the bar's message and its buttons together.
-			`polite: Deleted ${MEAL}UndoClose`,
-		]);
+		.toEqual([listDayHeadingPhrase(tomorrow), barPhrase(`Deleted ${MEAL}`)]);
 	await expect(listDayHeading(page, tomorrow)).toBeFocused();
 
 	await page.getByRole('button', { name: 'Undo' }).focus();

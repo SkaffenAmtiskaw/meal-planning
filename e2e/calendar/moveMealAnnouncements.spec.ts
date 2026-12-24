@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 
 import { expect, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
+import { barPhrase } from './_helpers/barPhrase';
 import {
 	monthCellName,
 	monthLabel,
@@ -77,8 +78,7 @@ test('a screen reader hears the move confirmed from inside the modal, and Undo c
 			expect.stringMatching(
 				/^button, Move to…, (disabled, )?not expanded, has popup dialog$/,
 			),
-			// The reader runs the bar's message and its buttons together.
-			`polite: Moved to ${shortDateLabel(nextDay)}UndoClose`,
+			barPhrase(`Moved to ${shortDateLabel(nextDay)}`),
 		]);
 	await expect(
 		modal.getByRole('status').getByText(`Moved to ${shortDateLabel(nextDay)}`),

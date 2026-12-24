@@ -3,6 +3,7 @@ import { DateTime } from 'luxon';
 import { expect, type Page, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { afterMoveTo } from './_helpers/afterMoveTo';
+import { barPhrase } from './_helpers/barPhrase';
 import { dayFullName, shortDateLabel } from './_helpers/calendarLabels';
 import {
 	moreButton,
@@ -53,10 +54,9 @@ test('a screen reader hears a move from an agenda card confirmed, then the Undo,
 	await page.keyboard.press('Enter');
 	await expect
 		.poll(async () => afterMoveTo(await screenReader.spokenPhrases(), MEAL))
-		// The reader runs the bar's message and its buttons together.
 		.toEqual([
 			`polite: ${dayFullName(later)}`,
-			`polite: Moved to ${shortDateLabel(later)}UndoClose`,
+			barPhrase(`Moved to ${shortDateLabel(later)}`),
 		]);
 	await expect(mealCard(page)).toBeFocused();
 
@@ -180,7 +180,7 @@ test('a screen reader hears a delete of the day’s only meal from an agenda car
 	await page.keyboard.press('Enter');
 	await expect
 		.poll(() => screenReader.spokenPhrases())
-		.toEqual([headingPhrase(day), `polite: Deleted ${MEAL}UndoClose`]);
+		.toEqual([headingPhrase(day), barPhrase(`Deleted ${MEAL}`)]);
 	await expect(agendaHeading(page, day)).toBeFocused();
 	await expect(agendaHeading(page, day)).toHaveCSS('outline-style', 'none');
 	await expect(

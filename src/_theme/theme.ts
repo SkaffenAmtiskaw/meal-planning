@@ -20,6 +20,7 @@ import { chipDefaults } from './components/Chip/Chip';
 import { closeButtonDefaults } from './components/CloseButton/CloseButton';
 import { indicatorDefaults } from './components/Indicator/Indicator';
 import { inputDefaults, inputWrapperDefaults } from './components/Input/Input';
+import { kbdDefaults } from './components/Kbd/Kbd';
 import { navLinkDefaults } from './components/NavLink/NavLink';
 import { paperDefaults } from './components/Paper/Paper';
 import { segmentedControlDefaults } from './components/SegmentedControl/SegmentedControl';
@@ -59,6 +60,7 @@ export const theme = createTheme({
 		InputWrapper: inputWrapperDefaults,
 		Chip: chipDefaults,
 		Indicator: indicatorDefaults,
+		Kbd: kbdDefaults,
 		Modal: {
 			vars: () => ({
 				root: {

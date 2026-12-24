@@ -3,6 +3,7 @@ import { DateTime } from 'luxon';
 import { expect, type Page, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { afterMoveTo } from './_helpers/afterMoveTo';
+import { barPhrase } from './_helpers/barPhrase';
 import { shortDateLabel } from './_helpers/calendarLabels';
 import { listMealCard } from './_helpers/listMealCard';
 import { movePickerDay, moveToButton } from './_helpers/listMoveTo';
@@ -56,8 +57,7 @@ test('a screen reader hears a move from a desktop list card confirmed, with focu
 	await page.keyboard.press('Enter');
 	await expect
 		.poll(async () => afterMoveTo(await screenReader.spokenPhrases(), MEAL))
-		// The reader runs the bar's message and its buttons together.
-		.toEqual([`polite: Moved to ${shortDateLabel(later)}UndoClose`]);
+		.toEqual([barPhrase(`Moved to ${shortDateLabel(later)}`)]);
 	await expect(mealCard(page, later)).toBeFocused();
 
 	await page.getByRole('button', { name: 'Undo' }).focus();
@@ -85,7 +85,7 @@ test('a screen reader hears a move from a desktop list card to a day months away
 	await page.keyboard.press('Enter');
 	await expect
 		.poll(async () => afterMoveTo(await screenReader.spokenPhrases(), MEAL))
-		.toEqual([`polite: Moved to ${shortDateLabel(far)}UndoClose`]);
+		.toEqual([barPhrase(`Moved to ${shortDateLabel(far)}`)]);
 	await expect(mealCard(page, far)).toBeFocused();
 
 	await page.getByRole('button', { name: 'Undo' }).focus();

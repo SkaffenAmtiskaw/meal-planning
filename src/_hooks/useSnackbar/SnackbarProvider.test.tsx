@@ -55,6 +55,7 @@ vi.mock('@/_hooks/useLayer', () => ({
 	useLayerId: () => 'modal',
 }));
 vi.mock('@/_jumpKey', () => ({
+	JumpKeyHint: () => 'F6',
 	useJumpPlace: vi.fn(() => ({ current: null })),
 }));
 
@@ -160,7 +161,7 @@ describe('SnackbarProvider', () => {
 		act(() => vi.advanceTimersByTime(60_000));
 
 		expect(screen.getByRole('status').textContent).toBe(
-			'Moved to Fri, Sep 25UndoClose',
+			'Moved to Fri, Sep 25F6UndoClose',
 		);
 
 		fireEvent.click(screen.getByRole('button', { name: 'Close' }));
@@ -170,7 +171,7 @@ describe('SnackbarProvider', () => {
 
 	it.each<[string, boolean, SnackbarMessage]>([
 		[
-			'goes to a bar with Undo',
+			'goes to a bar with Undo, which shows the hint',
 			true,
 			{
 				message: 'Deleted Dinner',
@@ -179,7 +180,7 @@ describe('SnackbarProvider', () => {
 			},
 		],
 		[
-			'goes to a bar with only a ×',
+			'goes to a bar with only a ×, which shows the hint',
 			true,
 			{
 				message: "Couldn't copy this meal. Try again.",
@@ -187,13 +188,18 @@ describe('SnackbarProvider', () => {
 				onClose: vi.fn(),
 			},
 		],
-		['passes over a bar with no button', false, { message: 'Restored Dinner' }],
+		[
+			'passes over a bar with no button, which shows no hint',
+			false,
+			{ message: 'Restored Dinner' },
+		],
 	])('F6 %s', (_name, isPlace, message) => {
 		const result = renderSnackbar();
 
 		act(() => result.current.show(message));
 
 		expect(useJumpPlace).toHaveBeenLastCalledWith(isPlace);
+		expect(pageBar().textContent?.includes('F6')).toBe(isPlace);
 	});
 
 	it('reads out a failure at once and keeps it until × closes it', () => {
@@ -220,7 +226,7 @@ describe('SnackbarProvider', () => {
 		).toBeNull();
 	});
 
-	it('reads out a failure’s button and × with its message', () => {
+	it('reads out a failure’s F6 hint, button and × with its message, in that order', () => {
 		const result = renderSnackbar();
 
 		act(() =>
@@ -233,7 +239,7 @@ describe('SnackbarProvider', () => {
 		);
 
 		expect(screen.getByRole('alert').textContent).toBe(
-			"Couldn't undo the delete.Try againClose",
+			"Couldn't undo the delete.F6Try againClose",
 		);
 	});
 
