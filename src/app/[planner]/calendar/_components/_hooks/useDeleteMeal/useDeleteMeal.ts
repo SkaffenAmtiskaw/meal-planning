@@ -47,7 +47,8 @@ export const useDeleteMeal = ({ plannerId, meal, onDeleted }: Options) => {
 					},
 					undoneMessage: `Restored ${stored.name}`,
 					undoFailedMessage: "Couldn't undo the delete.",
-					returnFocus: () => goToMeal({ mealId: stored._id, date }),
+					returnFocus: () =>
+						goToMeal({ target: 'card', mealId: stored._id, date }),
 					// The meal has no card while the delete stands, so focus falls back to its day.
 					onClose: keepPlace(date, () =>
 						focusMeal({

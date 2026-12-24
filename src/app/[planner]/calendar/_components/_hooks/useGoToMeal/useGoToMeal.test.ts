@@ -1,6 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { MealFocusTargetKind } from '#calendar/_components/_hooks/useCalendarFocus';
 import { useCalendarContext } from '#calendar/_components/Calendar';
 import type { CalendarContextValue } from '#calendar/_components/Calendar/types';
 import {
@@ -25,11 +26,10 @@ vi.mock(
 );
 
 const showDay = vi.fn();
-const dinner = { mealId: 'dinner', date: '2026-12-17' };
 
-const goToDinner = () => {
+const goToDinner = (target: MealFocusTargetKind = 'card') => {
 	const { result } = renderHook(() => useGoToMeal());
-	result.current(dinner);
+	result.current({ target, mealId: 'dinner', date: '2026-12-17' });
 };
 
 describe('useGoToMeal', () => {
@@ -56,15 +56,17 @@ describe('useGoToMeal', () => {
 	});
 
 	it.each([
-		true,
-		false,
-	])("asks for the meal's card, or its day if the card isn't drawn, when the day showing is %s", (showing) => {
+		['card', true],
+		['card', false],
+		['editButton', true],
+		['editButton', false],
+	] as const)("asks for the meal's %s, or its day if that isn't drawn, when the day showing is %s", (target, showing) => {
 		isDayOnScreen.mockReturnValueOnce(showing);
 
-		goToDinner();
+		goToDinner(target);
 
 		expect(focusMeal).toHaveBeenCalledExactlyOnceWith({
-			target: 'card',
+			target,
 			mealId: 'dinner',
 			date: '2026-12-17',
 			fallbackDate: '2026-12-17',

@@ -2,10 +2,11 @@ import { DateTime } from 'luxon';
 
 import { expect, type Page, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
-import { shortDateLabel } from './_helpers/calendarLabels';
+import { monthLabel, shortDateLabel } from './_helpers/calendarLabels';
 import { isAtListTop } from './_helpers/isAtListTop';
 import { lastDrawnDay } from './_helpers/lastDrawnDay';
 import { listDay } from './_helpers/listDay';
+import { listDayHeading } from './_helpers/listDayHeading';
 import { listEditButton } from './_helpers/listEditButton';
 import { listMealCard } from './_helpers/listMealCard';
 import { movePickerDay, moveToButton } from './_helpers/listMoveTo';
@@ -97,6 +98,26 @@ test('Move to… a day months away takes the list there with the meal focused, a
 	).toBeVisible();
 	await expect(mealCard(page, tomorrow)).toBeFocused();
 	expect(await isAtListTop(page, tomorrow)).toBe(true);
+});
+
+test('Move to… a day in another month takes the phone month view to that day, with the meal listed and focused', {
+	tag: '@phone-only',
+}, async ({ context, page }) => {
+	// The phone month view opens with today selected, so the spec never taps a day.
+	const today = DateTime.now() as DateTime<true>;
+	const far = monthsAhead();
+	await openPlannerCalendar(page, context, { calendar: mealOn(today, MEAL) });
+
+	await moveToButton(page, MEAL).click();
+	await (await movePickerDay(page, far)).click();
+
+	await expect(
+		page.getByRole('button', { name: monthLabel(far) }),
+	).toBeVisible();
+	await expect(listDayHeading(page, far)).toBeVisible();
+	await expect(
+		page.getByTestId('meal-card').filter({ hasText: MEAL }),
+	).toBeFocused();
 });
 
 test('Move to… a day the list draws far below its top only moves focus to the meal there', async ({

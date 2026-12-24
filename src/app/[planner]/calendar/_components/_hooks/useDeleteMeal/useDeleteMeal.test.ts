@@ -159,6 +159,7 @@ describe('useDeleteMeal', () => {
 		undoBar().returnFocus();
 
 		expect(goToMeal).toHaveBeenCalledExactlyOnceWith({
+			target: 'card',
 			mealId: 'dinner',
 			date: '2026-09-22',
 		});
