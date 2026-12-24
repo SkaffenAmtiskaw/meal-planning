@@ -95,6 +95,8 @@ describe('inviteUser', () => {
 
 	const expectNothingReadOrWritten = () => {
 		expect(users.findOne).not.toHaveBeenCalled();
+		expect(pendingInvites.findOne).not.toHaveBeenCalled();
+		expect(planners.findOne).not.toHaveBeenCalled();
 		expect(pendingInvites.insertOne).not.toHaveBeenCalled();
 		expect(sendInviteEmail).not.toHaveBeenCalled();
 	};
@@ -339,6 +341,60 @@ describe('inviteUser', () => {
 				error: 'Pending invite already exists',
 			});
 			expect(reportError).not.toHaveBeenCalled();
+		});
+	});
+
+	describe('an address typed with capitals', () => {
+		const typedEmail = 'Invitee@Example.com';
+
+		const mockAccountOnPlanner = (accountPlannerId: string) => {
+			vi.mocked(users.findOne).mockImplementation((async (filter: {
+				email?: string;
+			}) =>
+				filter.email === inviteEmail
+					? {
+							_id: 'existing-user-id',
+							email: inviteEmail,
+							planners: [{ planner: accountPlannerId, accessLevel: 'read' }],
+						}
+					: null) as never);
+		};
+
+		it('is looked up, checked, emailed and saved in lowercase', async () => {
+			await inviteUser({ plannerId, email: typedEmail });
+
+			expect(users.findOne).toHaveBeenCalledWith({ email: inviteEmail });
+			expect(pendingInvites.findOne).toHaveBeenCalledWith({
+				email: inviteEmail,
+				planner: plannerId,
+			});
+			expect(sendInviteEmail).toHaveBeenCalledWith(
+				expect.objectContaining({ email: inviteEmail }),
+			);
+			expect(pendingInvites.insertOne).toHaveBeenCalledWith(
+				expect.objectContaining({ email: inviteEmail }),
+			);
+		});
+
+		it('is refused when it belongs to a member', async () => {
+			mockAccountOnPlanner(plannerId);
+
+			const result = await inviteUser({ plannerId, email: typedEmail });
+
+			expect(result).toEqual({
+				ok: false,
+				error: 'User is already a member',
+			});
+		});
+
+		it('gets the existing_user email when it belongs to a user who is not a member', async () => {
+			mockAccountOnPlanner('different-planner-id');
+
+			await inviteUser({ plannerId, email: typedEmail });
+
+			expect(sendInviteEmail).toHaveBeenCalledWith(
+				expect.objectContaining({ type: 'existing_user' }),
+			);
 		});
 	});
 

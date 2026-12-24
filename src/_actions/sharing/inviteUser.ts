@@ -42,6 +42,9 @@ export const inviteUser = async (
 		return { ok: false, error: 'Invalid email format' };
 	}
 
+	// better-auth stores emails lowercase, so every check and the saved invite use the address it stores.
+	const lowercaseEmail = email.toLowerCase();
+
 	// 2. Verify caller is authenticated and has 'admin' access to the planner
 	if (!zId.safeParse(plannerId).success) {
 		return { ok: false, error: 'Unauthorized' };
@@ -66,7 +69,7 @@ export const inviteUser = async (
 
 	// 4. Check if email is already a member of this planner
 	const [existingUser, userError] = await catchify(() =>
-		users.findOne({ email }),
+		users.findOne({ email: lowercaseEmail }),
 	);
 
 	if (userError) {
@@ -84,7 +87,7 @@ export const inviteUser = async (
 	// 5. Check if there's already a pending invite for this email/planner combo
 	const [existingInvite, inviteError] = await catchify(() =>
 		pendingInvites.findOne({
-			email,
+			email: lowercaseEmail,
 			planner: plannerId,
 		}),
 	);
@@ -132,7 +135,7 @@ export const inviteUser = async (
 	// 11. Send before saving, so a failed send leaves no pending invite to block a retry
 	const [, emailError] = await catchify(() =>
 		sendInviteEmail({
-			email,
+			email: lowercaseEmail,
 			plannerName,
 			inviterName: callerUser.name || 'Someone',
 			acceptUrl,
@@ -153,7 +156,7 @@ export const inviteUser = async (
 	const [, createError] = await catchify(() =>
 		pendingInvites.insertOne({
 			_id: inviteId,
-			email,
+			email: lowercaseEmail,
 			planner: plannerId,
 			invitedBy: callerUser._id,
 			accessLevel,
