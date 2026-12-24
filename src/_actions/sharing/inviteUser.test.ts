@@ -67,11 +67,10 @@ describe('inviteUser', () => {
 	const plannerId = '507f1f77bcf86cd799439011';
 	const callerUserId = '507f1f77bcf86cd799439012';
 	const inviteEmail = 'invitee@example.com';
-	const mockCallerUserId = callerUserId;
 
 	const setupDefaults = () => {
 		vi.mocked(checkAuth).mockResolvedValue(
-			makeAuthorized('admin', { _id: mockCallerUserId }),
+			makeAuthorized('admin', { _id: callerUserId }),
 		);
 		vi.mocked(users.findOne).mockResolvedValue(null as never);
 		vi.mocked(pendingInvites.findOne).mockResolvedValue(null as never);
@@ -211,7 +210,7 @@ describe('inviteUser', () => {
 	describe('access level the caller cannot grant', () => {
 		const mockCaller = (accessLevel: AccessLevel) => {
 			vi.mocked(checkAuth).mockResolvedValueOnce(
-				makeAuthorized(accessLevel, { _id: mockCallerUserId }),
+				makeAuthorized(accessLevel, { _id: callerUserId }),
 			);
 		};
 
@@ -536,7 +535,7 @@ describe('inviteUser', () => {
 
 		it('uses default name when caller has no name', async () => {
 			vi.mocked(checkAuth).mockResolvedValueOnce(
-				makeAuthorized('admin', { _id: mockCallerUserId, name: undefined }),
+				makeAuthorized('admin', { _id: callerUserId, name: undefined }),
 			);
 
 			await inviteUser({
