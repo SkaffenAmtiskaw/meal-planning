@@ -358,6 +358,8 @@ export const VisuallyHidden = vi.fn(({ children }: WithChildren) => (
 	<span>{children}</span>
 ));
 
+export const Kbd = vi.fn(({ children }: WithChildren) => <kbd>{children}</kbd>);
+
 export const Anchor = vi.fn(
 	({
 		children,

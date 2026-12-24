@@ -1,0 +1,11 @@
+/*
+ * Only someone using the keyboard needs the hint, and no Mantine prop can follow :focus-visible elsewhere on the page.
+ * The browser also matches :focus-visible on a text field clicked with the mouse, so the hint shows then too.
+ */
+.hint {
+	display: none;
+}
+
+:root:has(:focus-visible) .hint {
+	display: inline-flex;
+}

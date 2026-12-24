@@ -5,7 +5,7 @@ import { type ReactElement, useState } from 'react';
 import { CloseButton, Group, Paper, Text, VisuallyHidden } from '@mantine/core';
 
 import { BusyButton } from '@/_components/BusyButton';
-import { useJumpPlace } from '@/_jumpKey';
+import { JumpKeyHint, useJumpPlace } from '@/_jumpKey';
 
 import { staysUntilClosed } from './staysUntilClosed';
 import type { SnackbarProps } from './types';
@@ -35,6 +35,7 @@ export function Bar({
 					{shown.message}
 				</Text>
 				<Group ref={jumpRef} gap={4} wrap="nowrap">
+					{hasButton && <JumpKeyHint />}
 					{shown.action && (
 						<BusyButton
 							className={classes.action}

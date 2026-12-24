@@ -12,6 +12,7 @@ import { gridMealCard } from './_helpers/gridMealCard';
 import { mealModal, openMealAction, pickerFor } from './_helpers/mealModal';
 import { mealOn } from './_helpers/mealOn';
 import { pickerDay } from './_helpers/pickerDay';
+import { undoBarPhrase } from './_helpers/undoBarPhrase';
 
 const MEAL = 'Baba Yaga Borscht';
 
@@ -77,8 +78,7 @@ test('a screen reader hears the move confirmed from inside the modal, and Undo c
 			expect.stringMatching(
 				/^button, Move to…, (disabled, )?not expanded, has popup dialog$/,
 			),
-			// The reader runs the bar's message and its buttons together.
-			`polite: Moved to ${shortDateLabel(nextDay)}UndoClose`,
+			undoBarPhrase(`Moved to ${shortDateLabel(nextDay)}`),
 		]);
 	await expect(
 		modal.getByRole('status').getByText(`Moved to ${shortDateLabel(nextDay)}`),
