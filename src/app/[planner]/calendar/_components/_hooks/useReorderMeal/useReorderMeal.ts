@@ -32,7 +32,6 @@ export const useReorderMeal = ({ plannerId, meal }: Options) => {
 			target: 'moreButton',
 			mealId: meal.id,
 			date: meal.date,
-			fallbackDate: meal.date,
 		});
 
 	const reorder = async (direction: ReorderDirection) => {

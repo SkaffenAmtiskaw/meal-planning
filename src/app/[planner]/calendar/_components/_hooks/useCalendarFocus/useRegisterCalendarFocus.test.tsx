@@ -26,7 +26,6 @@ const request = {
 	target: 'moreButton' as const,
 	mealId: 'dinner',
 	date: '2026-09-25',
-	fallbackDate: '2026-09-24',
 };
 
 const makeView = (): CalendarFocusView => ({

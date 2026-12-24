@@ -2,6 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from 'react';
 
+import { findBarLayer } from './findBarLayer';
 import { useLayerList } from './useLayerList';
 
 /**
@@ -12,10 +13,7 @@ import { useLayerList } from './useLayerList';
  */
 export function useBarLayer() {
 	const list = useLayerList();
-	const getBarLayer = useCallback(
-		() => list.getState().layers.findLast((open) => open.showsBar) ?? null,
-		[list],
-	);
+	const getBarLayer = useCallback(() => findBarLayer(list), [list]);
 	const getBarLayerId = () => getBarLayer()?.id ?? null;
 	const barLayerId = useSyncExternalStore(
 		list.subscribe,

@@ -38,7 +38,7 @@ const headingPhrase = (date: DateTime) =>
 const mealCard = (page: Page) =>
 	page.getByTestId('meal-card').filter({ hasText: MEAL });
 
-test('a screen reader hears a move from an agenda card confirmed, with focus on the agenda’s heading, then the Undo, with focus on the card', {
+test('a screen reader hears a move from an agenda card confirmed, then the Undo, each with the day the agenda goes to and focus on the card', {
 	tag: '@phone-only',
 }, async ({ context, page }) => {
 	const day = today();
@@ -55,18 +55,20 @@ test('a screen reader hears a move from an agenda card confirmed, with focus on 
 		.poll(async () => afterMoveTo(await screenReader.spokenPhrases(), MEAL))
 		// The reader runs the bar's message and its buttons together.
 		.toEqual([
-			headingPhrase(day),
+			`polite: ${dayFullName(later)}`,
 			`polite: Moved to ${shortDateLabel(later)}UndoClose`,
 		]);
-	await expect(agendaHeading(page, day)).toBeFocused();
-	await expect(agendaHeading(page, day)).toHaveCSS('outline-style', 'none');
+	await expect(mealCard(page)).toBeFocused();
 
 	await page.getByRole('button', { name: 'Undo' }).focus();
 	await screenReader.clearSpokenPhrases();
 	await page.keyboard.press('Enter');
 	await expect
 		.poll(() => screenReader.spokenPhrases())
-		.toEqual([`polite: Moved back to ${shortDateLabel(day)}`]);
+		.toEqual([
+			`polite: Today · ${dayFullName(day)}`,
+			`polite: Moved back to ${shortDateLabel(day)}`,
+		]);
 	await expect(mealCard(page)).toBeFocused();
 });
 
@@ -90,7 +92,7 @@ test('a screen reader hears "Changes saved." once an agenda card’s edit sheet 
 	).toBeFocused();
 });
 
-test('an agenda card’s edit that gives the meal a new date puts focus on the agenda’s heading', {
+test('a screen reader hears the day the agenda goes to when an agenda card’s edit gives the meal a new date, with focus on the card’s Edit there', {
 	tag: '@phone-only',
 }, async ({ context, page }) => {
 	const day = today();
@@ -106,8 +108,14 @@ test('an agenda card’s edit that gives the meal a new date puts focus on the a
 	await page.keyboard.press('Enter');
 	await expect
 		.poll(() => screenReader.spokenPhrases())
-		.toEqual([headingPhrase(day), 'polite: Changes saved.']);
-	await expect(agendaHeading(page, day)).toBeFocused();
+		.toEqual([
+			`button, Edit ${MEAL}`,
+			`polite: ${dayFullName(later)}`,
+			'polite: Changes saved.',
+		]);
+	await expect(
+		page.getByRole('button', { name: `Edit ${MEAL}` }),
+	).toBeFocused();
 });
 
 test('a screen reader hears a move up from an agenda card, with focus on the moved card’s ⋯', {
@@ -174,6 +182,7 @@ test('a screen reader hears a delete of the day’s only meal from an agenda car
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([headingPhrase(day), `polite: Deleted ${MEAL}UndoClose`]);
 	await expect(agendaHeading(page, day)).toBeFocused();
+	await expect(agendaHeading(page, day)).toHaveCSS('outline-style', 'none');
 	await expect(
 		page.getByText('Nothing planned yet', { exact: true }),
 	).toBeVisible();

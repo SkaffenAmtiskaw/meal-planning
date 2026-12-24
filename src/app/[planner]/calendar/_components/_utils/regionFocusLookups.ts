@@ -15,6 +15,7 @@ export const regionFocusLookups = (
 ): MealFocusLookups => ({
 	focusMealTarget: (kind, mealId) =>
 		focusInRegion(region, mealTargetSelector(kind, mealId), options),
-	focusDay: (date) =>
-		focusInRegion(region, markerSelector('day', date), options),
+	focusDay: (date) => {
+		focusInRegion(region, markerSelector('day', date), options);
+	},
 });

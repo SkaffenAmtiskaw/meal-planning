@@ -10,7 +10,7 @@ import { useSnackbar } from '@/_hooks';
 
 import { EditMealModal } from './EditMealModal';
 
-import { useMealCloseFocus } from '../_hooks/useMealCloseFocus/useMealCloseFocus';
+import { useGoToMealOnClose } from '../_hooks/useGoToMealOnClose/useGoToMealOnClose';
 import { useMealFormModalProps } from '../_hooks/useMealFormModalProps';
 import { MealEditForm } from '../MealEditForm/MealEditForm';
 
@@ -41,14 +41,13 @@ vi.mock('../_hooks/useMealFormModalProps', () => ({
 vi.mock('../MealEditForm/MealEditForm', () => ({
 	MealEditForm: vi.fn(() => null),
 }));
-vi.mock('../_hooks/useMealCloseFocus/useMealCloseFocus', () => ({
-	useMealCloseFocus: vi.fn(),
+vi.mock('../_hooks/useGoToMealOnClose/useGoToMealOnClose', () => ({
+	useGoToMealOnClose: vi.fn(),
 }));
 
 const meal = makeCalendarMeal({ id: 'meal-1', date: '2026-11-24' });
 const close = vi.fn();
 const handleClose = vi.fn();
-const closeAfterSave = vi.fn();
 const onExitTransitionEnd = vi.fn();
 
 const shellProps = () => vi.mocked(ModalShell).mock.lastCall?.[0];
@@ -69,9 +68,8 @@ describe('EditMealModal', () => {
 		vi.mocked(useCalendarMeal).mockImplementation((mealId) =>
 			mealId === meal.id ? meal : null,
 		);
-		vi.mocked(useMealCloseFocus).mockReturnValue({
+		vi.mocked(useGoToMealOnClose).mockReturnValue({
 			handleClose,
-			closeAfterSave,
 			onExitTransitionEnd,
 		});
 	});
@@ -109,14 +107,14 @@ describe('EditMealModal', () => {
 		});
 	});
 
-	it("sends focus to the meal's Edit button once it has closed, rather than where Mantine would put it", () => {
+	it("goes to the meal's Edit button once it has closed, rather than where Mantine would put focus", () => {
 		renderModal('meal-1');
 
-		expect(useMealCloseFocus).toHaveBeenLastCalledWith(
-			meal,
+		expect(useGoToMealOnClose).toHaveBeenLastCalledWith({
+			mealId: 'meal-1',
 			close,
-			'editButton',
-		);
+			target: 'editButton',
+		});
 		expect(shellProps()).toMatchObject({
 			returnFocus: false,
 			onClose: handleClose,
@@ -138,21 +136,14 @@ describe('EditMealModal', () => {
 		expect(show).not.toHaveBeenCalled();
 	});
 
-	it('a save closes it with focus sent to the day it saved, and says the changes were saved', () => {
+	it('a save closes it like any other close, and says the changes were saved', () => {
 		const show = vi.fn();
 		vi.mocked(useSnackbar).mockReturnValue({ show });
 		renderModal('meal-1');
 
-		act(() =>
-			formProps()?.onSuccess({
-				date: '2027-06-03',
-				mealName: 'Dinner - Meatless',
-				dishes: [],
-			}),
-		);
+		act(() => formProps()?.onSuccess());
 
-		expect(closeAfterSave).toHaveBeenCalledExactlyOnceWith('2027-06-03');
-		expect(handleClose).not.toHaveBeenCalled();
+		expect(handleClose).toHaveBeenCalledOnce();
 		expect(show).toHaveBeenCalledWith({ message: 'Changes saved.' });
 	});
 });

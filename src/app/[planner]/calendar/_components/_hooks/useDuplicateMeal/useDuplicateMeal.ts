@@ -25,8 +25,7 @@ export const useDuplicateMeal = ({ plannerId, meal, focusReturn }: Options) => {
 	const { show } = useSnackbar();
 	const keepPlace = useKeepPlace();
 	// The original stays where it was, so focus goes back to it.
-	const backToOriginal = () =>
-		focusReturn.returnFocus({ date: meal.date, fallbackDate: meal.date });
+	const backToOriginal = () => focusReturn.returnFocus(meal.date);
 
 	const duplicateTo = async (toDate: string) => {
 		const result = await copy.run(

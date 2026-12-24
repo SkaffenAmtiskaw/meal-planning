@@ -7,7 +7,7 @@ import { useCalendarMeal } from '#calendar/_hooks/useCalendarMeals';
 import { ModalShell } from '@/_components';
 import { useEditMode, useSnackbar } from '@/_hooks';
 
-import { useMealCloseFocus } from '../_hooks/useMealCloseFocus/useMealCloseFocus';
+import { useGoToMealOnClose } from '../_hooks/useGoToMealOnClose/useGoToMealOnClose';
 import { useMealFormModalProps } from '../_hooks/useMealFormModalProps';
 import type { CalendarModalFrameProps } from '../CalendarModal/types';
 import { MealEditForm } from '../MealEditForm/MealEditForm';
@@ -23,8 +23,8 @@ const readViewProps = {
 
 /**
  * Opens with a meal's id and reads the meal from the calendar's meals, so
- * after a save it shows the meal as it is now. Once it has closed, focus goes
- * to the meal on the calendar, wherever a save has moved it.
+ * after a save it shows the meal as it is now. Once it has closed, the calendar
+ * goes to the meal, wherever a save has moved it, with focus on its card.
  */
 export function MealModal({
 	data,
@@ -33,11 +33,11 @@ export function MealModal({
 }: CalendarModalFrameProps<'meal'>) {
 	const meal = useCalendarMeal(data?.mealId);
 
-	const { handleClose, onExitTransitionEnd } = useMealCloseFocus(
-		meal,
+	const { handleClose, onExitTransitionEnd } = useGoToMealOnClose({
+		mealId: data?.mealId,
 		close,
-		'card',
-	);
+		target: 'card',
+	});
 	const mealFormModalProps = useMealFormModalProps();
 	const [editing, { enterEditing, exitEditing }] = useEditMode();
 	const { show } = useSnackbar();

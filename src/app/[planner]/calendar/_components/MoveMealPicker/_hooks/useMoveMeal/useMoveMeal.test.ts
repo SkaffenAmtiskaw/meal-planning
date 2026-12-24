@@ -1,11 +1,12 @@
 import { act, renderHook } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { makeCalendarMeal } from '#builders/calendarMeal';
+import type { MealFocusReturn } from '#calendar/_components/_hooks/useMealFocusReturn/types';
 import { goToMeal } from '#mocks/@app/[planner]/calendar/_components/_hooks/useGoToMeal/useGoToMeal';
 import { keepPlace } from '#mocks/@app/[planner]/calendar/_components/_hooks/useKeepPlace/useKeepPlace';
 import { moveMeal } from '@/_actions/calendar';
-import { type UndoBar, useSnackbar, useUndoBar } from '@/_hooks';
+import { type UndoBar, useModalCheck, useSnackbar, useUndoBar } from '@/_hooks';
 
 import { useMoveMeal } from './useMoveMeal';
 
@@ -34,7 +35,10 @@ const mealId = 'dinner';
 // The meal as the screen shows it, on Thursday.
 const meal = makeCalendarMeal({ id: mealId, date: '2026-09-24' });
 const returnFocus = vi.fn();
-const focusReturn = { buttonRef: { current: null }, returnFocus };
+const focusReturn: MealFocusReturn = {
+	buttonRef: { current: null },
+	returnFocus,
+};
 const show = vi.fn();
 
 const renderMove = () =>
@@ -79,16 +83,51 @@ describe('useMoveMeal', () => {
 		await act(() => result.current.moveTo('2026-09-24'));
 
 		expect(moveMeal).not.toHaveBeenCalled();
-		expect(returnFocus).not.toHaveBeenCalled();
+		expect(goToMeal).not.toHaveBeenCalled();
 		expect(show).not.toHaveBeenCalled();
 	});
 
-	it('sends focus to the meal on its new day once it has moved, falling back to the day it left', async () => {
+	it('takes the user to the meal on its new day once it has moved', async () => {
 		await moveToFriday();
 
-		expect(returnFocus).toHaveBeenCalledExactlyOnceWith({
+		expect(goToMeal).toHaveBeenCalledExactlyOnceWith({
+			target: 'card',
+			mealId,
 			date: '2026-09-25',
-			fallbackDate: '2026-09-24',
+		});
+	});
+
+	describe('with a modal open once the move has saved', () => {
+		const button = document.createElement('button');
+		// The button that had focus as the move saved, such as one in a modal opened since.
+		const elsewhere = document.createElement('button');
+
+		beforeEach(() => {
+			vi.mocked(vi.mocked(useModalCheck)()).mockReturnValue(true);
+			document.body.append(button, elsewhere);
+			elsewhere.focus();
+		});
+
+		afterEach(() => {
+			focusReturn.buttonRef.current = null;
+			document.body.replaceChildren();
+		});
+
+		it('goes back to the Move to… button in the modal, leaving the calendar behind it alone', async () => {
+			focusReturn.buttonRef.current = button;
+
+			await moveToFriday();
+
+			expect(document.activeElement).toBe(button);
+			expect(goToMeal).not.toHaveBeenCalled();
+		});
+
+		it("leaves focus and the calendar alone when the modal doesn't show the Move to… button, such as another meal's", async () => {
+			await moveToFriday();
+
+			expect(document.activeElement).toBe(elsewhere);
+			expect(returnFocus).not.toHaveBeenCalled();
+			expect(goToMeal).not.toHaveBeenCalled();
 		});
 	});
 
@@ -201,17 +240,20 @@ describe('useMoveMeal', () => {
 		const { result } = renderMove();
 		await act(() => result.current.moveTo('2026-09-25'));
 
+		goToMeal.mockClear();
+
 		undoBar().returnFocus();
 
 		expect(goToMeal).toHaveBeenCalledExactlyOnceWith({
+			target: 'card',
 			mealId,
 			date: '2026-09-23',
 		});
 	});
 
-	it("× keeps the user's place unless the meal's new day is on screen, where it goes to the meal, falling back to the day it left", async () => {
+	it("× keeps the user's place unless the meal's new day is on screen, where it goes to the meal", async () => {
 		await moveToFriday();
-		returnFocus.mockClear();
+		goToMeal.mockClear();
 
 		undoBar().onClose();
 
@@ -219,11 +261,11 @@ describe('useMoveMeal', () => {
 			'2026-09-25',
 			expect.any(Function),
 		);
-		expect(returnFocus).toHaveBeenCalledExactlyOnceWith({
+		expect(goToMeal).toHaveBeenCalledExactlyOnceWith({
+			target: 'card',
+			mealId,
 			date: '2026-09-25',
-			fallbackDate: '2026-09-24',
 		});
-		expect(goToMeal).not.toHaveBeenCalled();
 	});
 
 	it.each([
@@ -244,6 +286,7 @@ describe('useMoveMeal', () => {
 
 		await act(() => result.current.moveTo('2026-09-25'));
 
+		expect(goToMeal).not.toHaveBeenCalled();
 		expect(vi.mocked(useUndoBar)()).not.toHaveBeenCalled();
 		expect(show).toHaveBeenCalledWith({
 			message: "Couldn't move this meal. Try again.",
@@ -256,9 +299,6 @@ describe('useMoveMeal', () => {
 			'2026-09-24',
 			expect.any(Function),
 		);
-		expect(returnFocus).toHaveBeenCalledWith({
-			date: '2026-09-24',
-			fallbackDate: '2026-09-24',
-		});
+		expect(returnFocus).toHaveBeenCalledWith('2026-09-24');
 	});
 });
