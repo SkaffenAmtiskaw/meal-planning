@@ -450,6 +450,29 @@ describe('SnackbarProvider', () => {
 	});
 
 	describe('the bar’s button', () => {
+		// Shows a message with Undo wherever the bar draws now, then presses Undo and has it fail.
+		const failUndo = async () => {
+			act(() =>
+				snackbar.show({
+					message: 'Moved to Fri, Sep 25',
+					action: {
+						label: 'Undo',
+						run: async () =>
+							snackbar.show({
+								message: "Couldn't undo the move.",
+								tone: 'failure',
+								action: { label: 'Try again', run: vi.fn(async () => {}) },
+								onClose: vi.fn(),
+							}),
+					},
+					onClose: vi.fn(),
+				}),
+			);
+			await act(async () => {
+				fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+			});
+		};
+
 		it('shows it’s working while its action runs, then stops', async () => {
 			const { run, finish } = pendingRun();
 			const result = renderSnackbar();
@@ -480,27 +503,9 @@ describe('SnackbarProvider', () => {
 		});
 
 		it('passes focus to the next message’s button when its action shows one', async () => {
-			const result = renderSnackbar();
-			const tryAgain = vi.fn(async () => {});
-			const undo = vi.fn(async () => {
-				result.current.show({
-					message: "Couldn't undo the move.",
-					tone: 'failure',
-					action: { label: 'Try again', run: tryAgain },
-					onClose: vi.fn(),
-				});
-			});
-			act(() =>
-				result.current.show({
-					message: 'Moved to Fri, Sep 25',
-					action: { label: 'Undo', run: undo },
-					onClose: vi.fn(),
-				}),
-			);
+			renderWithModal();
 
-			await act(async () => {
-				fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-			});
+			await failUndo();
 
 			expect(document.activeElement).toBe(
 				screen.getByRole('button', { name: 'Try again' }),
@@ -621,33 +626,51 @@ describe('SnackbarProvider', () => {
 			expect(document.activeElement).toBe(document.body);
 		});
 
-		it('takes focus only in the layer that read it out, not again when it moves to the page', async () => {
-			renderWithModal();
-			act(() => setModalOpen(true));
-			const undo = vi.fn(async () => {
-				snackbar.show({
-					message: "Couldn't undo the move.",
-					tone: 'failure',
-					action: { label: 'Try again', run: vi.fn(async () => {}) },
-					onClose: vi.fn(),
-				});
-			});
-			act(() =>
-				snackbar.show({
-					message: 'Moved to Fri, Sep 25',
-					action: { label: 'Undo', run: undo },
-					onClose: vi.fn(),
-				}),
-			);
-			await act(async () => {
-				fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-			});
-			act(() => (document.activeElement as HTMLElement).blur());
+		describe('Try again, which took focus when it first showed', () => {
+			const failUndoThenLeaveTryAgain = async () => {
+				await failUndo();
+				expect(document.activeElement).toBe(
+					screen.getByRole('button', { name: 'Try again' }),
+				);
+				act(() => (document.activeElement as HTMLElement).blur());
+			};
 
-			act(() => setModalOpen(false));
+			it('takes no focus when the bar moves from a layer to the page', async () => {
+				renderWithModal();
+				act(() => setModalOpen(true));
+				await failUndoThenLeaveTryAgain();
 
-			expect(within(pageBar()).queryByText('Try again')).not.toBeNull();
-			expect(document.activeElement).toBe(document.body);
+				act(() => setModalOpen(false));
+
+				expect(within(pageBar()).queryByText('Try again')).not.toBeNull();
+				expect(document.activeElement).toBe(document.body);
+			});
+
+			it('takes no focus when the bar comes back to the page from a modal', async () => {
+				renderWithModal();
+				await failUndoThenLeaveTryAgain();
+
+				act(() => setModalOpen(true));
+				expect(within(modal()).queryByText('Try again')).not.toBeNull();
+				expect(document.activeElement).toBe(document.body);
+
+				act(() => setModalOpen(false));
+				expect(within(pageBar()).queryByText('Try again')).not.toBeNull();
+				expect(document.activeElement).toBe(document.body);
+			});
+
+			it('takes no focus when the bar comes back to a modal from a question over it', async () => {
+				renderWithModal();
+				act(() => setModalOpen(true));
+				await failUndoThenLeaveTryAgain();
+
+				act(() => barLayer.set('question'));
+				expect(screen.queryByText('Try again')).toBeNull();
+
+				act(() => barLayer.set('modal'));
+				expect(within(modal()).queryByText('Try again')).not.toBeNull();
+				expect(document.activeElement).toBe(document.body);
+			});
 		});
 	});
 });

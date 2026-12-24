@@ -3,14 +3,12 @@ import { DateTime } from 'luxon';
 import { expect, startScreenReader, test } from '../_fixtures';
 import { focusSettled } from '../_helpers/focusSettled';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
-import { shortDateLabel } from './_helpers/calendarLabels';
+import { editFormOpenPhrases } from './_helpers/editFormOpenPhrases';
 import { mealModal, openMealAction } from './_helpers/mealModal';
 import { mealOn } from './_helpers/mealOn';
 
 const MEAL = 'Baba Yaga Borscht';
 
-// The dialog's phrase reads out the whole form, which changes with the form's content.
-const EDIT_FORM = expect.stringMatching(/^dialog, Edit Meal, .*, modal$/);
 // The name a save gives the meal. The read view it returns to is labelled with it.
 const RENAMED = 'Borscht Night';
 const discardQuestion = (meal: string) =>
@@ -30,10 +28,7 @@ test('a screen reader hears focus move into the Edit Meal form, and back on Edit
 	await page.keyboard.press('Enter');
 	await expect
 		.poll(() => screenReader.spokenPhrases())
-		.toEqual([
-			EDIT_FORM,
-			`button, Date ${shortDateLabel(tomorrow)}, not expanded, has popup dialog`,
-		]);
+		.toEqual(editFormOpenPhrases(tomorrow));
 
 	await page.getByRole('button', { name: 'Cancel' }).focus();
 	await screenReader.clearSpokenPhrases();

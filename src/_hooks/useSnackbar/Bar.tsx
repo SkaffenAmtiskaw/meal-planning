@@ -42,7 +42,7 @@ export function Bar({
 							color={fill}
 							fw={700}
 							busy={busy}
-							// Only where it was first shown, so a bar that moves to the page when a modal closes leaves focus where the close put it.
+							// Only the first time the message shows, so a bar that moves when a modal opens or closes leaves focus where that put it.
 							autoFocus={shown.takeFocus && announce}
 							onClick={async () => {
 								setBusy(true);
