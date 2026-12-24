@@ -2,7 +2,6 @@ import { DateTime } from 'luxon';
 
 import { expect, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
-import { barPhrase } from './_helpers/barPhrase';
 import {
 	monthCellName,
 	monthLabel,
@@ -13,6 +12,7 @@ import { gridMealCard } from './_helpers/gridMealCard';
 import { mealModal, openMealAction, pickerFor } from './_helpers/mealModal';
 import { mealOn } from './_helpers/mealOn';
 import { pickerDay } from './_helpers/pickerDay';
+import { undoBarPhrase } from './_helpers/undoBarPhrase';
 
 const MEAL = 'Baba Yaga Borscht';
 
@@ -78,7 +78,7 @@ test('a screen reader hears the move confirmed from inside the modal, and Undo c
 			expect.stringMatching(
 				/^button, Move to…, (disabled, )?not expanded, has popup dialog$/,
 			),
-			barPhrase(`Moved to ${shortDateLabel(nextDay)}`),
+			undoBarPhrase(`Moved to ${shortDateLabel(nextDay)}`),
 		]);
 	await expect(
 		modal.getByRole('status').getByText(`Moved to ${shortDateLabel(nextDay)}`),

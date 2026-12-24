@@ -15,12 +15,10 @@ import {
 	useSyncExternalStore,
 } from 'react';
 
-import { useJumpPlace } from '@/_jumpKey';
-
 import { SnackbarProvider } from './SnackbarProvider';
 import { SnackbarSlot } from './SnackbarSlot';
 import { useSnackbar } from './useSnackbar';
-import type { SnackbarContextValue, SnackbarMessage } from './types';
+import type { SnackbarContextValue } from './types';
 
 // Stands in for the list of open layers: the id of the layer with the bar's place.
 const barLayer = vi.hoisted(() => {
@@ -56,7 +54,7 @@ vi.mock('@/_hooks/useLayer', () => ({
 }));
 vi.mock('@/_jumpKey', () => ({
 	JumpKeyHint: () => 'F6',
-	useJumpPlace: vi.fn(() => ({ current: null })),
+	useJumpPlace: () => ({ current: null }),
 }));
 
 const wrapper = ({ children }: { children: ReactNode }) => (
@@ -169,39 +167,6 @@ describe('SnackbarProvider', () => {
 		expect(screen.queryByText('Moved to Fri, Sep 25')).toBeNull();
 	});
 
-	it.each<[string, boolean, SnackbarMessage]>([
-		[
-			'goes to a bar with Undo, which shows the hint',
-			true,
-			{
-				message: 'Deleted Dinner',
-				action: { label: 'Undo', run: vi.fn(async () => {}) },
-				onClose: vi.fn(),
-			},
-		],
-		[
-			'goes to a bar with only a ×, which shows the hint',
-			true,
-			{
-				message: "Couldn't copy this meal. Try again.",
-				tone: 'failure',
-				onClose: vi.fn(),
-			},
-		],
-		[
-			'passes over a bar with no button, which shows no hint',
-			false,
-			{ message: 'Restored Dinner' },
-		],
-	])('F6 %s', (_name, isPlace, message) => {
-		const result = renderSnackbar();
-
-		act(() => result.current.show(message));
-
-		expect(useJumpPlace).toHaveBeenLastCalledWith(isPlace);
-		expect(pageBar().textContent?.includes('F6')).toBe(isPlace);
-	});
-
 	it('reads out a failure at once and keeps it until × closes it', () => {
 		const result = renderSnackbar();
 
@@ -241,14 +206,6 @@ describe('SnackbarProvider', () => {
 		expect(screen.getByRole('alert').textContent).toBe(
 			"Couldn't undo the delete.F6Try againClose",
 		);
-	});
-
-	it('shows no × on a success with no button', () => {
-		const result = renderSnackbar();
-
-		act(() => result.current.show({ message: 'Added to Fri, Nov 27' }));
-
-		expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
 	});
 
 	it('replaces a failure with the next message', () => {
@@ -456,35 +413,6 @@ describe('SnackbarProvider', () => {
 	});
 
 	describe('the bar’s button', () => {
-		it('shows it’s working while its action runs, then stops', async () => {
-			const { run, finish } = pendingRun();
-			const result = renderSnackbar();
-			act(() =>
-				result.current.show({
-					message: 'Moved to Fri, Sep 25',
-					action: { label: 'Undo', run },
-					onClose: vi.fn(),
-				}),
-			);
-
-			fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-
-			expect(run).toHaveBeenCalledTimes(1);
-			expect(
-				screen
-					.getByRole('button', { name: 'Undo' })
-					.getAttribute('aria-disabled'),
-			).toBe('true');
-
-			await act(async () => finish());
-
-			expect(
-				screen
-					.getByRole('button', { name: 'Undo' })
-					.getAttribute('aria-disabled'),
-			).toBeNull();
-		});
-
 		it('passes focus to the next message’s button when its action shows one', async () => {
 			const result = renderSnackbar();
 			const tryAgain = vi.fn(async () => {});

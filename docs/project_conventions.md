@@ -209,6 +209,8 @@ To join, the component that draws the box calls `useJumpPlace(active)` from `@/_
 > [!NOTE]
 > A floating control is drawn at the end of the page, so Tab may never reach it. In a list that loads more items as Tab moves through it, the end never comes.
 
+How people find out that F6 goes to a control is part of designing that control, because nothing else on the page tells them. What works depends on the spot. It helps to ask whether the control is always in view or pops up, whether Tab would get there anyway, and whether there's room beside it for a label. One option is `JumpKeyHint`, also from `@/_jumpKey`. It's a small F6 label that shows only while someone is using the keyboard, and a screen reader reads it as "press F6". The snackbar uses it. The label is drawn for a dark fill, so it wouldn't suit a light one as it is.
+
 A heading or region that gets focus only from code, such as a list's heading after its last task is deleted, is set up as "Focus Rings" in `docs/theme.md` describes.
 
 On the calendar, if an action should leave the user on a meal, as after a move or an Undo, it uses `useGoToMeal`. That hook takes the calendar to the meal's day if it isn't showing, then puts focus on the meal. `useCalendarFocus` only asks for focus. Some calendar views ignore a request for a day they aren't showing, so a meal moved there would be left out of sight.

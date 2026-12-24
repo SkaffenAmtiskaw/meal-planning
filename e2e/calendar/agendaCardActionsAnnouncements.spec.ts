@@ -3,7 +3,6 @@ import { DateTime } from 'luxon';
 import { expect, type Page, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { afterMoveTo } from './_helpers/afterMoveTo';
-import { barPhrase } from './_helpers/barPhrase';
 import { dayFullName, shortDateLabel } from './_helpers/calendarLabels';
 import {
 	moreButton,
@@ -13,6 +12,7 @@ import {
 import { movePickerDay, moveToButton } from './_helpers/listMoveTo';
 import { fillMealForm } from './_helpers/mealForm';
 import { mealsOnDay } from './_helpers/mealsOnDay';
+import { undoBarPhrase } from './_helpers/undoBarPhrase';
 
 const MEAL = 'Dinner - Meatless';
 const RENAMED = 'Taco Night';
@@ -56,7 +56,7 @@ test('a screen reader hears a move from an agenda card confirmed, then the Undo,
 		.poll(async () => afterMoveTo(await screenReader.spokenPhrases(), MEAL))
 		.toEqual([
 			`polite: ${dayFullName(later)}`,
-			barPhrase(`Moved to ${shortDateLabel(later)}`),
+			undoBarPhrase(`Moved to ${shortDateLabel(later)}`),
 		]);
 	await expect(mealCard(page)).toBeFocused();
 
@@ -180,7 +180,7 @@ test('a screen reader hears a delete of the day’s only meal from an agenda car
 	await page.keyboard.press('Enter');
 	await expect
 		.poll(() => screenReader.spokenPhrases())
-		.toEqual([headingPhrase(day), barPhrase(`Deleted ${MEAL}`)]);
+		.toEqual([headingPhrase(day), undoBarPhrase(`Deleted ${MEAL}`)]);
 	await expect(agendaHeading(page, day)).toBeFocused();
 	await expect(agendaHeading(page, day)).toHaveCSS('outline-style', 'none');
 	await expect(

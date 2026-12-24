@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 
 import { Kbd, VisuallyHidden } from '@mantine/core';
 
+import { JUMP_KEY } from './_constants';
 import classes from './JumpKeyHint.module.css';
 
 /**
@@ -14,7 +15,10 @@ export function JumpKeyHint(): ReactElement {
 		<span className={classes.hint}>
 			{/* Text rather than an aria-label, because a screen reader reading out new content can skip a label. */}
 			<VisuallyHidden>press</VisuallyHidden>
-			<Kbd variant="on-dark">F6</Kbd>
+			{/* The margin keeps the next control's focus ring, which is drawn outside its edge, clear of the key label. */}
+			<Kbd variant="on-dark" me="xs">
+				{JUMP_KEY}
+			</Kbd>
 		</span>
 	);
 }

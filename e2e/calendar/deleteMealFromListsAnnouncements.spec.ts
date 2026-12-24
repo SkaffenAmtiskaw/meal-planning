@@ -2,13 +2,13 @@ import { DateTime } from 'luxon';
 
 import { expect, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
-import { barPhrase } from './_helpers/barPhrase';
 import { listDayHeading } from './_helpers/listDayHeading';
 import { listDayHeadingPhrase } from './_helpers/listDayHeadingPhrase';
 import { listMealCard } from './_helpers/listMealCard';
 import { moreButton, phoneMoreMenu } from './_helpers/listMoreMenu';
 import { mealOn } from './_helpers/mealOn';
 import { openList } from './_helpers/openList';
+import { undoBarPhrase } from './_helpers/undoBarPhrase';
 
 const MEAL = 'Dinner - Meatless';
 
@@ -27,7 +27,10 @@ test('a screen reader hears a delete from a desktop list card’s ⋯ menu confi
 	await page.keyboard.press('Enter');
 	await expect
 		.poll(() => screenReader.spokenPhrases())
-		.toEqual([listDayHeadingPhrase(tomorrow), barPhrase(`Deleted ${MEAL}`)]);
+		.toEqual([
+			listDayHeadingPhrase(tomorrow),
+			undoBarPhrase(`Deleted ${MEAL}`),
+		]);
 	await expect(listDayHeading(page, tomorrow)).toBeFocused();
 	await expect(listDayHeading(page, tomorrow)).toHaveCSS(
 		'outline-style',
@@ -61,7 +64,10 @@ test('a screen reader hears a delete from a phone list card’s ⋯ menu sheet c
 	await page.keyboard.press('Enter');
 	await expect
 		.poll(() => screenReader.spokenPhrases())
-		.toEqual([listDayHeadingPhrase(tomorrow), barPhrase(`Deleted ${MEAL}`)]);
+		.toEqual([
+			listDayHeadingPhrase(tomorrow),
+			undoBarPhrase(`Deleted ${MEAL}`),
+		]);
 	await expect(listDayHeading(page, tomorrow)).toBeFocused();
 	await expect(listDayHeading(page, tomorrow)).toHaveCSS(
 		'outline-style',

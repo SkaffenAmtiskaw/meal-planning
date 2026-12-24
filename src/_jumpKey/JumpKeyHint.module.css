@@ -8,6 +8,4 @@
 
 :root:has(:focus-visible) .hint {
 	display: inline-flex;
-	/* Keeps the next control's focus ring, which is drawn outside its edge, clear of the key label. */
-	margin-inline-end: var(--mantine-spacing-xs);
 }
