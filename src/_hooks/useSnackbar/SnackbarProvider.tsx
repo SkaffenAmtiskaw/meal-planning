@@ -49,12 +49,10 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 		dismiss(current);
 	};
 
-	const pressButton = async () => {
-		const pressedId = current?.id;
-		setRunningId(pressedId);
-		await press(current);
-		// A newer message's button may be working by now.
-		setRunningId((id) => (id === pressedId ? undefined : id));
+	const pressButton = () => {
+		// Never cleared, because the result can show well after the action finishes, and Undo mustn't be pressable in between. The result's own id ends it.
+		setRunningId(current?.id);
+		press(current);
 	};
 
 	useEffect(() => {

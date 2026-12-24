@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { useJumpPlace } from '@/_jumpKey';
@@ -18,16 +18,13 @@ const withUndo: SnackbarMessage = {
 	onClose: vi.fn(),
 };
 
-const renderBar = (
-	message: SnackbarMessage,
-	{ busy = false, onPress = vi.fn(async () => {}) } = {},
-) =>
+const renderBar = (message: SnackbarMessage) =>
 	render(
 		<Bar
 			shown={{ ...message, id: 1, takeFocus: false }}
 			announce
-			busy={busy}
-			onPress={onPress}
+			busy={false}
+			onPress={vi.fn()}
 			onDismiss={vi.fn()}
 		/>,
 	);
@@ -57,16 +54,5 @@ describe('Bar', () => {
 		expect(screen.queryByRole('button', { name: 'Close' }) !== null).toBe(
 			hasButton,
 		);
-	});
-
-	it('shows its button working, and ignores a press, while it’s busy', () => {
-		const onPress = vi.fn(async () => {});
-		renderBar(withUndo, { busy: true, onPress });
-		const undo = screen.getByRole('button', { name: 'Undo' });
-
-		fireEvent.click(undo);
-
-		expect(undo.getAttribute('aria-disabled')).toBe('true');
-		expect(onPress).not.toHaveBeenCalled();
 	});
 });

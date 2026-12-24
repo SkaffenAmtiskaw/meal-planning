@@ -436,7 +436,7 @@ describe('SnackbarProvider', () => {
 			});
 		};
 
-		it('shows it’s working while its action runs, then stops', async () => {
+		it('shows it’s working, and doesn’t run again, until its result shows, even once its action has finished', async () => {
 			const { run, finish } = pendingRun();
 			const result = renderSnackbar();
 			act(() =>
@@ -446,27 +446,23 @@ describe('SnackbarProvider', () => {
 					onClose: vi.fn(),
 				}),
 			);
+			const undo = screen.getByRole('button', { name: 'Undo' });
+			expect(undo.getAttribute('aria-disabled')).toBeNull();
 
-			fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-
-			expect(run).toHaveBeenCalledTimes(1);
-			expect(
-				screen
-					.getByRole('button', { name: 'Undo' })
-					.getAttribute('aria-disabled'),
-			).toBe('true');
-
+			fireEvent.click(undo);
 			await act(async () => finish());
 
-			expect(
-				screen
-					.getByRole('button', { name: 'Undo' })
-					.getAttribute('aria-disabled'),
-			).toBeNull();
+			expect(undo.getAttribute('aria-disabled')).toBe('true');
+			fireEvent.click(undo);
+			expect(run).toHaveBeenCalledTimes(1);
+
+			act(() => result.current.show({ message: 'Moved back to Thu, Sep 24' }));
+
+			expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
 		});
 
-		it('still shows it’s working, and doesn’t run again, when a modal closes and the bar moves to the page', async () => {
-			const { run, finish } = pendingRun();
+		it('still shows it’s working, and doesn’t run again, when a modal closes and the bar moves to the page', () => {
+			const { run } = pendingRun();
 			renderWithModal();
 			act(() => setModalOpen(true));
 			act(() =>
@@ -484,14 +480,10 @@ describe('SnackbarProvider', () => {
 			expect(undo.getAttribute('aria-disabled')).toBe('true');
 			fireEvent.click(undo);
 			expect(run).toHaveBeenCalledTimes(1);
-
-			await act(async () => finish());
-
-			expect(undo.getAttribute('aria-disabled')).toBeNull();
 		});
 
-		it('still shows it’s working, and doesn’t run again, when a modal opens and the bar moves into it', async () => {
-			const { run, finish } = pendingRun();
+		it('still shows it’s working, and doesn’t run again, when a modal opens and the bar moves into it', () => {
+			const { run } = pendingRun();
 			renderWithModal();
 			act(() =>
 				snackbar.show({
@@ -513,10 +505,6 @@ describe('SnackbarProvider', () => {
 			expect(tryAgain.getAttribute('aria-disabled')).toBe('true');
 			fireEvent.click(tryAgain);
 			expect(run).toHaveBeenCalledTimes(1);
-
-			await act(async () => finish());
-
-			expect(tryAgain.getAttribute('aria-disabled')).toBeNull();
 		});
 
 		it('shows only its own message’s work when that message replaces one still working', async () => {

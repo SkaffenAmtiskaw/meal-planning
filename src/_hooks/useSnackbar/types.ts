@@ -1,8 +1,9 @@
 import type { RefObject } from 'react';
 
-// A button on the bar. It shows it's working until `run` settles.
+// A button on the bar. Once pressed, it shows it's working until another message replaces its own.
 export interface SnackbarAction {
 	label: string;
+	// Always ends by showing a message, whether it worked or failed. Otherwise the button would show it's working until × is pressed.
 	run: () => Promise<void>;
 }
 
@@ -79,6 +80,6 @@ export interface SnackbarProps {
 	announce: boolean;
 	// Whether the message's button is working.
 	busy: boolean;
-	onPress: () => Promise<void>;
+	onPress: () => void;
 	onDismiss: () => void;
 }
