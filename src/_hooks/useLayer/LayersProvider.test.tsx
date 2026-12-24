@@ -3,20 +3,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useWindowEvent } from '@mantine/hooks';
 
+import { runWindowListener } from '#test';
+
 import { LayersProvider } from './LayersProvider';
 import { useLayerList } from './useLayerList';
 
 vi.mock('@mantine/hooks', async () => await import('#mocks/@mantine/hooks'));
 
-// Runs the provider's latest window listener for an event's type, as the window would.
-const dispatch = (event: Event) =>
-	act(() => {
-		const listener = vi
-			.mocked(useWindowEvent)
-			.mock.calls.filter(([type]) => type === event.type)
-			.at(-1)?.[1] as ((event: Event) => void) | undefined;
-		listener?.call(window, event);
-	});
+const dispatch = (event: Event) => act(() => runWindowListener(event));
 
 // Esc pressed with focus on `target`.
 const escapeOn = (target: HTMLElement) => {

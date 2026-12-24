@@ -4,7 +4,7 @@ import { expect, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { deleteFromCard } from './_helpers/deleteFromCard';
 import { listDay } from './_helpers/listDay';
-import { fillMealForm } from './_helpers/mealForm';
+import { fillMealForm, openAddMeal } from './_helpers/mealForm';
 import { mealOn } from './_helpers/mealOn';
 import { openList } from './_helpers/openList';
 
@@ -31,11 +31,9 @@ test('Undo with Add Meal open keeps the form and what was typed, with focus on D
 	);
 	await expect(listDay(page, mealDay)).not.toBeInViewport();
 
-	// Found by its text, because the phone's button is named for its day, as each day's own add button is.
-	await page.getByText('Add Meal', { exact: true }).click();
+	const form = await openAddMeal(page);
 	await fillMealForm(page, { name: TYPED });
 	const before = await listDay(page, today).boundingBox();
-	const form = page.getByRole('dialog', { name: 'Add Meal' });
 	await form.getByRole('button', { name: 'Undo' }).click();
 
 	await expect(

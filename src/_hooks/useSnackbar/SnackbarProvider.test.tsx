@@ -15,10 +15,12 @@ import {
 	useSyncExternalStore,
 } from 'react';
 
+import { useJumpPlace } from '@/_jumpKey';
+
 import { SnackbarProvider } from './SnackbarProvider';
 import { SnackbarSlot } from './SnackbarSlot';
 import { useSnackbar } from './useSnackbar';
-import type { SnackbarContextValue } from './types';
+import type { SnackbarContextValue, SnackbarMessage } from './types';
 
 // Stands in for the list of open layers: the id of the layer with the bar's place.
 const barLayer = vi.hoisted(() => {
@@ -51,6 +53,9 @@ vi.mock('@/_hooks/useLayer', () => ({
 		},
 	}),
 	useLayerId: () => 'modal',
+}));
+vi.mock('@/_jumpKey', () => ({
+	useJumpPlace: vi.fn(() => ({ current: null })),
 }));
 
 const wrapper = ({ children }: { children: ReactNode }) => (
@@ -161,6 +166,34 @@ describe('SnackbarProvider', () => {
 		fireEvent.click(screen.getByRole('button', { name: 'Close' }));
 
 		expect(screen.queryByText('Moved to Fri, Sep 25')).toBeNull();
+	});
+
+	it.each<[string, boolean, SnackbarMessage]>([
+		[
+			'goes to a bar with Undo',
+			true,
+			{
+				message: 'Deleted Dinner',
+				action: { label: 'Undo', run: vi.fn(async () => {}) },
+				onClose: vi.fn(),
+			},
+		],
+		[
+			'goes to a bar with only a ×',
+			true,
+			{
+				message: "Couldn't copy this meal. Try again.",
+				tone: 'failure',
+				onClose: vi.fn(),
+			},
+		],
+		['passes over a bar with no button', false, { message: 'Restored Dinner' }],
+	])('F6 %s', (_name, isPlace, message) => {
+		const result = renderSnackbar();
+
+		act(() => result.current.show(message));
+
+		expect(useJumpPlace).toHaveBeenLastCalledWith(isPlace);
 	});
 
 	it('reads out a failure at once and keeps it until × closes it', () => {

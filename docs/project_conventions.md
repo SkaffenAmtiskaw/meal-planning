@@ -202,6 +202,13 @@ Any other action, such as closing a message, leaves the page's scroll position a
 
 **If the thing focus should go to isn't drawn, focus goes to the day or list it's in.** For example, if Undo brings back a task that's folded into "3 more", focus goes to that task's list.
 
+**Anything with a control that floats over the page, such as a snackbar with a button, joins F6, the app's one jump key.** F6 goes from the user's place to each floating box in turn, then back to their place, and Shift+F6 goes the other way round. No feature adds a jump key of its own, so people have one key to learn. A layer, such as a modal or a dropdown, doesn't join, because the keyboard already works in it once it's open. While a layer is open, F6 goes only to the floating boxes in the top one.
+
+To join, the component that draws the box calls `useJumpPlace(active)` from `@/_jumpKey` and puts the ref it returns on the box around its controls. It passes `true` for `active` only while the box has a control to go to. Otherwise, F6 would do nothing there, and the browser wouldn't get the key either.
+
+> [!NOTE]
+> A floating control is drawn at the end of the page, so Tab may never reach it. In a list that loads more items as Tab moves through it, the end never comes.
+
 A heading or region that gets focus only from code, such as a list's heading after its last task is deleted, is set up as "Focus Rings" in `docs/theme.md` describes.
 
 On the calendar, if an action should leave the user on a meal, as after a move or an Undo, it uses `useGoToMeal`. That hook takes the calendar to the meal's day if it isn't showing, then puts focus on the meal. `useCalendarFocus` only asks for focus. Some calendar views ignore a request for a day they aren't showing, so a meal moved there would be left out of sight.
