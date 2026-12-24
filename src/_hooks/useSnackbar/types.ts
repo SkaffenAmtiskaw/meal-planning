@@ -77,6 +77,8 @@ export interface SnackbarProps {
 	shown: ShownMessage | null;
 	// Whether this is the message's first showing. Only then does a screen reader read it out, and only then can its button take focus.
 	announce: boolean;
+	// Whether the message's button is working.
+	busy: boolean;
 	onPress: () => Promise<void>;
 	onDismiss: () => void;
 }

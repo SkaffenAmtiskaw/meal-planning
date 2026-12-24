@@ -29,6 +29,8 @@ const DURATION_MS = 4000;
  */
 export function SnackbarProvider({ children }: { children: ReactNode }) {
 	const [current, setCurrent] = useState<ShownMessage | null>(null);
+	// The message whose button is working. Kept here because the bar is drawn afresh each time it moves, so it would forget.
+	const [runningId, setRunningId] = useState<number>();
 	const barFor = useBarPlacement(current);
 	const { barRef, press, handOver, dismiss } = useBarFocus();
 	const lastIdRef = useRef(0);
@@ -47,6 +49,14 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 		dismiss(current);
 	};
 
+	const pressButton = async () => {
+		const pressedId = current?.id;
+		setRunningId(pressedId);
+		await press(current);
+		// A newer message's button may be working by now.
+		setRunningId((id) => (id === pressedId ? undefined : id));
+	};
+
 	useEffect(() => {
 		if (current === null || staysUntilClosed(current)) {
 			return;
@@ -62,7 +72,8 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 			barRef: shown ? barRef : undefined,
 			shown,
 			announce,
-			onPress: () => press(current),
+			busy: shown !== null && shown.id === runningId,
+			onPress: pressButton,
 			onDismiss: close,
 		};
 	};
