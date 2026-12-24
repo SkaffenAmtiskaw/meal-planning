@@ -68,6 +68,15 @@ Every test runs with Mantine's transitions off, so an accordion, modal or menu i
 
 Two settings turn them off, and the tests need both. `playwright.config.ts` sets `reducedMotion: 'reduce'`, so the browser asks for less motion. The theme sets `respectReducedMotion: true`, so Mantine skips its transitions when a browser asks, for users who turn on reduced motion as well as for tests.
 
+## Wait for What the Next Step Needs
+Before a spec acts on something, it waits for a sign that the thing is ready, not for something that happens earlier. An early sign is usually followed so closely by the real one that the test passes almost every time, then fails at random in CI.
+
+For example, an action might send an email and only then save the request that the email's link opens. A spec that follows the link as soon as the email arrives can get there before the save. It should first wait for what the page shows once the action has finished, such as its "Request sent" message.
+
+Specs don't need a wait of their own after `page.goto` or `page.reload`. A page shows before React has made it interactive, and a key pressed in between can be lost. So in the `test` from `e2e/_fixtures/`, both return only once the whole page is interactive.
+
+A full page load that a click starts, such as the one after signing in through the form, has no such wait. If the spec goes on to act on that page, it first waits for the page to show, then opens it again with `page.goto`. Without that first wait, the `page.goto` can cut off what the click started, such as the sign-in.
+
 ## Use User-Facing Locators
 Find elements the way a user would, with Playwright's user-facing locators, such as `getByRole`, `getByText` and `getByLabel`. They also check what a user sees, such as a button's accessible name. If none of them can pick an element out, use `getByTestId`. Never use CSS or XPath selectors, because they break whenever the markup changes, even when nothing a user sees has changed.
 
