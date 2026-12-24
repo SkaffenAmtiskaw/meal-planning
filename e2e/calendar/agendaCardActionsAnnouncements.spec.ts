@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 
 import { expect, type Page, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
+import { afterMoveTo } from './_helpers/afterMoveTo';
 import { dayFullName, shortDateLabel } from './_helpers/calendarLabels';
 import {
 	moreButton,
@@ -37,14 +38,6 @@ const headingPhrase = (date: DateTime) =>
 const mealCard = (page: Page) =>
 	page.getByTestId('meal-card').filter({ hasText: MEAL });
 
-/**
- * What's heard after a pick, without Move to… itself. The picker hands focus
- * back to Move to… while the move saves, and whether the reader reads it
- * before focus moves on depends on timing.
- */
-const afterMoveTo = (phrases: string[]) =>
-	phrases.filter((phrase) => !phrase.startsWith(`button, Move to…, ${MEAL}`));
-
 test('a screen reader hears a move from an agenda card confirmed, with focus on the agenda’s heading, then the Undo, with focus on the card', {
 	tag: '@phone-only',
 }, async ({ context, page }) => {
@@ -59,7 +52,7 @@ test('a screen reader hears a move from an agenda card confirmed, with focus on 
 
 	await page.keyboard.press('Enter');
 	await expect
-		.poll(async () => afterMoveTo(await screenReader.spokenPhrases()))
+		.poll(async () => afterMoveTo(await screenReader.spokenPhrases(), MEAL))
 		// The reader runs the bar's message and its buttons together.
 		.toEqual([
 			headingPhrase(day),

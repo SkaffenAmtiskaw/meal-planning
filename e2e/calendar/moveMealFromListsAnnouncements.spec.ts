@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 
 import { expect, type Page, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
+import { afterMoveTo } from './_helpers/afterMoveTo';
 import { shortDateLabel } from './_helpers/calendarLabels';
 import { listMealCard } from './_helpers/listMealCard';
 import { movePickerDay, moveToButton } from './_helpers/listMoveTo';
@@ -10,14 +11,6 @@ import { monthsAhead } from './_helpers/monthsAhead';
 import { openList } from './_helpers/openList';
 
 const MEAL = 'Baba Yaga Borscht';
-
-/**
- * What's heard after a pick, without Move to… itself. The picker hands focus
- * back to Move to… while the move saves, and whether the reader reads it
- * before focus moves on to the card depends on timing.
- */
-const afterMoveTo = (phrases: string[]) =>
-	phrases.filter((phrase) => !phrase.startsWith(`button, Move to…, ${MEAL}`));
 
 const mealCard = (page: Page, date: DateTime) => listMealCard(page, date, MEAL);
 
@@ -62,7 +55,7 @@ test('a screen reader hears a move from a desktop list card confirmed, with focu
 
 	await page.keyboard.press('Enter');
 	await expect
-		.poll(async () => afterMoveTo(await screenReader.spokenPhrases()))
+		.poll(async () => afterMoveTo(await screenReader.spokenPhrases(), MEAL))
 		// The reader runs the bar's message and its buttons together.
 		.toEqual([`polite: Moved to ${shortDateLabel(later)}UndoClose`]);
 	await expect(mealCard(page, later)).toBeFocused();
@@ -91,7 +84,7 @@ test('a screen reader hears a move from a desktop list card to a day months away
 
 	await page.keyboard.press('Enter');
 	await expect
-		.poll(async () => afterMoveTo(await screenReader.spokenPhrases()))
+		.poll(async () => afterMoveTo(await screenReader.spokenPhrases(), MEAL))
 		.toEqual([`polite: Moved to ${shortDateLabel(far)}UndoClose`]);
 	await expect(mealCard(page, far)).toBeFocused();
 
