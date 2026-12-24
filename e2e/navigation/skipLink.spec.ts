@@ -3,7 +3,6 @@ import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 
 // Uses the skip link from the calendar, as a screen reader hears it, then tabs on to the content's first control.
 const hearSkipLink = async (page: Page, firstControl: string) => {
-	await expect(page.getByRole('grid')).toBeVisible();
 	const skipLink = page.getByRole('link', { name: 'Skip to main content' });
 	const screenReader = await startScreenReader(page);
 

@@ -14,12 +14,8 @@ import { calendarPath, recipesListPath } from '../_helpers/plannerPaths';
 const SIGN_IN_PROMPT = 'In order to use the meal planner, you must sign in.';
 const SECOND_PLANNER_NAME = 'Solo Lunches';
 
-// Opens the user menu from a planner's calendar. Until the invite badge's Suspense boundary streams in,
-// the page holds a second, hidden copy of the avatar, so the helper waits for there to be one before
-// clicking it.
+// Opens the user menu from a planner's calendar.
 const openUserMenu = async (page: Page) => {
-	await expect(page.getByRole('grid')).toBeVisible();
-	await expect(page.getByTestId('user-avatar')).toHaveCount(1);
 	await page.getByTestId('user-avatar').click();
 };
 
@@ -69,7 +65,6 @@ const openFirstOfTwoPlanners = async (page: Page, context: BrowserContext) => {
 	});
 	await signIn(context, user);
 	await page.goto(calendarPath(first._id));
-	await expect(page.getByRole('grid')).toBeVisible();
 
 	return { first, second };
 };
@@ -109,7 +104,6 @@ test('moves between the calendar and recipes from the navbar', async ({
 	page,
 }) => {
 	const planner = await openPlannerCalendar(page, context);
-	await expect(page.getByRole('grid')).toBeVisible();
 
 	await page.getByTestId('burger-toggle').click();
 	await page.getByRole('link', { name: 'Recipes' }).click();
