@@ -63,8 +63,8 @@ test('a screen reader hears a move from a desktop list card confirmed, with focu
 	await page.keyboard.press('Enter');
 	await expect
 		.poll(async () => afterMoveTo(await screenReader.spokenPhrases()))
-		// The reader runs the bar's message and its button together.
-		.toEqual([`polite: Moved to ${shortDateLabel(later)}Undo`]);
+		// The reader runs the bar's message and its buttons together.
+		.toEqual([`polite: Moved to ${shortDateLabel(later)}UndoClose`]);
 	await expect(mealCard(page, later)).toBeFocused();
 
 	await page.getByRole('button', { name: 'Undo' }).focus();
@@ -92,7 +92,7 @@ test('a screen reader hears a move from a desktop list card to a day months away
 	await page.keyboard.press('Enter');
 	await expect
 		.poll(async () => afterMoveTo(await screenReader.spokenPhrases()))
-		.toEqual([`polite: Moved to ${shortDateLabel(far)}Undo`]);
+		.toEqual([`polite: Moved to ${shortDateLabel(far)}UndoClose`]);
 	await expect(mealCard(page, far)).toBeFocused();
 
 	await page.getByRole('button', { name: 'Undo' }).focus();

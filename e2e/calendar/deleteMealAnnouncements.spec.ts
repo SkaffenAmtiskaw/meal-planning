@@ -25,8 +25,8 @@ test('a screen reader hears the delete confirmed from the page once the modal cl
 	await expect
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([
-			// The reader runs the bar's message and its button together.
-			`polite: Deleted ${MEAL}Undo`,
+			// The reader runs the bar's message and its buttons together.
+			`polite: Deleted ${MEAL}UndoClose`,
 			// A day cell with no meals is named by its number alone, and tomorrow is never today.
 			`gridcell, ${tomorrow.day}`,
 		]);

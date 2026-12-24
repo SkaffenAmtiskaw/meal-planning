@@ -60,10 +60,10 @@ test('a screen reader hears a move from an agenda card confirmed, with focus on 
 	await page.keyboard.press('Enter');
 	await expect
 		.poll(async () => afterMoveTo(await screenReader.spokenPhrases()))
-		// The reader runs the bar's message and its button together.
+		// The reader runs the bar's message and its buttons together.
 		.toEqual([
 			headingPhrase(day),
-			`polite: Moved to ${shortDateLabel(later)}Undo`,
+			`polite: Moved to ${shortDateLabel(later)}UndoClose`,
 		]);
 	await expect(agendaHeading(page, day)).toBeFocused();
 	await expect(agendaHeading(page, day)).toHaveCSS('outline-style', 'none');
@@ -179,7 +179,7 @@ test('a screen reader hears a delete of the day’s only meal from an agenda car
 	await page.keyboard.press('Enter');
 	await expect
 		.poll(() => screenReader.spokenPhrases())
-		.toEqual([headingPhrase(day), `polite: Deleted ${MEAL}Undo`]);
+		.toEqual([headingPhrase(day), `polite: Deleted ${MEAL}UndoClose`]);
 	await expect(agendaHeading(page, day)).toBeFocused();
 	await expect(
 		page.getByText('Nothing planned yet', { exact: true }),

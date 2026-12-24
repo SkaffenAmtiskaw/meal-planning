@@ -76,8 +76,8 @@ test('a screen reader hears the move confirmed from inside the modal, and Undo c
 			expect.stringMatching(
 				/^button, Move to…, (disabled, )?not expanded, has popup dialog$/,
 			),
-			// The reader runs the bar's message and its button together.
-			`polite: Moved to ${shortDateLabel(nextDay)}Undo`,
+			// The reader runs the bar's message and its buttons together.
+			`polite: Moved to ${shortDateLabel(nextDay)}UndoClose`,
 		]);
 	await expect(
 		modal.getByRole('status').getByText(`Moved to ${shortDateLabel(nextDay)}`),

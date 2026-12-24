@@ -3,7 +3,7 @@
 import {
 	type ReactNode,
 	useCallback,
-	useLayoutEffect,
+	useEffect,
 	useMemo,
 	useRef,
 	useState,
@@ -11,13 +11,12 @@ import {
 
 import { Portal } from '@mantine/core';
 
-import { useBarLayer } from '@/_hooks/useLayer';
-import { usePausableTimeout } from '@/_hooks/usePausableTimeout';
-
 import { Snackbar } from './Snackbar';
 import { SnackbarContext } from './SnackbarContext';
 import { SnackbarSlotContext } from './SnackbarSlotContext';
+import { staysUntilClosed } from './staysUntilClosed';
 import { useBarFocus } from './useBarFocus';
+import { useBarPlacement } from './useBarPlacement';
 import type { ShownMessage, SnackbarMessage, SnackbarProps } from './types';
 
 const DURATION_MS = 4000;
@@ -30,7 +29,7 @@ const DURATION_MS = 4000;
  */
 export function SnackbarProvider({ children }: { children: ReactNode }) {
 	const [current, setCurrent] = useState<ShownMessage | null>(null);
-	const { barLayerId, getBarLayer } = useBarLayer();
+	const barFor = useBarPlacement(current);
 	const { barRef, press, handOver, dismiss } = useBarFocus();
 	const lastIdRef = useRef(0);
 
@@ -43,38 +42,26 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 		[handOver],
 	);
 
-	// Once the update that shows a message commits, so a modal that closes in the same update doesn't read it out as it goes.
-	useLayoutEffect(() => {
-		if (current && current.shownIn === undefined) {
-			setCurrent({ ...current, shownIn: getBarLayer()?.id ?? null });
-		}
-	}, [current, getBarLayer]);
-
 	const close = () => {
 		setCurrent(null);
 		dismiss(current);
 	};
 
-	const pause = usePausableTimeout(
-		() => setCurrent(null),
-		current === null || current.tone === 'failure'
-			? null
-			: (current.duration ?? DURATION_MS),
-		current?.id,
-	);
+	useEffect(() => {
+		if (current === null || staysUntilClosed(current)) {
+			return;
+		}
+		const timer = setTimeout(() => setCurrent(null), DURATION_MS);
+		return () => clearTimeout(timer);
+	}, [current]);
 
 	// The bar for one place it can draw: a layer's slot, or the page for null.
 	const slotProps = (layerId: string | null): SnackbarProps => {
-		const isBarPlace = layerId === barLayerId;
-		const shown = isBarPlace ? current : null;
+		const { shown, announce } = barFor(layerId);
 		return {
-			barRef: isBarPlace ? barRef : undefined,
+			barRef: shown ? barRef : undefined,
 			shown,
-			// A message moved here from where it was read out draws outside the live regions, so it isn't read out twice.
-			announce:
-				shown !== null &&
-				(shown.shownIn === undefined || shown.shownIn === layerId),
-			pause,
+			announce,
 			onPress: () => press(current),
 			onDismiss: close,
 		};

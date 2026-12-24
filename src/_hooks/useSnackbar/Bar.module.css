@@ -1,0 +1,19 @@
+/*
+ * On a phone, the bar's buttons are full touch targets. Mantine's size props can't change with the screen, so the sizes are set here.
+ * It switches where the bar takes its phone position.
+ */
+@media (--mantine-sm-and-below) {
+	.action {
+		min-width: 64px;
+		min-height: var(--touch-target-size);
+	}
+
+	/*
+	 * The icon keeps its desktop size, 70% of an md CloseButton, because it would otherwise grow with the button.
+	 * The class is doubled to outweigh Mantine's own size, because Mantine's styles can load after these.
+	 */
+	.close.close {
+		--cb-size: var(--touch-target-size);
+		--cb-icon-size: calc(var(--cb-size-md) * 0.7);
+	}
+}

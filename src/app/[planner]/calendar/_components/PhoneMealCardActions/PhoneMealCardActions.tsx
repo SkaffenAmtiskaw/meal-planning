@@ -82,7 +82,7 @@ export function PhoneMealCardActions({
 						ref={ref}
 						{...focusMarker}
 						variant="default"
-						size="var(--pill-button-md-height)"
+						size="var(--touch-target-size)"
 						radius="xl"
 						aria-label={`More actions for ${meal.name}`}
 						aria-disabled={disabled || undefined}

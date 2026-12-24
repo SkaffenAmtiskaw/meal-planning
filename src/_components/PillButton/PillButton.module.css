@@ -22,9 +22,9 @@
 }
 
 .root.md {
-	height: var(--pill-button-md-height);
+	height: var(--touch-target-size);
 	padding: 0 16px;
-	border-radius: calc(var(--pill-button-md-height) / 2);
+	border-radius: calc(var(--touch-target-size) / 2);
 	font-size: 14px;
 }
 

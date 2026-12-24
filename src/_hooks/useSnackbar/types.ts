@@ -1,7 +1,5 @@
 import type { RefObject } from 'react';
 
-import type { PauseHandlers } from '@/_hooks/usePausableTimeout';
-
 // A button on the bar. It shows it's working until `run` settles.
 export interface SnackbarAction {
 	label: string;
@@ -17,9 +15,6 @@ type SnackbarOrigin = RefObject<HTMLElement | null>;
 // One message for the bar at the bottom of the screen.
 export type SnackbarMessage = {
 	message: string;
-	// How long a success stays, in milliseconds. 4 seconds unless set.
-	duration?: number;
-	action?: SnackbarAction;
 	origin?: SnackbarOrigin;
 	/**
 	 * The page's focus step after a pressed button's result, when this message replaces the bar whose button the user
@@ -31,12 +26,21 @@ export type SnackbarMessage = {
 	| {
 			// A failure is red, read out at once, and stays until it's closed or replaced.
 			tone: 'failure';
-			// Never runs when the bar times out or is replaced. Required, since a red bar always has a ×.
+			action?: SnackbarAction;
+			// Required on any message with a ×, so × never leaves a keyboard user with no place on the page. Never runs when the bar is replaced.
 			onClose: SnackbarClose;
 	  }
 	| {
+			// A success with a button also stays until it's closed or replaced.
 			tone?: 'success';
-			onClose?: SnackbarClose;
+			action: SnackbarAction;
+			onClose: SnackbarClose;
+	  }
+	| {
+			// A success with no button goes on its own, so it has no ×.
+			tone?: 'success';
+			action?: undefined;
+			onClose?: undefined;
 	  }
 );
 
@@ -63,8 +67,6 @@ export interface SnackbarContextValue {
 
 export type ShownMessage = SnackbarMessage & {
 	id: number;
-	// The layer that read it out, or null for the page. Unset until the render that first draws it commits.
-	shownIn?: string | null;
 	// Whether its button takes focus over from the button pressed on the message before it.
 	takeFocus: boolean;
 };
@@ -75,7 +77,6 @@ export interface SnackbarProps {
 	shown: ShownMessage | null;
 	// Whether the message goes in the live regions, so a screen reader reads it out.
 	announce: boolean;
-	pause: PauseHandlers;
 	onPress: () => Promise<void>;
 	onDismiss: () => void;
 }

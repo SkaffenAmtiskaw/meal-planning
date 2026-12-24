@@ -53,10 +53,10 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
 		'--add-meal-button-clearance':
 			'calc(var(--floating-button-offset) + var(--add-meal-button-height) + 16px)',
 		/**
-		 * The height of an md pill button. A round button beside a row of them, such as a phone meal
-		 * card's ⋯ button, takes it as its size, so the row lines up.
+		 * The smallest height and width of a control that's comfortable to tap. Any control that needs
+		 * a full touch target on phones reads it, so they all change together.
 		 */
-		'--pill-button-md-height': '44px',
+		'--touch-target-size': '44px',
 	},
 	light: {},
 	dark: {},
