@@ -5,6 +5,7 @@ import {
 	phoneMonthAwayFromFailedUndo,
 } from './_helpers/awayFromFailedUndo';
 import { monthLabel } from './_helpers/calendarLabels';
+import { expectFocusOnEmptyDay } from './_helpers/expectFocusOnEmptyDay';
 import { barClose } from './_helpers/failedUndo';
 import { listDay } from './_helpers/listDay';
 import { listDayHeading } from './_helpers/listDayHeading';
@@ -31,9 +32,7 @@ test('× on a bar about a day in another month leaves the month grid where it is
 	await barClose(page).click();
 
 	await expect(barClose(page)).toBeHidden();
-	const focused = page.getByRole('grid').locator(':focus');
-	await expect(focused).toHaveRole('gridcell');
-	await expect(focused).toHaveAccessibleName(`${selected.day}`);
+	await expectFocusOnEmptyDay(page, selected);
 	await expect(
 		page.getByText(monthLabel(selected), { exact: true }),
 	).toBeVisible();
