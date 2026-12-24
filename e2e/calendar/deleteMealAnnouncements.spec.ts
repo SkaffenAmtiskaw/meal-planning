@@ -3,6 +3,7 @@ import { DateTime } from 'luxon';
 import { expect, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { monthCellName } from './_helpers/calendarLabels';
+import { expectFocusOnEmptyDay } from './_helpers/expectFocusOnEmptyDay';
 import { openMealAction } from './_helpers/mealModal';
 import { mealOn } from './_helpers/mealOn';
 
@@ -30,9 +31,7 @@ test('a screen reader hears the delete confirmed from the page once the modal cl
 			// A day cell with no meals is named by its number alone, and tomorrow is never today.
 			`gridcell, ${tomorrow.day}`,
 		]);
-	const focused = page.locator(':focus');
-	await expect(focused).toHaveRole('gridcell');
-	await expect(focused).toHaveAccessibleName(`${tomorrow.day}`);
+	await expectFocusOnEmptyDay(page, tomorrow);
 	await expect(
 		page.getByRole('gridcell', { name: monthCellName(tomorrow, 1) }),
 	).toBeHidden();
@@ -49,9 +48,7 @@ test('a screen reader hears the Undo of a delete confirmed, with focus on the re
 	await editMeal.click();
 	await page.getByRole('button', { name: 'Delete meal' }).click();
 	// Once the form has closed, the delete moves focus to the meal's day. Going to Undo before then could lose focus to that move.
-	const focused = page.locator(':focus');
-	await expect(focused).toHaveRole('gridcell');
-	await expect(focused).toHaveAccessibleName(`${tomorrow.day}`);
+	await expectFocusOnEmptyDay(page, tomorrow);
 	await page.keyboard.press('Tab');
 	await expect(page.getByRole('button', { name: 'Undo' })).toBeFocused();
 	const screenReader = await startScreenReader(page);
