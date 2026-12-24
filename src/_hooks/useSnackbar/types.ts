@@ -75,7 +75,7 @@ export interface SnackbarProps {
 	// Set only where the message shows, since several bars can be in the page at once.
 	barRef: RefObject<HTMLDivElement | null> | undefined;
 	shown: ShownMessage | null;
-	// Whether the message goes in the live regions, so a screen reader reads it out.
+	// Whether this is the message's first showing. Only then does a screen reader read it out, and only then can its button take focus.
 	announce: boolean;
 	onPress: () => Promise<void>;
 	onDismiss: () => void;

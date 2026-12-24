@@ -2,7 +2,7 @@ import { DateTime } from 'luxon';
 
 import { expect, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
-import { shortDateLabel } from './_helpers/calendarLabels';
+import { editFormOpenPhrases } from './_helpers/editFormOpenPhrases';
 import { listDayHeading } from './_helpers/listDayHeading';
 import { listDayHeadingPhrase } from './_helpers/listDayHeadingPhrase';
 import { listEditButton } from './_helpers/listEditButton';
@@ -15,9 +15,6 @@ import { undoBarPhrase } from './_helpers/undoBarPhrase';
 
 const MEAL = "Rapunzel's Rampion Salad";
 const RENAMED = 'Taco Night';
-
-// The dialog's phrase reads out the whole form, which changes with the form's content.
-const EDIT_FORM = expect.stringMatching(/^dialog, Edit Meal, .*, modal$/);
 
 test('a screen reader hears focus move into the Edit Meal form from a desktop list card', {
 	tag: '@desktop-only',
@@ -34,10 +31,7 @@ test('a screen reader hears focus move into the Edit Meal form from a desktop li
 
 	await expect
 		.poll(() => screenReader.spokenPhrases())
-		.toEqual([
-			EDIT_FORM,
-			`button, Date ${shortDateLabel(tomorrow)}, not expanded, has popup dialog`,
-		]);
+		.toEqual(editFormOpenPhrases(tomorrow));
 });
 
 test('a screen reader hears "Changes saved." once a desktop list save closes the form, with focus on the meal\'s Edit button', {
