@@ -7,7 +7,6 @@ import { Stack } from '@mantine/core';
 
 import { useToday } from '@/_hooks';
 
-import { MobileAddMealButton } from '../AddMealButton';
 import { useCalendarMeals } from '../../_hooks/useCalendarMeals';
 import { MobileMonthGrid } from '../Calendar/MobileMonthGrid/MobileMonthGrid';
 import type { MobileMonthGridMeal } from '../Calendar/MobileMonthGrid/types';
@@ -43,7 +42,6 @@ export function PhoneMonthView({
 			) : (
 				<MobileAgendaSkeleton />
 			)}
-			<MobileAddMealButton />
 		</Stack>
 	);
 }

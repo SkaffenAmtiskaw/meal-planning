@@ -22,12 +22,6 @@ vi.mock('./_components/PhoneDaySection', () => ({
 	PhoneDaySection: vi.fn(() => null),
 }));
 
-vi.mock('../AddMealButton', () => ({
-	MobileAddMealButton: vi.fn(() => (
-		<div data-testid="mobile-add-meal-button" />
-	)),
-}));
-
 vi.mock('./_components/PhoneDayListSkeleton', () => ({
 	PhoneDayListSkeleton: vi.fn(() => <div data-testid="day-list-skeleton" />),
 }));

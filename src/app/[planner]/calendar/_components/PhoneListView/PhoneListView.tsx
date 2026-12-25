@@ -10,7 +10,6 @@ import { useToday } from '@/_hooks';
 
 import styles from './PhoneListView.module.css';
 
-import { MobileAddMealButton } from '../AddMealButton';
 import { ScrollingDayList } from '../ScrollingDayList/ScrollingDayList';
 import { PhoneDayListSkeleton } from './_components/PhoneDayListSkeleton';
 import { PhoneDaySection } from './_components/PhoneDaySection';
@@ -40,7 +39,6 @@ export function PhoneListView({ plannerId }: PhoneListViewProps): ReactElement {
 					<PhoneDayListSkeleton />
 				</Box>
 			)}
-			<MobileAddMealButton />
 		</Box>
 	);
 }

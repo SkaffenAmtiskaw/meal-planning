@@ -10,16 +10,12 @@ import { formatDate } from '@/_utils/formatDate';
 import { useCanWrite } from '@/app/[planner]/_components';
 
 import { useCalendarContext } from '../Calendar';
-import {
-	useCalendarModal,
-	useOpenAddMealOnDay,
-} from '../../_hooks/useCalendarModal';
+import { useOpenAddMealOnDay } from '../../_hooks/useCalendarModal';
 
 // The phone calendar's floating Add Meal button, which opens Add Meal with the selected day filled in.
 export function MobileAddMealButton(): ReactElement | null {
 	const canWrite = useCanWrite();
 	const { selectedDate } = useCalendarContext();
-	const { state } = useCalendarModal();
 	const openAddMeal = useOpenAddMealOnDay(selectedDate);
 	const { isKnown } = useToday();
 	// The selected day starts on today, so until today is known the button can't say which day it adds to.
@@ -28,18 +24,16 @@ export function MobileAddMealButton(): ReactElement | null {
 	if (!canWrite) {
 		return null;
 	}
-	/**
-	 * The mobile full-screen modal does not cover this fixed-position FAB, so the
-	 * button must be removed from the DOM while any modal is open. If this overlap
-	 * appears elsewhere in the app, pursue a root-cause fix (e.g., z-index or
-	 * stacking context) rather than copying this guard.
-	 */
-	if (state.type !== null) {
-		return null;
-	}
 
+	/**
+	 * Drawn in place rather than at the end of the page, so Tab reaches it where
+	 * it's written. It stays on the page while a modal is open, so focus can come
+	 * back to it, and so its z-index is the page's own, which is below any modal's.
+	 */
 	return (
 		<Affix
+			withinPortal={false}
+			zIndex="var(--mantine-z-index-app)"
 			position={{
 				bottom: 'var(--floating-button-offset)',
 				right: 'var(--floating-button-offset)',

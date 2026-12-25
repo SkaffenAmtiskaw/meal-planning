@@ -13,7 +13,8 @@ test('adds a meal from the phone add button', { tag: '@phone-only' }, async ({
 }) => {
 	await openPlannerCalendar(page, context);
 
-	await page.getByRole('button', { name: 'Add Meal' }).click();
+	const addMeal = page.getByRole('button', { name: 'Add Meal' });
+	await addMeal.click();
 	await fillMealForm(page, {
 		date: DateTime.now().toISODate(),
 		name: MEAL_NAME,
@@ -23,4 +24,5 @@ test('adds a meal from the phone add button', { tag: '@phone-only' }, async ({
 
 	// The phone grid marks a day's meals with dots, so the meal's name shows only in the agenda.
 	await expect(page.getByText(MEAL_NAME)).toBeVisible();
+	await expect(addMeal).toBeFocused();
 });

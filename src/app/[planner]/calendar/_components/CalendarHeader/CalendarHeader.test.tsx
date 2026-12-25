@@ -87,6 +87,9 @@ vi.mock('../AddMealButton', () => ({
 	AddMealButton: vi.fn(() => (
 		<button data-testid="add-meal-button">Add Meal</button>
 	)),
+	MobileAddMealButton: vi.fn(() => (
+		<button data-testid="mobile-add-meal-button">Add Meal</button>
+	)),
 }));
 
 vi.mock('../Calendar/CalendarContext', () => ({
@@ -415,6 +418,18 @@ describe('CalendarHeader', () => {
 			expect(screen.getByRole('button', { name: 'Month' })).toBeDefined();
 			expect(screen.getByRole('button', { name: 'List' })).toBeDefined();
 			expect(screen.queryByRole('button', { name: 'Week' })).toBeNull();
+		});
+
+		it('draws the Add Meal button right after the Month/List switch, so Tab goes from one to the other', () => {
+			renderMobile();
+
+			const buttons = screen.getAllByRole('button');
+			const lastOption = buttons.indexOf(
+				screen.getByRole('button', { name: 'List' }),
+			);
+			expect(buttons[lastOption + 1]).toBe(
+				screen.getByTestId('mobile-add-meal-button'),
+			);
 		});
 
 		it('uses a large segmented control on mobile', () => {
