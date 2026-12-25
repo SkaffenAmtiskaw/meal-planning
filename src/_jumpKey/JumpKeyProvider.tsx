@@ -17,8 +17,8 @@ const isJumpKeyPress = (event: KeyboardEvent) =>
 
 /**
  * Runs the app's one jump key. F6 goes from the user's spot on the page to each
- * place that floats over it, then back to that spot, and Shift+F6 goes the
- * other way round. With nowhere to go, the browser keeps the key.
+ * place that has popped up over it, then back to that spot, and Shift+F6 goes
+ * the other way round. With nowhere to go, the browser keeps the key.
  */
 export function JumpKeyProvider({ children }: { children: ReactNode }) {
 	const getTopLayer = useTopLayer();
