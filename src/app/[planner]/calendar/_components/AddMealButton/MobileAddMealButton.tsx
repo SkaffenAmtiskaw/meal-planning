@@ -42,6 +42,7 @@ export function MobileAddMealButton(): ReactElement | null {
 			<Button
 				variant="cta"
 				size="lg"
+				// The room kept clear for the button is worked out from its height, and Mantine's sizes don't share theirs as a variable the page can read.
 				style={{ '--button-height': 'var(--add-meal-button-height)' }}
 				radius="xl"
 				leftSection={<IconPlus />}

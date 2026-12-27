@@ -13,8 +13,7 @@ const CONTROLS = [
 	.join(', ');
 
 /**
- * The control where a user carries on in a box: a modal's after something else in
- * it had focus, or a popped-up box's as the jump key goes to it.
+ * The control where a user carries on when code moves focus into a box.
  * It's the one marked `data-autofocus`, which is where focus starts when a modal
  * opens, or else the first one after the box's header, if it has one. The header
  * is left out because its first control usually closes the modal. Controls

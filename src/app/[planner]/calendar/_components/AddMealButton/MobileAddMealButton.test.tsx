@@ -46,7 +46,7 @@ describe('MobileAddMealButton', () => {
 		vi.resetAllMocks();
 	});
 
-	it('renders an ember Add Meal FAB named for the selected date', () => {
+	it('renders the floating Add Meal button named for the selected date', () => {
 		render(<MobileAddMealButton />);
 
 		expect(
