@@ -45,6 +45,8 @@ For a production error, the verdict's cases:
 - **If the code does the wrong thing,** including handling a service's failure badly: the code is wrong.
 - **If the evidence fits more than one cause, or none:** you can't tell. Name each cause it fits, and the evidence that would settle it.
 
+If the fault depends on a condition outside the code, such as today's date or the viewer's time zone, search for other code that relies on the condition. It can hold a different fault that shows up later. Work out which places would go wrong.
+
 ## 3. Write the Report
 What the report holds depends on step 1:
 - **If you were handed a failing test and it didn't fail as it did:** the command, what the run did and its output.
@@ -60,4 +62,5 @@ For a production error, open the report with a line saying that a test confirmed
 5. **The commit that introduced it,** if you found it, with its hash and message.
 6. **Evidence:** what you ran and what it showed, then what you read in the code.
 7. **Tests that cover it:** the tests that exercise this code, and whether each should have caught the fault.
-8. **The fix:** a line or two on its direction, not a patch.
+8. **What else the same condition exposes,** if the fault depends on one: the places that would go wrong, what you searched for and what you left unchecked.
+9. **The fix:** a line or two on its direction, not a patch.

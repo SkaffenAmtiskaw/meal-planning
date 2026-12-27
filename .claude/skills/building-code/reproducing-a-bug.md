@@ -10,10 +10,18 @@ How you reproduce a bug depends on what it involves:
 If you reproduce it in a unit test and an existing test covers the behavior and passes, either the test is wrong or its mocks hide what's broken. Say which, and make that test fail rather than writing a new one.
 
 ## Diagnosing It
-Find where the fault starts, not where the symptom shows. The diagnosis has to explain each value the subagent measured, or why the test fails. It gives these four things:
+Find where the fault starts, not where the symptom shows. The diagnosis has to explain each value the subagent measured, or why the test fails. It gives these things:
 - the file where the fault starts
 - what that code does, and what it should do
 - the evidence, labeled "seen in the running app" or "reproduced in a unit test"
 - whether the fault is in one module or several
+- the condition outside the code that the fault depends on, if there is one, such as today's date or the viewer's time zone
 
 If the cause depends on what the browser does, such as layout, timing or the data the page actually got, confirm it in the running app, however you reproduced the bug. Send only requests the app's own screens send. Send `bug-reproducer` the repro steps with the values that would prove or disprove the cause, but not the cause itself.
+
+## Finding What Else the Condition Exposes
+If the fault depends on a condition outside the code, search for the other code that relies on that condition. Work out whether each place holds up under every value the condition can take. Other code can hold a different fault, which shows up later and looks to the user like this bug coming back. A search for this bug's fault won't find it.
+
+For example, a test started failing when the day it picked fell two months ahead, because its helper turned the date picker only one month. The search covers everything that works out a day from today's date, not only what uses the picker.
+
+Put what would go wrong on the out-of-scope list as one item, named for the condition, so the user can choose between fixing each place and ending the reliance on the condition. In the diagnosis, say what you searched for and what you left unchecked.
