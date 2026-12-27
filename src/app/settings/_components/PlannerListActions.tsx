@@ -4,14 +4,10 @@ import { ActionIcon, Affix, Button } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconPlus } from '@tabler/icons-react';
 
-import { useIsMobile } from '@/_hooks';
-import { useJumpPlace } from '@/_jumpKey';
 import { CreatePlannerModal } from '@/app/_components/CreatePlannerModal';
 
 export const PlannerListActions = () => {
 	const [opened, { open, close }] = useDisclosure(false);
-	// On desktop the floating button is in the page but hidden, so F6 has nothing to go to.
-	const jumpRef = useJumpPlace(useIsMobile());
 
 	return (
 		<>
@@ -25,7 +21,8 @@ export const PlannerListActions = () => {
 				New Planner
 			</Button>
 			<Affix
-				ref={jumpRef}
+				// Affix starts at the modals' level, so the page's own keeps the button below any open modal.
+				zIndex="var(--mantine-z-index-app)"
 				position={{
 					bottom: 'var(--floating-button-offset)',
 					right: 'var(--floating-button-offset)',

@@ -50,7 +50,7 @@ describe('JumpKeyProvider', () => {
 			<button>Thursday</button>
 			<button>Saturday</button>
 			<div><button>Undo</button><button>Close</button></div>
-			<div><button>Add Meal</button></div>
+			<div><button>Try again</button></div>
 		`;
 		window.addEventListener('keydown', runWindowListener);
 		window.addEventListener('focusin', runWindowListener);
@@ -113,15 +113,15 @@ describe('JumpKeyProvider', () => {
 
 	it('goes through each place before going back, and the other way round with Shift', () => {
 		addPlace('Undo');
-		addPlace('Add Meal');
+		addPlace('Try again');
 		button('Saturday').focus();
 
-		const forward = ['Undo', 'Add Meal', 'Saturday'];
+		const forward = ['Undo', 'Try again', 'Saturday'];
 		for (const name of forward) {
 			pressF6();
 			expect(document.activeElement).toBe(button(name));
 		}
-		for (const name of ['Add Meal', 'Undo', 'Saturday']) {
+		for (const name of ['Try again', 'Undo', 'Saturday']) {
 			pressF6({ shiftKey: true });
 			expect(document.activeElement).toBe(button(name));
 		}
@@ -163,12 +163,12 @@ describe('JumpKeyProvider', () => {
 
 	it('goes only to places in the top layer', () => {
 		addPlace('Undo');
-		addPlace('Add Meal', 'modal');
+		addPlace('Try again', 'modal');
 		topLayer.id = 'modal';
 
 		pressF6();
 
-		expect(document.activeElement).toBe(button('Add Meal'));
+		expect(document.activeElement).toBe(button('Try again'));
 	});
 
 	it('leaves F6 to the browser while a picker or sheet is open over the bar', () => {

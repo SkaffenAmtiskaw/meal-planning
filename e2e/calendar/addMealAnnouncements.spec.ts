@@ -147,19 +147,38 @@ test('a screen reader hears Undo keep focus in the Add Meal form', {
 		]);
 });
 
-// The phone form has no Close button, so focus moves to Cancel, the first button in its header.
-test('a screen reader hears focus move into the phone Add Meal form', {
+test('a screen reader hears the phone’s Add Meal between the Month/List switch and the list, and again after Cancel', {
 	tag: '@phone-only',
 }, async ({ context, page }) => {
+	const addMeal = `button, Add meal for ${dayFullName(DateTime.now())}`;
 	await openPlannerCalendar(page, context);
+	await openList(page);
+	const viewSwitch = page.getByRole('radio', { name: 'List' });
+	await viewSwitch.focus();
 	const screenReader = await startScreenReader(page);
 
-	await page.getByRole('button', { name: 'Add Meal' }).click();
+	await page.keyboard.press('Tab');
+	await expect.poll(() => screenReader.spokenPhrases()).toEqual([addMeal]);
+
+	await page.keyboard.press('Shift+Tab');
+	await expect(viewSwitch).toBeFocused();
+
+	await screenReader.clearSpokenPhrases();
+	await page.keyboard.press('Tab');
+	await page.keyboard.press('Enter');
+	// The phone form has no Close button, so focus moves to Cancel, the first button in its header.
 	await expect
 		.poll(() => screenReader.spokenPhrases())
-		.toEqual([
-			`button, Add meal for ${dayFullName(DateTime.now())}`,
-			ADD_MEAL_DIALOG,
-			'button, Cancel',
-		]);
+		.toEqual([addMeal, ADD_MEAL_DIALOG, 'button, Cancel']);
+
+	await screenReader.clearSpokenPhrases();
+	await page.keyboard.press('Enter');
+	await expect.poll(() => screenReader.spokenPhrases()).toEqual([addMeal]);
+
+	// Last, because the list adds earlier days as focus enters it, so Shift+Tab doesn't come straight back out.
+	await screenReader.clearSpokenPhrases();
+	await page.keyboard.press('Tab');
+	await expect
+		.poll(() => screenReader.spokenPhrases())
+		.toEqual([expect.stringMatching(/^button, Add meal for /)]);
 });

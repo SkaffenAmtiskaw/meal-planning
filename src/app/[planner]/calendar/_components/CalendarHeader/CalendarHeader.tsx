@@ -22,7 +22,7 @@ import { CalendarTodayButton } from './CalendarTodayButton';
 import { CalendarTodayPillButton } from './CalendarTodayPillButton';
 import styles from './CalendarHeader.module.css';
 
-import { AddMealButton } from '../AddMealButton';
+import { AddMealButton, MobileAddMealButton } from '../AddMealButton';
 import { type CalendarViewType, useCalendarContext } from '../Calendar';
 import { JumpToDate } from '../JumpToDate';
 import { DEFAULT_VIEWS } from './_utils/defaultViews';
@@ -179,6 +179,7 @@ export function CalendarHeaderMobile(): ReactElement {
 				onChange={(value) => setViewType(value as CalendarViewType)}
 				data={viewData}
 			/>
+			<MobileAddMealButton />
 		</Stack>
 	);
 }

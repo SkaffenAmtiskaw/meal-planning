@@ -202,14 +202,16 @@ Any other action, such as closing a message, leaves the page's scroll position a
 
 **If the thing focus should go to isn't drawn, focus goes to the day or list it's in.** For example, if Undo brings back a task that's folded into "3 more", focus goes to that task's list.
 
-**Anything with a control that floats over the page, such as a snackbar with a button, joins F6, the app's one jump key.** F6 goes from the user's place to each floating box in turn, then back to their place, and Shift+F6 goes the other way round. No feature adds a jump key of its own, so people have one key to learn. A layer, such as a modal or a dropdown, doesn't join, because the keyboard already works in it once it's open. While a layer is open, F6 goes only to the floating boxes in the top one.
+**Apart from layers, anything that pops up over the page with a control in it, such as a snackbar with a button, joins F6, the app's one jump key.** F6 goes from the user's place to each popped-up box in turn, then back to their place, and Shift+F6 goes the other way round. No feature adds a jump key of its own, so people have one key to learn. A layer, such as a modal or a dropdown, doesn't join, because the keyboard already works in it once it's open. While a layer is open, F6 goes only to the popped-up boxes in the top one.
 
 To join, the component that draws the box calls `useJumpPlace(active)` from `@/_jumpKey` and puts the ref it returns on the box around its controls. It passes `true` for `active` only while the box has a control to go to. Otherwise, F6 would do nothing there, and the browser wouldn't get the key either.
 
 > [!NOTE]
-> A floating control is drawn at the end of the page, so Tab may never reach it. In a list that loads more items as Tab moves through it, the end never comes.
+> A popped-up box is drawn at the end of the page, so Tab may never reach it. In a list that loads more items as Tab moves through it, the end never comes.
 
-How people find out that F6 goes to a control is part of designing that control, because nothing else on the page tells them. What works depends on the spot. It helps to ask whether the control is always in view or pops up, whether Tab would get there anyway, and whether there's room beside it for a label. One option is `JumpKeyHint`, also from `@/_jumpKey`. It's a small F6 label that shows only while someone is using the keyboard, and a screen reader reads it as "press F6". The snackbar uses it. The label is drawn for a dark fill, so it wouldn't suit a light one as it is.
+How people find out that F6 goes to a control is part of designing that control, because nothing else on the page tells them. What works depends on the spot. It helps to ask whether Tab would get there anyway, and whether there's room beside it for a label. One option is `JumpKeyHint`, also from `@/_jumpKey`. It's a small F6 label that shows only while someone is using the keyboard, and a screen reader reads it as "press F6". The snackbar uses it. The label is drawn for a dark fill, so it wouldn't suit a light one as it is.
+
+**A floating control that's always showing, such as an Add button in the corner of the screen, stays out of F6 and is drawn at its place in the Tab order.** If it joined, F6 would always have somewhere to go, so the browser would never get the key on that page. On a page that ends, the control can go at the end of the page, wherever it sits on screen. If the page has a list that keeps loading more items, the control goes before the list, because Tab never gets past the list.
 
 A heading or region that gets focus only from code, such as a list's heading after its last task is deleted, is set up as "Focus Rings" in `docs/theme.md` describes.
 
