@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { act, type ReactNode, useContext } from 'react';
+import { act, createRef, type ReactNode, useContext } from 'react';
 
 import { Menu } from '@mantine/core';
 
@@ -30,13 +30,18 @@ const renderTrigger = vi.fn(({ opened, onClick }: AdaptiveMenuTrigger) => (
 	</button>
 ));
 
-// An item that leaves the menu for its action, as AdaptiveMenuItem does.
-const LeavingItem = () => {
+// One item that only acts and one that opens a layer, each closing the menu as AdaptiveMenuItem does.
+const Items = () => {
 	const menu = useContext(AdaptiveMenuContext);
 	return (
-		<button type="button" onClick={() => menu?.closeForItem()}>
-			Duplicate…
-		</button>
+		<>
+			<button type="button" onClick={() => menu?.closeForLayer()}>
+				Duplicate…
+			</button>
+			<button type="button" onClick={() => menu?.closeToTrigger()}>
+				Delete meal
+			</button>
+		</>
 	);
 };
 
@@ -47,12 +52,14 @@ const renderMenu = () =>
 			sheetLabel="Actions for Dinner - Meatless"
 			sheetHeader="Dinner - Meatless"
 		>
-			<LeavingItem />
+			<Items />
 		</AdaptiveMenu>,
 	);
 
 const trigger = () => screen.getByRole('button', { name: 'More actions' });
 const item = () => screen.queryByRole('button', { name: 'Duplicate…' });
+const chooseItem = (name: string) =>
+	fireEvent.click(screen.getByRole('button', { name }));
 const sheetProps = () => {
 	const props = vi.mocked(BottomSheet).mock.lastCall?.[0];
 	if (!props) throw new Error('BottomSheet was not rendered.');
@@ -101,20 +108,58 @@ describe('AdaptiveMenu', () => {
 			expect(returnsFocus()).toBe(true);
 		});
 
-		it("closes for an item without sending focus back, so the item's action can place it", () => {
+		it('closes for an item that opens a layer without sending focus back, so the layer can take it', () => {
 			renderMenu();
 			setOpened(true);
 
-			fireEvent.click(screen.getByRole('button', { name: 'Duplicate…' }));
+			chooseItem('Duplicate…');
 
 			expect(item()).toBeNull();
 			expect(returnsFocus()).toBe(false);
+			expect(document.activeElement).not.toBe(trigger());
 		});
 
-		it('sends focus back again once reopened after an item', () => {
+		// Safari doesn't focus a button when it's clicked, so the trigger may never have had focus.
+		it('closes for any other item with focus on the trigger, even if the trigger never had it', () => {
 			renderMenu();
 			setOpened(true);
-			fireEvent.click(screen.getByRole('button', { name: 'Duplicate…' }));
+			expect(document.activeElement).not.toBe(trigger());
+
+			chooseItem('Delete meal');
+
+			expect(item()).toBeNull();
+			expect(document.activeElement).toBe(trigger());
+		});
+
+		it('leaves focus alone on a later close that no item caused', () => {
+			renderMenu();
+			setOpened(true);
+			chooseItem('Delete meal');
+			trigger().blur();
+
+			setOpened(true);
+			setOpened(false);
+
+			expect(document.activeElement).not.toBe(trigger());
+		});
+
+		it("keeps the ref its trigger's caller gave it", () => {
+			const callersRef = createRef<HTMLButtonElement>();
+			renderTrigger.mockImplementationOnce(() => (
+				<button type="button" ref={callersRef}>
+					More actions
+				</button>
+			));
+
+			renderMenu();
+
+			expect(callersRef.current).toBe(trigger());
+		});
+
+		it('sends focus back again once reopened after an item that opens a layer', () => {
+			renderMenu();
+			setOpened(true);
+			chooseItem('Duplicate…');
 
 			setOpened(true);
 
@@ -168,20 +213,32 @@ describe('AdaptiveMenu', () => {
 			expect(sheetProps().restoreFocus).toBe(true);
 		});
 
-		it("closes for an item without sending focus back, so the item's action can place it", () => {
+		it('closes for an item that opens a layer without sending focus back, so the layer can take it', () => {
 			renderMenu();
 			fireEvent.click(trigger());
 
-			fireEvent.click(screen.getByRole('button', { name: 'Duplicate…' }));
+			chooseItem('Duplicate…');
 
 			expect(item()).toBeNull();
 			expect(sheetProps().restoreFocus).toBe(false);
+			expect(document.activeElement).not.toBe(trigger());
 		});
 
-		it('sends focus back again once reopened after an item', () => {
+		it('closes for any other item with focus on the trigger, even if the trigger never had it', () => {
 			renderMenu();
 			fireEvent.click(trigger());
-			fireEvent.click(screen.getByRole('button', { name: 'Duplicate…' }));
+			expect(document.activeElement).not.toBe(trigger());
+
+			chooseItem('Delete meal');
+
+			expect(item()).toBeNull();
+			expect(document.activeElement).toBe(trigger());
+		});
+
+		it('sends focus back again once reopened after an item that opens a layer', () => {
+			renderMenu();
+			fireEvent.click(trigger());
+			chooseItem('Duplicate…');
 
 			fireEvent.click(trigger());
 

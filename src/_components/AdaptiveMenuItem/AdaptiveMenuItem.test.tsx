@@ -12,11 +12,13 @@ vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 
 const onClick = vi.fn();
-const closeForItem = vi.fn();
+const closeToTrigger = vi.fn();
+const closeForLayer = vi.fn();
+const menu = { closeToTrigger, closeForLayer };
 
 const item = (
 	<AdaptiveMenuItem icon={null} onClick={onClick}>
-		Duplicate…
+		Delete meal
 	</AdaptiveMenuItem>
 );
 
@@ -33,25 +35,40 @@ describe('AdaptiveMenuItem', () => {
 			vi.mocked(useIsMobile).mockReturnValue(isMobile);
 		});
 
-		it('closes the menu for itself, then runs its action', () => {
+		it('closes the menu to its trigger, then runs its action', () => {
 			render(
-				<AdaptiveMenuContext.Provider value={{ closeForItem }}>
+				<AdaptiveMenuContext.Provider value={menu}>
 					{item}
+				</AdaptiveMenuContext.Provider>,
+			);
+
+			fireEvent.click(screen.getByRole('button', { name: 'Delete meal' }));
+
+			expect(closeToTrigger).toHaveBeenCalledOnce();
+			expect(closeForLayer).not.toHaveBeenCalled();
+			expect(onClick).toHaveBeenCalledOnce();
+			expect(closeToTrigger).toHaveBeenCalledBefore(onClick);
+		});
+
+		it('closes the menu for the layer it opens, then opens it', () => {
+			render(
+				<AdaptiveMenuContext.Provider value={menu}>
+					<AdaptiveMenuItem icon={null} opensLayer onClick={onClick}>
+						Duplicate…
+					</AdaptiveMenuItem>
 				</AdaptiveMenuContext.Provider>,
 			);
 
 			fireEvent.click(screen.getByRole('button', { name: 'Duplicate…' }));
 
-			expect(closeForItem).toHaveBeenCalled();
-			expect(onClick).toHaveBeenCalled();
-			expect(closeForItem.mock.invocationCallOrder[0]).toBeLessThan(
-				onClick.mock.invocationCallOrder[0],
-			);
+			expect(closeForLayer).toHaveBeenCalledOnce();
+			expect(closeToTrigger).not.toHaveBeenCalled();
+			expect(closeForLayer).toHaveBeenCalledBefore(onClick);
 		});
 
 		it('reads its second line as part of its name, after the label', () => {
 			render(
-				<AdaptiveMenuContext.Provider value={{ closeForItem }}>
+				<AdaptiveMenuContext.Provider value={menu}>
 					<AdaptiveMenuItem
 						icon={null}
 						description="Before Lunch"

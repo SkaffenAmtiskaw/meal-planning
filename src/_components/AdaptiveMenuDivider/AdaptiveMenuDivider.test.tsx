@@ -15,7 +15,9 @@ vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
 
 const renderInMenu = () =>
 	render(
-		<AdaptiveMenuContext.Provider value={{ closeForItem: vi.fn() }}>
+		<AdaptiveMenuContext.Provider
+			value={{ closeToTrigger: vi.fn(), closeForLayer: vi.fn() }}
+		>
 			<AdaptiveMenuDivider />
 		</AdaptiveMenuContext.Provider>,
 	);

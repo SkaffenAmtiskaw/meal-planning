@@ -2,17 +2,19 @@ import { DateTime } from 'luxon';
 
 import { expect, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
+import { holdSave } from './_helpers/holdSave';
 import { listDayHeading } from './_helpers/listDayHeading';
 import { listDayHeadingPhrase } from './_helpers/listDayHeadingPhrase';
 import { listMealCard } from './_helpers/listMealCard';
 import { moreButton, phoneMoreMenu } from './_helpers/listMoreMenu';
 import { mealOn } from './_helpers/mealOn';
+import { moreButtonPhrase } from './_helpers/moreButtonPhrase';
 import { openList } from './_helpers/openList';
 import { undoBarPhrase } from './_helpers/undoBarPhrase';
 
 const MEAL = 'Dinner - Meatless';
 
-test('a screen reader hears a delete from a desktop list card’s ⋯ menu confirmed, with focus on the meal’s day rather than ⋯, then the Undo, with focus on its card', {
+test('a screen reader hears a delete from a desktop list card’s ⋯ menu with ⋯ while it saves, then confirmed with focus on the meal’s day, then the Undo, with focus on its card', {
 	tag: '@desktop-only',
 }, async ({ context, page }) => {
 	const tomorrow = DateTime.now().plus({ days: 1 });
@@ -22,12 +24,18 @@ test('a screen reader hears a delete from a desktop list card’s ⋯ menu confi
 	await openList(page);
 	await moreButton(page, MEAL).click();
 	await page.getByRole('menuitem', { name: 'Delete meal' }).focus();
+	const letSaveThrough = await holdSave(page);
 	const screenReader = await startScreenReader(page);
 
 	await page.keyboard.press('Enter');
 	await expect
 		.poll(() => screenReader.spokenPhrases())
+		.toEqual([moreButtonPhrase(MEAL, 'menu')]);
+	letSaveThrough();
+	await expect
+		.poll(() => screenReader.spokenPhrases())
 		.toEqual([
+			moreButtonPhrase(MEAL, 'menu'),
 			listDayHeadingPhrase(tomorrow),
 			undoBarPhrase(`Deleted ${MEAL}`),
 		]);
@@ -47,7 +55,7 @@ test('a screen reader hears a delete from a desktop list card’s ⋯ menu confi
 	await expect(listMealCard(page, tomorrow, MEAL)).toBeFocused();
 });
 
-test('a screen reader hears a delete from a phone list card’s ⋯ menu sheet confirmed, with focus on the meal’s day, then the Undo, with focus on its card', {
+test('a screen reader hears a delete from a phone list card’s ⋯ menu sheet with ⋯ while it saves, then confirmed with focus on the meal’s day, then the Undo, with focus on its card', {
 	tag: '@phone-only',
 }, async ({ context, page }) => {
 	const tomorrow = DateTime.now().plus({ days: 1 });
@@ -59,12 +67,18 @@ test('a screen reader hears a delete from a phone list card’s ⋯ menu sheet c
 	await phoneMoreMenu(page, MEAL)
 		.getByRole('button', { name: 'Delete meal' })
 		.focus();
+	const letSaveThrough = await holdSave(page);
 	const screenReader = await startScreenReader(page);
 
 	await page.keyboard.press('Enter');
 	await expect
 		.poll(() => screenReader.spokenPhrases())
+		.toEqual([moreButtonPhrase(MEAL, 'dialog')]);
+	letSaveThrough();
+	await expect
+		.poll(() => screenReader.spokenPhrases())
 		.toEqual([
+			moreButtonPhrase(MEAL, 'dialog'),
 			listDayHeadingPhrase(tomorrow),
 			undoBarPhrase(`Deleted ${MEAL}`),
 		]);

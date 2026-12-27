@@ -12,7 +12,10 @@ import type { CalendarFocusValue } from './types';
  * calendar. Must be used within a CalendarFocusProvider.
  * @throws Error if used outside of CalendarFocusProvider
  */
-export const useCalendarFocus = (): Omit<CalendarFocusValue, 'register'> => {
+export const useCalendarFocus = (): Omit<
+	CalendarFocusValue,
+	'afterRedraw' | 'register'
+> => {
 	const context = useContext(CalendarFocusContext);
 
 	if (context === null) {

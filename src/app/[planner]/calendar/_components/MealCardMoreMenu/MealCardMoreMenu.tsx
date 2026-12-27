@@ -61,11 +61,7 @@ export function MealCardMoreMenu({
 	const [openLayer, setOpenLayer] = useState<OpenLayer>(null);
 	const focusReturn = useMealFocusReturn(meal.id);
 	const { buttonRef } = focusReturn;
-	const { deleteMeal } = useDeleteMealFromMenu({
-		plannerId,
-		meal,
-		returnFocus: focusReturn.returnFocus,
-	});
+	const { deleteMeal } = useDeleteMealFromMenu({ plannerId, meal });
 
 	/**
 	 * Mantine's menu and popover each return focus their own way, so the menu
@@ -104,6 +100,7 @@ export function MealCardMoreMenu({
 					>
 						<AdaptiveMenuItem
 							icon={<IconCopy size={16} />}
+							opensLayer
 							onClick={() => setOpenLayer('duplicate')}
 						>
 							Duplicate…

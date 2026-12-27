@@ -190,10 +190,12 @@ Focus is a keyboard or screen-reader user's place on the page, so code moves it 
 **If the focused element goes away, focus goes to the nearest thing that's still there.** Without that, the browser drops the user's place. When a layer closes, focus goes back to what opened it. When the last task in a list is deleted, focus goes to the list's heading. When a pressed button is replaced by Try again, focus goes to Try again. When the user closes a snackbar message with no modal open, focus goes to what the message was about if that's on screen. Otherwise, it goes to the page's current item, such as a calendar's selected day.
 
 **If the user asked to go somewhere, the page and focus both go there.** A control whose job is to go somewhere, such as one that opens a day in another view, is asking. So are two actions that are less obvious:
-- **Moving something, or editing it so that it moves:** the user goes with it. A task moved to a month that isn't showing takes the calendar to that month, with focus on the task. A copy isn't a move, so focus stays with the original.
+- **Moving something to another day or list, or editing it so that it moves there:** the user goes with it. A task moved to a month that isn't showing takes the calendar to that month, with focus on the task. A copy, or a new place in the same list, leaves focus where it was.
 - **Undo:** the user goes to what it brought back, even if they've since scrolled or paged away. If they close the message before the Undo finishes, its result doesn't move them, because they've moved on.
 
 Any other action, such as closing a message, leaves the page's scroll position and dates alone. A control that only pages through dates, such as Next, changes the dates but keeps focus.
+
+**A save that finishes doesn't move focus, unless the user asked to go somewhere or has lost their place.** A save can take a while, and by then the user may be typing in a form or reading further down the page. So they're given a place when the save starts, not when it finishes. For example, choosing Delete in a menu puts focus back on the button that opened the menu. If the finished delete takes that button away while focus is still on it, the user has lost their place, and focus goes to the nearest thing that's still there.
 
 **While a modal or a question is open, focus stays inside it.** The keyboard and a screen reader can't reach the page behind it, as "Layers" above describes. So an Undo pressed there doesn't move the page behind. After a move made there, the page waits until the modal closes. Focus then goes to what moved, rather than to what opened the modal.
 
@@ -217,9 +219,9 @@ A heading or region that gets focus only from code, such as a list's heading aft
 
 On the calendar, if an action should leave the user on a meal, as after a move or an Undo, it uses `useGoToMeal`. That hook takes the calendar to the meal's day if it isn't showing, then puts focus on the meal. `useCalendarFocus` only asks for focus. Some calendar views ignore a request for a day they aren't showing, so a meal moved there would be left out of sight.
 
-If an action should leave the calendar where it is, such as a delete that puts focus on the meal's day, it uses `useCalendarFocus` alone.
+If an action should move focus but leave the calendar where it is, which hook it uses depends on the action. A save that may take the user's place away when it finishes, such as a delete, uses `useFocusIfLost`. It waits for the calendar to redraw, then moves focus only if nothing has it. Closing a message about a change uses `useKeepPlace`. Both go to the calendar's selected day if the meal's day is off screen, because some views change the days they show to reach a meal. Any other action uses `useCalendarFocus`, and first checks that the meal's day is on screen, because that hook doesn't.
 
-Either way, the request for focus goes to the calendar view on screen. That view decides where focus lands, because only it knows what it's showing. Each view registers with `useRegisterCalendarFocus`. If a view doesn't register, the request does nothing.
+Whichever hook it uses, the request for focus goes to the calendar view on screen. That view decides where focus lands, because only it knows what it's showing. Each view registers with `useRegisterCalendarFocus`. If a view doesn't register, the request does nothing.
 
 # Planner Access in Server Actions and Reads
 A server action or read that touches a planner's data, such as its meals, saved recipes, tags or members, checks the signed-in user's access before it reads or writes, unless it acts on an invite the user received, as the end of this section explains. Pages and layouts that load a planner's data count as reads. Without the check, anyone with a planner's id could read or change it.

@@ -4,6 +4,7 @@ import { expect, type Page, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { afterMoveTo } from './_helpers/afterMoveTo';
 import { dayFullName, shortDateLabel } from './_helpers/calendarLabels';
+import { holdSave } from './_helpers/holdSave';
 import {
 	moreButton,
 	openPhoneDuplicate,
@@ -12,6 +13,7 @@ import {
 import { movePickerDay, moveToButton } from './_helpers/listMoveTo';
 import { fillMealForm } from './_helpers/mealForm';
 import { mealsOnDay } from './_helpers/mealsOnDay';
+import { moreButtonPhrase } from './_helpers/moreButtonPhrase';
 import { undoBarPhrase } from './_helpers/undoBarPhrase';
 
 const MEAL = 'Dinner - Meatless';
@@ -118,7 +120,7 @@ test('a screen reader hears the day the agenda goes to when an agenda card’s e
 	).toBeFocused();
 });
 
-test('a screen reader hears a move up from an agenda card, with focus on the moved card’s ⋯', {
+test('a screen reader hears a move up from an agenda card, with focus on the card’s ⋯ while it saves and after', {
 	tag: '@phone-only',
 }, async ({ context, page }) => {
 	await openPlannerCalendar(page, context, {
@@ -128,15 +130,18 @@ test('a screen reader hears a move up from an agenda card, with focus on the mov
 	await phoneMoreMenu(page, MEAL)
 		.getByRole('button', { name: /^Move up/ })
 		.focus();
+	const letSaveThrough = await holdSave(page);
 	const screenReader = await startScreenReader(page);
+	const busyMoreButton = moreButtonPhrase(MEAL, 'dialog', { disabled: true });
 
 	await page.keyboard.press('Enter');
 	await expect
 		.poll(() => screenReader.spokenPhrases())
-		.toEqual([
-			`button, More actions for ${MEAL}, not expanded, has popup dialog`,
-			`polite: Moved ${MEAL} before Lunch`,
-		]);
+		.toEqual([busyMoreButton]);
+	letSaveThrough();
+	await expect
+		.poll(() => screenReader.spokenPhrases())
+		.toEqual([busyMoreButton, `polite: Moved ${MEAL} before Lunch`]);
 	await expect(moreButton(page, MEAL)).toBeFocused();
 });
 
@@ -158,13 +163,13 @@ test('a screen reader hears a copy from an agenda card confirmed, with focus bac
 	await expect
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([
-			`button, More actions for ${MEAL}, not expanded, has popup dialog`,
+			moreButtonPhrase(MEAL, 'dialog'),
 			`polite: Copied to ${shortDateLabel(nextDay)}`,
 		]);
 	await expect(moreButton(page, MEAL)).toBeFocused();
 });
 
-test('a screen reader hears a delete of the day’s only meal from an agenda card confirmed, with focus on the agenda’s heading, then the Undo, with focus on the card', {
+test('a screen reader hears a delete of the day’s only meal from an agenda card with ⋯ while it saves, then confirmed with focus on the agenda’s heading, then the Undo, with focus on the card', {
 	tag: '@phone-only',
 }, async ({ context, page }) => {
 	const day = today();
@@ -175,12 +180,21 @@ test('a screen reader hears a delete of the day’s only meal from an agenda car
 	await phoneMoreMenu(page, MEAL)
 		.getByRole('button', { name: 'Delete meal' })
 		.focus();
+	const letSaveThrough = await holdSave(page);
 	const screenReader = await startScreenReader(page);
 
 	await page.keyboard.press('Enter');
 	await expect
 		.poll(() => screenReader.spokenPhrases())
-		.toEqual([headingPhrase(day), undoBarPhrase(`Deleted ${MEAL}`)]);
+		.toEqual([moreButtonPhrase(MEAL, 'dialog')]);
+	letSaveThrough();
+	await expect
+		.poll(() => screenReader.spokenPhrases())
+		.toEqual([
+			moreButtonPhrase(MEAL, 'dialog'),
+			headingPhrase(day),
+			undoBarPhrase(`Deleted ${MEAL}`),
+		]);
 	await expect(agendaHeading(page, day)).toBeFocused();
 	await expect(agendaHeading(page, day)).toHaveCSS('outline-style', 'none');
 	await expect(

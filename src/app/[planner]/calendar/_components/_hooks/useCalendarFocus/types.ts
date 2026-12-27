@@ -19,6 +19,9 @@ export type CalendarFocusView = {
 	focusSelectedDay: () => void;
 };
 
+// Something to do with the view that's on screen once the calendar has redrawn.
+export type CalendarFocusStep = (view: CalendarFocusView) => void;
+
 export type CalendarFocusValue = {
 	// Sends focus to the meal once the render after this call is done.
 	focusMeal: (request: MealFocusRequest) => void;
@@ -28,6 +31,8 @@ export type CalendarFocusValue = {
 	isDayOnScreen: (date: string) => boolean;
 	// Sends focus at once to the day the calendar is on, without scrolling. It takes no date, since a caller can outlive the one it knew.
 	focusSelectedDay: () => void;
+	// Runs the step once the render after this call is done, after any step already waiting. Only for this folder's hooks, so each way of moving focus has a name.
+	afterRedraw: (step: CalendarFocusStep) => void;
 	// Registers the view on screen, and returns the function that removes it.
 	register: (view: CalendarFocusView) => () => void;
 };

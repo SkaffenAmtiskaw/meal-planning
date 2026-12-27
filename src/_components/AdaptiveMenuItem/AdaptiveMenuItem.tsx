@@ -14,6 +14,8 @@ type AdaptiveMenuItemProps = {
 	color?: MantineColor;
 	// A second, muted line under the label, such as what the action acts on. A screen reader reads it after the label, as part of the item's name.
 	description?: ReactNode;
+	// Whether the action opens a layer that takes focus, such as a picker. The menu then leaves focus to that layer rather than putting it on its trigger.
+	opensLayer?: boolean;
 	onClick: () => void;
 	children: ReactNode;
 };
@@ -21,12 +23,14 @@ type AdaptiveMenuItemProps = {
 /**
  * One action in an AdaptiveMenu: an item in the desktop dropdown, or a
  * full-width row in the phone sheet. Either way, choosing it closes the menu,
- * then runs the action.
+ * then runs the action. Focus goes back to the menu's trigger, unless the
+ * action opens a layer of its own.
  */
 export function AdaptiveMenuItem({
 	icon,
 	color,
 	description,
+	opensLayer = false,
 	onClick,
 	children,
 }: AdaptiveMenuItemProps): ReactElement {
@@ -38,7 +42,11 @@ export function AdaptiveMenuItem({
 	}
 
 	const choose = () => {
-		menu.closeForItem();
+		if (opensLayer) {
+			menu.closeForLayer();
+		} else {
+			menu.closeToTrigger();
+		}
 		onClick();
 	};
 

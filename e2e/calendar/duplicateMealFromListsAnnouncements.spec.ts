@@ -11,6 +11,7 @@ import {
 } from './_helpers/listMoreMenu';
 import { pickerFor } from './_helpers/mealModal';
 import { mealOn } from './_helpers/mealOn';
+import { moreButtonPhrase } from './_helpers/moreButtonPhrase';
 import { openList } from './_helpers/openList';
 
 const MEAL = 'Dinner - Meatless';
@@ -28,9 +29,7 @@ test('a screen reader hears ⋯ on a desktop list card open its menu, and Duplic
 	await moreButton(page, MEAL).focus();
 	await expect
 		.poll(() => screenReader.spokenPhrases())
-		.toEqual([
-			`button, More actions for ${MEAL}, not expanded, has popup menu`,
-		]);
+		.toEqual([moreButtonPhrase(MEAL, 'menu')]);
 
 	// Enter opens the menu with focus on the menu itself, which says nothing until Down reaches its item.
 	await screenReader.clearSpokenPhrases();
@@ -72,7 +71,7 @@ test('a screen reader hears a copy from a desktop list card confirmed, with focu
 	await expect
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([
-			`button, More actions for ${MEAL}, not expanded, has popup menu`,
+			moreButtonPhrase(MEAL, 'menu'),
 			`polite: Copied to ${shortDateLabel(nextDay)}`,
 		]);
 	await expect(moreButton(listDay(page, tomorrow), MEAL)).toBeFocused();
@@ -120,9 +119,7 @@ test('a screen reader hears ⋯ on a phone list card open its menu sheet, and Du
 	await moreButton(page, MEAL).focus();
 	await expect
 		.poll(() => screenReader.spokenPhrases())
-		.toEqual([
-			`button, More actions for ${MEAL}, not expanded, has popup dialog`,
-		]);
+		.toEqual([moreButtonPhrase(MEAL, 'dialog')]);
 
 	await screenReader.clearSpokenPhrases();
 	await page.keyboard.press('Enter');
@@ -159,7 +156,7 @@ test('a screen reader hears a copy from a phone list card confirmed, with focus 
 	await expect
 		.poll(() => screenReader.spokenPhrases())
 		.toEqual([
-			`button, More actions for ${MEAL}, not expanded, has popup dialog`,
+			moreButtonPhrase(MEAL, 'dialog'),
 			`polite: Copied to ${shortDateLabel(nextDay)}`,
 		]);
 	await expect(moreButton(listDay(page, tomorrow), MEAL)).toBeFocused();

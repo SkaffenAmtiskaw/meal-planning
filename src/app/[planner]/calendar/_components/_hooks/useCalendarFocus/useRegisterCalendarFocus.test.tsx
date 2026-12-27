@@ -13,6 +13,7 @@ const value = {
 	focusDay: vi.fn(),
 	isDayOnScreen: vi.fn(),
 	focusSelectedDay: vi.fn(),
+	afterRedraw: vi.fn(),
 	register: vi.fn((_view: CalendarFocusView) => unregister),
 };
 
