@@ -1,6 +1,6 @@
 import type { RefObject } from 'react';
 
-// Something that floats over the page, which the jump key can go to.
+// Something that pops up over the page, which the jump key can go to.
 export type JumpPlace = {
 	// The layer it's drawn in, or null for one drawn on the page.
 	layerId: string | null;

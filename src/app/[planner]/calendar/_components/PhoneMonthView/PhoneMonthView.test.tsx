@@ -43,12 +43,6 @@ vi.mock('./_components/MobileAgenda/MobileAgenda', async () => ({
 	MobileAgenda: vi.fn(() => <div data-testid="mobile-agenda" />),
 }));
 
-vi.mock('../AddMealButton/MobileAddMealButton', () => ({
-	MobileAddMealButton: vi.fn(() => (
-		<div data-testid="mobile-add-meal-button" />
-	)),
-}));
-
 const mockMobileMonthGrid = vi.mocked(MobileMonthGrid);
 const mockUseCalendarMeals = vi.mocked(useCalendarMeals);
 
