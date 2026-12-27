@@ -4,7 +4,7 @@ import { getWeekStart } from '@/_utils/weekStart';
 
 import { expect, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
-import { dayFullName, shortDateLabel } from './_helpers/calendarLabels';
+import { mealModalDate, shortDateLabel } from './_helpers/calendarLabels';
 import { mealModal, pickerFor } from './_helpers/mealModal';
 import { mealsIn } from './_helpers/mealsIn';
 import { mealsOnDay } from './_helpers/mealsOnDay';
@@ -39,7 +39,7 @@ test('Duplicate… copies a meal after the meals on the day picked, and leaves t
 	await expect(mealsIn(page, tuesday, 2)).toHaveText(['Lunch', 'Dinner']);
 	await expect(mealsIn(page, monday, 2)).toHaveText(['Breakfast', 'Dinner']);
 	await expect(
-		modal.getByText(dayFullName(monday), { exact: true }),
+		modal.getByText(mealModalDate(monday), { exact: true }),
 	).toBeVisible();
 	await expect(modal.getByRole('button', { name: 'Undo' })).toHaveCount(0);
 });
