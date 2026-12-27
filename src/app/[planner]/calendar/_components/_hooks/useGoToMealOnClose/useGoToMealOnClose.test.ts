@@ -143,13 +143,54 @@ describe('useGoToMealOnClose', () => {
 		expect(goToMeal).toHaveBeenCalledOnce();
 	});
 
-	it('goes nowhere when the modal closes without a close, such as when another member deletes the meal', () => {
+	it('closes the modal when its meal goes, such as when another member deletes it, and goes to the day it was last on', () => {
+		const { result, rerender } = openDinner();
+		putDinnerOn(FEB_10);
+		rerender({ mealId: 'dinner' });
+
+		putDinnerOn(null);
+		rerender({ mealId: 'dinner' });
+		expect(close).toHaveBeenCalledOnce();
+		expect(goToMeal).not.toHaveBeenCalled();
+
+		rerender({ mealId: undefined });
+		act(() => result.current.onExitTransitionEnd());
+		expect(goToMeal).toHaveBeenCalledExactlyOnceWith({
+			target: 'card',
+			mealId: 'dinner',
+			date: FEB_10,
+		});
+	});
+
+	it('does nothing more when a meal whose modal has closed comes back, such as from an Undo', () => {
 		const { result, rerender } = openDinner();
 		putDinnerOn(null);
 		rerender({ mealId: 'dinner' });
-
+		rerender({ mealId: undefined });
 		act(() => result.current.onExitTransitionEnd());
 
-		expect(goToMeal).not.toHaveBeenCalled();
+		putDinnerOn(DEC_17);
+		rerender({ mealId: undefined });
+
+		expect(close).toHaveBeenCalledOnce();
+		expect(goToMeal).toHaveBeenCalledOnce();
+	});
+
+	it("goes to the meal's day only once when the form's own delete closes the modal after the meal has gone", () => {
+		const { result, rerender } = openDinner();
+		// The delete took its callback while the meal was open.
+		const { handleClose } = result.current;
+		putDinnerOn(null);
+		rerender({ mealId: 'dinner' });
+		rerender({ mealId: undefined });
+
+		act(() => handleClose());
+		act(() => result.current.onExitTransitionEnd());
+
+		expect(goToMeal).toHaveBeenCalledExactlyOnceWith({
+			target: 'card',
+			mealId: 'dinner',
+			date: DEC_17,
+		});
 	});
 });

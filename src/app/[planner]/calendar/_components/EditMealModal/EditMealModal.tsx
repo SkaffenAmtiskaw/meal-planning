@@ -51,7 +51,7 @@ export function EditMealModal({
 					initialValues={mealToFormValues(meal)}
 					onSuccess={handleSaved}
 					onCancel={handleClose}
-					// The frame's own close skips the discard question, and clearing the open meal keeps Undo from opening the form again.
+					// The frame's own close skips the discard question.
 					onDeleted={handleClose}
 				/>
 			)}

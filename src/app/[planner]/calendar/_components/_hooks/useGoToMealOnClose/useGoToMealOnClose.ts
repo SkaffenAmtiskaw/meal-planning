@@ -18,9 +18,11 @@ type Options = {
 /**
  * For a modal about one meal: takes the user to the meal once the modal has
  * closed, on the day the meal is on by then, or the day it was last on if it
- * was deleted. The calendar behind the modal stays put until then. Pass
- * `handleClose` as the modal's close, and `onExitTransitionEnd` to its box,
- * because Mantine's focus trap holds focus until the box has closed.
+ * was deleted. The calendar behind the modal stays put until then. If the meal
+ * leaves the calendar while the modal is open, it closes the modal, so an Undo
+ * that brings the meal back doesn't open it again. Pass `handleClose` as the
+ * modal's close, and `onExitTransitionEnd` to its box, because Mantine's focus
+ * trap holds focus until the box has closed.
  */
 export const useGoToMealOnClose = ({ mealId, close, target }: Options) => {
 	const goToMeal = useGoToMeal();
@@ -34,9 +36,6 @@ export const useGoToMealOnClose = ({ mealId, close, target }: Options) => {
 	 * is current before a click can close the modal.
 	 */
 	const latest = useRef({ mealId, meals });
-	useLayoutEffect(() => {
-		latest.current = { mealId, meals };
-	});
 	const closing = useRef<{ id: string; lastDate: string } | null>(null);
 
 	const handleClose = () => {
@@ -48,6 +47,15 @@ export const useGoToMealOnClose = ({ mealId, close, target }: Options) => {
 		}
 		close();
 	};
+
+	useLayoutEffect(() => {
+		const mealIsGone = mealId !== undefined && !meals.some(byId(mealId));
+		if (mealIsGone) {
+			// Before the ref is updated, so the close still finds the meal, on the day it was last on.
+			handleClose();
+		}
+		latest.current = { mealId, meals };
+	});
 
 	const onExitTransitionEnd = () => {
 		if (closing.current) {
