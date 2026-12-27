@@ -11,8 +11,11 @@ test('the list opens on a selected day months from today', async ({
 	context,
 	page,
 }) => {
-	// Next moves the selected day by exactly a month, so four presses select the day four months on.
-	const selected = DateTime.now().plus({ months: 4 });
+	// Next moves the selected day a month at a time, so a 31st can land on an earlier day than four months at once would.
+	let selected = DateTime.now();
+	for (let press = 0; press < 4; press++) {
+		selected = selected.plus({ months: 1 });
+	}
 	await openPlannerCalendar(page, context, {
 		calendar: mealOn(selected, MEAL_NAME),
 	});
