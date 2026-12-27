@@ -5,7 +5,7 @@ import { getWeekStart } from '@/_utils/weekStart';
 import { expect, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import {
-	dayFullName,
+	mealModalDate,
 	shortDateLabel,
 	weekCellName,
 } from './_helpers/calendarLabels';
@@ -41,7 +41,7 @@ test('Move to… moves a meal after the meals on its new day, and Undo puts it b
 	).toBeVisible();
 	await expect(modal.getByRole('button', { name: 'Undo' })).toBeVisible();
 	await expect(
-		modal.getByText(dayFullName(tuesday), { exact: true }),
+		modal.getByText(mealModalDate(tuesday), { exact: true }),
 	).toBeVisible();
 	await expect(mealsIn(page, tuesday, 2)).toHaveText(['Lunch', 'Dinner']);
 	await expect(mealsIn(page, monday, 2)).toHaveText(['Breakfast', 'Dessert']);
@@ -54,7 +54,7 @@ test('Move to… moves a meal after the meals on its new day, and Undo puts it b
 	await expect(page.getByRole('button', { name: 'Undo' })).toBeHidden();
 	await expect(modal.getByRole('button', { name: 'Move to…' })).toBeFocused();
 	await expect(
-		modal.getByText(dayFullName(monday), { exact: true }),
+		modal.getByText(mealModalDate(monday), { exact: true }),
 	).toBeVisible();
 	await expect(mealsIn(page, monday, 3)).toHaveText(MEALS);
 	await expect(mealsIn(page, tuesday, 1)).toHaveText(['Lunch']);

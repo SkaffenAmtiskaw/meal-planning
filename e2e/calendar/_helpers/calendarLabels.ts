@@ -1,4 +1,4 @@
-import type { DateTime } from 'luxon';
+import { DateTime } from 'luxon';
 
 // A month view day cell's accessible name, like "November 11, 1 meals", on desktop and phone.
 export const monthCellName = (date: DateTime, meals: number) =>
@@ -11,6 +11,12 @@ export const weekCellName = (date: DateTime, meals: number) =>
 // A day's full date with no year, like "Friday, December 4".
 export const dayFullName = (date: DateTime) =>
 	date.toFormat('EEEE, MMMM d', { locale: 'en-US' });
+
+// The date in the meal modal, like "Friday, December 4", or "Friday, January 8, 2027" for a day in another year than today's.
+export const mealModalDate = (date: DateTime) =>
+	date.hasSame(DateTime.now(), 'year')
+		? dayFullName(date)
+		: date.toFormat('EEEE, MMMM d, yyyy', { locale: 'en-US' });
 
 // A short date, like "Fri, Sep 25", which the bar's messages, the shortcut cards and the Date field use.
 export const shortDateLabel = (date: DateTime) =>

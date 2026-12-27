@@ -3,7 +3,7 @@ import { DateTime } from 'luxon';
 import { expect, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import {
-	dayFullName,
+	mealModalDate,
 	monthCellName,
 	weekCellName,
 } from './_helpers/calendarLabels';
@@ -33,7 +33,7 @@ test('the meal modal opens from month view with the meal, its date and its dish 
 		modal.getByRole('heading', { name: LINKED_MEAL.name }),
 	).toBeVisible();
 	await expect(
-		modal.getByText(dayFullName(now), { exact: true }),
+		modal.getByText(mealModalDate(now), { exact: true }),
 	).toBeVisible();
 	await expectLinkedMeal(modal, recipeHref);
 
@@ -59,7 +59,7 @@ test('the meal modal opens from week view for a meal with no description, and Es
 	const modal = mealModal(page, PLAIN_MEAL);
 	await expect(modal.getByRole('heading', { name: PLAIN_MEAL })).toBeVisible();
 	await expect(
-		modal.getByText(dayFullName(now), { exact: true }),
+		modal.getByText(mealModalDate(now), { exact: true }),
 	).toBeVisible();
 
 	await page.keyboard.press('Escape');
