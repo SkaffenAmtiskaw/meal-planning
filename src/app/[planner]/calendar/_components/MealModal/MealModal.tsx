@@ -7,8 +7,8 @@ import { useCalendarMeal } from '#calendar/_hooks/useCalendarMeals';
 import { ModalShell } from '@/_components';
 import { useEditMode, useSnackbar } from '@/_hooks';
 
-import { useGoToMealOnClose } from '../_hooks/useGoToMealOnClose/useGoToMealOnClose';
 import { useMealFormModalProps } from '../_hooks/useMealFormModalProps';
+import { useMealModalClose } from '../_hooks/useMealModalClose/useMealModalClose';
 import type { CalendarModalFrameProps } from '../CalendarModal/types';
 import { MealEditForm } from '../MealEditForm/MealEditForm';
 import { MealReadView } from './_components/MealReadView/MealReadView';
@@ -33,7 +33,7 @@ export function MealModal({
 }: CalendarModalFrameProps<'meal'>) {
 	const meal = useCalendarMeal(data?.mealId);
 
-	const { handleClose, onExitTransitionEnd } = useGoToMealOnClose({
+	const { handleClose, onExitTransitionEnd } = useMealModalClose({
 		mealId: data?.mealId,
 		close,
 		target: 'card',

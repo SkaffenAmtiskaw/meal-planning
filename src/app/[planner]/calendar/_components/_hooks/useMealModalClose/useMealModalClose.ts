@@ -24,7 +24,7 @@ type Options = {
  * modal's close, and `onExitTransitionEnd` to its box, because Mantine's focus
  * trap holds focus until the box has closed.
  */
-export const useGoToMealOnClose = ({ mealId, close, target }: Options) => {
+export const useMealModalClose = ({ mealId, close, target }: Options) => {
 	const goToMeal = useGoToMeal();
 	const meals = useCalendarMeals();
 

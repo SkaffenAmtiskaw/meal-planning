@@ -10,8 +10,8 @@ import { useSnackbar } from '@/_hooks';
 
 import { EditMealModal } from './EditMealModal';
 
-import { useGoToMealOnClose } from '../_hooks/useGoToMealOnClose/useGoToMealOnClose';
 import { useMealFormModalProps } from '../_hooks/useMealFormModalProps';
+import { useMealModalClose } from '../_hooks/useMealModalClose/useMealModalClose';
 import { MealEditForm } from '../MealEditForm/MealEditForm';
 
 vi.mock('@/_hooks', async () => await import('#mocks/@/_hooks'));
@@ -41,8 +41,8 @@ vi.mock('../_hooks/useMealFormModalProps', () => ({
 vi.mock('../MealEditForm/MealEditForm', () => ({
 	MealEditForm: vi.fn(() => null),
 }));
-vi.mock('../_hooks/useGoToMealOnClose/useGoToMealOnClose', () => ({
-	useGoToMealOnClose: vi.fn(),
+vi.mock('../_hooks/useMealModalClose/useMealModalClose', () => ({
+	useMealModalClose: vi.fn(),
 }));
 
 const meal = makeCalendarMeal({ id: 'meal-1', date: '2026-11-24' });
@@ -68,7 +68,7 @@ describe('EditMealModal', () => {
 		vi.mocked(useCalendarMeal).mockImplementation((mealId) =>
 			mealId === meal.id ? meal : null,
 		);
-		vi.mocked(useGoToMealOnClose).mockReturnValue({
+		vi.mocked(useMealModalClose).mockReturnValue({
 			handleClose,
 			onExitTransitionEnd,
 		});
@@ -110,7 +110,7 @@ describe('EditMealModal', () => {
 	it("goes to the meal's Edit button once it has closed, rather than where Mantine would put focus", () => {
 		renderModal('meal-1');
 
-		expect(useGoToMealOnClose).toHaveBeenLastCalledWith({
+		expect(useMealModalClose).toHaveBeenLastCalledWith({
 			mealId: 'meal-1',
 			close,
 			target: 'editButton',

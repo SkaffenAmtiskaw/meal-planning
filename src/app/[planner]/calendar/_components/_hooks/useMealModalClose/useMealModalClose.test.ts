@@ -6,7 +6,7 @@ import type { MealFocusTargetKind } from '#calendar/_components/_hooks/useCalend
 import { useCalendarMeals } from '#calendar/_hooks/useCalendarMeals';
 import { goToMeal } from '#mocks/@app/[planner]/calendar/_components/_hooks/useGoToMeal/useGoToMeal';
 
-import { useGoToMealOnClose } from './useGoToMealOnClose';
+import { useMealModalClose } from './useMealModalClose';
 
 vi.mock(
 	'#calendar/_components/_hooks/useGoToMeal/useGoToMeal',
@@ -41,11 +41,11 @@ const putDinnerOn = (date: string | null) =>
 const openDinner = (target: MealFocusTargetKind = 'card') =>
 	renderHook(
 		({ mealId }: { mealId: string | undefined }) =>
-			useGoToMealOnClose({ mealId, close, target }),
+			useMealModalClose({ mealId, close, target }),
 		{ initialProps: { mealId: 'dinner' as string | undefined } },
 	);
 
-describe('useGoToMealOnClose', () => {
+describe('useMealModalClose', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		putDinnerOn(DEC_17);
