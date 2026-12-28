@@ -104,6 +104,22 @@ describe('CalendarFocusProvider', () => {
 		expect(view.focusMeal).toHaveBeenCalledWith(request);
 	});
 
+	it('runs every step queued in one update, in the order they were queued', () => {
+		const value = renderProvider();
+		const view = makeView();
+		value.register(view);
+		const step = vi.fn();
+
+		act(() => {
+			value.focusMeal(request);
+			value.afterRedraw(step);
+		});
+
+		expect(step).toHaveBeenCalledExactlyOnceWith(view);
+		expect(view.focusMeal).toHaveBeenCalledExactlyOnceWith(request);
+		expect(view.focusMeal).toHaveBeenCalledBefore(step);
+	});
+
 	it('hands over each request once', () => {
 		const value = renderProvider();
 		const view = makeView();

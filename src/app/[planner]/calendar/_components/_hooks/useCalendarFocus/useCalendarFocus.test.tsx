@@ -7,14 +7,14 @@ import { CalendarFocusContext } from './CalendarFocusContext';
 import { useCalendarFocus } from './useCalendarFocus';
 
 describe('useCalendarFocus', () => {
-	it("gives the provider's functions, without register", () => {
+	it("gives the provider's functions, without the two that only this folder's hooks use", () => {
 		const focus = {
 			focusMeal: vi.fn(),
 			focusDay: vi.fn(),
 			isDayOnScreen: vi.fn(),
 			focusSelectedDay: vi.fn(),
 		};
-		const value = { ...focus, register: vi.fn() };
+		const value = { ...focus, afterRedraw: vi.fn(), register: vi.fn() };
 		const wrapper = ({ children }: { children: ReactNode }) => (
 			<CalendarFocusContext.Provider value={value}>
 				{children}

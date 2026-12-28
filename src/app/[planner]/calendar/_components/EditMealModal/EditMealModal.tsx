@@ -5,8 +5,8 @@ import { useCalendarMeal } from '#calendar/_hooks/useCalendarMeals';
 import { ModalShell } from '@/_components';
 import { useSnackbar } from '@/_hooks';
 
-import { useGoToMealOnClose } from '../_hooks/useGoToMealOnClose/useGoToMealOnClose';
 import { useMealFormModalProps } from '../_hooks/useMealFormModalProps';
+import { useMealModalClose } from '../_hooks/useMealModalClose/useMealModalClose';
 import type { CalendarModalFrameProps } from '../CalendarModal/types';
 import { MealEditForm } from '../MealEditForm/MealEditForm';
 
@@ -22,7 +22,7 @@ export function EditMealModal({
 	plannerId,
 }: CalendarModalFrameProps<'edit_meal'>) {
 	const meal = useCalendarMeal(data?.mealId);
-	const { handleClose, onExitTransitionEnd } = useGoToMealOnClose({
+	const { handleClose, onExitTransitionEnd } = useMealModalClose({
 		mealId: data?.mealId,
 		close,
 		target: 'editButton',
@@ -51,7 +51,7 @@ export function EditMealModal({
 					initialValues={mealToFormValues(meal)}
 					onSuccess={handleSaved}
 					onCancel={handleClose}
-					// The frame's own close skips the discard question, and clearing the open meal keeps Undo from opening the form again.
+					// The frame's own close skips the discard question.
 					onDeleted={handleClose}
 				/>
 			)}

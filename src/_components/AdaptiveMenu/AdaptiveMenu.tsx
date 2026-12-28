@@ -1,8 +1,9 @@
 'use client';
 
-import { cloneElement, type ReactElement, useState } from 'react';
+import { cloneElement, type ReactElement, useRef, useState } from 'react';
 
 import { Button, Menu } from '@mantine/core';
+import { useMergedRef } from '@mantine/hooks';
 
 import { useIsMobile } from '@/_hooks';
 
@@ -31,40 +32,52 @@ export function AdaptiveMenu({
 	const isMobile = useIsMobile();
 	const [opened, setOpened] = useState(false);
 	/**
-	 * An item's action decides where focus goes, such as into the picker it
-	 * opens next, or to another element once the item's own trigger is gone.
-	 * So a menu closed for an item leaves focus alone. Every other way out puts
-	 * focus back on the trigger.
+	 * A layer an item opens takes focus itself, so a menu closed for one leaves
+	 * focus alone. Every other way out puts focus back on the trigger.
 	 */
-	const [leavingForItem, setLeavingForItem] = useState(false);
+	const [leavingForLayer, setLeavingForLayer] = useState(false);
+	const triggerRef = useRef<HTMLElement>(null);
 
 	const open = () => {
-		setLeavingForItem(false);
+		/**
+		 * Mantine returns focus to what had it when the menu opened, and Safari
+		 * doesn't focus a button when it's clicked. Without this, closing the menu
+		 * there would put focus on whatever is around the trigger.
+		 */
+		triggerRef.current?.focus({ preventScroll: true });
+		setLeavingForLayer(false);
 		setOpened(true);
 	};
-	const close = () => setOpened(false);
-	const closeForItem = () => {
-		setLeavingForItem(true);
+	const closeToTrigger = () => setOpened(false);
+	const closeForLayer = () => {
+		setLeavingForLayer(true);
 		setOpened(false);
 	};
+
+	const trigger = renderTrigger({
+		opened,
+		onClick: isMobile ? open : openedByMenuTarget,
+	});
+	const mergedTriggerRef = useMergedRef(trigger.props.ref, triggerRef);
+	const items = (
+		<AdaptiveMenuContext.Provider value={{ closeToTrigger, closeForLayer }}>
+			{children}
+		</AdaptiveMenuContext.Provider>
+	);
 
 	if (!isMobile) {
 		return (
 			<DropdownMenu
 				opened={opened}
-				onChange={(next) => (next ? open() : close())}
-				returnFocus={!leavingForItem}
+				onChange={(next) => (next ? open() : closeToTrigger())}
+				returnFocus={!leavingForLayer}
 				position={position}
 				width={width}
 			>
 				<Menu.Target>
-					{renderTrigger({ opened, onClick: openedByMenuTarget })}
+					{cloneElement(trigger, { ref: mergedTriggerRef })}
 				</Menu.Target>
-				<Menu.Dropdown>
-					<AdaptiveMenuContext.Provider value={{ closeForItem }}>
-						{children}
-					</AdaptiveMenuContext.Provider>
-				</Menu.Dropdown>
+				<Menu.Dropdown>{items}</Menu.Dropdown>
 			</DropdownMenu>
 		);
 	}
@@ -72,21 +85,20 @@ export function AdaptiveMenu({
 	return (
 		<>
 			{/* No Mantine target marks the trigger on a phone, so the menu does. */}
-			{cloneElement(renderTrigger({ opened, onClick: open }), {
+			{cloneElement(trigger, {
+				ref: mergedTriggerRef,
 				'aria-haspopup': 'dialog',
 				'aria-expanded': opened,
 			})}
 			<BottomSheet
 				opened={opened}
-				onClose={close}
+				onClose={closeToTrigger}
 				header={sheetHeader}
 				label={sheetLabel}
-				restoreFocus={!leavingForItem}
+				restoreFocus={!leavingForLayer}
 			>
-				<AdaptiveMenuContext.Provider value={{ closeForItem }}>
-					{children}
-				</AdaptiveMenuContext.Provider>
-				<Button variant="default" fullWidth mt="xs" onClick={close}>
+				{items}
+				<Button variant="default" fullWidth mt="xs" onClick={closeToTrigger}>
 					Cancel
 				</Button>
 			</BottomSheet>

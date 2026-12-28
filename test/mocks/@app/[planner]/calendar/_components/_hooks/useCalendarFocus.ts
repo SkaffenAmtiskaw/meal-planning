@@ -8,7 +8,8 @@
  *
  * `useCalendarFocus` gives the `focusMeal`, `focusDay`, `isDayOnScreen` and
  * `focusSelectedDay` spies exported here. Every day is on screen, and the focus
- * spies do nothing. A test that checks one imports it from this mock.
+ * spies do nothing. `useFocusIfLost` gives the `focusIfLost` spy, which does
+ * nothing either. A test that checks a spy imports it from this mock.
  * `useRegisterCalendarFocus` records the view it's given, and
  * `registeredView()` gives a test the latest one, to send it a request. The
  * provider only renders its children.
@@ -34,6 +35,10 @@ export const useCalendarFocus = vi.fn(() => ({
 	isDayOnScreen,
 	focusSelectedDay,
 }));
+
+export const focusIfLost = vi.fn((_request: MealFocusRequest) => {});
+
+export const useFocusIfLost = vi.fn(() => focusIfLost);
 
 export const useRegisterCalendarFocus = vi.fn((_view: CalendarFocusView) => {});
 

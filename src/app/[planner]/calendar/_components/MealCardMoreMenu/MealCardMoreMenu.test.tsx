@@ -97,7 +97,7 @@ describe('MealCardMoreMenu', () => {
 		vi.mocked(useDeleteMealFromMenu).mockReturnValue({ deleteMeal });
 	});
 
-	it("deletes the meal from Delete meal, with focus going back to the meal's ⋯ if it fails", () => {
+	it('deletes the meal from Delete meal', () => {
 		renderMenu();
 
 		fireEvent.click(screen.getByRole('button', { name: 'Delete meal' }));
@@ -105,7 +105,6 @@ describe('MealCardMoreMenu', () => {
 		expect(useDeleteMealFromMenu).toHaveBeenCalledWith({
 			plannerId: 'planner-1',
 			meal,
-			returnFocus: focusReturn.returnFocus,
 		});
 		expect(deleteMeal).toHaveBeenCalledOnce();
 		expect(layerProps().opened).toBe(false);

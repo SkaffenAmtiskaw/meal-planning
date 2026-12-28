@@ -89,10 +89,10 @@ describe('useReorderMeal', () => {
 		expect(show).not.toHaveBeenCalled();
 	});
 
-	it("sends focus to the moved meal's ⋯ once the move saves", async () => {
+	it('moves no focus once the move saves, since the user may have gone on to something else', async () => {
 		await moveDinner('up');
 
-		expect(focusMeal).toHaveBeenCalledWith(focusOnMoreButton);
+		expect(focusMeal).not.toHaveBeenCalled();
 	});
 
 	it('is reordering until the save settles', async () => {
@@ -124,7 +124,7 @@ describe('useReorderMeal', () => {
 			'throws',
 			() => vi.mocked(reorderMeal).mockRejectedValueOnce(new Error('offline')),
 		],
-	])('shows a red bar, and says nothing, when the move %s', async (_case, fail) => {
+	])('shows a red bar, says nothing and moves no focus when the move %s', async (_case, fail) => {
 		fail();
 
 		await moveDinner('up');
@@ -136,21 +136,12 @@ describe('useReorderMeal', () => {
 			onClose: expect.any(Function),
 		});
 		expect(announce).not.toHaveBeenCalled();
-	});
-
-	// The menu leaves focus alone when an item closes it, so without this a keyboard user would be left nowhere.
-	it("sends focus to the meal's ⋯ at once when the move fails", async () => {
-		failTheSave();
-
-		await moveDinner('up');
-
-		expect(focusMeal).toHaveBeenCalledWith(focusOnMoreButton);
+		expect(focusMeal).not.toHaveBeenCalled();
 	});
 
 	it("× on the red bar keeps the user's place unless the meal's day is on screen, where it goes to the meal's ⋯", async () => {
 		failTheSave();
 		await moveDinner('up');
-		focusMeal.mockClear();
 
 		show.mock.lastCall?.[0].onClose();
 

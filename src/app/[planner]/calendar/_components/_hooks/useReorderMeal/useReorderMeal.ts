@@ -17,9 +17,8 @@ type Options = {
  * Moves a meal one place up or down its day. A move that saves shows no bar,
  * since the card's new place says it worked, and a screen reader hears where
  * it went. A failed move leaves the card where it was and shows a red bar.
- * Either way focus goes to the card's ⋯ through the focus service, which
- * waits for the list to redraw, because a focused card moved in the page can
- * lose its focus.
+ * Neither moves focus, since the card is still drawn either way, and the user
+ * may have gone on to something else while the move saved.
  */
 export const useReorderMeal = ({ plannerId, meal }: Options) => {
 	const save = useAsyncStatus();
@@ -27,12 +26,6 @@ export const useReorderMeal = ({ plannerId, meal }: Options) => {
 	const announce = useAnnounce();
 	const { focusMeal } = useCalendarFocus();
 	const keepPlace = useKeepPlace();
-	const focusMoreButton = () =>
-		focusMeal({
-			target: 'moreButton',
-			mealId: meal.id,
-			date: meal.date,
-		});
 
 	const reorder = async (direction: ReorderDirection) => {
 		const result = await save.run(
@@ -41,17 +34,20 @@ export const useReorderMeal = ({ plannerId, meal }: Options) => {
 				// The save names the meal it passed, since another member may have changed the day since the menu was drawn.
 				const where = direction === 'up' ? 'before' : 'after';
 				announce(`Moved ${meal.name} ${where} ${passedName}`);
-				focusMoreButton();
 			},
 		);
 		if (!result?.ok) {
 			show({
 				message: "Couldn't move this meal. Try again.",
 				tone: 'failure',
-				onClose: keepPlace(meal.date, focusMoreButton),
+				onClose: keepPlace(meal.date, () =>
+					focusMeal({
+						target: 'moreButton',
+						mealId: meal.id,
+						date: meal.date,
+					}),
+				),
 			});
-			// An item closing the menu leaves focus alone, so focus is sent back at once too.
-			focusMoreButton();
 		}
 	};
 

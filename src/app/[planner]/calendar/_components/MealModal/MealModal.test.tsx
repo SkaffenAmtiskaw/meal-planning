@@ -10,8 +10,8 @@ import { useSnackbar } from '@/_hooks';
 
 import { MealModal } from './MealModal';
 
-import { useGoToMealOnClose } from '../_hooks/useGoToMealOnClose/useGoToMealOnClose';
 import { useMealFormModalProps } from '../_hooks/useMealFormModalProps';
+import { useMealModalClose } from '../_hooks/useMealModalClose/useMealModalClose';
 import { MealEditForm } from '../MealEditForm/MealEditForm';
 import { MealReadView } from './_components/MealReadView/MealReadView';
 import { withNoteDraft } from './_utils/withNoteDraft';
@@ -45,8 +45,8 @@ vi.mock(
 	async () =>
 		await import('#mocks/@app/[planner]/calendar/_hooks/useCalendarMeals'),
 );
-vi.mock('../_hooks/useGoToMealOnClose/useGoToMealOnClose', () => ({
-	useGoToMealOnClose: vi.fn(() => ({
+vi.mock('../_hooks/useMealModalClose/useMealModalClose', () => ({
+	useMealModalClose: vi.fn(() => ({
 		handleClose: vi.fn(),
 		onExitTransitionEnd: vi.fn(),
 	})),
@@ -107,7 +107,7 @@ describe('MealModal', () => {
 	it("goes to the meal's card once it has closed", () => {
 		renderModal('meal-1');
 
-		expect(useGoToMealOnClose).toHaveBeenLastCalledWith({
+		expect(useMealModalClose).toHaveBeenLastCalledWith({
 			mealId: 'meal-1',
 			close: expect.any(Function),
 			target: 'card',
@@ -170,7 +170,7 @@ describe('MealModal', () => {
 
 	it("a delete closes the modal through the frame's own close, with no discard question, keeping edit mode's size while it fades", () => {
 		const handleClose = vi.fn();
-		vi.mocked(useGoToMealOnClose).mockReturnValue({
+		vi.mocked(useMealModalClose).mockReturnValue({
 			handleClose,
 			onExitTransitionEnd: vi.fn(),
 		});
@@ -186,7 +186,7 @@ describe('MealModal', () => {
 
 	it('once it has closed, the next open starts in the read view, with focus left alone', () => {
 		const onExitTransitionEnd = vi.fn();
-		vi.mocked(useGoToMealOnClose).mockReturnValue({
+		vi.mocked(useMealModalClose).mockReturnValue({
 			handleClose: vi.fn(),
 			onExitTransitionEnd,
 		});

@@ -1,5 +1,6 @@
 'use client';
 
+import { goBackIfOnScreen } from '#calendar/_components/_hooks/_utils/goBackIfOnScreen';
 import { useCalendarFocus } from '#calendar/_components/_hooks/useCalendarFocus';
 import type { SnackbarClose } from '@/_hooks';
 
@@ -11,14 +12,9 @@ import type { SnackbarClose } from '@/_hooks';
  * screen, focus goes to the calendar's selected day instead.
  */
 export const useKeepPlace = () => {
-	const { isDayOnScreen, focusSelectedDay } = useCalendarFocus();
+	const calendarFocus = useCalendarFocus();
 
 	return (date: string, goBack: () => void): SnackbarClose =>
-		() => {
-			if (isDayOnScreen(date)) {
-				goBack();
-			} else {
-				focusSelectedDay();
-			}
-		};
+		() =>
+			goBackIfOnScreen(calendarFocus, date, goBack);
 };
