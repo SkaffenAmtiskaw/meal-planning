@@ -1,12 +1,6 @@
 'use client';
 
-import {
-	cloneElement,
-	type ReactElement,
-	useEffect,
-	useRef,
-	useState,
-} from 'react';
+import { cloneElement, type ReactElement, useRef, useState } from 'react';
 
 import { Button, Menu } from '@mantine/core';
 import { useMergedRef } from '@mantine/hooks';
@@ -43,34 +37,22 @@ export function AdaptiveMenu({
 	 */
 	const [leavingForLayer, setLeavingForLayer] = useState(false);
 	const triggerRef = useRef<HTMLElement>(null);
-	const focusTriggerOnceClosed = useRef(false);
 
 	const open = () => {
+		/**
+		 * Mantine returns focus to what had it when the menu opened, and Safari
+		 * doesn't focus a button when it's clicked. Without this, closing the menu
+		 * there would put focus on whatever is around the trigger.
+		 */
+		triggerRef.current?.focus({ preventScroll: true });
 		setLeavingForLayer(false);
 		setOpened(true);
 	};
-	const close = () => setOpened(false);
+	const closeToTrigger = () => setOpened(false);
 	const closeForLayer = () => {
 		setLeavingForLayer(true);
 		setOpened(false);
 	};
-	const closeToTrigger = () => {
-		focusTriggerOnceClosed.current = true;
-		setOpened(false);
-	};
-
-	/**
-	 * After an item, the menu focuses its trigger itself, because Mantine only
-	 * returns focus to what had it when the menu opened, and Safari doesn't
-	 * focus a button when it's clicked. It waits until the menu has closed, so a
-	 * screen reader hears the trigger as it is by then.
-	 */
-	useEffect(() => {
-		if (!opened && focusTriggerOnceClosed.current) {
-			focusTriggerOnceClosed.current = false;
-			triggerRef.current?.focus({ preventScroll: true });
-		}
-	}, [opened]);
 
 	const trigger = renderTrigger({
 		opened,
@@ -87,7 +69,7 @@ export function AdaptiveMenu({
 		return (
 			<DropdownMenu
 				opened={opened}
-				onChange={(next) => (next ? open() : close())}
+				onChange={(next) => (next ? open() : closeToTrigger())}
 				returnFocus={!leavingForLayer}
 				position={position}
 				width={width}
@@ -110,13 +92,13 @@ export function AdaptiveMenu({
 			})}
 			<BottomSheet
 				opened={opened}
-				onClose={close}
+				onClose={closeToTrigger}
 				header={sheetHeader}
 				label={sheetLabel}
 				restoreFocus={!leavingForLayer}
 			>
 				{items}
-				<Button variant="default" fullWidth mt="xs" onClick={close}>
+				<Button variant="default" fullWidth mt="xs" onClick={closeToTrigger}>
 					Cancel
 				</Button>
 			</BottomSheet>

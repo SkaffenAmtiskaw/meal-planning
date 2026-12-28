@@ -116,31 +116,26 @@ describe('AdaptiveMenu', () => {
 
 			expect(item()).toBeNull();
 			expect(returnsFocus()).toBe(false);
-			expect(document.activeElement).not.toBe(trigger());
 		});
 
-		// Safari doesn't focus a button when it's clicked, so the trigger may never have had focus.
-		it('closes for any other item with focus on the trigger, even if the trigger never had it', () => {
+		it('closes for any other item with focus going back to the trigger', () => {
 			renderMenu();
 			setOpened(true);
-			expect(document.activeElement).not.toBe(trigger());
 
 			chooseItem('Delete meal');
 
 			expect(item()).toBeNull();
-			expect(document.activeElement).toBe(trigger());
+			expect(returnsFocus()).toBe(true);
 		});
 
-		it('leaves focus alone on a later close that no item caused', () => {
+		// Safari doesn't focus a button when it's clicked, and closing sends focus back only to what had it at opening.
+		it('opens with focus on the trigger, so closing goes back there', () => {
 			renderMenu();
-			setOpened(true);
-			chooseItem('Delete meal');
-			trigger().blur();
-
-			setOpened(true);
-			setOpened(false);
-
 			expect(document.activeElement).not.toBe(trigger());
+
+			setOpened(true);
+
+			expect(document.activeElement).toBe(trigger());
 		});
 
 		it("keeps the ref its trigger's caller gave it", () => {
@@ -221,17 +216,24 @@ describe('AdaptiveMenu', () => {
 
 			expect(item()).toBeNull();
 			expect(sheetProps().restoreFocus).toBe(false);
-			expect(document.activeElement).not.toBe(trigger());
 		});
 
-		it('closes for any other item with focus on the trigger, even if the trigger never had it', () => {
+		it('closes for any other item with focus going back to the trigger', () => {
 			renderMenu();
 			fireEvent.click(trigger());
-			expect(document.activeElement).not.toBe(trigger());
 
 			chooseItem('Delete meal');
 
 			expect(item()).toBeNull();
+			expect(sheetProps().restoreFocus).toBe(true);
+		});
+
+		it('opens with focus on the trigger, so closing goes back there', () => {
+			renderMenu();
+			expect(document.activeElement).not.toBe(trigger());
+
+			fireEvent.click(trigger());
+
 			expect(document.activeElement).toBe(trigger());
 		});
 
