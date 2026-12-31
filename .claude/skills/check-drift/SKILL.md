@@ -75,12 +75,14 @@ For example, "From Sarah's comment" or "Found by reading GitHub's docs."
 1. If the note is a pattern, compare `convention-auditor`'s report with the note's Migration Checklist, as `pattern.md` describes.
 2. Sort each finding:
    - **A place in a cleanup's scope is new or gone, and its approach still holds:** correct Current State without asking, because it only records what's there. Beside each new place, record the search that found it, because the next re-check repeats the searches recorded there.
-   - **Needs a decision:** anything else, because it changes what gets built, how it's built or what a check proves. For example, a conflict with another story's design, project docs that disagree with recent code, or a piece another story already built.
+   - **A written source settles it:** a source the user approved, such as a rule in `docs/`, says what to do. No recent code or pattern's Convention disagrees with it, and following it wouldn't undo a choice that's the user's call. Follow it without asking, because the user decided this when they approved the source.
+   - **Needs a decision:** anything else, because what to build, how to build it or what a check should prove is still open. For example, a conflict with another story's design, project docs that disagree with recent code, a rule in `docs/` that would undo a choice that's the user's call, or a piece another story already built.
 3. Triage the out-of-scope list. An item the user pulls in becomes a finding that needs a decision.
 
 ## 5. Settle the findings and write the callouts
-What you do with each finding depends on where it came from:
+What you do with each finding depends on what settles it:
 - **The user's comments:** add a callout at each place a comment affects, pointing back to it, e.g. "Sarah's comment under Behaviors (2026-09-24) drops the week view, so this step's week toggle no longer applies."
+- **Findings a written source settles:** add a callout at each place the finding affects, naming the source and the section that settles it.
 - **Findings that need a decision:** go through them with the user, each with its evidence and the options. Write a callout recording each answer, such as "Sarah decided 2026-09-25 that the ring replaces the tint here". Write one even when the plan holds, because otherwise a later session raises the finding again.
 
 Some answers need more than a callout:
@@ -107,7 +109,7 @@ Then update Where It Stands, with a `^status` line such as "Drift found. Next: /
 
 ## 7. Summarize, route the out-of-scope list and stop
 Show the user:
-1. **Changes made without asking:** a table with one row per change, saying where it is and what changed.
+1. **Changes made without asking:** a table with one row per change, saying where it is and what changed. If a written source settled it, name the source, so the user can object if it doesn't fit this story.
 2. **Decisions:** one line per answer they gave, and where it was recorded.
 3. **Where the note goes next:** any change to `status` or `blocked-by`, and the new `^status` line.
 
