@@ -394,6 +394,13 @@ for (const { id, status } of issues) {
 		updatedTotals[id] = totals[id] ?? 0;
 	}
 }
+// A reported issue with no occurrence in the last 7 days still needs a total,
+// or its next occurrence would have nothing to be compared with.
+for (const id of Object.keys(known)) {
+	if (!candidateIds.has(id) && totals[id] !== undefined) {
+		updatedTotals[id] ??= totals[id];
+	}
+}
 
 const chosen: Chosen[] = [];
 for (const { issue, kind } of candidates) {
