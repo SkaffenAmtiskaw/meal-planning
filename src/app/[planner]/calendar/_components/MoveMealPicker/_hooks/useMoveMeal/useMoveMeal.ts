@@ -17,7 +17,7 @@ type Options = {
 	plannerId: string;
 	// The meal as the screen shows it.
 	meal: CalendarMeal;
-	// The button that starts the move, which gets focus back after a move made in a modal, and what sends focus back when × closes the bar for a failed move.
+	// The button that starts the move, which gets focus back after Undo or × is pressed on the bar in a modal, and what sends focus back when × closes the bar for a failed move.
 	focusReturn: MealFocusReturn;
 };
 
@@ -48,10 +48,8 @@ export const useMoveMeal = ({ plannerId, meal, focusReturn }: Options) => {
 			({ fromDate, fromIndex }) => {
 				const goToMovedMeal = () =>
 					goToMeal({ target: 'card', mealId, date: toDate });
-				// The modal may have opened, or its Move to… button gone, while the move saved, so the button alone can't say whether one is open.
-				if (isModalOpen()) {
-					focusReturn.buttonRef.current?.focus();
-				} else {
+				// Checked only now, because a modal may have opened or closed while the move saved.
+				if (!isModalOpen()) {
 					goToMovedMeal();
 				}
 				showUndoBar({

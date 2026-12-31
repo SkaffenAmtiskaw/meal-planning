@@ -113,16 +113,9 @@ describe('useMoveMeal', () => {
 			document.body.replaceChildren();
 		});
 
-		it('goes back to the Move to… button in the modal, leaving the calendar behind it alone', async () => {
+		it('leaves focus where the user has gone, and the calendar behind the modal alone', async () => {
 			focusReturn.buttonRef.current = button;
 
-			await moveToFriday();
-
-			expect(document.activeElement).toBe(button);
-			expect(goToMeal).not.toHaveBeenCalled();
-		});
-
-		it("leaves focus and the calendar alone when the modal doesn't show the Move to… button, such as another meal's", async () => {
 			await moveToFriday();
 
 			expect(document.activeElement).toBe(elsewhere);
