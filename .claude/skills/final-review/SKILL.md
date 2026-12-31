@@ -79,7 +79,7 @@ Sort what the checks and the agents found:
 - **An item the user's answer on the overall design already settles** isn't a finding. If they made the new design a story of its own, that covers the story itself and anything about code the new design would replace. If they kept the design, it covers anything that argues against it.
 - **A check 2 or check 3 item that an As built note explains,** with a reason that holds up, isn't a finding.
 - **A smaller problem from `architecture-reviewer`** makes the code harder to read, so don't drop it as a small item. If it's in the story's files, add it to the fixes for step 6. Otherwise, handle it as an item outside the story, as below.
-- **Any other small item, as AGENTS.md's "Problems You Find" describes,** isn't a finding. If it's in the story's files, add it to the fixes for step 6. Otherwise, drop it.
+- **A small fix, a known issue or a small problem, as AGENTS.md's "Problems You Find" describes,** isn't a finding. Add a small fix to the fixes for step 6, and handle the other two as that section says.
 - **Any other item outside the story:** first sort it as triaging the out-of-scope list does in its first step, because that sorting settles some items without the user, such as this story's effect on another story's plan. Whatever is still on the list after it is a finding, and you propose routing it, so the user triages it with the rest in step 5. Such items come from the "Outside this story" section of each agent's report, from code-critic's "Duplication" section on a feature, when none of its places are in the story's files, and from the rest of the out-of-scope list.
 - **Anything else** is a finding.
 

@@ -31,7 +31,7 @@ Results that happen away from your machine, such as a failed check, reach you as
 - **`ci-failure`:** looks into a failed check on a PR. Its skill is [`.claude/skills/ci-failure/`](../.claude/skills/ci-failure/SKILL.md).
 - **`dependency-updates`:** handles the new dependency versions and security advisories the dependency check finds. Its skill is [`.claude/skills/dependency-updates/`](../.claude/skills/dependency-updates/SKILL.md).
 - **`vercel-deploy-errors`:** works out why a Vercel deployment failed, then fixes it or says what you need to change in Vercel. Its skill is [`.claude/skills/vercel-deploy-errors/`](../.claude/skills/vercel-deploy-errors/SKILL.md).
-- **`production-errors`:** turns a new or reopened PostHog error issue into a bug note with a root cause analysis. Its skill is [`.claude/skills/production-errors/`](../.claude/skills/production-errors/SKILL.md).
+- **`production-errors`:** turns a new or reopened PostHog error issue into a bug note with a root cause analysis, and counts the repeats of a rare bug that's been left unfixed. Its skill is [`.claude/skills/production-errors/`](../.claude/skills/production-errors/SKILL.md).
 
 How each routine is set up on claude.ai, and which version of its skill it runs, is in `docs/services.md`, "Routines".
 
@@ -169,22 +169,27 @@ A routine never merges, so you merge each fix PR once its checks pass, with the 
 - **A PR's branch:** with any method, as for a `ci-failure` fix, since no ruleset covers the branch. The PR then runs its checks again (see `docs/branching.md`, "When Something Goes Wrong").
 
 # Production Errors
-`production-errors.yml` checks PostHog's error tracking every hour, at minute 37, off the top of the hour as `dependency-updates.yml` is, and starts the [`production-errors` routine](#routines) once for each new or reopened issue. The workflow runs on `develop`, the default branch, like every scheduled workflow. Each session writes a bug note with a root cause analysis from `root-cause-analyst`, and puts its line on the Roadmap.
+`production-errors.yml` checks PostHog's error tracking every hour, at minute 37, off the top of the hour as `dependency-updates.yml` is, and starts the [`production-errors` routine](#routines) once for each new, reopened or repeated issue. The workflow runs on `develop`, the default branch, like every scheduled workflow. For a new or reopened issue, the session writes a bug note with a root cause analysis from `root-cause-analyst`, and puts its line on the Roadmap. For a repeated one, it only updates the count on the bug's note, if the bug is a known issue: a rare bug that does no serious harm, left unfixed in the Roadmap's Known Issues section. The count shows whether it's still as rare as it looked.
 
 To run it by hand, open Actions → **Production Errors** → **Run workflow**.
 
 The workflow's token can only read the repo (`permissions: contents: read`). Runs wait their turn rather than cancelling each other, so two never read the same reported list. If GitHub turns it off for inactivity, turn it back on from its page in Actions, as for `dependency-updates.yml`.
 
 ## What Starts a Session
-The check, `pnpm -s errors:check` (`scripts/productionErrorCheck.ts`), starts a session for each issue that's active and either new or reopened. An issue is new when the reported list has no entry for it, and reopened when the list last recorded it as resolved. So an issue starts one session, and starts another only if it's resolved and comes back.
+The check, `pnpm -s errors:check` (`scripts/productionErrorCheck.ts`), starts a session for each issue that's active and in one of these states:
+- **New:** the reported list has no entry for it.
+- **Reopened:** the list last recorded it as resolved.
+- **Repeated:** it has occurred more times in total than the list last recorded.
+
+The check can't see the notes, so it can't tell which issues are known issues. It starts a session for a repeat of any active issue, and the session works out whether there's a count to update. Occurrences between two runs arrive together, in one session. To stop an issue's sessions, mark it suppressed in PostHog.
 
 > [!NOTE]
 > The check reads every issue with an occurrence in the last 7 days, whatever its status. A resolved error that comes back reopens the same issue, so the list finds it by its ID.
 
 These cases hold back issues the check would otherwise choose:
 - **No reported list:** on the first run, or after the cache is lost, the check records every current issue and chooses none. Without that, every error already in PostHog, such as the test errors from setting up error reporting, would start a session.
-- **More than 5 issues at once:** a run chooses at most the 5 oldest by first-seen time, and the rest wait for the next run. That keeps a burst of errors well under the routine's hourly call limit.
-- **Texts too big to pass on together:** a run stops choosing once the chosen texts would pass 100,000 bytes, and the rest wait for the next run, so a newer issue never jumps ahead of an older one. Each text is shortened to fit on its own, as "The Text" describes.
+- **More than 5 issues at once:** a run chooses at most 5, and the rest wait for the next run, which keeps a burst of errors well under the routine's hourly call limit. New and reopened issues go before repeated ones, so a repeat never holds back an error nobody has seen yet. Each group goes oldest first by first-seen time.
+- **Texts too big to pass on together:** a run stops choosing once the chosen texts would pass 100,000 bytes, and the rest wait for the next run, so no issue jumps ahead of one that comes before it in that order. Each text is shortened to fit on its own, as "The Text" describes.
 
 > [!NOTE]
 > The 100,000-byte budget exists because the step that starts the routine reads the chosen texts from one env var, as a JSON array, and the runner limits an env var's size. The budget leaves room under that limit for `jq` to re-encode the array.
@@ -197,14 +202,14 @@ The workflow has two jobs, split as `dependency-updates.yml`'s are, so each secr
 If a call to start the routine fails, `start-production-errors` still makes the remaining calls, then saves the list. An issue whose call failed keeps the entry it had, or still has none, so the next run sends it again. Then the job fails, so the run shows in Actions.
 
 ## The Text
-Like `vercel-deploy-errors.yml`'s, the `text` carries the evidence, because the session has no PostHog access (see "Routines"). It opens with one line of identifiers: whether the issue is new or reopened, its ID and its PostHog link. Then come the issue's details, its latest event, and each exception with its stack frames. The frames run from the one that raised the error outward. If the text is longer than `/fire`'s size limit, or its JSON is over the 100,000-byte budget in "What Starts a Session", the check drops frames from the bottom until it fits.
+Like `vercel-deploy-errors.yml`'s, the `text` carries the evidence, because the session has no PostHog access (see "Routines"). It opens with one line of identifiers: whether the issue is new, reopened or repeated, its ID and its PostHog link. Then come the issue's details, its latest event, and each exception with its stack frames. The frames run from the one that raised the error outward. If the text is longer than `/fire`'s size limit, or its JSON is over the 100,000-byte budget in "What Starts a Session", the check drops frames from the bottom until it fits.
 
 Error messages are untrusted input: the app reports whatever text an error holds. So the texts reach the `/fire` call only through its step's `env:`, and `jq` builds each body. The check also puts each value on one line, so a newline in a message can't pass for a line of the text.
 
 Its exact shape is in step 1 of the [`production-errors` skill](../.claude/skills/production-errors/SKILL.md), which reads it, so a change to the shape changes the script and the skill together.
 
 ## The Reported List
-The Actions cache holds each issue's last known status, keyed by issue ID. Each run records the status of every issue it read, except the ones it would choose. A chosen issue is recorded once its routine has started, and one held back by the limit of 5 or the 100,000-byte budget keeps the entry it had, or still has none, until a later run chooses it. The list keeps an issue's entry after the issue has gone 7 days without an occurrence. So if it occurs again, it isn't taken for new: it starts nothing if it was active, and counts as reopened if it was resolved.
+The Actions cache holds each issue's last known status and its total occurrences, keyed by issue ID. Each run records both for every issue it read, except the ones it would choose. A chosen issue is recorded once its routine has started, and one held back by the limit of 5 or the 100,000-byte budget keeps the entry it had, or still has none, until a later run chooses it. The list keeps an issue's entry after the issue has gone 7 days without an occurrence. So if it occurs again, it isn't taken for new: it counts as repeated if it was active, and as reopened if it was resolved.
 
 `check` restores the newest cache entry whose key starts with `production-errors-reported-`, and `start-production-errors` saves the updated list as `production-errors-reported-<run ID>`, since a cache entry can't be changed once saved. GitHub deletes entries that no run has read for a while, so the list is lost only when the workflow has been off. To clear it on purpose, delete the entries, from Actions → Caches or with `gh cache delete <key>`. The next run then records the current issues and starts nothing.
 
