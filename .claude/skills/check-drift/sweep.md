@@ -1,6 +1,7 @@
 # Sorting a Sweep's Findings
 1. Sort the checkers' findings for each item. A sweep's items must stay small and decided, so a finding changes the item and leaves no callout. Step 4 of `SKILL.md` corrects text that has one obvious fix without asking. The cases where a finding needs more than that, and what to do in each:
    - **Already fixed, or built by another story:** delete the item.
+   - **A written source settles it,** as step 4 of `SKILL.md` describes: change the item to follow the source, without asking.
    - **Now needs a decision:** delete the item and put it on the out-of-scope list. Don't ask whether to settle it yet, because triage is where the user chooses to pull it back in, route it or drop it.
    - **Now waits on another story:** what you do depends on whether that story is in this release, meaning its Roadmap line is in Now or Next:
      - **If it is:** mark the item as blocked, as the Sweep template's Items comment describes, and take it out of this sweep, so only the items that wait for the story wait. If a copy of the same collecting note waits for that story and is still `spec`, add the item to it. Otherwise, freeze a copy for it from the collecting note this sweep was frozen from, as `freezing-a-copy.md` in the `filing-work` skill's folder describes for one item after a kickoff, including its Roadmap line.
