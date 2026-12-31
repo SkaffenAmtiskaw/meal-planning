@@ -98,13 +98,15 @@ describe('useMoveMeal', () => {
 	});
 
 	describe('with a modal open once the move has saved', () => {
+		// The modal's Move to… button.
 		const button = document.createElement('button');
-		// The button that had focus as the move saved, such as one in a modal opened since.
+		// The button that had focus as the move saved, such as Edit meal.
 		const elsewhere = document.createElement('button');
 
 		beforeEach(() => {
 			vi.mocked(vi.mocked(useModalCheck)()).mockReturnValue(true);
 			document.body.append(button, elsewhere);
+			focusReturn.buttonRef.current = button;
 			elsewhere.focus();
 		});
 
@@ -114,8 +116,6 @@ describe('useMoveMeal', () => {
 		});
 
 		it('leaves focus where the user has gone, and the calendar behind the modal alone', async () => {
-			focusReturn.buttonRef.current = button;
-
 			await moveToFriday();
 
 			expect(document.activeElement).toBe(elsewhere);
