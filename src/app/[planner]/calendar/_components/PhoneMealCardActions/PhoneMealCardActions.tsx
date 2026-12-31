@@ -40,7 +40,6 @@ export function PhoneMealCardActions({
 }: PhoneMealCardActionsProps): ReactElement | null {
 	const canWrite = useCanWrite();
 	const editButtonProps = useEditMealButtonProps(meal);
-	// Move to…'s button isn't given the ref, so a move that saves once another meal's modal is open can't pull focus to the button behind it.
 	const focusReturn = useMealFocusReturn(meal.id);
 
 	if (!canWrite) {
