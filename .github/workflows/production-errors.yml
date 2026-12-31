@@ -1,6 +1,7 @@
-# Checks PostHog for new and reopened error issues each hour, and starts the production-errors routine, a cloud session
-# that writes a bug note with a root cause analysis, once for each one it hasn't reported before. The check job holds
-# the PostHog read key and chooses the issues; the start job calls the routine. See docs/ci.md, "Production Errors".
+# Checks PostHog for new, reopened and repeated error issues each hour, and starts the production-errors routine once
+# for each. The routine is a cloud session that writes a bug note with a root cause analysis, or, for a repeat, adds to
+# a known issue's count. The check job holds the PostHog read key and chooses the issues; the start job calls the
+# routine. See docs/ci.md, "Production Errors".
 name: Production Errors
 
 on:
@@ -17,7 +18,7 @@ concurrency:
   group: ${{ github.workflow }}
 
 env:
-  # Each issue's last known status, kept in the Actions cache between runs.
+  # Each issue's last known status and total occurrences, kept in the Actions cache between runs.
   REPORTED: production-errors-reported.json
 
 jobs:
@@ -83,7 +84,7 @@ jobs:
               # A refusal's text has no issue, so its success records that the refusal was reported.
               reported=$(jq -c --argjson item "$item" '
                 if $item.issue == null then .refusalReported = true
-                else .issues[$item.issue] = $item.status end' <<< "$reported")
+                else .issues[$item.issue] = $item.status | .totals[$item.issue] = $item.total end' <<< "$reported")
             else
               echo
               echo "::error::/fire failed for $(jq -r '.issue // "the refusal"' <<< "$item")"

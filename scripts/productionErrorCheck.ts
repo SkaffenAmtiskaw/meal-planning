@@ -2,8 +2,9 @@
 // builds each one's text, for the production-errors workflow. Prints JSON with
 // two parts:
 // - `chosen`: the texts to send, each with the record the workflow adds to the
-//   reported list once its /fire call succeeds: the issue's ID and status. The
-//   text that says PostHog refused the key has a null `issue` and no status.
+//   reported list once its /fire call succeeds: the issue's ID, status and
+//   total occurrences. The text that says PostHog refused the key has a null
+//   `issue` and neither of the others.
 // - `reported`: the updated list, without the chosen issues, so an issue goes
 //   into it only after its call succeeds.
 // The text's exact shape is in step 1 of the production-errors skill, which
@@ -22,14 +23,17 @@ import { routineCheck } from './routineCheck.ts';
 // The list keeps every issue's last known status, so an issue that drops out
 // of the query's date range keeps the status it had. `issues` is missing when
 // a run had no list and PostHog refused the key, so the next run still treats
-// the list as missing rather than every issue as new.
+// the list as missing rather than every issue as new. `totals` keeps each
+// issue's total occurrences as last reported, and an issue without one there
+// gets it on the next run.
 type Reported = {
 	issues?: Record<string, string>;
+	totals?: Record<string, number>;
 	refusalReported: boolean;
 };
 
 type Chosen =
-	| { issue: string; status: string; text: string }
+	| { issue: string; status: string; total: number; text: string }
 	| { issue: null; text: string };
 
 type Issue = {
@@ -82,6 +86,8 @@ const TEXT_LIMIT = 65_536;
 const ENV_BUDGET = 100_000;
 const MAX_CHOSEN = 5;
 const PAGE_SIZE = 100;
+// Before the app first reported an error, so a count from here is a total.
+const TOTALS_FROM = '2026-11-01T00:00:00Z';
 
 const { fail, required, readReported } = routineCheck('errors:check');
 
@@ -97,13 +103,16 @@ const isReported = (list: unknown): list is Reported => {
 	if (typeof list !== 'object' || list === null) {
 		return false;
 	}
-	const { issues, refusalReported } = list as Partial<Reported>;
+	const { issues, totals, refusalReported } = list as Partial<Reported>;
+	const isRecordOf = (record: unknown, type: 'string' | 'number'): boolean =>
+		record === undefined ||
+		(typeof record === 'object' &&
+			record !== null &&
+			Object.values(record).every((value) => typeof value === type));
 	return (
 		typeof refusalReported === 'boolean' &&
-		(issues === undefined ||
-			(typeof issues === 'object' &&
-				issues !== null &&
-				Object.values(issues).every((s) => typeof s === 'string')))
+		isRecordOf(issues, 'string') &&
+		isRecordOf(totals, 'number')
 	);
 };
 
@@ -111,7 +120,7 @@ const previous: Reported | undefined = args.reported
 	? readReported(
 			args.reported,
 			isReported,
-			'{ issues?: { <id>: <status> }, refusalReported: boolean }',
+			'{ issues?: { <id>: <status> }, totals?: { <id>: <count> }, refusalReported: boolean }',
 		)
 	: undefined;
 
@@ -152,9 +161,10 @@ const posthog = async <T>(path: string, body: object): Promise<T> => {
 	return (await response.json()) as T;
 };
 
-// Every issue with an occurrence in the last 7 days, PostHog's default range,
-// whatever its status.
-const fetchIssues = async (): Promise<Issue[]> => {
+// Every issue with an occurrence since `from`, whatever its status. Each one's
+// occurrences are counted from then too. Without `from`, the range is PostHog's
+// default, the last 7 days.
+const fetchIssues = async (from?: string): Promise<Issue[]> => {
 	const issues: Issue[] = [];
 	let offset = 0;
 	for (;;) {
@@ -165,6 +175,7 @@ const fetchIssues = async (): Promise<Issue[]> => {
 				filterTestAccounts: false,
 				limit: PAGE_SIZE,
 				offset,
+				...(from && { dateRange: { date_from: from } }),
 			},
 		);
 		issues.push(...page.results);
@@ -268,9 +279,12 @@ const fitText = (head: string[], exceptions: string[][]): string => {
 	return text;
 };
 
+type Kind = 'new' | 'reopened' | 'repeated';
+
 const issueText = (
-	kind: 'new' | 'reopened',
+	kind: Kind,
 	issue: Issue,
+	newOccurrences: number,
 	event: IssueEvent | undefined,
 ): string => {
 	const release = event?.properties?.$exception_release;
@@ -281,6 +295,7 @@ const issueText = (
 		`First seen: ${oneLine(issue.first_seen)}`,
 		`Last seen: ${oneLine(issue.last_seen)}`,
 		`Occurrences: ${oneLine(issue.aggregations?.occurrences)}`,
+		`New occurrences: ${newOccurrences}`,
 		`Library: ${oneLine(issue.library)}`,
 		`Latest event: ${oneLine(event?.timestamp)}`,
 		`URL: ${oneLine(event?.properties?.$current_url)}`,
@@ -291,8 +306,15 @@ const issueText = (
 };
 
 let issues: Issue[];
+let totals: Record<string, number>;
 try {
 	issues = await fetchIssues();
+	totals = Object.fromEntries(
+		(await fetchIssues(TOTALS_FROM)).map(({ id, aggregations }) => [
+			id,
+			aggregations?.occurrences ?? 0,
+		]),
+	);
 } catch (error) {
 	if (!(error instanceof RefusedError)) {
 		throw error;
@@ -323,33 +345,58 @@ if (!previous?.issues) {
 		issues: Object.fromEntries(
 			issues.map(({ id, status }) => [id, status ?? 'unknown']),
 		),
+		totals,
 		refusalReported: false,
 	});
 	process.exit(0);
 }
 
 const known = previous.issues;
+const knownTotals = previous.totals ?? {};
+
+// Why an issue starts a session, or undefined if it doesn't.
+const kindOf = ({ id, status }: Issue): Kind | undefined => {
+	if (status !== 'active') {
+		return undefined;
+	}
+	if (known[id] === undefined) {
+		return 'new';
+	}
+	if (known[id] === 'resolved') {
+		return 'reopened';
+	}
+	return (totals[id] ?? 0) > (knownTotals[id] ?? Number.POSITIVE_INFINITY)
+		? 'repeated'
+		: undefined;
+};
+
+// Repeats go last, so they never hold back an error nobody has seen yet.
 const candidates = issues
-	.filter(
-		({ id, status }) =>
-			status === 'active' &&
-			(known[id] === undefined || known[id] === 'resolved'),
-	)
-	.sort((a, b) => (a.first_seen ?? '').localeCompare(b.first_seen ?? ''));
-const candidateIds = new Set(candidates.map(({ id }) => id));
+	.flatMap((issue) => {
+		const kind = kindOf(issue);
+		return kind ? [{ issue, kind }] : [];
+	})
+	.sort(
+		(a, b) =>
+			Number(a.kind === 'repeated') - Number(b.kind === 'repeated') ||
+			(a.issue.first_seen ?? '').localeCompare(b.issue.first_seen ?? ''),
+	);
+const candidateIds = new Set(candidates.map(({ issue }) => issue.id));
 
 // The candidates keep their old record: a chosen one is added once its call
 // succeeds, and the rest wait for the next run. That covers the ones past the
 // limit of 5 and the ones past the env budget.
 const updated: Record<string, string> = { ...known };
+const updatedTotals: Record<string, number> = { ...knownTotals };
 for (const { id, status } of issues) {
 	if (!candidateIds.has(id)) {
 		updated[id] = status ?? 'unknown';
+		updatedTotals[id] = totals[id] ?? 0;
 	}
 }
 
 const chosen: Chosen[] = [];
-for (const issue of candidates) {
+for (const { issue, kind } of candidates) {
 	if (chosen.length === MAX_CHOSEN) {
 		break;
 	}
@@ -364,21 +411,23 @@ for (const issue of candidates) {
 			`PostHog refused the event query after the issues query: ${error.message}`,
 		);
 	}
+	const total = totals[issue.id] ?? 0;
 	const item: Chosen = {
 		issue: issue.id,
 		status: 'active',
-		text: issueText(
-			known[issue.id] === 'resolved' ? 'reopened' : 'new',
-			issue,
-			event,
-		),
+		total,
+		text: issueText(kind, issue, total - (knownTotals[issue.id] ?? 0), event),
 	};
-	// Oldest first, so a text that doesn't fit ends the run's choosing rather
-	// than letting a newer issue jump ahead of it.
+	// In order, so a text that doesn't fit ends the run's choosing rather
+	// than letting a later issue jump ahead of it.
 	if (jsonBytes([...chosen, item]) > ENV_BUDGET) {
 		break;
 	}
 	chosen.push(item);
 }
 
-print(chosen, { issues: updated, refusalReported: false });
+print(chosen, {
+	issues: updated,
+	totals: updatedTotals,
+	refusalReported: false,
+});
