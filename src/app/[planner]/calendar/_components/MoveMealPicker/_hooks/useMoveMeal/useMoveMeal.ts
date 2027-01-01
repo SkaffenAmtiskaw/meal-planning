@@ -7,7 +7,7 @@ import type { CalendarMeal } from '#calendar/_components/Calendar';
 import { moveMeal } from '@/_actions/calendar';
 import {
 	useAsyncStatus,
-	useModalCheck,
+	usePageCoverCheck,
 	useSnackbar,
 	useUndoBar,
 } from '@/_hooks';
@@ -17,16 +17,16 @@ type Options = {
 	plannerId: string;
 	// The meal as the screen shows it.
 	meal: CalendarMeal;
-	// The button that starts the move, which gets focus back after Undo or × is pressed on the bar in a modal, and what sends focus back when × closes the bar for a failed move.
+	// The button that starts the move, which gets focus back after Undo or × is pressed on the bar in the layer it's in, and what sends focus back when × closes the bar for a failed move.
 	focusReturn: MealFocusReturn;
 };
 
 /**
- * Moves a meal to another day and takes the user to it there, unless a modal
- * is open, which keeps focus and leaves the calendar behind it alone. The
- * outcome goes on the bar: "Moved to …" with Undo, which puts the meal back
- * where it was and takes the user to it, or a red bar if the move fails.
- * Picking the meal's own day does nothing.
+ * Moves a meal to another day and takes the user to it there, unless a layer
+ * covers the page, such as a modal or a phone sheet, which keeps focus and
+ * leaves the calendar behind it alone. The outcome goes on the bar: "Moved to
+ * …" with Undo, which puts the meal back where it was and takes the user to
+ * it, or a red bar if the move fails. Picking the meal's own day does nothing.
  */
 export const useMoveMeal = ({ plannerId, meal, focusReturn }: Options) => {
 	const move = useAsyncStatus();
@@ -34,7 +34,7 @@ export const useMoveMeal = ({ plannerId, meal, focusReturn }: Options) => {
 	const showUndoBar = useUndoBar();
 	const { show } = useSnackbar();
 	const goToMeal = useGoToMeal();
-	const isModalOpen = useModalCheck();
+	const isPageCovered = usePageCoverCheck();
 	const keepPlace = useKeepPlace();
 	const mealId = meal.id;
 	// For the own-day check and focus if the move fails. Undo goes back to the day the server moved the meal from, which the screen may not have shown yet.
@@ -48,8 +48,8 @@ export const useMoveMeal = ({ plannerId, meal, focusReturn }: Options) => {
 			({ fromDate, fromIndex }) => {
 				const goToMovedMeal = () =>
 					goToMeal({ target: 'card', mealId, date: toDate });
-				// Checked only now, because a modal may have opened or closed while the move saved.
-				if (!isModalOpen()) {
+				// Checked only now, because a modal or sheet may have opened or closed while the move saved.
+				if (!isPageCovered()) {
 					goToMovedMeal();
 				}
 				showUndoBar({

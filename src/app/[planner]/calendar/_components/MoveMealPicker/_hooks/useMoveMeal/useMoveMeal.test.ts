@@ -6,7 +6,12 @@ import type { MealFocusReturn } from '#calendar/_components/_hooks/useMealFocusR
 import { goToMeal } from '#mocks/@app/[planner]/calendar/_components/_hooks/useGoToMeal/useGoToMeal';
 import { keepPlace } from '#mocks/@app/[planner]/calendar/_components/_hooks/useKeepPlace/useKeepPlace';
 import { moveMeal } from '@/_actions/calendar';
-import { type UndoBar, useModalCheck, useSnackbar, useUndoBar } from '@/_hooks';
+import {
+	type UndoBar,
+	usePageCoverCheck,
+	useSnackbar,
+	useUndoBar,
+} from '@/_hooks';
 
 import { useMoveMeal } from './useMoveMeal';
 
@@ -97,14 +102,14 @@ describe('useMoveMeal', () => {
 		});
 	});
 
-	describe('with a modal open once the move has saved', () => {
-		// The modal's Move to… button.
+	describe('with a modal or sheet open once the move has saved', () => {
+		// The Move to… button the move started from.
 		const button = document.createElement('button');
-		// The button that had focus as the move saved, such as Edit meal.
+		// The button that had focus as the move saved, such as Edit meal or another meal's Duplicate….
 		const elsewhere = document.createElement('button');
 
 		beforeEach(() => {
-			vi.mocked(vi.mocked(useModalCheck)()).mockReturnValue(true);
+			vi.mocked(vi.mocked(usePageCoverCheck)()).mockReturnValue(true);
 			document.body.append(button, elsewhere);
 			focusReturn.buttonRef.current = button;
 			elsewhere.focus();
@@ -115,7 +120,7 @@ describe('useMoveMeal', () => {
 			document.body.replaceChildren();
 		});
 
-		it('leaves focus where the user has gone, and the calendar behind the modal alone', async () => {
+		it('leaves focus where the user has gone, and the calendar behind it alone', async () => {
 			await moveToFriday();
 
 			expect(document.activeElement).toBe(elsewhere);

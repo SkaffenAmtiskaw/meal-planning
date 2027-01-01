@@ -14,11 +14,11 @@ const CONTROLS = [
 
 /**
  * The control where a user carries on when code moves focus into a box.
- * It's the one marked `data-autofocus`, which is where focus starts when a modal
+ * It's the one marked `data-autofocus`, which is where focus starts when a layer
  * opens, or else the first one after the box's header, if it has one. The header
- * is left out because its first control usually closes the modal. Controls
+ * is left out because its first control usually closes the layer. Controls
  * inside `skip` don't count. With no such control, it's the box itself, so focus
- * stays in the modal.
+ * stays in the layer.
  */
 export const findResumeControl = (
 	box: HTMLElement,

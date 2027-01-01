@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 
 import { createLayerList } from './createLayerList';
 import { LayersContext } from './LayersContext';
-import { useModalCheck } from './useModalCheck';
+import { usePageCoverCheck } from './usePageCoverCheck';
 import type { LayerList } from './types';
 
 let list: LayerList;
@@ -26,34 +26,34 @@ const open = (id: string, showsBar: boolean) =>
 
 // The check as a caller took it before anything opened, so each test also shows that it answers for now.
 const takeCheck = () =>
-	renderHook(() => useModalCheck(), { wrapper: inApp }).result.current;
+	renderHook(() => usePageCoverCheck(), { wrapper: inApp }).result.current;
 
-describe('useModalCheck', () => {
+describe('usePageCoverCheck', () => {
 	beforeEach(() => {
 		list = createLayerList();
 	});
 
-	it('finds no modal while nothing is open', () => {
+	it('finds the page uncovered while nothing is open', () => {
 		expect(takeCheck()()).toBe(false);
 	});
 
-	it('finds a modal under a picker, until the modal closes', () => {
-		const isModalOpen = takeCheck();
+	it('finds the page covered by a layer under a dropdown, until that layer closes', () => {
+		const isPageCovered = takeCheck();
 
 		const closeModal = open('modal', true);
-		const closePicker = open('picker', false);
-		expect(isModalOpen()).toBe(true);
+		const closeDropdown = open('dropdown', false);
+		expect(isPageCovered()).toBe(true);
 
-		closePicker();
+		closeDropdown();
 		closeModal();
-		expect(isModalOpen()).toBe(false);
+		expect(isPageCovered()).toBe(false);
 	});
 
-	it("doesn't count a layer with no place for the snackbar, such as a date picker", () => {
-		const isModalOpen = takeCheck();
+	it("doesn't count a layer with no place for the snackbar, such as a dropdown", () => {
+		const isPageCovered = takeCheck();
 
-		open('picker', false);
+		open('dropdown', false);
 
-		expect(isModalOpen()).toBe(false);
+		expect(isPageCovered()).toBe(false);
 	});
 });

@@ -45,17 +45,21 @@ vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
 // The layer a slot is in.
 const LayerIdContext = createContext<string | null>(null);
 
-vi.mock('@/_hooks/useLayer', () => ({
-	useBarLayer: () => ({
-		barLayerId: useSyncExternalStore(barLayer.subscribe, barLayer.get),
-		getBarLayer: () => {
-			const id = barLayer.get();
-			const box = document.querySelector(`[data-testid="${id}"]`);
-			return id === null ? null : { id, boxRef: { current: box } };
-		},
-	}),
-	useLayerId: () => useContext(LayerIdContext),
-}));
+vi.mock('@/_hooks/useLayer', () => {
+	// The same function every render, as the real hook gives.
+	const getBarLayer = () => {
+		const id = barLayer.get();
+		const box = document.querySelector(`[data-testid="${id}"]`);
+		return id === null ? null : { id, boxRef: { current: box } };
+	};
+	return {
+		useBarLayer: () => ({
+			barLayerId: useSyncExternalStore(barLayer.subscribe, barLayer.get),
+			getBarLayer,
+		}),
+		useLayerId: () => useContext(LayerIdContext),
+	};
+});
 vi.mock('@/_jumpKey', () => ({
 	JumpKeyHint: () => 'F6',
 	useJumpPlace: () => ({ current: null }),
@@ -712,6 +716,104 @@ describe('SnackbarProvider', () => {
 				screen.queryByRole('button', { name: 'Try again' }),
 			).not.toBeNull();
 			expect(document.activeElement).toBe(document.body);
+		});
+
+		describe('Undo pressed in a sheet', () => {
+			const toMeal = vi.fn();
+			const sheet = () => screen.getByTestId('more');
+
+			// Opens the sheet with "Deleted Dinner" in it and presses Undo, which saves until `finishUndo`.
+			const pressUndoInSheet = (onResult: () => void) => {
+				const { run: save, finish } = pendingRun();
+				renderWithLayers();
+				act(() => setLayers(['more']));
+				act(() =>
+					snackbar.show({
+						message: 'Deleted Dinner',
+						action: {
+							label: 'Undo',
+							run: async () => {
+								await save();
+								onResult();
+							},
+						},
+						onClose: vi.fn(),
+					}),
+				);
+				fireEvent.click(within(sheet()).getByRole('button', { name: 'Undo' }));
+				return { finishUndo: () => act(async () => finish()) };
+			};
+
+			const showRestored = () =>
+				snackbar.show({ message: 'Restored Dinner', returnFocus: toMeal });
+
+			beforeEach(() => {
+				vi.resetAllMocks();
+			});
+
+			it('keeps focus in a sheet that stays open, and leaves the page behind it alone, even once it closes', async () => {
+				const { finishUndo } = pressUndoInSheet(showRestored);
+
+				await finishUndo();
+
+				expect(within(sheet()).queryByText('Restored Dinner')).not.toBeNull();
+				expect(document.activeElement).toBe(
+					within(sheet()).getByRole('button', { name: 'Date' }),
+				);
+
+				act(() => setLayers([]));
+				expect(toMeal).not.toHaveBeenCalled();
+			});
+
+			it('runs the page’s focus step when the sheet goes as the result shows, such as with the card of the meal an Undo moved', async () => {
+				const { finishUndo } = pressUndoInSheet(() => {
+					showRestored();
+					setLayers([]);
+				});
+
+				await finishUndo();
+
+				expect(within(pageBar()).queryByText('Restored Dinner')).not.toBeNull();
+				expect(toMeal).toHaveBeenCalledOnce();
+			});
+
+			it('runs the page’s focus step when the sheet closed before the Undo finished', async () => {
+				const { finishUndo } = pressUndoInSheet(showRestored);
+				act(() => setLayers([]));
+				expect(toMeal).not.toHaveBeenCalled();
+
+				await finishUndo();
+
+				expect(toMeal).toHaveBeenCalledOnce();
+			});
+
+			it('puts focus on Try again in the sheet when it fails, and keeps focus in the sheet once Try again works', async () => {
+				const { finishUndo } = pressUndoInSheet(() =>
+					snackbar.show({
+						message: "Couldn't undo the delete.",
+						tone: 'failure',
+						action: { label: 'Try again', run: async () => showRestored() },
+						onClose: vi.fn(),
+					}),
+				);
+
+				await finishUndo();
+
+				const tryAgain = within(sheet()).getByRole('button', {
+					name: 'Try again',
+				});
+				expect(document.activeElement).toBe(tryAgain);
+
+				await act(async () => {
+					fireEvent.click(tryAgain);
+				});
+
+				expect(within(sheet()).queryByText('Restored Dinner')).not.toBeNull();
+				expect(document.activeElement).toBe(
+					within(sheet()).getByRole('button', { name: 'Date' }),
+				);
+				expect(toMeal).not.toHaveBeenCalled();
+			});
 		});
 
 		describe('Try again, which took focus when it first showed', () => {

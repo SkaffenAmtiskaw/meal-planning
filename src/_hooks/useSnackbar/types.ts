@@ -7,10 +7,10 @@ export interface SnackbarAction {
 	run: () => Promise<void>;
 }
 
-// The page's focus step for ×. The bar runs it only with no modal open, and otherwise keeps focus in the modal.
+// The page's focus step for ×. The bar runs it only while the bar is on the page, and otherwise keeps focus in the layer it's in.
 export type SnackbarClose = () => void;
 
-// The button that made the change. The bar sends focus back to it if it's in the open modal. Left out when the button is never left in one.
+// The button that made the change. The bar sends focus back to it if it's in the layer the bar is in. Left out when the button is never left in one.
 type SnackbarOrigin = RefObject<HTMLElement | null>;
 
 // One message for the bar at the bottom of the screen.
@@ -19,8 +19,8 @@ export type SnackbarMessage = {
 	origin?: SnackbarOrigin;
 	/**
 	 * The page's focus step after a pressed button's result, when this message replaces the bar whose button the user
-	 * pressed and has no button to take focus. The bar runs it only with no modal open, and otherwise keeps focus in the
-	 * modal. Left out, focus on the page stays where it is.
+	 * pressed and has no button to take focus. The bar runs it only if the message is drawn on the page, and otherwise
+	 * keeps focus in the layer it's in. Left out, focus on the page stays where it is.
 	 */
 	returnFocus?: () => void;
 } & (
@@ -68,7 +68,7 @@ export interface SnackbarContextValue {
 
 export type ShownMessage = SnackbarMessage & {
 	id: number;
-	// Whether its button takes focus over from the button pressed on the message before it.
+	// Whether focus has to be placed once it's drawn, after a press on the message before it. Its own button takes focus if it has one.
 	takeFocus: boolean;
 };
 

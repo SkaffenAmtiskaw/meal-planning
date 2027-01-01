@@ -1,7 +1,8 @@
 import { DateTime } from 'luxon';
 
-import { expect, type Page, test } from '../_fixtures';
+import { expect, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
+import { agendaMealCards } from './_helpers/agendaMealCard';
 import { shortDateLabel } from './_helpers/calendarLabels';
 import {
 	moreButton,
@@ -19,9 +20,6 @@ const RENAMED = 'Taco Night';
 // The phone month view opens with today selected, so these specs plan today's meals and never tap a day.
 const today = () => DateTime.now() as DateTime<true>;
 
-// The agenda's cards, in order. The phone grid marks meals with dots, so every meal card on the page is the agenda's, and a card has no role or name to find it by.
-const agendaCards = (page: Page) => page.getByTestId('meal-card');
-
 test('Edit on an agenda card saves the meal from the phone edit sheet', {
 	tag: '@phone-only',
 }, async ({ context, page }) => {
@@ -35,7 +33,7 @@ test('Edit on an agenda card saves the meal from the phone edit sheet', {
 
 	await expect(page.getByRole('dialog', { name: 'Edit Meal' })).toBeHidden();
 	await expect(page.getByText('Changes saved.', { exact: true })).toBeVisible();
-	await expect(agendaCards(page)).toHaveText([/Lunch/, /Taco Night/]);
+	await expect(agendaMealCards(page)).toHaveText([/Lunch/, /Taco Night/]);
 });
 
 test('Move to… on an agenda card takes the agenda to the new day’s meals, and Undo takes it back to the old day’s, with the meal after the other one', {
@@ -56,7 +54,7 @@ test('Move to… on an agenda card takes the agenda to the new day’s meals, an
 	await expect(
 		page.getByText(`Moved to ${shortDateLabel(later)}`, { exact: true }),
 	).toBeVisible();
-	await expect(agendaCards(page)).toHaveText([
+	await expect(agendaMealCards(page)).toHaveText([
 		/Breakfast/,
 		/Dinner - Meatless/,
 	]);
@@ -66,7 +64,10 @@ test('Move to… on an agenda card takes the agenda to the new day’s meals, an
 	await expect(
 		page.getByText(`Moved back to ${shortDateLabel(day)}`, { exact: true }),
 	).toBeVisible();
-	await expect(agendaCards(page)).toHaveText([/Lunch/, /Dinner - Meatless/]);
+	await expect(agendaMealCards(page)).toHaveText([
+		/Lunch/,
+		/Dinner - Meatless/,
+	]);
 });
 
 test('Duplicate… from an agenda card onto the same day adds the copy to the agenda', {
@@ -83,7 +84,7 @@ test('Duplicate… from an agenda card onto the same day adds the copy to the ag
 	await expect(
 		page.getByText(`Copied to ${shortDateLabel(day)}`, { exact: true }),
 	).toBeVisible();
-	await expect(agendaCards(page)).toHaveText([
+	await expect(agendaMealCards(page)).toHaveText([
 		/Lunch/,
 		/Dinner - Meatless/,
 		/Dinner - Meatless/,
@@ -103,7 +104,10 @@ test('Move up in an agenda card’s ⋯ sheet moves the meal before the one abov
 		.click();
 
 	await expect(phoneMoreMenu(page, MEAL)).toBeHidden();
-	await expect(agendaCards(page)).toHaveText([/Dinner - Meatless/, /Lunch/]);
+	await expect(agendaMealCards(page)).toHaveText([
+		/Dinner - Meatless/,
+		/Lunch/,
+	]);
 });
 
 test('Delete meal in an agenda card’s ⋯ sheet on the day’s only meal leaves Nothing planned yet, and Undo puts it back', {
@@ -121,7 +125,7 @@ test('Delete meal in an agenda card’s ⋯ sheet on the day’s only meal leave
 	await expect(
 		page.getByText(`Deleted ${MEAL}`, { exact: true }),
 	).toBeVisible();
-	await expect(agendaCards(page)).toHaveCount(0);
+	await expect(agendaMealCards(page)).toHaveCount(0);
 	await expect(
 		page.getByText('Nothing planned yet', { exact: true }),
 	).toBeVisible();
@@ -131,5 +135,5 @@ test('Delete meal in an agenda card’s ⋯ sheet on the day’s only meal leave
 	await expect(
 		page.getByText(`Restored ${MEAL}`, { exact: true }),
 	).toBeVisible();
-	await expect(agendaCards(page)).toHaveText([/Dinner - Meatless/]);
+	await expect(agendaMealCards(page)).toHaveText([/Dinner - Meatless/]);
 });
