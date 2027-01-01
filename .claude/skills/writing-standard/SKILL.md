@@ -12,10 +12,20 @@ Before drafting, know who reads the file and what they already know, then give t
 
 Assume your reader never saw the file's earlier versions, and after a change, describe how things work now. If a reader with no history would do the wrong thing without a negative, keep it. Otherwise, cut lines about what something no longer does or why it isn't the old way, such as ones with "no longer", "instead of" or "there's no X step": they only make sense next to the old version, so they cost the reader attention and tell them nothing.
 
+## Start from What the Reader Gets Wrong
+Before you plan or draft a change to a file, read the whole section it would land in, or the whole file if it's short. Work out what a reader would get wrong, or couldn't find out, from the section as it stands. If you start from what just changed instead, such as a new case in the code, you end up recording the change whether or not a reader needs it. What to do depends on your answer:
+- **If nothing:** leave the file as it is. A rule that covers a new case doesn't need to name it.
+- **If a line misleads:** correct it. How depends on whether one general wording can be as plain as naming the cases:
+  - **If it can:** reword the line so it's true of every case, and don't name the new case. A rule that lists its cases has to grow again at the next one, and a reader takes the list as every case there is. For example, if a doc says "a menu has no title bar" and menus on phones now have one, say what makes something need a title bar, rather than adding that phone menus are different.
+  - **Otherwise:** rebuild the rule around its cases, such as in sub-bullets.
+- **If something is missing:** add it, as "Read It as One Piece" describes.
+
+If you're writing a plan that changes a file, put your answer in the plan. Leave out the cases to add, and any wording the user hasn't approved. Whoever builds the plan takes what it lists as settled, and won't ask whether a reader needs it.
+
 ## Read It as One Piece
 Every file is read from start to finish, by a person as prose and by an agent as a whole, so a change has to leave it reading as one piece. A sentence that's right on its own can still make a passage hard to follow, and a file that grows by insertion turns into a pile of afterthoughts.
 
-Before adding to a file, reread the section the addition lands in, or the whole file if it's short, and restructure it to take in the new text rather than wedging the text in where it happens to fit. If the addition is a separate idea, give it its own paragraph or bullet. If it's a case of an existing rule that the rule doesn't yet cover, first check whether rewording the rule, or cutting part of it, would cover it along with the cases the rule already covers. A rule that lists its cases has to grow again at the next one, and an agent reads the list as every case there is. If the result reads as plainly as the rule with the case added, do that. Otherwise, rebuild the rule around its cases, such as sub-bullets, rather than putting an exception in the middle of it. Give a change only the length and position its point earns in the section, however much the problem behind it took to settle, because readers take a long passage or an opening line as the section's main point. Before showing a draft, reread every passage you changed from start to finish, as if seeing it for the first time.
+When you add to a file, restructure the section to take in the new text rather than wedging the text in where it happens to fit. If the addition is a separate idea, give it its own paragraph or bullet. Give a change only the length and position its point earns in the section, however much the problem behind it took to settle, because readers take a long passage or an opening line as the section's main point. Before showing a draft, reread every passage you changed from start to finish, as if seeing it for the first time.
 
 If you're rewriting a section or a whole file, draft it from what it has to do rather than by editing the old text, then check the old version for anything a reader would go wrong without. Editing the old text keeps its structure and its lines, including the ones that don't meet this standard.
 
