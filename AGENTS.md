@@ -96,7 +96,7 @@ Unless the user can't open the session's files, such as in a routine's cloud ses
 ## Docs
 Read a doc in `docs/` when the task needs it, not all of them up front. Each is named for what it covers. These have triggers their names don't show:
 - `project_conventions.md` and `project_structure.md`: before planning or writing any code
-- `style_guidelines.md` and `theme.md`: before UI work
+- `style_guidelines.md` and `theme.md`: before planning or doing UI work
 - `ci.md`: also before changing a routine
 - `seed.md`: also before adding a model
 - `release_tasks.md`: before planning or writing a change that needs production's stored data changed, such as a model's new or changed fields
