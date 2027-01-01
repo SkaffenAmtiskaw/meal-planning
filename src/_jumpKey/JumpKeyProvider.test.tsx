@@ -171,7 +171,7 @@ describe('JumpKeyProvider', () => {
 		expect(document.activeElement).toBe(button('Try again'));
 	});
 
-	it('leaves F6 to the browser while a picker or sheet is open over the bar', () => {
+	it('leaves F6 to the browser while a picker is open over the bar', () => {
 		addPlace('Undo', 'modal');
 		topLayer.id = 'picker';
 		button('Saturday').focus();

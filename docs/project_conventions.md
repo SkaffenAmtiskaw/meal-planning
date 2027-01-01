@@ -151,12 +151,14 @@ const FilterPanel = ({ opened, onClose, anchor, children }) => {
 
 Only the top layer's holds and override count. So with a date picker open over a form, Esc goes to the picker, whatever the form holds. Content that's on the page itself, in no layer, can call `useEscapeHold` too. It gets Esc while no layer is open, so the same content works on a page and in a modal.
 
-**The snackbar draws inside the highest open layer that has a place for it, or on the page if none does.** A layer that covers what's under it, such as a modal or a question, has one. A picker or a dropdown has none, because it's small and soon closed, and leaves the layer under it in view. So with a date picker open over a modal, the snackbar stays in the modal.
+**The snackbar draws inside the highest open layer that has a place for it, or on the page if none does.** A layer that covers what's under it, such as a modal, has one. A small layer, such as a popover, has none, because it's soon closed and leaves what's under it in view. So with a popover open over a modal, the snackbar stays in the modal.
 
 > [!NOTE]
 > A modal's focus trap keeps the keyboard from reaching anything outside its box, and its `aria-modal` tells a screen reader to ignore what's outside. So a snackbar left on the page would have a button the keyboard couldn't reach and a message a screen reader wouldn't read out.
 
 To give the snackbar its place, the layer passes `showsBar` to `useLayer`, attaches `layer.boxRef` to its box and draws a `SnackbarSlot` in that box. The snackbar uses the ref to keep focus in the layer after one of its buttons is pressed, as "Where Focus Goes" below describes.
+
+If the layer's box moves as it opens, as a sheet that slides up does, the slot takes `placement="in-flow"` and goes last in the box, below the part that scrolls. The snackbar then has its own space below the content and stays in view. Pinned, it would be placed against the box rather than the screen, as "Modals" below explains, and would cover the box's content. Otherwise, the slot takes no `placement`, and the snackbar is pinned to the bottom of the screen.
 
 ## Modals
 A modal splits into three parts with separate jobs: what owns its open state, what it's opened with, and a frame that draws the content inside it. Keeping them apart lets the same content show outside a modal, and lets a modal show the latest data after a save.
@@ -187,7 +189,7 @@ Focus is a keyboard or screen-reader user's place on the page, so code moves it 
 
 **If the focused element is still there after a change, and the user didn't ask to go somewhere, focus stays on it.** Pressing Next on a chart leaves focus on Next, and a snackbar message that appears doesn't take focus. If the user needs to know about the change, a live region reads it out.
 
-**If the focused element goes away, focus goes to the nearest thing that's still there.** Without that, the browser drops the user's place. When a layer closes, focus goes back to what opened it. When the last task in a list is deleted, focus goes to the list's heading. When a pressed button is replaced by Try again, focus goes to Try again. When the user closes a snackbar message with no modal open, focus goes to what the message was about if that's on screen. Otherwise, it goes to the page's current item, such as a calendar's selected day.
+**If the focused element goes away, focus goes to the nearest thing that's still there.** Without that, the browser drops the user's place. When a layer closes, focus goes back to what opened it. When the last task in a list is deleted, focus goes to the list's heading. When a pressed button is replaced by Try again, focus goes to Try again. When the user closes a snackbar message that's on the page, focus goes to what the message was about if that's on screen. Otherwise, it goes to the page's current item, such as a calendar's selected day.
 
 **If the user asked to go somewhere, the page and focus both go there.** A control whose job is to go somewhere, such as one that opens a day in another view, is asking. So are two actions that are less obvious:
 - **Moving something to another day or list, or editing it so that it moves there:** the user goes with it. A task moved to a month that isn't showing takes the calendar to that month, with focus on the task. A copy, or a new place in the same list, leaves focus where it was.
@@ -197,10 +199,13 @@ Any other action, such as closing a message, leaves the page's scroll position a
 
 **A save that finishes doesn't move focus, unless the user asked to go somewhere or has lost their place.** A save can take a while, and by then the user may be typing in a form or reading further down the page. So they're given a place when the save starts, not when it finishes. For example, choosing Delete in a menu puts focus back on the button that opened the menu. If the finished delete takes that button away while focus is still on it, the user has lost their place, and focus goes to the nearest thing that's still there.
 
-**While a modal or a question is open, focus stays inside it.** The keyboard and a screen reader can't reach the page behind it, as "Layers" above describes. So an Undo pressed there doesn't move the page behind. After a move made there, the page waits until the modal closes. Focus then goes to what moved, rather than to what opened the modal.
+**If a layer covers what's under it, as a modal does, focus stays inside the layer while it's open.** The keyboard and a screen reader can't reach the page behind it, as "Layers" above describes. So an Undo pressed there, or a save that finishes, doesn't move the page behind the layer. What happens once the layer closes depends on why it closed and what the user did in it:
+- **If an Undo took away the item the layer belongs to,** the layer closes with the item, and the user goes to what the Undo brought back. For example, a user moves a task from Thursday to Friday, opens the task's menu sheet there and presses Undo in it. The task leaves Friday and its sheet closes, so the calendar goes to Thursday, with focus on the task.
+- **If they moved something from a modal,** focus goes to what moved, rather than to what opened the modal.
+- **Otherwise,** the page stays where it is, and focus goes back to what opened the layer. This holds even if an Undo pressed in the layer brought something back on another day.
 
 > [!NOTE]
-> After the user presses Undo on a message in a modal, or closes the message, focus goes back to the button that made the change if that's in the modal. Otherwise, focus goes to the control the modal starts on, or to the first one below the header if it doesn't set one. The header's Close button is left out, because a second press of Enter there would close the modal and lose what was typed.
+> When the user presses Undo on a message in a layer that stays open, or closes the message, focus goes back to the button that made the change. If that button isn't in the layer, focus goes to the control the layer starts on, or to the first one below the header if it doesn't set one. The header's Close button is left out, because a second press of Enter there would close the layer and lose anything typed in it.
 
 **If the thing focus should go to isn't drawn, focus goes to the day or list it's in.** For example, if Undo brings back a task that's folded into "3 more", focus goes to that task's list.
 

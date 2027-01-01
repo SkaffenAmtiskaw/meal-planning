@@ -6,6 +6,6 @@ export * from './useCloseOverride';
 export * from './useEscapeHold';
 export * from './useLayer';
 export * from './useLayerId';
-export * from './useModalCheck';
 export * from './useOutsideClickHold';
+export * from './usePageCoverCheck';
 export * from './useTopLayer';

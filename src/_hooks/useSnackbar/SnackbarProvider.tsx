@@ -32,7 +32,7 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 	// The message whose button is working. Kept here because the bar is drawn afresh each time it moves, so it would forget.
 	const [runningId, setRunningId] = useState<number>();
 	const barFor = useBarPlacement(current);
-	const { barRef, press, handOver, dismiss } = useBarFocus();
+	const { barRef, press, handOver, dismiss } = useBarFocus(current);
 	const lastIdRef = useRef(0);
 
 	const show = useCallback(
@@ -46,13 +46,13 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 
 	const close = () => {
 		setCurrent(null);
-		dismiss(current);
+		dismiss();
 	};
 
 	const pressButton = () => {
 		// Never cleared, because the result can show well after the action finishes, and Undo mustn't be pressable in between. The result's own id ends it.
 		setRunningId(current?.id);
-		press(current);
+		press();
 	};
 
 	useEffect(() => {

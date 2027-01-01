@@ -2,7 +2,7 @@
  * Affix can't center the bar on desktop or change its place on a phone, so the module places it.
  * On the page, it sits just under the list of open layers, which starts at Mantine's modal level, so a layer opened over it draws above it.
  */
-.root {
+.fixed {
 	position: fixed;
 	z-index: calc(var(--mantine-z-index-modal) - 1);
 	bottom: 28px;
@@ -16,11 +16,16 @@
  * It switches where the rest of the app takes its phone layout.
  */
 @media (--mantine-sm-and-below) {
-	.root {
+	.fixed {
 		bottom: var(--add-meal-button-clearance);
 		left: 12px;
 		right: 12px;
 		width: auto;
 		transform: none;
 	}
+}
+
+/* The design lines an in-flow bar up with the content above it. The bar's box is a plain element with no Mantine spacing props, so the space is set here. */
+.inFlow {
+	margin: 0 var(--mantine-spacing-md) var(--mantine-spacing-md);
 }

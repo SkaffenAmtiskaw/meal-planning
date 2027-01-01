@@ -6,16 +6,27 @@
 	height: auto;
 	/* Drawer caps a sheet at the full screen height, and this one stops at 90% so the page shows above it. */
 	max-height: 90dvh;
+	/* Drawer scrolls the whole sheet, and this one scrolls only its body, so the header and the bar stay in view. */
+	display: flex;
+	flex-direction: column;
+	/* Drawer has no safe-area setting, so the content and the bar clear the phone's home indicator here. */
+	padding-bottom: env(safe-area-inset-bottom);
 }
 
-/* Drawer has no swipe to close, so the browser leaves drags on the header to the sheet's swipe rather than taking them as a scroll. */
 .header {
+	/* Drawer has no swipe to close, so the browser leaves drags on the header to the sheet's swipe rather than taking them as a scroll. */
 	touch-action: none;
+	/* Drawer's header has a minimum height it could shrink to, which would squash a title of two lines in a sheet that scrolls. */
+	flex-shrink: 0;
 }
 
 .body {
-	/* Drawer has no safe-area setting, so the content clears the phone's home indicator here. */
-	padding-bottom: calc(var(--mantine-spacing-md) + env(safe-area-inset-bottom));
+	/* Drawer.Body would make everything in it the dialog's description for a screen reader, so this is a plain box that scrolls and sets Drawer's spacing itself. */
+	overflow-y: auto;
+	padding: 0 var(--mantine-spacing-md) var(--mantine-spacing-md);
+	/* A box that scrolls cuts off what's outside it, so it reaches up by the width and offset of Mantine's focus ring to show the whole ring on the first item. */
+	margin-top: -4px;
+	padding-top: 4px;
 }
 
 /* Drawer has no handle part, so the sheet draws its own strip above the header, full width so a finger near the bar still lands on it, and leaves drags there to the sheet's swipe. */

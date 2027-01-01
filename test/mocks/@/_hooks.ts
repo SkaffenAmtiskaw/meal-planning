@@ -153,11 +153,11 @@ export const LayersProvider = vi.fn(
 );
 
 /**
- * No modal is open by default. Every render gets the same function back, so a test opens one with:
- *   vi.mocked(vi.mocked(useModalCheck)()).mockReturnValue(true);
+ * Nothing covers the page by default. Every render gets the same function back, so a test covers it with:
+ *   vi.mocked(vi.mocked(usePageCoverCheck)()).mockReturnValue(true);
  */
-const isModalOpen = vi.fn(() => false);
-export const useModalCheck = vi.fn(() => isModalOpen);
+const isPageCovered = vi.fn(() => false);
+export const usePageCoverCheck = vi.fn(() => isPageCovered);
 
 /**
  * Leaves at once by default, as with nothing to lose. A test asks first by returning its own value:

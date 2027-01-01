@@ -6,7 +6,12 @@ import type { ReactNode } from 'react';
 import { Drawer } from '@mantine/core';
 
 import { makeLayer } from '#mocks/@/_hooks';
-import { type SwipeDirection, useLayer, useSwipe } from '@/_hooks';
+import {
+	SnackbarSlot,
+	type SwipeDirection,
+	useLayer,
+	useSwipe,
+} from '@/_hooks';
 
 import { BottomSheet } from './BottomSheet';
 import type { BottomSheetNaming } from './types';
@@ -140,7 +145,62 @@ describe('BottomSheet', () => {
 			</BottomSheet>,
 		);
 
-		expect(useLayer).toHaveBeenLastCalledWith({ opened, onClose });
+		expect(useLayer).toHaveBeenLastCalledWith({
+			opened,
+			onClose,
+			showsBar: true,
+		});
+	});
+
+	// The whole box, since the bar sits outside the sheet's body.
+	it('gives its layer the box its content is in', () => {
+		const layer = makeLayer(vi.fn());
+		vi.mocked(useLayer).mockReturnValueOnce(layer);
+
+		render(
+			<BottomSheet opened onClose={vi.fn()} title="Jump to date">
+				Content
+			</BottomSheet>,
+		);
+
+		expect(layer.boxRef.current).toBe(screen.getByRole('dialog'));
+	});
+
+	it.each([
+		true,
+		false,
+	])('has a slot for the bar only until it starts to close (open: %s)', (opened) => {
+		vi.mocked(SnackbarSlot).mockClear();
+		// Mantine keeps the sheet drawn while it slides away, which the mock leaves out.
+		vi.mocked(Drawer.Root).mockImplementationOnce(({ children }) => (
+			<>{children}</>
+		));
+
+		render(
+			<BottomSheet opened={opened} onClose={vi.fn()} title="Jump to date">
+				Content
+			</BottomSheet>,
+		);
+
+		expect(vi.mocked(SnackbarSlot).mock.calls.length > 0).toBe(opened);
+	});
+
+	// So focus kept in the sheet after Undo or × passes over anything in the header.
+	it('draws a header of its own as a header', () => {
+		render(
+			<BottomSheet
+				opened
+				onClose={vi.fn()}
+				header={<p>Dinner - Meatless</p>}
+				label="Actions for Dinner - Meatless"
+			>
+				Content
+			</BottomSheet>,
+		);
+
+		expect(
+			screen.getByText('Dinner - Meatless').closest('header'),
+		).toBeTruthy();
 	});
 
 	// So a close override in its content runs on a tap outside too.

@@ -6,7 +6,7 @@ import { holdSave } from './_helpers/holdSave';
 import { listDayHeading } from './_helpers/listDayHeading';
 import { listDayHeadingPhrase } from './_helpers/listDayHeadingPhrase';
 import { listMealCard } from './_helpers/listMealCard';
-import { moreButton, phoneMoreMenu } from './_helpers/listMoreMenu';
+import { moreButton, openPhoneMore } from './_helpers/listMoreMenu';
 import { mealOn } from './_helpers/mealOn';
 import { moreButtonPhrase } from './_helpers/moreButtonPhrase';
 import { openList } from './_helpers/openList';
@@ -63,10 +63,8 @@ test('a screen reader hears a delete from a phone list card’s ⋯ menu sheet w
 		calendar: mealOn(tomorrow, MEAL),
 	});
 	await openList(page);
-	await moreButton(page, MEAL).click();
-	await phoneMoreMenu(page, MEAL)
-		.getByRole('button', { name: 'Delete meal' })
-		.focus();
+	const sheet = await openPhoneMore(page, MEAL);
+	await sheet.getByRole('button', { name: 'Delete meal' }).focus();
 	const letSaveThrough = await holdSave(page);
 	const screenReader = await startScreenReader(page);
 

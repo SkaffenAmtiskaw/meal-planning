@@ -9,7 +9,9 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+	createContext,
 	type ReactNode,
+	useContext,
 	useLayoutEffect,
 	useState,
 	useSyncExternalStore,
@@ -40,18 +42,24 @@ const barLayer = vi.hoisted(() => {
 });
 
 vi.mock('@mantine/core', async () => await import('#mocks/@mantine/core'));
-// The slot a test draws is in the layer called 'modal'.
-vi.mock('@/_hooks/useLayer', () => ({
-	useBarLayer: () => ({
-		barLayerId: useSyncExternalStore(barLayer.subscribe, barLayer.get),
-		getBarLayer: () => {
-			const id = barLayer.get();
-			const box = document.querySelector('[data-testid="modal"]');
-			return id === null ? null : { id, boxRef: { current: box } };
-		},
-	}),
-	useLayerId: () => 'modal',
-}));
+// The layer a slot is in.
+const LayerIdContext = createContext<string | null>(null);
+
+vi.mock('@/_hooks/useLayer', () => {
+	// The same function every render, as the real hook gives.
+	const getBarLayer = () => {
+		const id = barLayer.get();
+		const box = document.querySelector(`[data-testid="${id}"]`);
+		return id === null ? null : { id, boxRef: { current: box } };
+	};
+	return {
+		useBarLayer: () => ({
+			barLayerId: useSyncExternalStore(barLayer.subscribe, barLayer.get),
+			getBarLayer,
+		}),
+		useLayerId: () => useContext(LayerIdContext),
+	};
+});
 vi.mock('@/_jumpKey', () => ({
 	JumpKeyHint: () => 'F6',
 	useJumpPlace: () => ({ current: null }),
@@ -69,39 +77,42 @@ const pageBar = () =>
 	screen.getAllByTestId('snackbar-root').at(-1) as HTMLElement;
 
 let snackbar: SnackbarContextValue;
-let setModalOpen: (open: boolean) => void;
+// Opens these layers, lowest first, and closes any other.
+let setLayers: (ids: string[]) => void;
+const setModalOpen = (open: boolean) => setLayers(open ? ['modal'] : []);
 
-function ModalBox() {
-	// As useLayer does, the modal joins and leaves the list in a layout effect.
-	useLayoutEffect(() => {
-		barLayer.set('modal');
-		return () => barLayer.set(null);
-	}, []);
-	return (
-		<div data-testid="modal">
-			{/* Ahead of the modal's own control, so focus reaches Date only by passing over this bar. */}
-			<SnackbarSlot />
-			<button type="button">Date</button>
-		</div>
-	);
-}
-
-// Stands in for a modal drawn through ModalShell: a box with a slot while it's open.
-function ModalWithSlot() {
+// Stands in for the modals and sheets drawn through ModalShell and BottomSheet: a box with a slot for each one that's open.
+function LayersWithSlots() {
 	snackbar = useSnackbar();
-	const [open, setOpen] = useState(false);
-	setModalOpen = setOpen;
-	return open ? <ModalBox /> : null;
+	const [ids, setIds] = useState<string[]>([]);
+	setLayers = setIds;
+	// As useLayer does, layers join and leave the list in a layout effect.
+	useLayoutEffect(() => barLayer.set(ids.at(-1) ?? null), [ids]);
+	return ids.map((id) => (
+		<LayerIdContext key={id} value={id}>
+			<div data-testid={id}>
+				{/* Ahead of the layer's own control, so focus reaches Date only by passing over this bar. */}
+				<SnackbarSlot />
+				<button type="button">Date</button>
+			</div>
+		</LayerIdContext>
+	));
 }
 
-const renderWithModal = () =>
+const renderWithLayers = () =>
 	render(
 		<SnackbarProvider>
-			<ModalWithSlot />
+			<LayersWithSlots />
 		</SnackbarProvider>,
 	);
 
 const modal = () => screen.getByTestId('modal');
+
+// What a screen reader is told to read out, wherever the bar is.
+const readOut = () =>
+	[...screen.getAllByRole('status'), ...screen.getAllByRole('alert')]
+		.map((region) => region.textContent)
+		.join('');
 
 // Resolves an action's run by hand, so a test sees the button while it's working.
 const pendingRun = () => {
@@ -249,7 +260,7 @@ describe('SnackbarProvider', () => {
 
 	describe('slots', () => {
 		it('draws the bar in the slot of the layer with its place and reads it out there', () => {
-			renderWithModal();
+			renderWithLayers();
 			act(() => setModalOpen(true));
 
 			act(() => snackbar.show({ message: 'Moved to Fri, Sep 25' }));
@@ -261,7 +272,7 @@ describe('SnackbarProvider', () => {
 		});
 
 		it('draws nothing in the slot of a layer under the one with the bar’s place', () => {
-			renderWithModal();
+			renderWithLayers();
 			act(() => setModalOpen(true));
 			act(() => barLayer.set('question'));
 
@@ -272,7 +283,7 @@ describe('SnackbarProvider', () => {
 		});
 
 		it('moves the bar to the page when the slot closes, outside the live regions', () => {
-			renderWithModal();
+			renderWithLayers();
 			act(() => setModalOpen(true));
 			act(() => snackbar.show({ message: 'Moved to Fri, Sep 25' }));
 
@@ -285,7 +296,7 @@ describe('SnackbarProvider', () => {
 		});
 
 		it('reads out from the page a message shown as its slot closes', () => {
-			renderWithModal();
+			renderWithLayers();
 			act(() => setModalOpen(true));
 
 			act(() => {
@@ -299,7 +310,7 @@ describe('SnackbarProvider', () => {
 		});
 
 		it('moves the bar into a slot that opens, outside its live regions', () => {
-			renderWithModal();
+			renderWithLayers();
 			act(() => snackbar.show({ message: 'Added to Fri, Nov 27' }));
 
 			act(() => setModalOpen(true));
@@ -309,6 +320,55 @@ describe('SnackbarProvider', () => {
 			).not.toBeNull();
 			expect(within(modal()).getByRole('status').textContent).toBe('');
 			expect(within(pageBar()).queryByText('Added to Fri, Nov 27')).toBeNull();
+		});
+
+		it('moves the bar from one sheet to the next, such as from ⋯ to Duplicate to, without reading it out again', () => {
+			renderWithLayers();
+			act(() => snackbar.show({ message: 'Moved to Fri, Sep 25' }));
+			act(() => setLayers(['more']));
+
+			act(() => setLayers(['duplicate']));
+
+			expect(
+				within(screen.getByTestId('duplicate')).queryByText(
+					'Moved to Fri, Sep 25',
+				),
+			).not.toBeNull();
+			expect(readOut()).toBe('');
+		});
+
+		it('moves the bar from a form to a sheet over it and back, without reading it out again', () => {
+			renderWithLayers();
+			act(() => setLayers(['form']));
+			act(() => snackbar.show({ message: 'Moved to Fri, Sep 25' }));
+			const form = () => within(screen.getByTestId('form'));
+			expect(readOut()).toBe('Moved to Fri, Sep 25');
+
+			act(() => setLayers(['form', 'date']));
+
+			expect(
+				within(screen.getByTestId('date')).queryByText('Moved to Fri, Sep 25'),
+			).not.toBeNull();
+			expect(form().queryByText('Moved to Fri, Sep 25')).toBeNull();
+			expect(readOut()).toBe('');
+
+			act(() => setLayers(['form']));
+
+			expect(form().queryByText('Moved to Fri, Sep 25')).not.toBeNull();
+			expect(readOut()).toBe('');
+		});
+
+		it('ends a message with no button 4 seconds after it first showed, even once it has moved into a sheet', () => {
+			renderWithLayers();
+			act(() => snackbar.show({ message: 'Changes saved.' }));
+			act(() => vi.advanceTimersByTime(3000));
+
+			act(() => setLayers(['more']));
+
+			act(() => vi.advanceTimersByTime(999));
+			expect(screen.queryByText('Changes saved.')).not.toBeNull();
+			act(() => vi.advanceTimersByTime(1));
+			expect(screen.queryByText('Changes saved.')).toBeNull();
 		});
 	});
 
@@ -339,7 +399,7 @@ describe('SnackbarProvider', () => {
 		});
 
 		it('doesn’t run while a layer has a place for the bar, and focus goes to that layer’s own control', () => {
-			renderWithModal();
+			renderWithLayers();
 			act(() => setModalOpen(true));
 			act(() => snackbar.show(failure));
 
@@ -352,7 +412,7 @@ describe('SnackbarProvider', () => {
 		});
 
 		it('sends focus back to the button that made the change while it’s in the layer', () => {
-			renderWithModal();
+			renderWithLayers();
 			act(() => setModalOpen(true));
 			const moveTo = document.createElement('button');
 			modal().append(moveTo);
@@ -364,7 +424,7 @@ describe('SnackbarProvider', () => {
 		});
 
 		it('runs once the layer the bar was shown in has closed', () => {
-			renderWithModal();
+			renderWithLayers();
 			act(() => setModalOpen(true));
 			act(() => snackbar.show(failure));
 			act(() => setModalOpen(false));
@@ -403,7 +463,7 @@ describe('SnackbarProvider', () => {
 		});
 
 		it('doesn’t run when the user leaves the page', () => {
-			const { unmount } = renderWithModal();
+			const { unmount } = renderWithLayers();
 			act(() => snackbar.show(failure));
 
 			unmount();
@@ -463,7 +523,7 @@ describe('SnackbarProvider', () => {
 
 		it('still shows it’s working, and doesn’t run again, when a modal closes and the bar moves to the page', () => {
 			const { run } = pendingRun();
-			renderWithModal();
+			renderWithLayers();
 			act(() => setModalOpen(true));
 			act(() =>
 				snackbar.show({
@@ -484,7 +544,7 @@ describe('SnackbarProvider', () => {
 
 		it('still shows it’s working, and doesn’t run again, when a modal opens and the bar moves into it', () => {
 			const { run } = pendingRun();
-			renderWithModal();
+			renderWithLayers();
 			act(() =>
 				snackbar.show({
 					message: "Couldn't undo the move.",
@@ -535,7 +595,7 @@ describe('SnackbarProvider', () => {
 		});
 
 		it('passes focus to the next message’s button when its action shows one', async () => {
-			renderWithModal();
+			renderWithLayers();
 
 			await failUndo();
 
@@ -658,6 +718,104 @@ describe('SnackbarProvider', () => {
 			expect(document.activeElement).toBe(document.body);
 		});
 
+		describe('Undo pressed in a sheet', () => {
+			const toMeal = vi.fn();
+			const sheet = () => screen.getByTestId('more');
+
+			// Opens the sheet with "Deleted Dinner" in it and presses Undo, which saves until `finishUndo`.
+			const pressUndoInSheet = (onResult: () => void) => {
+				const { run: save, finish } = pendingRun();
+				renderWithLayers();
+				act(() => setLayers(['more']));
+				act(() =>
+					snackbar.show({
+						message: 'Deleted Dinner',
+						action: {
+							label: 'Undo',
+							run: async () => {
+								await save();
+								onResult();
+							},
+						},
+						onClose: vi.fn(),
+					}),
+				);
+				fireEvent.click(within(sheet()).getByRole('button', { name: 'Undo' }));
+				return { finishUndo: () => act(async () => finish()) };
+			};
+
+			const showRestored = () =>
+				snackbar.show({ message: 'Restored Dinner', returnFocus: toMeal });
+
+			beforeEach(() => {
+				vi.resetAllMocks();
+			});
+
+			it('keeps focus in a sheet that stays open, and leaves the page behind it alone, even once it closes', async () => {
+				const { finishUndo } = pressUndoInSheet(showRestored);
+
+				await finishUndo();
+
+				expect(within(sheet()).queryByText('Restored Dinner')).not.toBeNull();
+				expect(document.activeElement).toBe(
+					within(sheet()).getByRole('button', { name: 'Date' }),
+				);
+
+				act(() => setLayers([]));
+				expect(toMeal).not.toHaveBeenCalled();
+			});
+
+			it('runs the page’s focus step when the sheet goes as the result shows, such as with the card of the meal an Undo moved', async () => {
+				const { finishUndo } = pressUndoInSheet(() => {
+					showRestored();
+					setLayers([]);
+				});
+
+				await finishUndo();
+
+				expect(within(pageBar()).queryByText('Restored Dinner')).not.toBeNull();
+				expect(toMeal).toHaveBeenCalledOnce();
+			});
+
+			it('runs the page’s focus step when the sheet closed before the Undo finished', async () => {
+				const { finishUndo } = pressUndoInSheet(showRestored);
+				act(() => setLayers([]));
+				expect(toMeal).not.toHaveBeenCalled();
+
+				await finishUndo();
+
+				expect(toMeal).toHaveBeenCalledOnce();
+			});
+
+			it('puts focus on Try again in the sheet when it fails, and keeps focus in the sheet once Try again works', async () => {
+				const { finishUndo } = pressUndoInSheet(() =>
+					snackbar.show({
+						message: "Couldn't undo the delete.",
+						tone: 'failure',
+						action: { label: 'Try again', run: async () => showRestored() },
+						onClose: vi.fn(),
+					}),
+				);
+
+				await finishUndo();
+
+				const tryAgain = within(sheet()).getByRole('button', {
+					name: 'Try again',
+				});
+				expect(document.activeElement).toBe(tryAgain);
+
+				await act(async () => {
+					fireEvent.click(tryAgain);
+				});
+
+				expect(within(sheet()).queryByText('Restored Dinner')).not.toBeNull();
+				expect(document.activeElement).toBe(
+					within(sheet()).getByRole('button', { name: 'Date' }),
+				);
+				expect(toMeal).not.toHaveBeenCalled();
+			});
+		});
+
 		describe('Try again, which took focus when it first showed', () => {
 			const failUndoThenLeaveTryAgain = async () => {
 				await failUndo();
@@ -668,7 +826,7 @@ describe('SnackbarProvider', () => {
 			};
 
 			it('takes no focus when the bar moves from a layer to the page', async () => {
-				renderWithModal();
+				renderWithLayers();
 				act(() => setModalOpen(true));
 				await failUndoThenLeaveTryAgain();
 
@@ -679,7 +837,7 @@ describe('SnackbarProvider', () => {
 			});
 
 			it('takes no focus when the bar comes back to the page from a modal', async () => {
-				renderWithModal();
+				renderWithLayers();
 				await failUndoThenLeaveTryAgain();
 
 				act(() => setModalOpen(true));
@@ -692,7 +850,7 @@ describe('SnackbarProvider', () => {
 			});
 
 			it('takes no focus when the bar comes back to a modal from a question over it', async () => {
-				renderWithModal();
+				renderWithLayers();
 				act(() => setModalOpen(true));
 				await failUndoThenLeaveTryAgain();
 
