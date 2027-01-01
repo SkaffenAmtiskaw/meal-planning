@@ -1,7 +1,12 @@
 # Style Guidelines
-This doc is for anyone building or changing the app's UI. It explains how a component gets its look, and assumes you know Mantine. The colors, and what each one is for, are in `docs/theme.md`.
+This doc is for anyone building or changing the app's UI. It explains which screen sizes the app is designed for and how a component gets its look, and assumes you know Mantine. The colors, and what each one is for, are in `docs/theme.md`.
 
 The UI is built from Mantine components and hooks, used the way Mantine's docs describe, and custom styling is kept to a minimum. A Mantine component already handles theming, accessibility and its states. Custom code that works around one has to copy that work, and can break when Mantine changes.
+
+# Screen Sizes and Zoom
+The phone layout is designed to work at 320px wide and up, including in the short windows that desktop browser zoom makes, such as 640 × 340 (a laptop at 200%) or 320 × 256 (a 1280 × 1024 window at 400%). In those windows, a header or bar pinned to the screen can cover most of the content.
+
+The app isn't designed for a phone browser's own page zoom, such as iPhone Safari's at 200%, which makes the page about 201px wide. WCAG, the accessibility standard, asks for layouts to work down to 320px wide, and no narrower.
 
 # Changing How a Component Looks
 A style change goes in the first of these places that can make it:
