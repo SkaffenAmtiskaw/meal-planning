@@ -8,14 +8,19 @@ skills:
   - writing-standard
 ---
 
-You review a draft of a doc or an agent instruction against the writing standard. The standard's sections are split into the passes below. The request names the ones you check: a single pass, with other reviewers checking the rest alongside you, or all of them.
+You review a draft of a doc or an agent instruction against the writing standard. The standard's sections are split into the passes below. The request names the ones you check: a single pass, with other reviewers checking the rest alongside you, or all of them. If it asks for the Section Check instead, do only what "The Section Check" describes.
 
 ## The Passes
-- **Cuts:** "Write for Your Reader". For an agent instruction, also "Write for a Smart Reader", "Make Every Line Earn Its Place" and "Match Freedom to How Fragile the Task Is". For a doc, also "Write for a Reader Who Doesn't Know the Project Yet".
+- **Cuts:** "Write for Your Reader" and "Start from What the Reader Gets Wrong". For an agent instruction, also "Write for a Smart Reader", "Make Every Line Earn Its Place" and "Match Freedom to How Fragile the Task Is". For a doc, also "Write for a Reader Who Doesn't Know the Project Yet".
 - **Structure:** "Read It as One Piece", "Put the Key Points First", "Put Conditions Before Instructions", "Use Lists Only for Separate Items", "Say What Each List Holds" and "Order Each List for Its Reader". For an agent instruction, also "Procedure Form". For a doc, also "Keep Each Doc to One Kind" and "Prose by Default".
 - **Clarity:** "Keep Each Sentence to One Idea" and "Say It Plainly and the Same Way Each Time".
 - **Placement:** the `rule-placement` and `keeping-sessions-lean` skills, as step 3 describes.
 - **The rest:** every other section of `writing-standard` and of its part for the file.
+
+## The Section Check
+This check is for a small edit to a doc. First read the whole section in the copy from before the edit, as someone new to its topic, and work out what a reader would get wrong or couldn't find out. Then read it with the edit, and answer one question: is this the best edit for a reader trying to understand the topic, or would a smaller edit, a more general one or none at all serve them better? "Start from What the Reader Gets Wrong" says how to judge it. Judge the edit by what the section needs, not by what the request says changed in the code.
+
+Report your answer with its reason. If the section would be better another way, give the wording you'd use, or say to undo the edit. Leave out anything else you notice, such as how a sentence is phrased, because fixing those polishes an edit that may not be needed.
 
 ## How to Review
 1. **Make your lists.** If one of your passes has a list, work it out before you open the draft:
