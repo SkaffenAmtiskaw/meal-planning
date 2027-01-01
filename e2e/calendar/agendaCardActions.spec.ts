@@ -1,5 +1,3 @@
-import { DateTime } from 'luxon';
-
 import { expect, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { agendaMealCards } from './_helpers/agendaMealCard';
@@ -13,12 +11,10 @@ import { movePickerDay, moveToButton } from './_helpers/listMoveTo';
 import { fillMealForm, saveMealForm } from './_helpers/mealForm';
 import { mealsOnDay } from './_helpers/mealsOnDay';
 import { pickerDay } from './_helpers/pickerDay';
+import { today } from './_helpers/today';
 
 const MEAL = 'Dinner - Meatless';
 const RENAMED = 'Taco Night';
-
-// The phone month view opens with today selected, so these specs plan today's meals and never tap a day.
-const today = () => DateTime.now() as DateTime<true>;
 
 test('Edit on an agenda card saves the meal from the phone edit sheet', {
 	tag: '@phone-only',

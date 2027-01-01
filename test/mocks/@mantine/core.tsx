@@ -1105,7 +1105,6 @@ export const Drawer = {
 	Content: drawerPart('drawer-content', 'dialog'),
 	Header: drawerPart('drawer-header'),
 	Title: drawerPart('drawer-title'),
-	Body: drawerPart('drawer-body'),
 	CloseButton: vi.fn(
 		({ onClick }: { onClick?: () => void; [key: string]: unknown }) => (
 			<button type="button" aria-label="close" onClick={onClick}>

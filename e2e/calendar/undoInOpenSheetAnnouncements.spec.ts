@@ -1,5 +1,3 @@
-import { DateTime } from 'luxon';
-
 import { expect, startScreenReader, test } from '../_fixtures';
 import { focusSettled } from '../_helpers/focusSettled';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
@@ -11,12 +9,10 @@ import {
 } from './_helpers/listMoreMenu';
 import { mealsOnDay } from './_helpers/mealsOnDay';
 import { moreButtonPhrase } from './_helpers/moreButtonPhrase';
+import { today } from './_helpers/today';
 
 const DELETED = 'Dinner - Meatless';
 const MEAL = 'Lunch';
-
-// The phone month view opens with today selected, so these specs plan today's meals and never tap a day.
-const today = () => DateTime.now() as DateTime<true>;
 
 test('a screen reader hears a ⋯ sheet open and close over "Deleted …" without the bar read out again, reaches the bar’s buttons after the sheet’s own, and hears the sheet’s first item after ×', {
 	tag: '@phone-only',

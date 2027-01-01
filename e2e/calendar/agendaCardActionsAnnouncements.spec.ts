@@ -1,4 +1,4 @@
-import { DateTime } from 'luxon';
+import type { DateTime } from 'luxon';
 
 import { expect, startScreenReader, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
@@ -16,13 +16,11 @@ import { movePickerDay, moveToButton } from './_helpers/listMoveTo';
 import { fillMealForm } from './_helpers/mealForm';
 import { mealsOnDay } from './_helpers/mealsOnDay';
 import { moreButtonPhrase } from './_helpers/moreButtonPhrase';
+import { today } from './_helpers/today';
 import { undoBarPhrase } from './_helpers/undoBarPhrase';
 
 const MEAL = 'Dinner - Meatless';
 const RENAMED = 'Taco Night';
-
-// The phone month view opens with today selected, so these specs plan today's meals and never tap a day.
-const today = () => DateTime.now() as DateTime<true>;
 
 // What a screen reader hears when focus lands on the heading of today's agenda.
 const headingPhrase = (date: DateTime) =>

@@ -1,5 +1,3 @@
-import { DateTime } from 'luxon';
-
 import { expect, test } from '../_fixtures';
 import { openPlannerCalendar } from '../_helpers/openPlannerCalendar';
 import { agendaHeading } from './_helpers/agendaHeading';
@@ -9,12 +7,10 @@ import { deleteFromCard } from './_helpers/deleteFromCard';
 import { moreButton, openPhoneMore } from './_helpers/listMoreMenu';
 import { movePickerDay, moveToButton } from './_helpers/listMoveTo';
 import { mealsOnDay } from './_helpers/mealsOnDay';
+import { today } from './_helpers/today';
 
 const MEAL = 'Dinner - Meatless';
 const OTHER = 'Lunch';
-
-// The phone month view opens with today selected, so these specs plan today's meals and never tap a day.
-const today = () => DateTime.now() as DateTime<true>;
 
 test('Undo in another meal’s ⋯ sheet puts the meal back and leaves the sheet open, with focus on its first item', {
 	tag: '@phone-only',

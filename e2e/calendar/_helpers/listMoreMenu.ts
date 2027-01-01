@@ -21,10 +21,8 @@ export const openPhoneMore = async (page: Page, mealName: string) => {
 
 // Opens the Duplicate to sheet from a phone list card's ⋯, and returns the sheet once it shows.
 export const openPhoneDuplicate = async (page: Page, mealName: string) => {
-	await moreButton(page, mealName).click();
-	await phoneMoreMenu(page, mealName)
-		.getByRole('button', { name: 'Duplicate…' })
-		.click();
+	const moreSheet = await openPhoneMore(page, mealName);
+	await moreSheet.getByRole('button', { name: 'Duplicate…' }).click();
 	const sheet = pickerFor(page, 'Duplicate to');
 	await expect(sheet).toBeVisible();
 	return sheet;
