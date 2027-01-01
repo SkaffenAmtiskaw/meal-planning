@@ -1062,6 +1062,7 @@ export const CloseButton = vi.fn(
 
 type DrawerPartProps = {
 	children?: React.ReactNode;
+	ref?: React.Ref<HTMLDivElement>;
 	'data-testid'?: string;
 	[key: string]: unknown;
 };
@@ -1074,15 +1075,18 @@ const ariaProps = (props: Record<string, unknown>) =>
 
 // A Drawer part that renders its children in a div with its own test id.
 const drawerPart = (defaultTestId: string, role?: string) =>
-	vi.fn(({ children, 'data-testid': testId, ...props }: DrawerPartProps) => (
-		<div
-			data-testid={testId ?? defaultTestId}
-			role={role}
-			{...ariaProps(props)}
-		>
-			{children}
-		</div>
-	));
+	vi.fn(
+		({ children, ref, 'data-testid': testId, ...props }: DrawerPartProps) => (
+			<div
+				ref={ref}
+				data-testid={testId ?? defaultTestId}
+				role={role}
+				{...ariaProps(props)}
+			>
+				{children}
+			</div>
+		),
+	);
 
 export const Drawer = {
 	Root: vi.fn(

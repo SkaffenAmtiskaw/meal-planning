@@ -8,7 +8,7 @@ import { holdSave } from './_helpers/holdSave';
 import {
 	moreButton,
 	openPhoneDuplicate,
-	phoneMoreMenu,
+	openPhoneMore,
 } from './_helpers/listMoreMenu';
 import { movePickerDay, moveToButton } from './_helpers/listMoveTo';
 import { fillMealForm } from './_helpers/mealForm';
@@ -126,10 +126,8 @@ test('a screen reader hears a move up from an agenda card, with focus on the car
 	await openPlannerCalendar(page, context, {
 		calendar: [mealsOnDay(today(), ['Lunch', MEAL])],
 	});
-	await moreButton(page, MEAL).click();
-	await phoneMoreMenu(page, MEAL)
-		.getByRole('button', { name: /^Move up/ })
-		.focus();
+	const sheet = await openPhoneMore(page, MEAL);
+	await sheet.getByRole('button', { name: /^Move up/ }).focus();
 	const letSaveThrough = await holdSave(page);
 	const screenReader = await startScreenReader(page);
 	const busyMoreButton = moreButtonPhrase(MEAL, 'dialog', { disabled: true });
@@ -176,10 +174,8 @@ test('a screen reader hears a delete of the day’s only meal from an agenda car
 	await openPlannerCalendar(page, context, {
 		calendar: [mealsOnDay(day, [MEAL])],
 	});
-	await moreButton(page, MEAL).click();
-	await phoneMoreMenu(page, MEAL)
-		.getByRole('button', { name: 'Delete meal' })
-		.focus();
+	const sheet = await openPhoneMore(page, MEAL);
+	await sheet.getByRole('button', { name: 'Delete meal' }).focus();
 	const letSaveThrough = await holdSave(page);
 	const screenReader = await startScreenReader(page);
 

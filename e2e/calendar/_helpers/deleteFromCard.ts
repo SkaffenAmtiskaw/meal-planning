@@ -1,6 +1,7 @@
 import { moreButton } from './listMoreMenu';
 
 import type { Locator, Page } from '../../_fixtures';
+import { focusSettledIn } from '../../_helpers/focusSettledIn';
 
 const pressWith = {
 	mouse: (control: Locator) => control.click(),
@@ -15,6 +16,10 @@ export const deleteFromCard = async (
 ) => {
 	const press = pressWith[using];
 	await press(moreButton(page, meal));
+	await focusSettledIn(
+		page,
+		page.getByRole('menu').or(page.getByRole('dialog')),
+	);
 	await press(
 		page
 			.getByRole('menuitem', { name: 'Delete meal' })

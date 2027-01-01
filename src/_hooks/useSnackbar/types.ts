@@ -72,6 +72,13 @@ export type ShownMessage = SnackbarMessage & {
 	takeFocus: boolean;
 };
 
+/**
+ * Where the bar sits in the layer it's in. `fixed` pins it to the bottom of the
+ * screen. `in-flow` makes it the next item in the box's layout, for a box that
+ * moves as it opens: its transform would place a fixed bar against the box.
+ */
+export type SnackbarPlacement = 'fixed' | 'in-flow';
+
 export interface SnackbarProps {
 	// Set only where the message shows, since several bars can be in the page at once.
 	barRef: RefObject<HTMLDivElement | null> | undefined;
